@@ -7343,7 +7343,7 @@ export const NEXT_ROUNDS = [
     },
     {
         id: "town-day-and-night",
-        blocker: "OPEN -- DONE in part 2026-12-30 by claude/focused-allen-haxlqm: the hours, the sunset, the windows and the street lamps are in (world/townDay.mjs, world/townDayScene.mjs), and so is the real weather where the owner is, with its sunset (world/townRealWeather.mjs); besides, snow, fog and raining fire (world/townFire.mjs), cars that slide on ice, and Ada and Bo who mind the weather (ui/townReact.mjs). Free for any chat: following the owner's real lamps; the guest car on another computer knows nothing of ice or fire yet.",
+        blocker: "OPEN -- DONE in part 2026-12-30 by claude/focused-allen-haxlqm: the hours, the sunset, the windows and the street lamps are in (world/townDay.mjs, world/townDayScene.mjs), and so is the real weather where the owner is, with its sunset (world/townRealWeather.mjs); besides, snow, fog and raining fire (world/townFire.mjs), cars that slide on ice, and Ada and Bo who mind the weather (ui/townReact.mjs). The nearest street lamps follow the owner's real lamps since 2026-12-31 (world/townLamps.mjs), never tried on a real one. Free for any chat: the guest car on another computer knows nothing of ice or fire yet.",
         what: "Avatar Town keeps the hours: a real clock's sun, a sunset, lit windows and street lamps, which can follow the owner's real lights. And the real weather where the owner is.",
         how: "The town is lit once, for noon: avatar-town.html sets its sky, its fog, one HemisphereLight and one DirectionalLight and leaves them. Put the hour into one pure module (the sun's height and colour, the sky's two colours, how lit a window is), let world/townScene.mjs draw windows and lamps from it, and let ui/townHome.mjs say what the real lamps are doing. simulation/DayNightCycle.js is the engine's own cycle for its other worlds. The headset cannot afford many lights: lamps glow, and only the few nearest shine. The weather (added 2026-12-26): the town has fine, clouds, rain and storm, picked by hand (world/townWeather.mjs), and the bridge answers /weather/forecast.",
         why: "Keith (2026-12-25), of the ten rounds suggested once Avatar Town was finished: \"Add all to backlog. Let's do 7, 8, and 10 ... We will do 9 when we publish here\", and then \"And item 4\".",
@@ -7377,6 +7377,13 @@ export const NEXT_ROUNDS = [
         why: "Keith, 2026-12-31: \"like the fly model statue in the avatar plaza, can we also make one for a gpu brain, that shows activity and what the gpu brain is mapping out?\"",
     },
     {
+        id: "gpu-brain-maps-the-town",
+        blocker: "DONE -- 2026-12-31 (claude/focused-allen-haxlqm): world/townGround.mjs, world/townRobotsScene.mjs, ui/townRobots.mjs, ai-bridge/townMind.js (POST /town/mind); tools/ship/townGround-selfcheck.mjs. The brain itself did it on a processor; on a card: tools/ship/townCardRun-selfcheck.mjs, sent to Greener.",
+        what: "While no game uses it, the GPU brain maps Avatar Town, and three robots go through the plaza by its map. The owner clicks on the ground to send them.",
+        how: "The town goes to the brain as one more snapshot, so brain.js needs no change for it. A game always comes first. People, cars and each other the robots see for themselves.",
+        why: "Keith, 2026-12-31: \"yes, start on the gpu brain mapping avatar town. items 1, 2, 3, and 4.\"",
+    },
+    {
         id: "fly-walks-in-quadverse",
         blocker: "DONE -- 2026-12-31 (claude/focused-allen-haxlqm): ui/flyWalk.mjs knows it by its program. From its public source only: never tried in the game itself.",
         what: "The fly walks about in Quadverse (github.com/klotzbrocken/Quadverse) on the town's big screen, as in Skyrim and Fallout.",
@@ -7385,7 +7392,7 @@ export const NEXT_ROUNDS = [
     },
     {
         id: "town-new-vegas-model",
-        blocker: "OPEN -- needs a few model files from the owner's own copy of the game to test with.",
+        blocker: "OPEN -- DONE in part 2026-12-31 (claude/focused-allen-haxlqm): the reader (gfx/vegasModel.mjs), the archives (ai-bridge/vegasFiles.js), the pedestal and its panel (world/townVegas.mjs, ui/townVegas.mjs); tools/ship/vegasModel-selfcheck.mjs. Only ever tried on files made in that check: needs a few model files from the owner's own copy, or the owner to try it. Bodies that move are later.",
         what: "A model from the owner's own Fallout: New Vegas on a pedestal in Avatar Town.",
         how: "A reader for the game's own files (NIF models, DDS pictures, BSA archives), things that do not move first. It stays on that computer and is shown to its owner only; friends, Town TV and broadcasts see an empty pedestal, because the game's art is not ours to pass on.",
         why: "Keith, 2026-12-31: \"would we be able to have a fallout new vegas model import and show in the avatar plaza?\"",

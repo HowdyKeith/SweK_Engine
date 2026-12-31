@@ -20,6 +20,7 @@
 //   GET, POST /town/board, /town/bell   notes that stay, and a real lamp that blinks when a friend comes (ai-bridge/townDoor.js)
 //   GET, POST /town/things, POST /town/things/file, GET /town/things/file/<id>   models, signs and pictures the owner has put in the town (ai-bridge/townThings.js)
 //   GET /town/mind   what the GPU brain on its pedestal is mapping (ai-bridge/townMind.js); POST: the town itself for it to map, while no game does
+//   GET /town/vegas?find=, GET /town/vegas/file?name=   the models in the owner's own copy of Fallout: New Vegas (ai-bridge/vegasFiles.js): the owner only
 //   GET, POST /town/row   the houses of the owner's SweK computers (ai-bridge/townPeers.js)
 // WHAT A STRANGER WITH THE LINK CAN DO: be seen, say a line of text, and leave a short note on the board. What they send is held to numbers, short plain text and the path of a .glb on this bridge, and is only ever drawn.
 // `key` is a page's own secret, so that nobody can move somebody else; the others are given a number in its place. Gate: tools/ship/townFriends-selfcheck.mjs.
@@ -189,6 +190,10 @@ module.exports = function townRoutes(req, res, { sendJson, readJson, _isTrustedR
         if (req.method !== "GET" && req.method !== "HEAD" && !(den[1] === "quake" && req.method === "POST" && /^along\//.test(den[2] || ""))) { sendJson({ ok: false, error: "no such thing" }, 404); return true; }
         if (den[2] === undefined) { res.writeHead(302, { Location: u + "/" }); res.end(); return true; }
         game.file(req, den[2], res); return true;
+    }
+    if (vegas && vegas.files && (u === "/town/vegas" || u === "/town/vegas/file")) {   // 2026-12-31 -- the models in the owner's own copy of the game: the owner only, since they are not ours to pass on
+        if (!scanOwner(req) || !fromHere(req)) { req.resume(); sendJson({ ok: false, error: "only the owner, on a page of this bridge" }, 403); return true; } if (req.method !== "GET") { req.resume(); sendJson({ ok: false, error: "it can only be read" }, 405); return true; } const q9 = new URL(req.url, "http://x").searchParams;
+        try { if (u === "/town/vegas") sendJson(vegas.files.find(q9.get("find") || "")); else { const f = vegas.files.read(q9.get("name")); if (!f) sendJson({ ok: false, error: "no such file in the game" }, 404); else { res.writeHead(200, { "Content-Type": "application/octet-stream", "Content-Length": f.length, "Cache-Control": "no-store", "X-Content-Type-Options": "nosniff", "Cross-Origin-Resource-Policy": "same-origin" }); res.end(f); } } } catch (e) { sendJson({ ok: false, error: String((e && e.message) || e).replace(/[A-Z]:\\[^'"]*|\/[^'" ]{6,}/g, "a file of the game") }, 500); } return true;
     }
     if (vegas && (u === "/town/newvegas" || u.startsWith("/town/newvegas/"))) {   // 2026-12-28 -- starts a program on this computer: the owner only, and no other site
         if (!scanOwner(req) || !fromHere(req)) { req.resume(); sendJson({ ok: false, error: "only the owner, on a page of this bridge" }, 403); return true; }

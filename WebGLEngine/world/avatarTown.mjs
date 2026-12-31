@@ -4,7 +4,7 @@
 // enough to talk to, and what a walk clip should be called. The pieces are Kenney's city kit (vendor/kenney-city, CC0), which the racing city uses; one tile is TILE metres.
 // Gate: tools/ship/avatarTown-selfcheck.mjs.
 "use strict";
-import { onPier } from "./townPlaces.mjs"; import { statueWall } from "./townFlyStand.mjs"; import { mindWall } from "./townMind.mjs"; import { YARD } from "./labYard.mjs"; import { HOME, inHome, homeWall } from "./townHome.mjs"; import { onLot, footing, tooDeep } from "./townPond.mjs"; import { onBeach, beachAt, EDGE as LAST } from "./townBeach.mjs"; import { screenWall } from "./townScreen.mjs"; import { boardWall } from "./townBoard.mjs";
+import { onPier } from "./townPlaces.mjs"; import { statueWall } from "./townFlyStand.mjs"; import { mindWall } from "./townMind.mjs"; import { vegasWall } from "./townVegas.mjs"; import { YARD } from "./labYard.mjs"; import { HOME, inHome, homeWall } from "./townHome.mjs"; import { onLot, footing, tooDeep } from "./townPond.mjs"; import { onBeach, beachAt, EDGE as LAST } from "./townBeach.mjs"; import { screenWall } from "./townScreen.mjs"; import { boardWall } from "./townBoard.mjs";
 
 export const TILE = 8, REACH = 3.2, WALK = 1.9, RUN = 5, BODY = 0.35;   // metres, and metres a second
 // a b c d buildings, g garage, t T trees, . grass, p pavement, F fountain, w the pond (2026-12-24, world/townPond.mjs draws its own ground), and the roads: | - straight, + crossing, L a lit straight road going up and down, = one going across
@@ -50,7 +50,7 @@ let solid = null;
 export function setSolid(f) { solid = f; }
 export const blocked = (x, z, r = BODY) => (!!solid && solid(x, z, r)) || standing(x, z, r);
 /** The same without them: what a camera cannot stand in. It looks over your scanned walls, which are cut low for it. */
-export const rooted = (x, z, r = BODY) => !onPier(x, z, r) && (Math.abs(x) > EDGE || z < -EDGE || (z > EDGE && !onBeach(x, z, r)) || tooDeep(x, z, r) || walled(x, z, r) || homeWall(x, z, r) || screenWall(x, z, r) || statueWall(x, z, r) || mindWall(x, z, r) || boardWall(x, z, r));
+export const rooted = (x, z, r = BODY) => !onPier(x, z, r) && (Math.abs(x) > EDGE || z < -EDGE || (z > EDGE && !onBeach(x, z, r)) || tooDeep(x, z, r) || walled(x, z, r) || homeWall(x, z, r) || screenWall(x, z, r) || statueWall(x, z, r) || mindWall(x, z, r) || vegasWall(x, z, r) || boardWall(x, z, r));
 const more = new Map();
 /** 2026-12-31 -- what the owner has put in the town (world/townThings.mjs) and the houses of their other SweKs (world/townRow.mjs). f(x, z, r), or null when there is none; one for each `key`. */
 export function alsoSolid(key, f) { if (f) more.set(key, f); else more.delete(key); }
