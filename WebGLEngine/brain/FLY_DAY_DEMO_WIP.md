@@ -9288,3 +9288,58 @@ Brier 0.0244 over 4.
 
 - In 6 of the 10 trials the cut gave MN9's spikes to the last one. The worst was seed 609, 63 spikes against 68: cells outside the cut do take part now and then.
 - The first landing of a day had its proboscis out for 450 ms on average, the tenth for 160 ms, and the wait before the first bite grew from 49 to 148 ms.
+
+## 44. STAGE 18 REGISTRATION: the male sings back (2026-12-31, written before any code for it and before one synapse of his song cells has been read; Keith: "register and run stage 18 after the four checks fix.")
+
+**Stage 18 is the backlog's** (`brain/BACKLOG_2026-12-24_FLY_DAY.md`): "The song made by the male's own song command and the nerve cord's song circuit (pIP10, from memory), heard by a second fly's ear (12b): two brains in one scene".
+
+**The question.** In 12b the passer sang a recording's shape. Here the song has to come from his wiring. Drive his song command in Shiu's model, on his whole nervous system: do the motor neurons that a fly sings with fire, more than for other commands of its size, and does a second fly's ear hear it?
+
+### 44.1 What was read or seen before this (said first)
+
+- **Two papers' text.** Shiozaki et al. 2024 (doi 10.1038/s41593-024-01738-9, PMC11452343), read for its connectome section:
+  - pIP10, pMP2 and dPR1 are one cell a side, TN1A 24 cells, all four cholinergic. Driving pIP10 brings on pulse and sine song, pMP2 pulse song only. dPR1 is active in pulse song, TN1A-2 in both and more in sine.
+  - In the other male's nerve cord, pIP10 gives many synapses to dPR1 and to both kinds of TN1A; dPR1 and TN1A give some to wing motor neurons, and most to other interneurons.
+  - Part of Clemens et al. 2018 (PMC6830513): driving pIP10 brings on mainly fast pulses, and sine after the light goes off.
+- **Two abstracts,** by search only: silencing hg1's motor neurons stops sine song and leaves pulse song; silencing ps1's makes the pulses softer and lower (Shirangi et al. 2013, doi 10.1016/j.celrep.2013.09.039). TN1A can drive hg1 (Shirangi et al. 2016, PubMed 27326931).
+- **Names in his annotation table, and nothing else of these cells:** by `type`, pIP10, pMP2 and dPR1 one a side; TN1a_a to TN1a_i, 22 bodies, 11 a side; `hg1 MN` and `ps1 MN` one a side; 67 bodies of superclass `vnc_motor` and subclass `wm` (wing). No synapse, partner, transmitter or count of theirs has been read.
+- **Not known, and it matters:** 31.2's scale, k = 1.746, was set on the central brain. Nobody has set one for the nerve cord. 31.9 found that adding the nerve cord changed the sugar arm little.
+- **No trial with any of these cells driven has been run,** in practice or otherwise.
+
+### 44.2 Fixed choices
+
+- **The cells,** by `type` as written: COMMAND = pIP10. PULSER = pMP2. DPR1 = dPR1. TN1A = every type that starts with `TN1a_`. SINE-MN = `hg1 MN`. PULSE-MN = `ps1 MN`. SONG-MN = those four motor neurons. WING = the 67.
+- **The model** is 31.2's: `stepCpuActive`, one synapse at 0.275 / k mV, the kick 68.75 mV, 1 s from rest, seeds from 0. **The net** is his whole nervous system, 166,700 bodies, from the graph the taste fetch left (sha256 `c3429a41188fc932…`).
+- **The controls:** 20 other commands of pIP10's size. Of the `descending_neuron` types with exactly one body on each side, neither of them inhibiting (31.2's rule), pIP10 and pMP2 left out, the 20 whose mean output synapses in this graph are nearest pIP10's by ratio.
+- **The arms,** each driven cell at 150 Hz:
+  - ten seeds each: COMMAND; PULSER; both; COMMAND with TN1A silenced; COMMAND with DPR1 silenced;
+  - two seeds each: the 20 controls;
+  - reported, never a row, five seeds each: COMMAND at 50, 100 and 200 Hz; COMMAND at ×0.75, ×1.25 and ×1.5 of the weight; COMMAND unscaled; DPR1 alone; TN1A alone.
+- **From spikes to sound, a stand-in.** The wing is not modelled. The song's loudness at time t is a(t) = min(1, R(t) / 100 Hz), where R is the mean rate of the four SONG-MN, each spike smoothed by an exponential of 10 ms. The 100 Hz and the 10 ms are ours. No carrier is worked out: 12b's ear never used one.
+- **The listener** is 12b's ear (section 22): the same circuit file, weights, rates and stepper. It sits 0.5 cm away, straight ahead of the singer, where 12b's law gives both antennae full drive. a(t) stands where the pip's envelope stood. Its seed is 1700000001 + 7919 j for song j, in the run's order.
+- **The two-step sum** is 31.2's, with signs.
+- **Bars:** 5 Hz is "it fires". It is lower than MN9's 20, as nothing here has a published rate to be held to. Runaway is 31.2's: more than 5 times the spikes of her sugar arm in the recorded run, 77,453 a trial.
+
+### 44.3 Rows and forecasts
+
+| row | the question | it comes when | forecast |
+|---|---|---|---|
+| **CELLS** (integrity) | are they the cells named above? | the counts of 44.1, the graph's hash, all trials there; else nothing is weighed | 0.97 |
+| **WIRED** | does the wiring point at the song's motor neurons? | COMMAND's two-step sum onto SONG-MN is above that of at least 19 of the 20 controls | 0.65 |
+| **CALM** | does the model stay out of runaway? | none of COMMAND's ten trials is over the bar | 0.80 |
+| **MIDDLE** | does the command reach the song's interneurons? | DPR1 and TN1A each fire at 5 Hz or more, a cell's mean | 0.75 |
+| **SINE** | does the sine motor neuron fire? | SINE-MN at 5 Hz or more | 0.50 |
+| **PULSE** | does the pulse motor neuron fire? | PULSE-MN at 5 Hz or more | 0.40 |
+| **SPECIFIC** | is it this command, or any command? | SONG-MN's rate is above that of at least 19 of the 20 controls | 0.50 |
+| **BY-TN1A** | does sine go through TN1A? | with TN1A silenced SINE-MN's rate is at most half. NOT WEIGHED if SINE misses | 0.50 |
+| **BEAT** | does the model make a pulse train? | in at least 8 of 10 trials the WING cells' spikes (1 ms bins, 200 to 1000 ms, power smoothed over 5 lines) have their strongest rhythm between 10 and 100 Hz at 25 to 35 Hz, at 3 times the median or more | 0.07 |
+| **HEARD** | does the listener hear him? | its song relay fires in at least 8 of COMMAND's 10 songs | 0.45 |
+| **TELLS** | does it hear this command above others? | the relay's mean spikes a song are above those of at least 19 of the 20 controls | 0.40 |
+
+**The claim: "HIS SONG COMMAND SINGS BY HIS OWN WIRING"**, forecast 0.30. SUPPORTED if CALM, SPECIFIC and HEARD come, with SINE or PULSE. REFUTED if CALM comes and either SPECIFIC misses or both SINE and PULSE do. UNDECIDED otherwise.
+
+**Why these numbers.** The papers put pIP10 two steps from the wing's motor neurons, but through crowds of interneurons, some of them inhibiting. The sugar arm was wired as plainly and needed the weight right to within a factor of about two. ps1 is the less sure one, as no paper read here names its inputs. BEAT is low because the model's cells have no currents of their own to make a rhythm with, and its drive is random.
+
+**What it cannot say.** "Sings" means that the right motor neurons fire. No wing moves and no sound was compared with a recording. The listener is his own ear's wiring again, since no female's ear circuit is in the tree. A miss may be the scale's, which nobody has set for the nerve cord; the ×0.75 to ×1.5 arms will show it and rescue nothing.
+
+**The order:** this section, then the code, then the run (committed unread), then the read, once. Files: `brain/flySing.mjs`, `tools/flySingCells.py` (the names and sides, into `vendor/male-cns/song-circuit.json`), `tools/flySingRun.mjs` (runs and reads), `tools/ship/flySing-selfcheck.mjs`, `brain/flyDay-stage18.run.json`. A page act is not registered: it waits for the read.
