@@ -7524,7 +7524,7 @@ export const NEXT_ROUNDS = [
     },
     {
         id: "stray-slow-frames",
-        blocker: "HARDWARE -- TAKEN 2026-12-28 by claude/vigilant-feynman-r315c9 (docs/stray-slow-frames.md section 13): the page changed itself in every frame, and the browser objects of that fill its memory; a repair is in, and its reading on the card is still to come.",
+        blocker: "OPEN -- two repairs are in (sections 9 and 13) and both missed their row on the GTX 1080: the usual frame is shorter, the strays are not shown to be fewer. About one a minute is left, some 50 ms, and it is the browser clearing the page's memory. Section 15 says what a next reading needs.",
         what: "Now and then, once in 20 to 60 s, a frame of the engine page takes 50 to 100 ms where the usual one takes 16 to 18. It is not the water and not the cave search.",
         how: "One was traced: 99.9 ms in the sky's render (render/skyRenderer.js), waiting in getParameter, which makes the page wait for the card. First find out whether the others are the same: a few minutes under a trace, every slow frame named, as docs/cave-search-hitch.md section 8 did. It may only be the place where a wait made elsewhere shows up: look at what the browser's graphics process does at that moment before changing the sky.",
         why: "It is what is left of the hitch on the card.",

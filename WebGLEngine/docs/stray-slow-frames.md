@@ -175,3 +175,22 @@ or more. SE4 is tools/ship/minitabLayout-selfcheck.mjs and was held here before 
 - When section 13 was written the seven files differed by the repair alone. SINCE THEN main.js was taken apart and other chats' work
   went into it. So SE1 now compares the old page with v4955 as a whole, and a difference may have another cause than the repair.
   SE2, the browser's objects, is the row that speaks for the repair itself.
+
+## 15. The score of section 13 (2026-12-31): SE1 MISSED
+
+Read once on the GTX 1080 by job gate-strayframesrun-41156039-tqxb07, 18 of 19, 240 s for each page.
+
+- SE1 MISSED: 5 strays with v4955 (4 and 1), 4 with the old page (4 and 0): 1.3 a minute against 1.0.
+- Of the old page's four, two were waits for the card (93.9 and 192.0 ms, no memory cleared; the kind of section 6). In the
+  other two and in all five of v4955 the heap fell by 9 to 29 MB: a collection of the engine's garbage, 46 to 58 ms.
+- SE2, reading: browser objects made in a second 6.0 and 6.0 MB before, 2.5 and 2.6 after.
+- SE3, reading: the usual frame 17.1 and 15.6 ms before, 15.5 and 14.6 after; its frame code 7.7 and 6.3, then 6.1 and 5.5.
+- SE4 held (tools/ship/minitabLayout-selfcheck.mjs).
+- M1 MISSED. M2 MISSED: to 43 hundredths, not a third. M3 held (1.6 and 1.0 ms, 1.3 on average), but see section 14: v4955 differs from
+  the old page by more than the repair.
+
+What it says and does not say. With 4 or 5 strays on a side and 4 against 1, or 4 against 0, between two runs of the SAME page, this
+run cannot tell a half from a whole: it shows neither that the repair helps against strays nor that it does harm. A next reading needs to count
+the major collections themselves, which come many times as often, or to run far longer.
+
+Where it stands: about one stray a minute, some 50 ms. Section 8 had 2.9 a minute without a trace, but on a page whose dwellers grew without end.
