@@ -3,7 +3,10 @@
 // It holds: the registered settings and the paper's table; the field and the filters against a pixel-by-pixel slow way; each detector against its formula both ways and both axes; the edge and grating tests against what a fake
 // detector is shown and gives; the miss, the choice of THREE's constant; the shared walk against Part 161's; the words, the verdict and the report; the committed run against itself; and that no export is unnamed.
 //
-// SABOTAGED in scratch worktrees: the log is at the foot of this header.
+// SABOTAGED in scratch worktrees (2026-12-31): 53 breaks of the library, 51 red by name on the first draft, the UNBROKEN controls green.
+//   the arms' distance, the state -> 1, 1b; the kernel (3), the border and both passes (3) -> 2, 2b; the surround (2), the filters (5), the sign, the rest state -> 3, 3b; each detector's cells, sides, halves, place, axes (9) -> 4a to 4d;
+//   the edge test (5) and the misses and constants (4) -> 5, 5b; the grating (5) -> 6; the walk (3) -> 7; bars, words, verdict, report (6) -> 8 to 8c.
+//   GOT THROUGH: the null half counted (the made detector went negative only after its peak: row 5's now starts negative) and any figure taken (the one refused was short as well as wrong: row 1b now changes one thing at a time). Both go red.
 "use strict";
 import fs from "node:fs";
 import * as D from "./lplc2Decay.mjs";
@@ -20,7 +23,7 @@ const same = (a, b) => a.length === b.length && Array.from(a).every((x, i) => x 
 const r = N.INPUTS175, read = (f) => JSON.parse(fs.readFileSync(new URL(`./${f}`, import.meta.url), "utf8")), fig = read("arenz2017T5.json"), t5 = N.t5of175(fig), F = t5.filters.control;
 
 ok("1 the settings are Part 175's", same(r.layers, ["TM1", "TM9", "THREE"]) && same(r.old, ["SHARP", "EYE"]) && same(r.cells, ["Tm1", "Tm2", "Tm9"]) && same(r.states, ["control", "cdm", "raw"]) && r.apart === 5 && same(r.cs, [0.01, 0.03, 0.1, 0.3, 1]) && r.background === 0.5 && r.indicator === 0.35 && r.edgesBar === 10 && r.wavelength === 24 && same(r.hz, [0.1, 0.25, 0.5, 1, 1.5, 2, 3, 4, 6, 8, 12]) && same(r.band, [0.5, 1.5]) && r.settleS === 2 && r.afterS === 1 && r.tails === 3 && r.beat === 8.69);
-ok("1b the paper's table and curve", F.Tm1.hp === 0.296 && F.Tm1.lp === 0.044 && F.Tm2.hp === 0.153 && F.Tm2.lp === 0.014 && F.Tm9.hp === null && F.Tm9.lp === 0.017 && F.Tm9.cen === 6.92 && F.Tm2.wide === 30.52 && F.Tm1.sur === 0.04 && t5.filters.raw.Tm9.lp === 0.462 && t5.filters.cdm.Tm2.hp === 0.018 && all(t5.control, [0.96, 0.885, 0.74, 0.44, 0.15, 0.08, 0.04], 0.006) && t5.cdm.indexOf(Math.max(...t5.cdm)) === 2 && refuses(() => N.t5of175({ edges: { speeds: [1], control: [], cdm: [] } }), /seven speeds/));
+ok("1b the paper's table and curve", F.Tm1.hp === 0.296 && F.Tm1.lp === 0.044 && F.Tm2.hp === 0.153 && F.Tm2.lp === 0.014 && F.Tm9.hp === null && F.Tm9.lp === 0.017 && F.Tm9.cen === 6.92 && F.Tm2.wide === 30.52 && F.Tm1.sur === 0.04 && t5.filters.raw.Tm9.lp === 0.462 && t5.filters.cdm.Tm2.hp === 0.018 && all(t5.control, [0.96, 0.885, 0.74, 0.44, 0.15, 0.08, 0.04], 0.006) && t5.cdm.indexOf(Math.max(...t5.cdm)) === 2 && [{ ...fig.edges, speeds: [1, 2, 3, 4, 5, 6, 7] }, { ...fig.edges, control: [1] }, { ...fig.edges, cdm: [1] }].every((edges) => refuses(() => N.t5of175({ ...fig, edges }), /seven speeds/)));
 
 // 2. the field
 const k8 = N.kernel175(8), sum8 = k8.reduce((s, x, i) => s + (i ? 2 * x : x), 0);
@@ -46,7 +49,7 @@ ok("4d a layer is the inputs and a detector; no other name, and THREE only with 
 
 // 5. the edge test
 const shown = [], fake = (give) => { shown.length = 0; return { step(f) { shown.push(f); return { maps: shown.length < 2 ? null : { dh: give(f, shown.length - 2) } }; } }; }, only = (f, v) => { const d = new Float64Array(f.w * f.h); d[Math.floor(f.h / 2) * f.w + Math.floor(f.w / 2)] = v; return d; };
-const top = N.edge175(fake((f, k) => only(f, k < 40 ? 2 : -5)), 10, { w: 9, h: 3, step: 0.01 }), want = (() => { let c = 0; for (let k = 0; k < 40; k++) c = c * Math.exp(-0.01 / 0.35) + 0.02; return c; })();
+const top = N.edge175(fake((f, k) => only(f, k >= 10 && k < 50 ? 2 : -5)), 10, { w: 9, h: 3, step: 0.01 }), want = (() => { let c = 0; for (let k = 0; k < 40; k++) c = c * Math.exp(-0.01 / 0.35) + 0.02; return c; })();
 ok("5 the edge darkens the frame from the left at its speed until a second after it has left; the answer is the leaky peak of the middle's positive part", near(top, want, 1e-12) && shown.length === 1 + 190 && shown[0].data.every((v) => v === 0.5) && [25, 47].every((k) => [0, 1, 2].every((y) => all(shown[k].data.slice(y * 9, y * 9 + 9), Array.from({ length: 9 }, (_, i) => 0.5 * (1 - Math.max(0, Math.min(1, 0.1 * k - i)))), 1e-6))) && shown[190].data.every((v) => v === 0), top.toFixed(4));
 ok("5b the misses are of per cents of each one's own largest; the constant is the least miss's, the first of a tie", all(N.pct175([1, 4, 2]), [25, 100, 50]) && refuses(() => N.pct175([0, 0]), /no answer/) && near(N.missEdges175([2, 4], [30, 40]), 25 / Math.SQRT2) && near(N.missEdges175(t5.control.map((x) => 7 * x), t5.control), 0) && (() => { const q = N.choose175([[4, 1], [4, 3], [4, 3], [4, 2], [4, 4]], [40, 30]); return q.c === 0.03 && near(q.misses[0], 50 / Math.SQRT2); })() && refuses(() => N.choose175([[1, 1]], [1, 1]), /one list a constant/));
 
