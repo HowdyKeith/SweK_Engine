@@ -5,7 +5,7 @@
 //   nearest by difference, one antenna silent, one side of the relay counted, seeds from 1), and each now has its own check or its own number.
 // NOT MEASURED here: the recorded trials themselves (they need his 166,700-cell graph, which is not in the tree), nor any living fly.
 //
-// Run: node tools/ship/flySing-selfcheck.mjs      about 6 seconds
+// Run: node tools/ship/flySing-selfcheck.mjs      about 7 seconds
 "use strict";
 import fs from "node:fs";
 import { createHash } from "node:crypto";
@@ -82,6 +82,6 @@ if (fs.existsSync(new URL(S.SING.run, ENG))) {
     console.log("6. THE RECORDED RUN"); const run = JSON.parse(text(S.SING.run)), s = S.score(run), res = note.indexOf("\n### 44.5 RESULT"), said = res > 0 ? note.slice(res, note.indexOf("\n## ", res + 5) > 0 ? note.indexOf("\n## ", res + 5) : undefined) : null, ear = D.modelOf(JSON.parse(text(D.SONG.circuit.file)));
     ok("it is whole, of the registered graph, of this file of names and this code", s.whole && run.song === createHash("sha256").update(text(S.SING.file)).digest("hex") && run.code === createHash("sha256").update(text("brain/flySing.mjs")).digest("hex") && near(run.k, taste.scale.k));
     let j = 0; const jobs = run.arms.flatMap((a) => a.trials.map((t) => ({ t, j: j++ }))), some = [0, 3, 12, 60, 95, 130]; ok("the listener, given six of its songs again, answers the same", some.every((i) => JSON.stringify(S.listen(ear, S.loudnessOf(jobs[i].t.song), S.earSeedOf(i))) === JSON.stringify(jobs[i].t.heard)));
-    if (said) { ok("the note's result has every row as the run gives it, and the claim", Object.entries(s.rows).every(([k, r]) => said.split("\n").some((l) => l.startsWith(`| **${k}** | ${r.held === null ? "NOT WEIGHED" : r.held ? "CAME" : "MISSED"} |`))) && said.includes(`**${s.claim}**`), s.claim); ok("...and the Brier score", said.includes(`Brier score ${S.brierOf(s).toFixed(3)}`)); }
+    if (said) { ok("the note's result has every row as the run gives it, and the claim", Object.entries(s.rows).every(([k, r]) => said.split("\n").some((l) => l.startsWith(`| **${k}** | ${r.held === null ? "NOT WEIGHED" : r.held ? "CAME" : "MISSED"} |`))) && said.includes(`BY HIS OWN WIRING: ${s.claim}**`), s.claim); ok("...and the Brier score", said.includes(`Brier score ${S.brierOf(s).toFixed(3)}`)); }
 }
 console.log(fails ? `\n${fails} of ${n} checks FAILED` : `\nall ${n} checks pass`); process.exit(fails ? 1 : 0);

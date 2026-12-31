@@ -1,7 +1,7 @@
 {
  "built": "deterministic",
  "source": "importers of WebGLEngine/vendor/<name>/, with each one's last commit",
- "head": "bc2114a37ddf49061e2c821cbd2e490fa1da10b9",
+ "head": "d2b12a16711833d55faf51605dcd517fe97c3d46",
  "bodies": {
   "abyssal-garden": [
    {
@@ -1386,7 +1386,7 @@
    },
    {
     "path": "tools/ship/flySing-selfcheck.mjs",
-    "bytes": 17412,
+    "bytes": 17429,
     "sha": "bc2114a37ddf49061e2c821cbd2e490fa1da10b9"
    },
    {

@@ -9347,3 +9347,39 @@ Brier 0.0244 over 4.
 ### 44.4 One rule mended while building, before any trial of his was run (2026-12-31)
 
 **BEAT's rule failed on the thing it is for.** The gate's made-up train, a sharp pulse every 34 ms, was read as 58.75 Hz: a sharp pulse's second harmonic is as strong as its beat. So the spikes in 1 ms bins are first taken as a **running mean of 10 ms**, and the rest of the rule stands. The bar, the band and the forecast (0.07) are unchanged. At this point the only thing read beyond 44.1 is the extract's own line: 32 song cells, 67 wing motor neurons, 384 paired commands. Noise alone passes a trial about one time in five by this rule (8 of 40), which is why the row asks for eight trials of ten.
+
+### 44.5 RESULT (one run, 2026-12-31, `brain/flyDay-stage18.run.json`, sha256 `1155e141fd1035b9…`, committed unread at d2b12a167)
+
+135 of 135 trials, 11 minutes. **HIS SONG COMMAND SINGS BY HIS OWN WIRING: SUPPORTED** by the rule set before the run, against a forecast of 0.30.
+
+| row | came? | what the run says | forecast |
+|---|---|---|---|
+| **CELLS** | CAME | 135 trials, the counts as registered | 0.97 |
+| **WIRED** | CAME | the command's two-step sum onto the four motor neurons is 162.5, above all 20 controls (the highest 38.6) | 0.65 |
+| **CALM** | CAME | at most 11,250 spikes a trial, against a bar of 77,453 | 0.80 |
+| **MIDDLE** | CAME | dPR1 99.7 Hz, TN1A 43.0 Hz | 0.75 |
+| **SINE** | CAME | hg1 77.9 Hz | 0.50 |
+| **PULSE** | CAME | ps1 62.8 Hz | 0.40 |
+| **SPECIFIC** | CAME | the four at 70.3 Hz, above all 20 controls (the highest 39.8 Hz) | 0.50 |
+| **BY-TN1A** | MISSED | with TN1A silenced hg1 still fires at 62.2 Hz, not at half | 0.50 |
+| **BEAT** | MISSED | 3 trials of 10, and noise alone gives about 2 | 0.07 |
+| **HEARD** | CAME | the relay fired in 10 songs of 10 | 0.45 |
+| **TELLS** | CAME | 536.7 relay spikes a song, above all 20 controls (the highest 274.5) | 0.40 |
+
+Brier score 0.208, where saying 0.5 to everything gives 0.250. The forecasts were too low nearly everywhere.
+
+**What this adds.** In a model with no setting tuned for song, his wiring alone carries the song command to the song's motor neurons, and more strongly than it does for any of 20 commands of the same size.
+
+**What it does not say.**
+
+- **The command and the muscles are joined, but nothing here is a song yet.** hg1 (sine) and ps1 (pulse) fire together all the time. A fly sings one or the other, and in pulses. The model makes neither the turns nor the beat.
+- **HEARD is a low bar.** The ear answers any steady sound this near: 9 of the 20 controls made the relay fire in both of their songs with more than 50 spikes a song. TELLS is the row that sets the command apart, by about twice the best control.
+- **The listener's Giant Fibers fired in every song too.** So 12b's trouble stays: by this ear, a song at half a centimetre is also an alarm.
+
+**Seen after the read (not registered, scores nothing).**
+
+- **The sine path here is not the published one.** The papers have TN1A driving hg1. In this model TN1A alone gives hg1 14.3 Hz, and dPR1 alone gives it 72.9 Hz and ps1 83.5. dPR1 has more synapses onto hg1 (593, from 2 cells) than all 22 TN1A have (484).
+- **dPR1 is the main way to ps1.** Silencing it takes ps1 from 62.8 to 28.4 Hz and hg1 from 77.9 to 50.9.
+- **pMP2 does not differ from pIP10 as in a fly.** Driving pMP2, which brings on pulse song only, gives hg1 80.7 Hz as well.
+- **The answer does not hang on the scale nearby.** At 0.75, 1.25 and 1.5 times the weight both motor neurons stay above 50 Hz, and at 50 Hz of drive at about 40. At 1.5 times, and with no scale, the whole model is in runaway (over 100,000 spikes a trial).
+- **Other wing cells fire more than the song's:** hg3 at 107.7 Hz and hg4 at 86.2 with the command driven, and the flight power neurons DLMn at 26 to 47.
