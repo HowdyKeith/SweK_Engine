@@ -1038,3 +1038,14 @@ export const COMMIT_BELT_DRIFT_20261230 = Object.freeze({
         "male-cns": Object.freeze({ ...COMMIT_BELT_DRIFT_20261229B.arrivedSince4475["male-cns"], now: Object.freeze(["8947386c", ...COMMIT_BELT_DRIFT_20261229B.arrivedSince4475["male-cns"].now]) }),
     }),
 });
+// 2026-12-31 -- one arrival on top of 2026-12-30's record: vendor/astrobotany, the plants grown from a seed of AdamJSturrock/AstrobotanyJS (MIT), for the alien garden in Avatar Town and alien-plants.html.
+export const COMMIT_BELT_DRIFT_20261231 = Object.freeze({
+    ...COMMIT_BELT_DRIFT_20261230,
+    at: "2026-12-31",
+    bodiesNow: 46,   // 45 -> 46, astrobotany
+    arrivedSince4475: Object.freeze({
+        ...COMMIT_BELT_DRIFT_20261230.arrivedSince4475,
+        astrobotany: Object.freeze({ now: Object.freeze(["6a7e6708"]),
+            why: "arrived with the alien garden (6a7e6708: the modules that grow, draw and move a plant, thirteen files of families, its LICENSE, its own list of notices, and PROVENANCE)" }),
+    }),
+});

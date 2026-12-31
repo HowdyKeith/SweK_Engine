@@ -21,7 +21,7 @@
   }
  },
  "counts": {
-  "page": 559,
+  "page": 560,
   "demo": 49,
   "builtin": 40
  },
@@ -96,6 +96,14 @@
    "display": "Alexa",
    "href": "/alexa.html",
    "section": "Smart Home",
+   "collision": false
+  },
+  {
+   "kind": "page",
+   "id": "alien-plants.html",
+   "display": "Alien Plants",
+   "href": "/alien-plants.html",
+   "section": "Recent New Pages",
    "collision": false
   },
   {
@@ -1639,7 +1647,7 @@
    "id": "fly-real.html",
    "display": "Fly Real",
    "href": "/fly-real.html",
-   "section": "Recent New Pages",
+   "section": null,
    "collision": false
   },
   {

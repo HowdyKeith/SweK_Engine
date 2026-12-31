@@ -414,6 +414,8 @@ export const DEPENDANTS_AT_V4410 = Object.freeze({
         "tools/ship/smaaPass-selfcheck.mjs",
     ]),
     "three": Object.freeze([
+        // 2026-12-31: the plant page, by name, off the gate (its orbit controls).
+        "alien-plants.html",
         // 2026-12-29 (the chats' work merged for a test version): by name, off the gate.
         "ai-bridge/phoneDoor.js",
         "room-fly.html",
@@ -672,6 +674,8 @@ export const DEPENDANTS_AT_V4410 = Object.freeze({
         "tools/ship/townFromMap-selfcheck.mjs", "tools/ship/townVisit-selfcheck.mjs",
     ]),
     "three-webgpu": Object.freeze([
+        // 2026-12-31: the plant page, by name, off the gate.
+        "alien-plants.html",
         // backlog #31/#49/#51 -- the AI-presence orb (krispuckett/murmur-web ported into tslSource.mjs) is a
         // real WebGPU/TSL scene: the standalone page, its mount widget, and the gates that drive both import
         // /vendor/three-webgpu/three.webgpu.js and three.tsl.js directly, the same shape as the other TSL rows
@@ -1131,6 +1135,7 @@ export const DEPENDANTS_AT_V4410 = Object.freeze({
     // 2026-12-31 -- vendor/astrobotany (AdamJSturrock/AstrobotanyJS, plants from a seed, MIT) arrived for the garden in Avatar Town and the plant page.
     "astrobotany": Object.freeze([
         "alien-plants.html",
+        "world/plantForge.mjs",
     ]),
     // 2026-12-24 -- vendor/flybody (TuragaLab/flybody's fruit fly, Apache-2.0) arrived as the "flyreal" avatar choice: the switch that looks for it, the tool that packs it, and two of its gates.
     // The page's own loader (ui/flyRealStage.mjs) takes the folder as a parameter, which this scan does not count, and the skeleton and skin modules only name it in their comments.

@@ -19,6 +19,22 @@
    "bytes": 266066
   },
   {
+   "name": "astrobotany",
+   "kind": "person",
+   "who": "Adam Sturrock",
+   "line": "Copyright (c) 2026 Adam Sturrock",
+   "licenceFile": "LICENSE",
+   "licences": 1,
+   "upstreamFile": "PROVENANCE.txt",
+   "alsoHolders": [],
+   "upstream": {
+    "url": "https://github.com/AdamJSturrock/AstrobotanyJS",
+    "owner": "AdamJSturrock",
+    "repo": "AstrobotanyJS"
+   },
+   "bytes": 3397904
+  },
+  {
    "name": "atlantis",
    "kind": "person",
    "who": "Maksymilian Dendura",
@@ -758,6 +774,14 @@
    "bytes": 3638669
   },
   {
+   "author": "Adam Sturrock",
+   "kind": "person",
+   "bodies": [
+    "astrobotany"
+   ],
+   "bytes": 3397904
+  },
+  {
    "author": "Jorrit Rouwe",
    "kind": "person",
    "bodies": [
@@ -998,13 +1022,13 @@
   }
  ],
  "counts": {
-  "bodies": 45,
-  "attributed": 32,
-  "authors": 24,
-  "covered": 32,
+  "bodies": 46,
+  "attributed": 33,
+  "authors": 25,
+  "covered": 33,
   "missing": 13,
-  "withUpstream": 34,
-  "person": 24,
+  "withUpstream": 35,
+  "person": 25,
   "collective": 8,
   "disclaimed": 12,
   "prose": 1,

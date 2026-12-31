@@ -1,13 +1,25 @@
 {
  "built": "deterministic",
  "source": "importers of WebGLEngine/vendor/<name>/, with each one's last commit",
- "head": "97db67bcc151046896ed936e34ac8054b9e9ebaa",
+ "head": "6a7e67082fa67283e393d247acac3af1997cc28c",
  "bodies": {
   "abyssal-garden": [
    {
     "path": "audio/seaAmbience-selfcheck.mjs",
     "bytes": 16546,
     "sha": "938ef52f8fbf7a8cf6d57339ea045611aac9515e"
+   }
+  ],
+  "astrobotany": [
+   {
+    "path": "alien-plants.html",
+    "bytes": 11536,
+    "sha": "6a7e67082fa67283e393d247acac3af1997cc28c"
+   },
+   {
+    "path": "world/plantForge.mjs",
+    "bytes": 4469,
+    "sha": "6a7e67082fa67283e393d247acac3af1997cc28c"
    }
   ],
   "atlantis": [
@@ -150,8 +162,8 @@
    },
    {
     "path": "tools/ship/copiedOutsideVendor-selfcheck.mjs",
-    "bytes": 28837,
-    "sha": "87e61bd779cc5aafef3604748456d79e5ea148a3"
+    "bytes": 29047,
+    "sha": "6a7e67082fa67283e393d247acac3af1997cc28c"
    },
    {
     "path": "tools/ship/jointDrive-selfcheck.mjs",
@@ -202,8 +214,8 @@
    },
    {
     "path": "avatar-town.html",
-    "bytes": 93298,
-    "sha": "04726c7f0d72b833f7e422758d0038fa3191dbd3"
+    "bytes": 95700,
+    "sha": "6a7e67082fa67283e393d247acac3af1997cc28c"
    },
    {
     "path": "finger-layer.html",
@@ -790,8 +802,8 @@
    },
    {
     "path": "server.html",
-    "bytes": 989297,
-    "sha": "5e8025f097a418ca4d4ff2ff31068bb4720a0fc7"
+    "bytes": 989651,
+    "sha": "6a7e67082fa67283e393d247acac3af1997cc28c"
    },
    {
     "path": "tools/ship/artifactWeight.mjs",
@@ -1765,6 +1777,11 @@
     "sha": "85d58d9d4f8e0cb639a3434555c60264e5c1b63f"
    },
    {
+    "path": "alien-plants.html",
+    "bytes": 11536,
+    "sha": "6a7e67082fa67283e393d247acac3af1997cc28c"
+   },
+   {
     "path": "aquarelle.html",
     "bytes": 6971,
     "sha": "22dd961165d358d15814c8fe839236ef9ba047c2"
@@ -1796,8 +1813,8 @@
    },
    {
     "path": "avatar-town.html",
-    "bytes": 93298,
-    "sha": "04726c7f0d72b833f7e422758d0038fa3191dbd3"
+    "bytes": 95700,
+    "sha": "6a7e67082fa67283e393d247acac3af1997cc28c"
    },
    {
     "path": "avatarpreview.html",
@@ -2021,8 +2038,8 @@
    },
    {
     "path": "my-town.html",
-    "bytes": 16112,
-    "sha": "f55d1e3135e056ba55e6235184487d1b37ca33e2"
+    "bytes": 16993,
+    "sha": "6a7e67082fa67283e393d247acac3af1997cc28c"
    },
    {
     "path": "paint-model.html",
@@ -2201,8 +2218,8 @@
    },
    {
     "path": "server.html",
-    "bytes": 989297,
-    "sha": "5e8025f097a418ca4d4ff2ff31068bb4720a0fc7"
+    "bytes": 989651,
+    "sha": "6a7e67082fa67283e393d247acac3af1997cc28c"
    },
    {
     "path": "shipavatar.html",
@@ -2705,6 +2722,11 @@
     "path": "ai-presence-orb.html",
     "bytes": 13253,
     "sha": "2196d1d8a5bdd9bb6473c1289a4185d810cd43c1"
+   },
+   {
+    "path": "alien-plants.html",
+    "bytes": 11536,
+    "sha": "6a7e67082fa67283e393d247acac3af1997cc28c"
    },
    {
     "path": "fsr-three.html",
