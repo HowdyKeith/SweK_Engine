@@ -4854,13 +4854,13 @@ export const NEXT_ROUNDS = [
         why: "Every per cent Klapoetke gives is of that growing disc, so nothing can be fitted to them properly while the cells answer it differently from the fly's.",
     },
     {
-        id: "fly-lplc2-calcium-apart-from-output",
-        blocker: "OPEN -- FREE FOR ANY CHAT, nothing registered and nothing built for it. Part 156 (brain/FLY_RETINOTOPY_RF_WIP.md; closed fly-lplc2-growth-exponent-and-decay): "
-            + "one exponent (0.1) and one decay (1.6 s) bring the four growths' whole traces to a miss of 4.78 from 14.97, NOT SETTLED at a bar of 5.0, keep the five silent stimuli "
-            + "silent, and lose the slowest loom's timing by 54.6 ms when the Giant Fiber hears the same compressed output.",
-        what: "Is the compression in the calcium signal or in the cell's output? Part 155 put one exponent on both. With the output left at its square the looms' times are the model's own, and the calcium keeps its fit, so timing alone cannot decide it: that split keeps it by construction.",
-        how: "Here, on the CPU; a stimulus walked once gives every exponent (Part 155's whole run took 63 s). Ask Part 151 again on the split: fit the response to a disc that appears to panel h's four circles through the compressed calcium, and hold out the Giant Fiber's LPLC2 shares on Ache's popped discs through the squared output. A compressed calcium needs a far weaker response to give the same circles, so the share it implies moves a long way, and that is a prediction that can fail. A saturating curve in place of the power is worth its own arm. Register in brain/FLY_RETINOTOPY_RF_WIP.md as the next Part.",
-        why: "Every LPLC2 figure this tree fits to is calcium, and the Giant Fiber hears the output. If the two differ by a strong compression, Part 151's fitted response to things that appear was read through the wrong one.",
+        id: "fly-lplc2-local-motion-limit",
+        blocker: "OPEN -- FREE FOR ANY CHAT, nothing registered and nothing built for it. Parts 156 and 158 (brain/FLY_RETINOTOPY_RF_WIP.md; closed fly-lplc2-calcium-apart-from-output): "
+            + "a power of 0.1 and a saturation both run to a calcium that is nearly a switch, the power gives the held discs' circles their shape (miss 0.83, not settled) and loses the "
+            + "silent stimuli, and the saturation misses the growths (6.34) and the circles (2.67).",
+        what: "Is the model's LPLC2 drive too steep because each local motion signal is unlimited? Every one is a product of two contrasts, and the cell squares their sum. One limit on the local signals, before the cell adds them up, would flatten the drive over a growth with no switch in the calcium.",
+        how: "Here, on the CPU. A saturating limit on layer 1's motion maps, m / (1 + |m| / k), one constant k, with an uncompressed calcium of one decay, fitted to the four growths' hundred readings (brain/klapoetke2017FigED4g.json; numbers to beat: 14.97 as it stands, 4.78 with the power). Each k needs its own walk, about 60 s on 4 cores. Held out: the five silent stimuli, the looms' four times (the output changes, so this can fail), and the held discs' circles with Part 151's two forms, whose strength then has to be found again. Check first what the literature gives for T4 and T5's contrast saturation, so that k can be compared with a measured one.",
+        why: "It is the one place left before the output where a single constant could mend the growths, and unlike a compressed calcium the Giant Fiber hears it, so the looms can refute it.",
     },
     {
         id: "fly-lplc2-first-growth-weakness",

@@ -6502,3 +6502,31 @@ Keith: "Let's do the next fly round".
 **What it would not say.** Where in the fly the compression is (the release, the indicator or the axon); whether the cells' answer to a disc off their centre is right (`fly-lplc2-onset-reach`); anything about LC4 or the left side.
 
 **The code, after this is committed:** `brain/lplc2Calcium.mjs`, `brain/lplc2Calcium-selfcheck.mjs`, and `tools/ship/takeLplc2Calcium.mjs [--write | --read]`, which writes `brain/lplc2CalciumRun.json` once.
+
+## Part 158. THE CALCIUM APART FROM THE OUTPUT, RESULT OF PART 157 (2026-12-31; `brain/lplc2CalciumRun.json`, run once in 829 s, committed unread at `03efd44f0`, read once)
+
+**VERDICT: `CALCIUM: SATURATION f 0.0001, decay 2.1 s DOES NOT FIT (miss 6.34), AT THE EDGE: f AGAINST THE POWER'S 4.78; CIRCLES: SATURATION EDGE g 0.000124 DOES NOT FIT (miss 2.67), POWER AREA g 0.00000274 NOT SETTLED (miss 0.83); SILENCE KEPT | LOST; GROWTHS KEPT | KEPT; TIMING KEPT | KEPT; SHARE TOO SMALL | TOO SMALL`.** **Nothing is adopted.**
+
+**THE CHECKS HELD:** Part 156's miss, Part 97's four peak times and Part 151's four circles came back bit for bit through this round's code.
+
+| Calcium | Form | 5 | 20 | 40 | 60 deg | Miss | Silent stimuli |
+|---|---|---|---|---|---|---|---|
+| The fly | | 3.60 | 6.47 | 3.02 | 1.13 | | |
+| Uncompressed (Part 152) | EDGE | 0.01 | 1.74 | 4.77 | 0.07 | 3.14 | KEPT |
+| Saturation | EDGE | 0.02 | 3.31 | 5.21 | 0.16 | 2.67 | KEPT |
+| Saturation | AREA | 0.01 | 1.83 | 4.05 | 3.16 | 3.15 | LOST (d) |
+| Power | EDGE | 2.07 | 6.26 | 4.07 | 0.42 | 1.00 | LOST (b) |
+| **Power** | **AREA** | **4.26** | **5.38** | **3.21** | **2.19** | **0.83** | **LOST (b, d, e, i)** |
+
+- **Under the power the circles come out in the fly's shape for the first time:** 20 degrees the largest, 5 degrees no longer near nothing. The better form is under the bar on three members of the band and over it on the fourth (1.26, with 1.13 % taken off), hence NOT SETTLED. EDGE is a hair over it (1.0007).
+- **It is bought with the cells' selectivity.** AREA at that strength answers a bright disc that contracts with 19.2 % and a disc that darkens in place with 24.9 %, where the fly's highest cells give 4.6 and 4.9. EDGE loses only the contracting dark disc, 5.90 against 5.05.
+- **A saturation does not do what the power does.** Its miss on the growths falls at every step down the grid, from 13.55 at f 1 to 6.34 at f 0.0001, the end of it. At that end a cell's calcium is at half its height when its sum is a ten-thousandth of its largest. Both compressions ask for the same thing: a calcium that tells THAT the cell is driven and hardly how much.
+- **The strengths that fit are thousands of times below Part 151's** (0.00007 for EDGE against 0.358), so the output changes by nothing: the looms keep their times to the tenth of a millisecond and the Giant Fiber's share is 0.00 mV at all six sizes. If the compression is in the calcium, what Klapoetke's cells showed for a disc that appears carries no evidence of an output the Giant Fiber could hear, in this model.
+
+**WHAT IT MEANS.** Moving the compression out of the output and into the calcium mends the looms' timing, by construction, and mends the circles' shape. It does not leave the cells silent where the fly's are. By the registration's letter a fit with something else lost is named and not adopted. **A caution on Parts 156 and 158 together, made after the data:** an exponent of 0.1 and an f of 0.0001 make the reading turn on whether a sum is above exactly zero, and these cells have no noise and no threshold to say what "above zero" is worth. That both compressions run to that extreme says more about the sums than about any calcium: the model's drive rises and falls far more steeply over a growth than the fly's does.
+
+**WHERE THAT POINTS.** The steepness starts before the cell: every local motion signal is a product of two contrasts, and the cell squares their sum. A limit on each LOCAL signal, before the cell adds them up, would flatten the drive without making the calcium a switch, and the Giant Fiber would hear it too, so the looms and S3B could fail it. That is the next question in the backlog: `fly-lplc2-local-motion-limit`.
+
+**PREDICTIONS, GRADED.** Saturation under the power's miss 45 %: no. It FITS, settled, 25 %: no. Circles FIT under saturation 25 %: no; under the power 15 %: no (NOT SETTLED). EDGE better under saturation 65 %: yes. Under saturation SILENCE KEPT 55 %: yes; GROWTHS KEPT 75 %: yes; TIMING KEPT 35 %: yes, against my guess, because the strength came out thousands of times smaller than I had in mind. TOO SMALL under both 80 %: yes. Eight of nine on the likelier side.
+
+**WHAT IT DOES NOT SAY.** Where in the fly any compression is; anything about a disc off a cell's centre, LC4 or the left side.
