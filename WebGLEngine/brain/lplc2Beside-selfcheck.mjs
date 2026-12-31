@@ -6,6 +6,7 @@
 // SABOTAGED in scratch worktrees (2026-12-31): 39 breaks of the library, 38 red by name on the first draft, the UNBROKEN controls green.
 //   settings and filters (9) -> 1 to 1c; the walk (7) -> 2, 2b; thin readings and the comparison (6) -> 3, 3b; the score, words, ends, the best (13) -> 4 to 4d; the text (4) -> 4e, 4f.
 //   GOT THROUGH: a guard against a speed with no g, which changed nothing (a number over null is infinite, and fails the factor anyway). The guard is gone; row 4c still asks for what it did.
+//   Part 185 taught the walk timed stimuli and the wait's frames (row 2c): 4 more breaks beside its own, logged in brain/lplc2Candidates-selfcheck.mjs.
 "use strict";
 import fs from "node:fs";
 import * as E from "./lplc2Beside.mjs";
@@ -28,6 +29,8 @@ ok("1c the nine filters by cell and state; MIXED is the corrected Tm1 and Tm2 an
 const cell = (o, R) => O.compile151(P.cellOptionsWith({ offset: o, radius: R }), 0, 0, W), cells = [cell(20, 15), cell(17, 16)], flat = cells.map((c) => V.weighted161(c, V.flat161(c))), stim = { ...O.stimulus151("grow", { holdS: 0.005, afterS: 0.002 }), n: 16, last: 14 }, pick = ["TM1 RAW", "TM9 CDM", "THREE CONTROL 0.01", "THREE MIXED 0.0001"].map((k) => r.detectors.find((d) => d.name === k));
 const walk = E.course183(stim, cells, { filters: F, every: 3, detectors: pick }), from = stim.hold[1] - 1, readAt = Array.from({ length: 16 }, (_, k) => k).filter((k) => k > from && (k - from) % 3 === 0), filt = (d) => Object.fromEntries(["Tm1", "Tm2", "Tm9"].map((c) => [c, F[E.input183(c, d.state)]])), whole = pick.map((d) => V.course161(stim, flat, { W, model: N.layer175(d.det, { w: W, filters: filt(d), c: d.c }) }));
 ok("2 all at once is Part 175's layers one at a time, bit for bit, on the frames read and on no others", Object.keys(walk).join() === pick.map((d) => d.name).join() && readAt.length === 3 && pick.every((d, i) => { const c = walk[d.name]; return c.n === 16 && c.hold === stim.hold && c.last === stim.last && Array.from(c.has).every((h, k) => h === (readAt.includes(k) ? 1 : 0)) && c.s.every((s, j) => readAt.every((k) => s[k] === whole[i].s[j][k]) && s.some((x) => x !== 0)); }) && new Set(pick.map((d) => walk[d.name].s[0][readAt[2]])).size === 4);
+const every1 = E.course183(stim, cells, { filters: F, every: 1, detectors: pick }), asked = [], timed = { n: 12, last: 9, hold: [1, 3], theta: (k) => 10 + Math.floor(k / 3) }, frameOf = (k) => P.discFrame(timed.theta(k), W), tw = E.course183(timed, cells, { filters: F, every: 1, detectors: pick, frameOf: (k) => { asked.push(k); return frameOf(k); } }), eq = (a, b) => same(a.has, b.has) && a.s.every((s, j) => same(s, b.s[j]));
+ok("2c read at every frame it is the whole walk, the disc's wait included; a timed stimulus is drawn once a size", pick.every((d, i) => eq(every1[d.name], whole[i]) && eq(tw[d.name], V.course161(timed, flat, { W, model: N.layer175(d.det, { w: W, filters: filt(d), c: d.c }), frameOf }))) && same(asked, [0, 3, 6, 9]));
 ok("2b left alone it walks the registered twenty-five", Object.keys(E.course183({ ...stim, n: 7, last: 6 }, [cells[0]], { filters: F, every: 1 })).join() === r.detectors.map((d) => d.name).join());
 
 // 3. thin readings

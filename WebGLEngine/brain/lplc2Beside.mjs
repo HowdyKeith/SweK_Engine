@@ -20,11 +20,12 @@ export const BESIDE183 = Object.freeze({
 export const input183 = (cell, state) => `${cell} ${state !== "MIXED" ? state : cell === "Tm9" ? "RAW" : "CONTROL"}`;
 /** The nine filters by that name, from the paper's table (t5of175's `filters`). */
 export const filters183 = (table) => Object.fromEntries(["control", "cdm", "raw"].flatMap((st) => N.INPUTS175.cells.map((cell) => [`${cell} ${st.toUpperCase()}`, table[st][cell]])));
-/** The cells (compiled, discs) under every detector at once: { NAME: course }, a course's `has` set only on the frames read: every `every` from the growth's start on. */
-export function course183(stim, cells, { W: w = P.POP.window, filters, every, detectors = BESIDE183.detectors }) {
-    const n = stim.n, from = stim.hold[1] - 1, eyes = N.inputs175({ w, filters, r: { ...N.INPUTS175, cells: Object.keys(filters) } }), sums = W.sums177(cells, w), row = new Float64Array(cells.length), out = Object.fromEntries(detectors.map((d) => [d.name, { n, has: new Uint8Array(n), s: cells.map(() => new Float64Array(n)), hold: stim.hold, last: stim.last }])); let room = null;
+/** The cells (compiled, discs) under every detector at once: { NAME: course }, a course's `has` set only on the frames read: every `every` from the growth's start on, or, at 1, all of them. A timed stimulus (theta) is drawn by `frameOf`, once a size. */
+export function course183(stim, cells, { W: w = P.POP.window, filters, every, detectors = BESIDE183.detectors, frameOf = null }) {
+    const n = stim.n, from = stim.hold[1] - 1, eyes = N.inputs175({ w, filters, r: { ...N.INPUTS175, cells: Object.keys(filters) } }), sums = W.sums177(cells, w), row = new Float64Array(cells.length), out = Object.fromEntries(detectors.map((d) => [d.name, { n, has: new Uint8Array(n), s: cells.map(() => new Float64Array(n)), hold: stim.hold, last: stim.last }])); let room = null, size = null, f = null;
     for (let t = 0; t < n; t++) {
-        const sig = eyes.step(stim.frame(t)); if (!sig || t <= from || (t - from) % every) continue;
+        if (frameOf) { const th = stim.theta(t); if (th !== size) { size = th; f = frameOf(t); } } else f = stim.frame(t);
+        const sig = eyes.step(f); if (!sig || (every > 1 && (t <= from || (t - from) % every))) continue;
         for (const d of detectors) { const o = out[d.name], at = Object.fromEntries(N.INPUTS175.cells.map((cell) => [cell, sig[input183(cell, d.state)]])); room = O.prepare151(N.detect175(d.det, at, w, w, d.c ?? null), w, {}, room); o.has[t] = 1; sums(room, row); for (let i = 0; i < row.length; i++) o.s[i][t] = row[i]; }
     }
     return out;
