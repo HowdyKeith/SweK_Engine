@@ -424,6 +424,7 @@ export const DEPENDANTS_AT_V4410 = Object.freeze({
         "tools/ship/roomFloor-selfcheck.mjs",
         "tools/ship/roomFlyHere-selfcheck.mjs",
         "ui/townRoom.mjs",
+        "ui/roomBuild.mjs",   // 2026-12-31 -- reading a scanned room, taken out of ui/townRoom.mjs for the front door of the own town
         "world/moveBody.mjs",
         // 2026-12-24 -- the avatar pages and their gates, and the words in the air of Gauges 3000. Read off this gate.
         "avatar-touch.html",
