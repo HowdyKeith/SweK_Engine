@@ -1,0 +1,47 @@
+
+1. THE REGISTER AND THE RULE FOR RUNNING   [0 s]
+  PASS  the register (everything before its score) is as it was committed
+  PASS  and so is the register of the lighter look
+  PASS  and so is the register of the repair
+  PASS  and so is the register of what fills the page's memory
+  PASS  it opens the page in a job that asks for it by name and nowhere else
+
+2. THE READER, ON A TRACE MADE BY HAND   [0 s]
+  PASS  !! the innermost work that holds the extra time is named, with the place it ran in; a part too small is not, nor what is always there, nor a wrapping, nor a wait for the card   linkProgram 1.00; MajorGC 1.02; (none) 0.00; (none) 0.00
+  PASS  !! a wait of the page is not a cause by itself: it takes its name from what the graphics process did, or has none   walk a.js:1|linkProgram (x)||MajorGC (x)|
+  PASS  !! a frame's extra time is placed: in the graphics call before the code that made it, in the code, the reading back, a script beside it, the machine before all; and nowhere when it is spread   getParameter in render sky.js:1|the engine's frame code|the reading back|a script beside the frame: timer x.js|the machine: the idle clock stood still too||
+
+3. THE CARD   [0 s]
+  PASS  !! a real card draws, not the processor   ANGLE (NVIDIA, NVIDIA GeForce GTX 1080 (0x00001B80) Direct3D11 vs_5_0 ps_5_0, D3D11)
+
+4. THE ENGINE PAGE AS IT WROTE TO ITSELF IN EVERY FRAME, AND THE NEW ONE   [8 s]
+  PASS  the code before is in this checkout, and another one: main.js
+  PASS  the code before is in this checkout, and another one: tv/TVOverlay.js
+  PASS  the code before is in this checkout, and another one: simulation/DayNightCycle.js
+  PASS  the code before is in this checkout, and another one: ui/cameraPanel.js
+  PASS  the code before is in this checkout, and another one: ui/hud.js
+  PASS  the code before is in this checkout, and another one: ui/minitabLayout.js
+  PASS  the code before is in this checkout, and another one: ui/peerRadar.js
+  PASS  the old page's loading itself again for a newer version is found once, and taken out   1 found
+  ----  old: 12 dwellers, 120 s, 6864 frames, the usual one 17.1 ms (frame code 7.7, reading back 7.7), 4 slow; the heap fell by more than 5 MB in 54 frames, together 1028 MB
+  ----     18.6 s, 93.9 ms: getParameter in SkyRenderer.render (render/skyRenderer.js:422:53) < loop (main.js:31855:64) < eval (eval at evaluate (:303:30), <anonymous>:4:143); heap 0.2 MB
+  ----     93.2 s, 192.0 ms: getParameter in SkyRenderer.render (render/skyRenderer.js:422:53) < loop (main.js:31855:64) < eval (eval at evaluate (:303:30), <anonymous>:4:143); heap 0.1 MB
+  ----     102.9 s, 54.6 ms: the engine's frame code; heap -23.8 MB
+  ----     114.7 s, 56.6 ms: (not placed); heap -29.2 MB
+  ----  new: 12 dwellers, 120 s, 7534 frames, the usual one 15.5 ms (frame code 6.1, reading back 8.1), 4 slow; the heap fell by more than 5 MB in 50 frames, together 968 MB
+  ----     4.4 s, 51.2 ms: the engine's frame code; heap -22.9 MB
+  ----     26.3 s, 57.0 ms: the engine's frame code; heap -19.9 MB
+  ----     59.8 s, 57.9 ms: the engine's frame code; heap -8.7 MB
+  ----     87.3 s, 45.6 ms: the engine's frame code; heap -29.2 MB
+  ----  new: 12 dwellers, 120 s, 8036 frames, the usual one 14.6 ms (frame code 5.5, reading back 7.9), 1 slow; the heap fell by more than 5 MB in 47 frames, together 1001 MB
+  ----     52.9 s, 51.1 ms: the engine's frame code; heap -20.5 MB
+  ----  old: 12 dwellers, 120 s, 7618 frames, the usual one 15.6 ms (frame code 6.3, reading back 7.8), 0 slow; the heap fell by more than 5 MB in 56 frames, together 1052 MB
+
+5. THE ROWS OF SECTION 13   [618 s]
+  PASS  no page raised an error, the old one was handed the code before, and each had its 12 dwellers    12 12 12 12
+  FAIL  !! SE1: strays a minute with the new code are at most half of those with the old   1.3 against 1.0
+  ----  SE2 READING: browser objects made in a second, 6.0 and 6.0 MB before, 2.5 and 2.6 after; frames in which the heap fell by more than 5 MB, 110 before and 97 after
+  ----  SE3 READING: the frame code of the usual frame 7.7 and 6.3 ms before, 6.1 and 5.5 ms after; the whole frame 17.1 and 15.6 against 15.5 and 14.6
+
+1 FAIL   (18 passed)
+[peerjobs] CARD QUIET; before 0% in use, 1654 of 8192 MiB, 139 MHz P8; after 0% in use, 1635 of 8192 MiB, 1126 MHz P2

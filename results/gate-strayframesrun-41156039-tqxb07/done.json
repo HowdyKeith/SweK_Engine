@@ -1,0 +1,13 @@
+{
+ "id": "gate-strayframesrun-41156039-tqxb07",
+ "peer": "Greener",
+ "status": "red",
+ "exit": 1,
+ "seconds": 660.296,
+ "files": [
+  "peerjob.log"
+ ],
+ "skipped": [],
+ "finished": "2026-12-31T19:06:10.114Z",
+ "note": "the gate exited 1; 1 FAIL row(s), the first: FAIL !! SE1: strays a minute with the new code are at most half of those with the old 1.3 against 1.0"
+}
