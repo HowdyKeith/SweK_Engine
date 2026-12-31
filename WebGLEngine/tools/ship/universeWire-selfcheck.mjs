@@ -185,7 +185,7 @@ else {
     await new Promise((r) => srv.listen(0, "127.0.0.1", r));
     const br = await pw.chromium.launch({ executablePath: HEADLESS_SHELL, args: [...webglLaunchArgs().args] });
     const pg = await br.newPage({ viewport: { width: 640, height: 480 } }); const errs = []; pg.on("pageerror", (e) => errs.push(String(e).slice(0, 200)));
-    await pg.goto(`http://127.0.0.1:${srv.address().port}/orrery-gpu.html`, { waitUntil: "load" }); await pg.waitForTimeout(3500);
+    await pg.goto(`http://127.0.0.1:${srv.address().port}/orrery-gpu.html`, { waitUntil: "load" }); await pg.waitForFunction(() => window.__universeKey && window.__universeKey.mine && window.__universeKey.expected && window.__universeKey.verdict, null, { timeout: 30000 }).catch(() => {});   // 2026-12-31: its key, not three and a half seconds
     const st = await pg.evaluate(() => ({ line: document.getElementById("key").textContent, k: window.__universeKey || null, ua: navigator.userAgent }));
     ok("the page computed its key and compared it with the file", st.k && st.k.mine && st.k.expected, st.line);
     ok("*** on this browser the page's key is Node's: AGREES ***", st.k && st.k.verdict === "AGREES" && st.k.mine.hash === key.hash, `${st.k && st.k.mine.hash} on ${/Chrome\/[\d.]+/.exec(st.ua)?.[0] || st.ua.slice(0, 40)} -- the same V8 as Node, which is why this is plumbing and not the cross-engine answer`);

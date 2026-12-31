@@ -103,10 +103,11 @@ else await section(async () => {
     await p.waitForFunction(() => window.__splatGpu && window.__splatGpu.ready && window.__splatGpu.camera, null, { timeout: 90000 });
     const get = () => p.evaluate(() => { const c = window.__splatGpu.camera.controls, q = c.pose(); return { yaw: q.yaw, pitch: q.pitch, distance: q.distance, target: q.target, mode: c.mode,   // the DRAWN pose: the page must tick the controls
             hud: document.getElementById("hud").textContent }; });
-    const a = await get(); await p.mouse.move(450, 400); await p.mouse.down(); await p.mouse.move(500, 400, { steps: 5 }); await p.mouse.up(); await new Promise((r) => setTimeout(r, 300)); const b = await get();
-    await p.mouse.wheel(0, -200); await new Promise((r) => setTimeout(r, 200)); const c = await get();
-    await p.evaluate(() => window.__splatGpu.camera.controls.zoom(5)); await new Promise((r) => setTimeout(r, 300)); await p.keyboard.press("KeyF"); await new Promise((r) => setTimeout(r, 200)); const d = await get();
-    await p.keyboard.press("KeyC"); await new Promise((r) => setTimeout(r, 300)); const e = await get();
+    const drawn = () => p.evaluate(() => new Promise((r) => { let n = 4; const f = () => (n-- > 0 ? requestAnimationFrame(f) : r()); f(); }));   // 2026-12-31: four frames of the page, whatever they take
+    const a = await get(); await p.mouse.move(450, 400); await p.mouse.down(); await p.mouse.move(500, 400, { steps: 5 }); await p.mouse.up(); await drawn(); const b = await get();
+    await p.mouse.wheel(0, -200); await drawn(); const c = await get();
+    await p.evaluate(() => window.__splatGpu.camera.controls.zoom(5)); await drawn(); await p.keyboard.press("KeyF"); await drawn(); const d = await get();
+    await p.keyboard.press("KeyC"); await drawn(); const e = await get();
     await browser.close(); srv.close();
     ok("!! a mouse drag turns the camera (50 px right: the yaw down by 0.4), the wheel brings it nearer, F frames the cloud again, C switches to fly and the status line says so, with no page error", Math.abs(b.yaw - (a.yaw - 0.4)) < 1e-6 && c.distance < b.distance && Math.abs(d.distance - c.distance * 5) > 1e-3 && d.distance < c.distance * 5 && e.mode === "fly" && /FLY: drag to look/.test(e.hud) && /F to frame/.test(a.hud) && errors.length === 0, JSON.stringify({ a: a.yaw, b: b.yaw, c: c.distance, d: d.distance, mode: e.mode, errors: errors.slice(0, 2) }));
 });

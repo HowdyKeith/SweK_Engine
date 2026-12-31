@@ -129,7 +129,9 @@ console.log("\n4. *** THE REAL BROWSER: SOURCE TEXT CANNOT TELL A RUNNING REACTO
         });
         await pg.setViewportSize({ width: 1100, height: 760 });
         await pg.goto("http://localhost:8787/reactor.html", { waitUntil: "load" }).catch(() => {});
-        await pg.waitForTimeout(700);
+        // 2026-12-31 -- waits end on what they wait for: frames the page has drawn, or the thing itself
+        const drawn = () => pg.evaluate(() => new Promise((r) => { let n = 3; const f = () => (n-- > 0 ? requestAnimationFrame(f) : r()); f(); })), till = (f, ...a) => pg.waitForFunction(f, a, { timeout: 10000 }).catch(() => {});
+        await till(() => /\S/.test(document.getElementById("per").textContent)); await drawn();
 
         const read = () => pg.evaluate(() => ({
             rho: document.getElementById("rho").textContent,
@@ -150,7 +152,7 @@ console.log("\n4. *** THE REAL BROWSER: SOURCE TEXT CANNOT TELL A RUNNING REACTO
 
         // pull rods and check the on-screen period against the MODULE, not against a remembered number
         await pg.evaluate(() => { const r = document.getElementById("rod"); r.value = 20; r.dispatchEvent(new Event("input")); });
-        await pg.waitForTimeout(900);
+        await drawn();
         const up = await read();
         const wantPeriod = 1 / dominantRoot(fromDollars(0.2, KEEPIN_U235), GEN_LWR, KEEPIN_U235);
         const shown = parseFloat(up.per);
@@ -162,7 +164,7 @@ console.log("\n4. *** THE REAL BROWSER: SOURCE TEXT CANNOT TELL A RUNNING REACTO
 
         // THE EXTERNAL KEY, ON SCREEN: a scram cannot beat the longest-lived precursor
         await pg.click("#scram");
-        await pg.waitForTimeout(1200);
+        await drawn();
         const dn = await read();
         const floor = -1 / KEEPIN_U235.lambda[0];   // -80.6 s
         const shownDn = parseFloat(dn.per);
@@ -173,7 +175,7 @@ console.log("\n4. *** THE REAL BROWSER: SOURCE TEXT CANNOT TELL A RUNNING REACTO
 
         // xenon panel comes up and reports a negative worth
         await pg.click("#xe");
-        await pg.waitForTimeout(900);
+        await till(() => /h/.test(document.getElementById("xestat").textContent)); await drawn();
         const xestat = await pg.textContent("#xestat");
         ok("!! the xenon panel reports a NEGATIVE reactivity worth and the 11h peak limit",
             /-\d+\.\d+\$/.test(xestat) && /11\.\d\s*h/.test(xestat), xestat.trim());

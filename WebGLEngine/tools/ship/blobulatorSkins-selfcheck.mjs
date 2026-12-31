@@ -80,7 +80,9 @@ const src = fs.readFileSync(path.join(ENG, "blobulator.html"), "utf8");
         const errs = [];
         pg.on("pageerror", (e) => errs.push(String(e.message)));
         await pg.goto("http://127.0.0.1:" + port + "/blobulator.html", { waitUntil: "load" }).catch(() => {});
-        await pg.waitForTimeout(1200);
+        // 2026-12-31 -- each skin is looked at for three frames that were really drawn, not for a quarter of a second in which a busy machine might draw none
+        const drawn = (n) => pg.evaluate((n) => new Promise((r) => { const f = () => (n-- > 0 ? requestAnimationFrame(f) : r()); f(); }), n).catch(() => {});
+        await pg.waitForFunction(() => [...document.querySelectorAll("button")].some((x) => /^skin:/.test(x.textContent)), null, { timeout: 8000 }).catch(() => {}); await drawn(3);
 
         const names = [];
         for (let i = 0; i < 6; i++) {
@@ -93,7 +95,7 @@ const src = fs.readFileSync(path.join(ENG, "blobulator.html"), "utf8");
                 const b2 = [...document.querySelectorAll("button")].find((x) => /^skin:/.test(x.textContent));
                 if (b2) b2.click();
             }).catch(() => {});
-            await pg.waitForTimeout(260);
+            await drawn(3);
         }
         ok("!! more than one skin exists to cycle (one would make this check vacuous)",
             new Set(names).size >= 2, "saw: " + [...new Set(names)].join(", "));

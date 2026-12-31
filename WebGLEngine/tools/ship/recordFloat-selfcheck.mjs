@@ -78,7 +78,7 @@ async function mount(withCanvas) {
         return r.fulfill({ status: 404, body: "nope" });
     });
     await page.goto("http://t/page.html", { waitUntil: "networkidle", timeout: 20000 });
-    await page.waitForTimeout(500);
+    if (withCanvas) await page.waitForSelector("#swekRecFloat", { timeout: 5000 }).catch(() => {}); else await page.waitForTimeout(500);   // 2026-12-31: that nothing comes takes a while to see; that something came does not
     return { page, errs };
 }
 {
@@ -90,7 +90,7 @@ async function mount(withCanvas) {
     ok("!! clicking it REALLY starts a recording, not just a label change",
         await A.page.evaluate(async () => {
             document.getElementById("swekRecFloat").click();
-            await new Promise((r) => setTimeout(r, 250));
+            for (let i = 0; i < 100 && !(window.swekRecord && window.swekRecord.recording && window.swekRecord.recording() && /^Stop/.test(document.getElementById("swekRecFloat").textContent.trim())); i++) await new Promise((r) => setTimeout(r, 20));
             return !!(window.swekRecord && window.swekRecord.recording && window.swekRecord.recording());
         }),
         "driven against a real MediaRecorder in headless chromium -- a button whose only proof is its own caption " +
@@ -110,7 +110,7 @@ async function mount(withCanvas) {
         'render-qa quotes this tree\'s own rule for it: "v2579 A flag that lies is worse than no flag."');
     ok("...and no page errors from staying away", B.errs.length === 0, B.errs.join(" | "));
     await B.page.evaluate(() => { const c = document.createElement("canvas"); c.width = 64; c.height = 64; document.body.appendChild(c); });
-    await B.page.waitForTimeout(500);
+    await B.page.waitForSelector("#swekRecFloat", { timeout: 5000 }).catch(() => {});
     ok("!! a canvas built AFTER load still gets the button -- the WebGL case, which is most of them",
         !!(await B.page.$("#swekRecFloat")),
         "these pages create their canvas in JS, sometimes after an await; a single check at load would find " +

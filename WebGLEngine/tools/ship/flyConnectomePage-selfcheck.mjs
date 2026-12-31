@@ -123,7 +123,9 @@ console.log("\n4. *** THE REAL BROWSER: THE PAGE (DOM) AND THE PIPELINE (PIXELS)
         });
         await pg.setViewportSize({ width: 1000, height: 700 });
         await pg.goto("http://localhost:8787/fly-connectome.html", { waitUntil: "load" }).catch(() => {});
-        await pg.waitForTimeout(1200);
+        // 2026-12-31 -- waits end on what they wait for: frames the page has drawn, or the thing itself
+        const drawn = () => pg.evaluate(() => new Promise((r) => { let n = 3; const f = () => (n-- > 0 ? requestAnimationFrame(f) : r()); f(); })), till = (f, ...a) => pg.waitForFunction(f, a, { timeout: 10000 }).catch(() => {});
+        await till(() => document.querySelectorAll(".item").length >= 34); await drawn();
 
         ok("!! the page loads with no script error", errs.length === 0, errs.join(" | ").slice(0, 300));
 
@@ -132,7 +134,7 @@ console.log("\n4. *** THE REAL BROWSER: THE PAGE (DOM) AND THE PIPELINE (PIXELS)
 
         if (items.length) {
             await items[0].click();
-            await pg.waitForTimeout(200);
+            await drawn();
             const detail = await pg.$eval("#detail", (el) => el.textContent);
             ok("!! clicking a neuron fills the detail panel with its type/instance/synapse fields",
                 /type/.test(detail) && /instance/.test(detail) && /pre-synapses/.test(detail) && /post-synapses/.test(detail), detail.slice(0, 120));
@@ -141,20 +143,20 @@ console.log("\n4. *** THE REAL BROWSER: THE PAGE (DOM) AND THE PIPELINE (PIXELS)
         // ---- 4b. GUNNER REPLAY: brain/gunnerPolicy.mjs's OWN hidden layer is these same 34 neurons ----------
         console.log("\n4b. *** GUNNER REPLAY MODE: A REAL DUEL'S REAL ACTIVATIONS, NOT A SIMULATED SIMULATION ***");
         await pg.click("#modeReplay");
-        await pg.waitForTimeout(800);
+        await till(() => /units ever active/.test(document.getElementById("replaySummary").textContent)); await drawn();
         ok("!! switching modes swaps the sidebar: explore hidden, replay shown", await pg.$eval("#exploreSidebar", (el) => el.style.display) === "none" && await pg.$eval("#replaySidebar", (el) => el.style.display) === "flex");
         const handSummary = await pg.$eval("#replaySummary", (el) => el.textContent);
         ok("!! the hand trace's summary shows real numbers, not placeholders", /hits/.test(handSummary) && /\d+ of \d+/.test(handSummary) && /units ever active/.test(handSummary), handSummary);
         ok("...and it is the identity-core trace: exactly 8 of 34 units, by its own baked count", /8 of 34/.test(handSummary), handSummary);
 
         await pg.click("#traceTrained");
-        await pg.waitForTimeout(300);
+        await drawn();
         const trainedSummary = await pg.$eval("#replaySummary", (el) => el.textContent);
         ok("!! switching to the trained trace changes the summary, and reaches MORE units than the hand trace -- the connectome core, actually exercised",
             trainedSummary !== handSummary && (() => { const m = /(\d+) of 34/.exec(trainedSummary); return m && +m[1] > 8; })(), trainedSummary);
 
         await pg.evaluate(() => { const el = document.getElementById("scrub"); el.value = "100"; el.dispatchEvent(new Event("input")); });
-        await pg.waitForTimeout(150);
+        await drawn();
         const scrubbedTick = await pg.$eval("#tickReadout", (el) => el.textContent);
         ok("!! scrubbing moves the tick readout to exactly the scrubbed tick", /^tick 100 \//.test(scrubbedTick), scrubbedTick);
 
@@ -167,7 +169,7 @@ console.log("\n4. *** THE REAL BROWSER: THE PAGE (DOM) AND THE PIPELINE (PIXELS)
             tickOf(afterPlay) > tickOf(beforePlay) && tickOf(afterPlay) - tickOf(beforePlay) < 120, `${beforePlay} -> ${afterPlay}`);
 
         await pg.click("#modeExplore");
-        await pg.waitForTimeout(200);
+        await drawn();
         const backItems = await pg.$$(".item");
         ok("!! switching back to Explore restores the picker -- the replay mode did not leave it broken", backItems.length === 34);
 

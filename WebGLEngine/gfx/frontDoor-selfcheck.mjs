@@ -245,7 +245,7 @@ window.__door = r;
         const pg = await (await b.newContext()).newPage();
         const errs = []; pg.on("pageerror", (e) => errs.push(String(e.message)));
         await pg.goto(`http://${host}:${port}/gfx-door-probe.html`, { waitUntil: "load" }).catch(() => {});
-        await pg.waitForTimeout(900);
+        await pg.waitForFunction(() => /^\{/.test(document.getElementById("o").textContent), null, { timeout: 15000 }).catch(() => {});   // 2026-12-31: its answer, not nine tenths of a second
         const txt = await pg.evaluate(() => document.getElementById("o").textContent);
         await pg.close();
         let d = null; try { d = JSON.parse(txt); } catch { /* left null */ }

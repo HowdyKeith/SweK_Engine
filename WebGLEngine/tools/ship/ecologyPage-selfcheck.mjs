@@ -111,7 +111,9 @@ console.log("\n4. *** THE REAL BROWSER ***");
         });
         await pg.setViewportSize({ width: 1280, height: 860 });
         await pg.goto("http://localhost:8787/ecology.html", { waitUntil: "load" }).catch(() => {});
-        await pg.waitForTimeout(900);
+        // 2026-12-31 -- waits end on what they wait for: frames the page has drawn, or the thing itself
+        const drawn = () => pg.evaluate(() => new Promise((r) => { let n = 3; const f = () => (n-- > 0 ? requestAnimationFrame(f) : r()); f(); })), till = (f, ...a) => pg.waitForFunction(f, a, { timeout: 10000 }).catch(() => {});
+        await till(() => /\w/.test(document.getElementById("verdict").textContent)); await drawn();
 
         const read = () => pg.evaluate(() => ({
             mx: document.getElementById("mx").textContent, my: document.getElementById("my").textContent,
@@ -144,7 +146,7 @@ console.log("\n4. *** THE REAL BROWSER ***");
         console.log("\n5. *** DRAG THE HARVEST SLIDER AND WATCH THE PREY AVERAGE RISE ***");
         const ladder = [];
         for (const h of [0, 10, 20, 30]) {
-            await setSlider("h", h); await pg.waitForTimeout(450);
+            await setSlider("h", h); await drawn();
             const r = await read();
             ladder.push({ h: h / 100, prey: parseFloat(r.mx), pred: parseFloat(r.my) });
         }
@@ -164,14 +166,14 @@ console.log("\n4. *** THE REAL BROWSER ***");
 
         // ---- 6. THE SPIRAL THAT ISN'T ------------------------------------------------------------------
         console.log("\n6. *** THE DISSIPATIVE STEPPER MUST ANNOUNCE ITSELF, NOT DRAW SOMETHING PLAUSIBLE ***");
-        await setSlider("h", 0); await pg.waitForTimeout(300);
-        await pg.selectOption("#int", "euler"); await pg.waitForTimeout(700);
+        await setSlider("h", 0); await drawn();
+        await pg.selectOption("#int", "euler"); await drawn();
         const rE = await read();
         ok("!! *** explicit Euler is reported as BLOWING UP, not as a settling ecosystem ***",
             /BLEW UP/i.test(rE.verdict), rE.verdict.slice(0, 160));
         ok("...and the page declines to print averages for a run that died", rE.mx === "—" && rE.my === "—",
             `prey "${rE.mx}" predator "${rE.my}"`);
-        await pg.selectOption("#int", "symplectic"); await pg.waitForTimeout(700);
+        await pg.selectOption("#int", "symplectic"); await drawn();
         const rS = await read();
         ok("!! ...and going back to the symplectic stepper restores a bounded orbit -- the failure is not sticky",
             /BOUNDED/.test(rS.verdict) && Math.abs(parseFloat(rS.mx) - FP.x) < 5e-4, rS.verdict);

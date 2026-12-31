@@ -223,7 +223,7 @@ else {
     await new Promise((r) => srv.listen(0, "127.0.0.1", r));
     const br = await pw.chromium.launch({ executablePath: HEADLESS_SHELL, args: [...webglLaunchArgs().args] });
     const pg = await br.newPage(); const errs = []; pg.on("pageerror", (e) => errs.push(String(e).slice(0, 200)));
-    await pg.goto(`http://127.0.0.1:${srv.address().port}/`, { waitUntil: "load" }); await pg.waitForTimeout(1500);
+    await pg.goto(`http://127.0.0.1:${srv.address().port}/`, { waitUntil: "load" }); await pg.waitForFunction(() => /webgl2|webgpu/.test(document.getElementById("route").textContent) && / of |^of /.test(document.getElementById("drawn").textContent) && Number(document.getElementById("t").textContent) > 0.3, null, { timeout: 20000 }).catch(() => {});
     const st = await pg.evaluate(() => ({ route: document.getElementById("route").textContent, drawn: document.getElementById("drawn").textContent, t: Number(document.getElementById("t").textContent) }));
     const shot1 = await pg.screenshot({ type: "png" }); await pg.waitForTimeout(400); const shot2 = await pg.screenshot({ type: "png" });
     await br.close(); srv.close();

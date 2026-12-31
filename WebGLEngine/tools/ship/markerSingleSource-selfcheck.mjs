@@ -73,6 +73,7 @@ for (const name of MARKERS) {
         // header spends two paragraphs on.
         let raw = ""; try { raw = fs.readFileSync(f, "utf8"); } catch { return false; }
         if (/\.html$/.test(f)) raw = [...raw.matchAll(/<script\b[^>]*>([\s\S]*?)<\/script>/gi)].map((m) => m[1]).join("\n");
+        if (!raw.includes(name)) return false;   // 2026-12-31: codeOnly only blanks things out, so a file without the name cannot come to declare it; three thousand files need not be read letter by letter for that
         const src = codeOnly(raw);
         return re.test(src);
     }).map((f) => path.relative(ROOT, f).split(path.sep).join("/"));

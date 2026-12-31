@@ -113,7 +113,9 @@ console.log("\n4. *** THE REAL BROWSER: DOES IT AGREE WITH THE MODULE, INCLUDING
         });
         await pg.setViewportSize({ width: 1180, height: 720 });
         await pg.goto("http://localhost:8787/stellar.html", { waitUntil: "load" }).catch(() => {});
-        await pg.waitForTimeout(700);
+        // 2026-12-31 -- the page answers a click at once, in the click itself: two frames, not a third of a second by the clock
+        const drawn = () => pg.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))));
+        await pg.waitForFunction(() => /\w/.test(document.getElementById("xi1").textContent) && /\w/.test(document.getElementById("verdict").textContent), null, { timeout: 5000 }).catch(() => {}); await drawn();
 
         const read = () => pg.evaluate(() => ({
             xi1: document.getElementById("xi1").textContent,
@@ -130,7 +132,7 @@ console.log("\n4. *** THE REAL BROWSER: DOES IT AGREE WITH THE MODULE, INCLUDING
 
         // the two indices with a finite closed form: the page must land on them
         for (const [btn, idx] of [["#p0", 0], ["#p1", 1]]) {
-            await pg.click(btn); await pg.waitForTimeout(350);
+            await pg.click(btn); await drawn();
             const r = await read();
             ok(`!! n=${idx}: the page's surface matches the exact ${EXACT_XI1[idx].toFixed(6)}`,
                 rel(parseFloat(r.xi1), EXACT_XI1[idx]) < 1e-5, "screen " + r.xi1);
@@ -143,7 +145,7 @@ console.log("\n4. *** THE REAL BROWSER: DOES IT AGREE WITH THE MODULE, INCLUDING
         // A first draft used a 1e-6 RELATIVE tolerance and failed here on 6.8968 against 6.89684862, which is
         // a rounding artefact of the display and not a disagreement about any physics.
         const DISPLAY_TOL = 5e-5;   // half the last digit of toFixed(4)
-        await pg.click("#p3"); await pg.waitForTimeout(350);
+        await pg.click("#p3"); await drawn();
         const r3 = await read();
         const mod3 = solve(3, { dxi: 1e-3, maxXi: 24 }).xi1;
         ok("!! n=3: the page agrees with the module's own integration at the same step",
@@ -151,7 +153,7 @@ console.log("\n4. *** THE REAL BROWSER: DOES IT AGREE WITH THE MODULE, INCLUDING
             `screen ${r3.xi1} module ${mod3.toFixed(8)} -- diff ${Math.abs(parseFloat(r3.xi1) - mod3).toExponential(2)}, display floor ${DISPLAY_TOL}`);
 
         // *** THE CASE THE WHOLE GATE EXISTS FOR ***
-        await pg.click("#p5"); await pg.waitForTimeout(400);
+        await pg.click("#p5"); await drawn();
         const r5 = await read();
         ok("!! *** n=5: THE PAGE REPORTS NO SURFACE, RATHER THAN A NUMBER WHERE THE CURVE RAN OUT ***",
             /none/i.test(r5.xi1), "surface field reads: " + r5.xi1);
@@ -162,7 +164,7 @@ console.log("\n4. *** THE REAL BROWSER: DOES IT AGREE WITH THE MODULE, INCLUDING
                "draw the same picture, and only one of them says so");
 
         // and back to a finite index, to prove the null state is not sticky
-        await pg.click("#p1"); await pg.waitForTimeout(350);
+        await pg.click("#p1"); await drawn();
         const rBack = await read();
         ok("!! returning to n=1 restores a real surface -- the no-surface state is not sticky",
             rel(parseFloat(rBack.xi1), Math.PI) < 1e-5, "screen " + rBack.xi1);

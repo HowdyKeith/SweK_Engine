@@ -237,8 +237,8 @@ console.log("\n3. THE PAGE: LIFE ON, THE LOG MOVES, AND THE POINTER NAMES A TRAD
         await new Promise((r) => srv.listen(0, "127.0.0.1", r));
         const br = await pw.chromium.launch({ executablePath: HEADLESS_SHELL, args: [...webglLaunchArgs().args] });
         const pg = await br.newPage({ viewport: { width: 800, height: 600 } }); const errs = []; pg.on("pageerror", (e) => errs.push(String(e).slice(0, 200)));
-        await pg.goto(`http://127.0.0.1:${srv.address().port}/`, { waitUntil: "load" }); await pg.waitForTimeout(2500);
-        const log1 = await pg.evaluate(() => document.getElementById("trade").textContent); await pg.waitForTimeout(2500);
+        await pg.goto(`http://127.0.0.1:${srv.address().port}/`, { waitUntil: "load" }); await pg.waitForFunction(() => document.getElementById("trade").textContent.length > 20, null, { timeout: 30000 }).catch(() => {});   // 2026-12-31: a log with something in it, then another one
+        const log1 = await pg.evaluate(() => document.getElementById("trade").textContent); await pg.waitForFunction((was) => document.getElementById("trade").textContent !== was, log1, { timeout: 30000 }).catch(() => {});
         const st = await pg.evaluate(() => ({ route: document.getElementById("route").textContent, log: document.getElementById("trade").textContent, drawn: document.getElementById("drawn").textContent }));
         // *** v4534 -- THIS SWEPT A 40-PIXEL GRID AND PASSED FOR AS LONG AS SOMETHING HAPPENED TO SIT ON ONE
         // OF ITS 240 POINTS. *** The v4534 orrery re-bake moved every orbit and it named nothing -- with

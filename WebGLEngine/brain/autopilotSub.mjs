@@ -30,7 +30,7 @@ let DEFAULT_MODEL = null;
 /** The default vessel's model (the TRAINER), built once. */
 export const defaultModel = () => DEFAULT_MODEL || (DEFAULT_MODEL = S.createSubModel());
 
-const gainsOf = (opts) => { for (const k in opts) return { ...AUTOPILOT_SUB, ...opts }; return AUTOPILOT_SUB; };   // no options, no copy: the defaults themselves, which nothing here writes to
+const gainsOf = (opts) => { for (const k in opts) if (k !== "model") return { ...AUTOPILOT_SUB, ...opts }; return AUTOPILOT_SUB; };   // no gains among the options (a model is none), no copy: the defaults themselves, which nothing here writes to
 /**
  * Everything the laws use, computed once: the pilot's senses and the intermediate commands. A learned pilot's features are these (brain/pilotSubPolicy.mjs), so the hand weights and the hand controller read one set
  * of numbers. `target` is { depth, heading, speed }; heading is wrapped, so +-3.5 rad means what it means.

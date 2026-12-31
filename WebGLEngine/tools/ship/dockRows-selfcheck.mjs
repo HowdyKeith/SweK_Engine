@@ -179,7 +179,8 @@ console.log("\n5. *** AND IT ACTUALLY RENDERS FOUR ROWS IN A REAL BROWSER ***");
         const errs = [];
         page.on("pageerror", (e) => errs.push(String(e)));
         await page.goto("http://127.0.0.1:" + srv.address().port + "/", { waitUntil: "networkidle" });
-        await page.waitForTimeout(1800);
+        const dials = (re0, re1) => page.waitForFunction(([a, b]) => { const c = [...document.querySelectorAll("#h > div > div")].map((x) => x.textContent.trim()).slice(6, 8); return c.length === 2 && new RegExp(a).test(c[0]) && new RegExp(b).test(c[1]); }, [re0, re1], { timeout: 6000 }).catch(() => {});   // 2026-12-31: the dials ask every 400 ms; when they show it, not after a time
+        await dials("3", "2");
 
         const shape = await page.evaluate(() => {
             const grid = document.querySelector("#h > div");
@@ -202,7 +203,7 @@ console.log("\n5. *** AND IT ACTUALLY RENDERS FOUR ROWS IN A REAL BROWSER ***");
         // has now had to learn three times. A fleet that cannot be reached and a fleet with no brains are
         // different facts and only one of them should look alarming.
         health = null;
-        await page.waitForTimeout(1400);
+        await dials("–|-", "–|-");
         const dead = await page.evaluate(() =>
             [...document.querySelectorAll("#h > div > div")].map((c) => c.textContent.trim()).slice(6, 8));
         ok("!! *** AND AN UNREACHABLE BRIDGE READS '-', NEVER 0 ***",

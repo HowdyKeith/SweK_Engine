@@ -80,8 +80,11 @@ ok("no duplicates", new Set(targets).size === targets.length);
     // fresh module instance so the 30s target cache doesn't reuse run (1)'s list
     delete require.cache[require.resolve(path.join(BRIDGE, "assetDiscovery.js"))];
     const d2 = require(path.join(BRIDGE, "assetDiscovery.js"));
-    d2.start({ selfUrl: "http://192.168.11.42:8787" });
-    await new Promise(r => setTimeout(r, 5600));   // one BEACON_MS tick
+    // 2026-12-31: its clock runs a hundred times faster here, and what it asked of the clock is a row of its own; five and a half seconds of waiting showed neither
+    const realInterval = globalThis.setInterval, asked = []; globalThis.setInterval = (f, ms, ...a) => { asked.push(ms); return realInterval(f, ms / 100, ...a); };
+    try { d2.start({ selfUrl: "http://192.168.11.42:8787" }); } finally { globalThis.setInterval = realInterval; }
+    ok("the beacon goes out every five seconds", asked.includes(5000), asked.join(", "));
+    for (let i = 0; i < 100 && !sent.length; i++) await new Promise(r => setTimeout(r, 10));   // one BEACON_MS tick
     d2.stop();
     dgram.createSocket = realCreate;
     os.networkInterfaces = realNI;

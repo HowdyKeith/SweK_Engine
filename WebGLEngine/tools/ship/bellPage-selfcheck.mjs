@@ -125,7 +125,9 @@ console.log("\n4. *** THE REAL BROWSER: SOURCE TEXT CANNOT TELL A LIVE PAGE FROM
         });
         await pg.setViewportSize({ width: 1180, height: 720 });
         await pg.goto("http://localhost:8787/bell.html", { waitUntil: "load" }).catch(() => {});
-        await pg.waitForTimeout(600);
+        // 2026-12-31 -- the page answers a click at once, in the click itself: two frames, not a third of a second by the clock
+        const drawn = () => pg.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))));
+        await pg.waitForFunction(() => /\d/.test(document.getElementById("S").textContent) && /\d/.test(document.getElementById("cb").textContent), null, { timeout: 5000 }).catch(() => {}); await drawn();
 
         const read = () => pg.evaluate(() => ({
             S: parseFloat(document.getElementById("S").textContent),
@@ -147,7 +149,7 @@ console.log("\n4. *** THE REAL BROWSER: SOURCE TEXT CANNOT TELL A LIVE PAGE FROM
 
         // the headline: at the optimal angles the page shows the Tsirelson value and says VIOLATES
         await pg.click("#optimal");
-        await pg.waitForTimeout(300);
+        await drawn();
         const rOpt = await read();
         ok("!! *** AT THE OPTIMAL ANGLES THE PAGE SHOWS 2*sqrt(2), MATCHING THE MODULE ***",
             rel(rOpt.S, TSIRELSON_BOUND) < 1e-3, "screen |S|=" + rOpt.S + " module=" + TSIRELSON_BOUND.toFixed(4));
@@ -158,7 +160,7 @@ console.log("\n4. *** THE REAL BROWSER: SOURCE TEXT CANNOT TELL A LIVE PAGE FROM
             const s = document.getElementById("b"); s.value = 0; s.dispatchEvent(new Event("input"));
             const t = document.getElementById("bp"); t.value = 0; t.dispatchEvent(new Event("input"));
         });
-        await pg.waitForTimeout(300);
+        await drawn();
         const rFlat = await read();
         const moduleFlat = Math.abs(chsh(OPTIMAL_ANGLES.a, OPTIMAL_ANGLES.ap, 0, 0, (x, y) => correlatorMatrix(x, y, SINGLET)));
         // *** ABSOLUTE, NOT RELATIVE, AND THAT IS THE WHOLE POINT AT THIS SETTING. *** The module's |S| at
@@ -173,8 +175,8 @@ console.log("\n4. *** THE REAL BROWSER: SOURCE TEXT CANNOT TELL A LIVE PAGE FROM
                "unconditionally -- which would look identical at the optimal angles");
 
         // Monte Carlo toggles and the page survives it
-        await pg.click("#optimal"); await pg.waitForTimeout(200);
-        await pg.click("#mc"); await pg.waitForTimeout(1200);
+        await pg.click("#optimal"); await drawn();
+        await pg.click("#mc"); await drawn();
         const rMc = await read();
         ok("!! the Monte Carlo overlay runs without error and leaves the exact readout untouched",
             errs.length === 0 && rel(rMc.S, TSIRELSON_BOUND) < 1e-3, "|S|=" + rMc.S);

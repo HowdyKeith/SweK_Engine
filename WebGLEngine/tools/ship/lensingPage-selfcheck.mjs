@@ -121,7 +121,9 @@ console.log("\n5. *** THE REAL BROWSER: DOES THE INVARIANT ACTUALLY HOLD ON SCRE
         });
         await pg.setViewportSize({ width: 1100, height: 700 });
         await pg.goto("http://localhost:8787/lensing.html", { waitUntil: "load" }).catch(() => {});
-        await pg.waitForTimeout(700);
+        // 2026-12-31 -- waits end on what they wait for: frames the page has drawn, or the thing itself
+        const drawn = () => pg.evaluate(() => new Promise((r) => { let n = 3; const f = () => (n-- > 0 ? requestAnimationFrame(f) : r()); f(); })), till = (f, ...a) => pg.waitForFunction(f, a, { timeout: 10000 }).catch(() => {});
+        await till(() => /\d/.test(document.getElementById("ut").textContent)); await drawn();
 
         const read = () => pg.evaluate(() => ({
             inv: document.getElementById("inv").textContent,
@@ -142,18 +144,19 @@ console.log("\n5. *** THE REAL BROWSER: DOES THE INVARIANT ACTUALLY HOLD ON SCRE
             r1.skyCW > 400 && r1.skyBW > 400 && r1.curveCW > 300, `sky ${r1.skyCW}/${r1.skyBW}  curve ${r1.curveCW}`);
 
         // advance time and re-check the invariant still holds at a DIFFERENT u -- not a coincidence of t=0
-        await pg.waitForTimeout(3000);
+        await till(([u]) => Math.abs(parseFloat(document.getElementById("ut").textContent) - u) > 0.02, r1.ut);
         const r2 = await read();
         ok("!! after the source has moved, u is genuinely different and the invariant STILL reads 1.000000",
             Math.abs(r2.ut - r1.ut) > 0.01 && r2.inv === "1.000000",
             `u: ${r1.ut} -> ${r2.ut}, inv=${r2.inv}`);
 
         // tighten alignment live and check the images approach +-1 theta_E together
+        await pg.click("#play"); await drawn(); const rHeld = await read();   // 2026-12-31: the source held still, or its own way brings the images nearer and a dead slider passes (it did)
         await pg.evaluate(() => { const s = document.getElementById("u0"); s.value = 2; s.dispatchEvent(new Event("input")); });
-        await pg.waitForTimeout(400);
+        await drawn();
         const r3 = await read();
         ok("!! tightening u0 to 0.02 live moves the images toward +-1 theta_E, matching the module",
-            rel(r3.ip, imagePositions(r3.ut).plus) < 5e-3, `page + =${r3.ip} at u=${r3.ut}`);
+            rel(r3.ip, imagePositions(r3.ut).plus) < 5e-3 && r3.ut < rHeld.ut - 0.001, `page + =${r3.ip} at u=${r3.ut}, from u=${rHeld.ut}`);
 
         await ctx.close();
         await b.close();
