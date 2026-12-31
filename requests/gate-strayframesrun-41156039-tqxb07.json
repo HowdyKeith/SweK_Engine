@@ -1,0 +1,19 @@
+{
+ "version": 1,
+ "id": "gate-strayframesrun-41156039-tqxb07",
+ "kind": "gate",
+ "gate": "tools/ship/strayFramesRun-selfcheck.mjs",
+ "target": {
+  "gpu": "any",
+  "peers": [
+   "Greener",
+   "greener"
+  ],
+  "platform": "win32"
+ },
+ "created": "2026-12-31T18:50:31Z",
+ "commit": "41156039ccad034ebb3b4be98767dd2399833f1a",
+ "by": "vm",
+ "timeoutS": 1800,
+ "note": "The stray frames, the page repair: the old page against v4955, 12 dwellers, 4 x 120 s (docs/stray-slow-frames.md sections 13, 14), about 10 minutes"
+}
