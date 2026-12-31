@@ -3,7 +3,10 @@
 // It holds: the registered numbers; the growing disc at any speed against Part 151's own, frame for frame; an arm's outputs; the release against sums done here; the calcium and the curves and peaks by speed against a slow
 // way, the bend on each cell; the figure's file pinned and put in the same terms; the misses; every word, the stage and the choice; the verdict and the report; the committed run against itself; and that no export is unnamed.
 //
-// SABOTAGED in scratch worktrees: the log is at the foot of this header.
+// SABOTAGED in scratch worktrees (2026-12-31): 46 breaks of the library, 46 red by name, the UNBROKEN controls green.
+//   numbers (2) -> 1; the disc's rate, hold, end, tail, redrawing, no speed -> 2, 2b; the frames read -> 2c; stores and exponents swapped, the power unused or absent -> 3, 3b; frames unchecked, the leak, empty frames, the
+//   peak from the hold, a frame asked for twice -> 4; the bend's place, the reference speed, each normalisation, a mute cell -> 4b, 4c; the figure's three refusals and two scales -> 5b; the fast speed counted -> 5c; words,
+//   bars, the named power, the stage and the choice (12) -> 6 to 6c. "BEND tires" CRASHED the first draft instead of failing a row (its made-up row had no store to misuse); it has one now, and 3 goes red.
 "use strict";
 import fs from "node:fs";
 import * as B from "./lplc2Bend.mjs";
@@ -24,7 +27,7 @@ ok("2b another speed takes its own time to 90 degrees, stays there, and refuses 
 ok("2c the frames read are those where the disc has the registered diameters", r.speeds.slice(0, 3).every((v) => { const s = X.stimulus171(v); return X.frames171(v).every((k, i) => near(s.size(k), r.diameters[i], 1e-9)); }) && X.frames171(200).every((k, i) => Math.abs(quick.size(k) - r.diameters[i]) <= 0.2001) && X.frames171(10)[0] === 2250);
 
 // 3. outputs and release, on two cells
-const n = 9, tiny = { n, has: Uint8Array.from([1, 1, 1, 1, 0, 1, 1, 1, 1]), hold: [1, 3], last: 6, s: [Float64Array.from([0, 0, 2, 4, 9, 4, 1, 3, -1]), Float64Array.from([0, 1, 0, 2, 9, 0, 6, 0, 5])] }, bendRow = { arm: "BEND", expo: 0.5, K: 40, tau: 1.2 }, tireRow = { arm: "TIRE", expo: 0.5, u: 2, refill: null, tau: 1.2 };
+const n = 9, tiny = { n, has: Uint8Array.from([1, 1, 1, 1, 0, 1, 1, 1, 1]), hold: [1, 3], last: 6, s: [Float64Array.from([0, 0, 2, 4, 9, 4, 1, 3, -1]), Float64Array.from([0, 1, 0, 2, 9, 0, 6, 0, 5])] }, bendRow = { arm: "BEND", expo: 0.5, K: 40, tau: 1.2, u: 2, refill: null }, tireRow = { arm: "TIRE", expo: 0.5, u: 2, refill: null, tau: 1.2 };
 const root = (c) => c.s.map((s) => Array.from(s, (x, k) => (c.has[k] && x > 0 ? Math.sqrt(x) : 0))), ob = X.outputs171(tiny, bendRow, [1, 1]), ot = X.outputs171(tiny, tireRow, [0.01, 0.02]), tired = root(tiny).map((s, i) => { let left = 1; return s.map((x) => { const o = x * left; left *= Math.exp((-2 * x * 0.001) / [0.01, 0.02][i]); return o; }); });
 ok("3 BEND's output is the drive to its exponent, TIRE's that times its store sized by the totals", ob.s.every((s, i) => all(s, root(tiny)[i], 1e-12)) && ot.s.every((s, i) => all(s, tired[i], 1e-12)) && !all(ot.s[0], ob.s[0], 1e-2) && ot.hold === tiny.hold);
 ok("3b the release is each cell's output to the power, then the sum; at a power of 1 the sum itself; no power is refused", [3.4, 2.2, 1].every((p) => all(X.release171(ot, p), Array.from({ length: n }, (_, k) => (tiny.has[k] ? tired[0][k] ** p + tired[1][k] ** p : 0)), 1e-12)) && refuses(() => X.release171(ot, 0), /above 0/));
