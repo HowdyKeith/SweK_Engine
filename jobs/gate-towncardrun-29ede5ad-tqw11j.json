@@ -14,5 +14,6 @@
  "commit": "29ede5adfe745ffbf2e822d972398a606582821e",
  "by": "vm",
  "timeoutS": 1500,
- "note": "Avatar Town's speed on the GTX 1080 with the real GPU brain mapping it"
+ "note": "Avatar Town's speed on the GTX 1080 with the real GPU brain mapping it",
+ "sig": "c74bd663e450535fb02e92aea74e1f0f71faf6473164166526a4b95d9ba074d5"
 }
