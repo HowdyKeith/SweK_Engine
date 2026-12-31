@@ -34,15 +34,15 @@ export function maps195(d, sig, w, h = w, r = T.VOLT193) {
     }
     return { dh, dv, q: null };
 }
-/** The cells (compiled, discs) under every detector at once, and under Part 183's `known` ones: { NAME: course }, read every `every` frames counted from the growth's start both ways and held between. A timed stimulus (theta) is drawn by `frameOf`, once a size. */
+/** The cells (compiled, discs) under every detector at once, and under Part 183's `known` ones: { NAME: course }, read every `every` frames counted from the growth's start both ways and held between. A detector with a `maker` (Part 201) makes its own maps: maker(w, every) gives a function of the signals, called at every reading in turn. A timed stimulus (theta) is drawn by `frameOf`, once a size. */
 export function walk195(stim, cells, { W: w = P.POP.window, filters, detectors, known = [], every = 1, frameOf = null }) {
     const n = stim.n, from = stim.hold ? stim.hold[1] - 1 : 0, eyes = N.inputs175({ w, filters, r: { ...N.INPUTS175, cells: Object.keys(filters) } }), sums = W.sums177(cells, w), row = new Float64Array(cells.length);
-    const out = Object.fromEntries([...detectors, ...known].map((d) => [d.name, { n, has: new Uint8Array(n), s: cells.map(() => new Float64Array(n)), hold: stim.hold, last: stim.last }])), reads = []; let room = null, size = null, f = null;
+    const out = Object.fromEntries([...detectors, ...known].map((d) => [d.name, { n, has: new Uint8Array(n), s: cells.map(() => new Float64Array(n)), hold: stim.hold, last: stim.last }])), reads = [], maps = detectors.map((d) => (d.maker ? d.maker(w, every) : (sig) => maps195(d, sig, w))); let room = null, size = null, f = null;
     const read = (name, maps, t) => { room = O.prepare151(maps, w, {}, room); sums(room, row); for (let i = 0; i < row.length; i++) out[name].s[i][t] = row[i]; };
     for (let t = 0; t < n; t++) {
         if (frameOf) { const th = stim.theta(t); if (th !== size) { size = th; f = frameOf(t); } } else f = stim.frame(t);
         const sig = eyes.step(f); if (!sig || (t - from) % every) continue; reads.push(t);
-        for (const d of detectors) read(d.name, maps195(d, sig, w), t); for (const d of known) read(d.name, N.detect175(d.det, sig, w, w, d.c ?? null), t);
+        detectors.forEach((d, i) => read(d.name, maps[i](sig), t)); for (const d of known) read(d.name, N.detect175(d.det, sig, w, w, d.c ?? null), t);
     }
     for (const c of Object.values(out)) { if (every === 1) { for (const t of reads) c.has[t] = 1; continue; } c.has.fill(1); for (const s of c.s) { let k = 0; for (const q of reads) for (; k <= q; k++) s[k] = s[q]; for (; k < n; k++) s[k] = s[reads[reads.length - 1]]; } }
     return out;

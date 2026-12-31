@@ -4,7 +4,7 @@
 //   node tools/ship/takeLplc2OnT5.mjs            what it would do
 //   node tools/ship/takeLplc2OnT5.mjs --write    the walks, the checks and the fits, to brain/lplc2OnT5Run.json (once; prints no result: commit it unread)
 //   node tools/ship/takeLplc2OnT5.mjs --read     the readings, from that file
-//   ... --round 197                              the same for Part 197 (brain/t5LetsGo.mjs: Tm9 lets go), to and from brain/t5LetsGoRun.json; --round 199 for Part 199 (brain/t5Patched.mjs: what its fits of T5 allow), brain/lplc2PatchedRun.json
+//   ... --round 197                              the same for Part 197 (brain/t5LetsGo.mjs: Tm9 lets go), to and from brain/t5LetsGoRun.json; --round 199 for Part 199 (brain/t5Patched.mjs: what its fits of T5 allow), brain/lplc2PatchedRun.json; --round 201 for Part 201 (brain/lplc2Ways.mjs: eight ways from T5's voltage to LPLC2), brain/lplc2WaysRun.json
 "use strict";
 import fs from "node:fs";
 import os from "node:os";
@@ -28,12 +28,13 @@ import * as Y from "../../brain/lplc2Both.mjs";
 import * as Z from "../../brain/lplc2OnT5.mjs";
 import * as K9 from "../../brain/t5LetsGo.mjs";
 import * as Q9 from "../../brain/t5Patched.mjs";
+import * as Q1 from "../../brain/lplc2Ways.mjs";
 
-const ENG = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..", ".."), read = (f) => JSON.parse(fs.readFileSync(path.join(ENG, "brain", f), "utf8")), SAY = "[takeLplc2OnT5]", ASKED = isMainThread ? parseOrExit("takeLplc2OnT5", { flags: ["--write", "--read"], values: { "--round": "string" } }) : null, PART = isMainThread ? (ASKED.values["--round"] ?? "195") : workerData.part, FILE = { 195: "lplc2OnT5Run.json", 197: "t5LetsGoRun.json", 199: "lplc2PatchedRun.json" }[PART], OUT = path.join(ENG, "brain", String(FILE)), R = S.SPEEDS173, Q = { 197: K9.LETSGO197, 199: Q9.ON199 }[PART] ?? Z.ONT5195, RVS = P.POP.rvs, ALL = X.RELEASE171.speeds;
+const ENG = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..", ".."), read = (f) => JSON.parse(fs.readFileSync(path.join(ENG, "brain", f), "utf8")), SAY = "[takeLplc2OnT5]", ASKED = isMainThread ? parseOrExit("takeLplc2OnT5", { flags: ["--write", "--read"], values: { "--round": "string" } }) : null, PART = isMainThread ? (ASKED.values["--round"] ?? "195") : workerData.part, FILE = { 195: "lplc2OnT5Run.json", 197: "t5LetsGoRun.json", 199: "lplc2PatchedRun.json", 201: "lplc2WaysRun.json" }[PART], OUT = path.join(ENG, "brain", String(FILE)), R = S.SPEEDS173, Q = { 197: K9.LETSGO197, 199: Q9.ON199, 201: Q1.ON201 }[PART] ?? Z.ONT5195, FITTED = PART === "199" || PART === "201", RVS = P.POP.rvs, ALL = X.RELEASE171.speeds;
 const IN = { t5: "arenz2017T5.json", voltage: "t5VoltageRun.json", candidates: "lplc2CandidatesRun.json", both: "lplc2BothRun.json", speeds: "klapoetke2017FigED3.json", traces: "klapoetke2017FigED4g.json", whole: "klapoetke2017FigED4a.json", cells: "klapoetke2017FigED4.json", onset: "lplc2OnsetRun.json", looms: "ache2019Fig4b.json", grid: "lplc2PopulationGfGridSigmoidRight.json", coupled: "lplc2PopulationGfSigmoidLc4.json",
-    calibration: "flyLatticeCalibration48Run.json", geometry: "lplc2PopulationGeometryRun.json", territory: "lplc2PopulationTerritoryRun.json", ...(PART === "197" ? { tm: "kohn2021Tm10s.json", hold: "gruntman2019T5Hold.json", passing: "gruntman2019T5Passing.json", flash: "gruntman2019T5Flash.json" } : PART === "199" ? { cells199: "kohn2021TmFlash.json", hold: "gruntman2019T5Hold.json", passing: "gruntman2019T5Passing.json", flash: "gruntman2019T5Flash.json", fits: "t5PatchedRun.json" } : {}) };
+    calibration: "flyLatticeCalibration48Run.json", geometry: "lplc2PopulationGeometryRun.json", territory: "lplc2PopulationTerritoryRun.json", ...(PART === "197" ? { tm: "kohn2021Tm10s.json", hold: "gruntman2019T5Hold.json", passing: "gruntman2019T5Passing.json", flash: "gruntman2019T5Flash.json" } : FITTED ? { cells199: "kohn2021TmFlash.json", hold: "gruntman2019T5Hold.json", passing: "gruntman2019T5Passing.json", flash: "gruntman2019T5Flash.json", fits: "t5PatchedRun.json", ...(PART === "201" ? { patched: "lplc2PatchedRun.json" } : {}) } : {}) };
 const UNDER = () => { const x = Q9.under199(read(IN.fits), table(), read(IN.cells199).cells, Q9.fly199(read(IN.passing), read(IN.flash), read(IN.hold)), T.fly193(read(IN.passing), read(IN.flash), T.VOLT193.held)); if (x === null) { console.error(`${SAY} REFUSED: nothing is MET, so Part 199 does not ask LPLC2`); process.exit(2); } return x; };
-const T9 = () => read(IN.tm).cells.Tm9.T, FILTERS = () => (PART === "199" ? UNDER().filters : PART === "197" ? K9.filters197(table(), T9()) : Z.filters195(table())), DETECTORS = () => (PART === "199" ? UNDER().detectors : PART === "197" ? K9.detectors197(read(IN.voltage)) : Z.detectors195(read(IN.voltage)));
+const T9 = () => read(IN.tm).cells.Tm9.T, FILTERS = () => (FITTED ? UNDER().filters : PART === "197" ? K9.filters197(table(), T9()) : Z.filters195(table())), DETECTORS = () => (PART === "201" ? Q1.detectors201(UNDER()) : PART === "199" ? UNDER().detectors : PART === "197" ? K9.detectors197(read(IN.voltage)) : Z.detectors195(read(IN.voltage)));
 /** The right population's counted cells as they stand: centred on the stimulus (Klapoetke's experiment) or at their own places (the looms); both compile one list in one order, whose ids are "ids". */
 function cells(where) {
     const geo = read(IN.geometry), field = P.builtCellValues(geo, read(IN.territory)).field, byId = new Map(geo.cells.map((c) => [c.bodyId, c])), placed = P.placeCellsCalibrated(read(IN.calibration), { centre: { az: P.ACHE55.az, el: P.ACHE55.el, inside: true } }).cells;
@@ -64,8 +65,8 @@ function pool(size) {
 }
 /** Whether every detector's dark map is layer193's rightward less its leftward (the same line of code with the arms the other way round), bit for bit away from the border, while an edge passes. */
 function mapsHold() {
-    const w = 61, plain = PART === "199" ? DETECTORS().map((d) => ({ arr: d.plain })) : Z.detectors195(read(IN.voltage), Q), filters = FILTERS(); return DETECTORS().every((d, at) => {
-        const eyes = N.inputs175({ w, h: 1, filters, r: { ...N.INPUTS175, cells: Object.keys(filters) } }), own = PART === "199" ? UNDER().table : PART === "197" ? K9.table197(table(), d.go === "MEASURED" ? T9() : d.go) : table(), [right, left] = [1, -1].map((s) => T.layer193(own, plain[at].arr, d.p, w, 1, d.power, { ...T.VOLT193, apart: s * T.VOLT193.apart })); let seen = 0;
+    const w = 61, plain = FITTED ? DETECTORS().map((d) => ({ arr: d.plain })) : Z.detectors195(read(IN.voltage), Q), filters = FILTERS(); return DETECTORS().every((d, at) => {
+        const eyes = N.inputs175({ w, h: 1, filters, r: { ...N.INPUTS175, cells: Object.keys(filters) } }), own = FITTED ? UNDER().table : PART === "197" ? K9.table197(table(), d.go === "MEASURED" ? T9() : d.go) : table(), [right, left] = [1, -1].map((s) => T.layer193(own, plain[at].arr, d.p, w, 1, d.power, { ...T.VOLT193, apart: s * T.VOLT193.apart })); let seen = 0;
         for (let k = 0; k < 600; k++) { const f = { w, h: 1, data: Float32Array.from({ length: w }, (_, i) => (i < k / 10 ? 0 : 0.5)) }, sig = eyes.step(f), a = right.step(f).maps, b = left.step(f).maps; if (!sig) continue; const m = Z.maps195({ ...d, paths: ["off"] }, sig, w, 1).dh; for (let i = 10; i < w - 10; i++) { if (m[i] !== a.dh[i] - b.dh[i]) return false; if (m[i] !== 0) seen++; } }
         return seen > 1000;
     });
@@ -105,14 +106,15 @@ async function write() {
             return [k, { row, alone, bare: await p.run("bare", { layer: layers[d.name], fly, name: d.name, row }), misses: misses.map((q) => q.miss), traces: at(gs, 0), curves, peaks, fast: S.fast173(peaks, speeds), whole: shifts.map((s) => L.rms167(at([g], s)[0], whole.pct)), silent: sil, silence: O.readSilence151(sil, onset.without.silent, read(IN.cells)).word.replace("SILENCE ", ""), timing: { times, ...O.readTiming151(times, without, flyTimes) } }];
         }))));
         const goes = PART === "197" ? letsGo() : null, own = Object.fromEntries(await all(Q.detectors.map(async (d) => [d.name, { target: await p.run("own", { courses: walked[d.name].speeds }), stand: Z.stand195(walked[d.name].grow, walked[d.name].growths) }])));
+        if (PART === "201") { const off = Q1.repeats201({ own, arms }, read(IN.patched)); if (!(off <= Q.repeats)) stop(`the voltage as it stands is ${off} off Part 200's arms`); lap(`Part 200's arms come out again within ${off}`); }
         fs.writeFileSync(OUT, JSON.stringify({ schema: 1, ...(goes ? { go: goes } : {}), registered: `brain/FLY_RETINOTOPY_RF_WIP.md Part ${PART}`, from: Object.values(IN).map((f) => `brain/${f}`), counted: ids.length, settings: mine.reduce((t, g) => t + g.n, 0), checked: `${Q.known} is within ${gap.toFixed(3)} of Part 186's joint misses over ${n} settings and within ${(1000 * late).toFixed(2)} ms of its loom peaks; the dark maps are layer193's`, own, arms, seconds: Math.round((Date.now() - t0) / 1000) }) + "\n");
-        lap("wrote brain/${FILE} -- commit it before reading it (--read)");
+        lap(`wrote brain/${FILE} -- commit it before reading it (--read)`);
     } catch (e) { console.error(`${SAY} ${e.message}`); process.exitCode = 1; } finally { await p.end(); }
 }
 if (isMainThread) {
-    const { flags } = ASKED; if (!FILE) { console.error(`${SAY} REFUSED: --round is 195, 197 or 199, not ${PART}`); process.exit(2); }
+    const { flags } = ASKED; if (!FILE) { console.error(`${SAY} REFUSED: --round is 195, 197, 199 or 201, not ${PART}`); process.exit(2); }
     if (flags.has("--write") && flags.has("--read")) { console.error(`${SAY} REFUSED: --read and --write together`); process.exit(2); }
     if (flags.has("--write")) await write();
-    else if (flags.has("--read")) { if (!fs.existsSync(OUT)) { console.error(`${SAY} brain/${FILE} does not exist -- run --write and commit it first`); process.exit(2); } const run = JSON.parse(fs.readFileSync(OUT, "utf8")), fly = { appears: read(IN.cells).staticPct, ...X.fly171(read(IN.speeds)) }; for (const line of PART === "197" ? K9.report197(run, fly, read(IN.tm), read(IN.hold)) : Z.report195(run, fly, Q).map((l) => l.replace("PART 195", `PART ${PART}`))) console.log(line); }
+    else if (flags.has("--read")) { if (!fs.existsSync(OUT)) { console.error(`${SAY} brain/${FILE} does not exist -- run --write and commit it first`); process.exit(2); } const run = JSON.parse(fs.readFileSync(OUT, "utf8")), fly = { appears: read(IN.cells).staticPct, ...X.fly171(read(IN.speeds)) }; for (const line of PART === "197" ? K9.report197(run, fly, read(IN.tm), read(IN.hold)) : PART === "201" ? Q1.report201(run, fly) : Z.report195(run, fly, Q).map((l) => l.replace("PART 195", `PART ${PART}`))) console.log(line); }
     else console.log(`${SAY} Part ${PART}: would walk ${Q.detectors.length} forms of Part 194's detector and ${Q.known} under LPLC2's cells through every stimulus, fit them with the disc's appearance counted, and write brain/${FILE}. --write runs it, --read reads it.`);
 }
