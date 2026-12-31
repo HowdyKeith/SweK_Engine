@@ -7405,6 +7405,13 @@ export const NEXT_ROUNDS = [
         why: "Keith, 2026-12-31: \"yes, start on sound in my own town.  also items 2 and 4.\"",
     },
     {
+        id: "own-town-front-door",
+        blocker: "DONE 2026-12-31 -- world/townIndoors.mjs (the sums), ui/townIndoors.mjs (the picture), ui/roomBuild.mjs (reading a scanned room, taken out of ui/townRoom.mjs), the buttons Go in at my door and This is my front door. Gate: tools/ship/townIndoors-selfcheck.mjs, on the page and with a pretend headset. Eight planted faults caught: a door between two rooms taken for the front one, a scan shrunk, walls that let one through, a doorway as wide as the house, the town seen indoors, rooms seen through the walls from outside, a scan's wall left standing in the doorway, a headset's hands wiped away. NOT TRIED: a real scan, a real headset, a graphics card.",
+        what: "The door of the owner's house in their own town opens when they walk up, and behind it are the rooms they scanned for My home in Avatar Town, at their own size; in and out on foot, by a button, or in a headset.",
+        how: "A scan is seldom as large as the house on the map, so from outside the rooms are drawn only where the doorway is (the stencil), and from inside the town is. Which door of the scan is the front one is guessed from its plan, from a doorway that was cut, or else the middle of a side; the owner can say another, which is kept in the browser. Only one floor, and only rooms scanned in the same browser at the same address: they are never sent anywhere. The rooms are lit as they were scanned, by day and by night.",
+        why: "Keith, 2026-12-31: \"yes, start on the front door\"",
+    },
+    {
         id: "own-town-buses",
         blocker: "DONE 2026-12-31 -- world/townBus.mjs, ui/townBusScene.mjs, the buses among the traffic of world/townLife.mjs, the button Take the bus. Gate: tools/ship/townBus-selfcheck.mjs, on the page and with a pretend headset; faults planted: taken in from across the street, taken in again at once, thrown out at every stop, a headset left behind, a page that lets the bus run ahead; all caught. NOT CAUGHT: a seat that takes a moment to find its height, which on level ground nobody would see. NOT TRIED: a real headset.",
         what: "A made-up bus drives a round of the real streets, stops for people and at red lights, and takes one along, by a window seat or standing in a headset.",

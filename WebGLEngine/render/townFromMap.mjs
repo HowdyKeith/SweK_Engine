@@ -80,7 +80,7 @@ export function layers(p, earcut, ground = null) {
         for (let i = 0; i < N; i++) {
             const a = r[i], b = r[(i + 1) % N], L = Math.hypot(b[0] - a[0], b[1] - a[1]); if (L < 1.8) continue; const ux = (b[0] - a[0]) / L, uz = (b[1] - a[1]) / L, ox = uz * 0.06, oz = -ux * 0.06;
             const pane = (c, d, w, y0, y1) => { const A = [a[0] + ux * (d - w / 2) + ox, a[1] + uz * (d - w / 2) + oz], B = [a[0] + ux * (d + w / 2) + ox, a[1] + uz * (d + w / 2) + oz]; put("windows", c, [A[0], y0, A[1]], [A[0], y1, A[1]], [B[0], y0, B[1]], [B[0], y0, B[1]], [A[0], y1, A[1]], [B[0], y1, B[1]]); };
-            const n = Math.min(40, Math.max(1, Math.round(L / (home ? 3 : 3.4)))), w = Math.min(home ? 1.1 : 1.7, L / n - 0.6), mid = Math.floor(n / 2), y0 = i === door ? Math.max(ground.at((a[0] + b[0]) / 2, (a[1] + b[1]) / 2), floor - 1) + 0.05 : 0; if (i === door) pane(shed ? 0xdadada : DOORS[hash(h.id + "d") % DOORS.length], L * (mid + 0.5) / n, shed ? Math.min(2.6, L - 0.6) : home ? 1.05 : Math.min(2.2, L - 0.5), y0, Math.min(y0 + 2.1, eaves - 0.1));
+            const n = Math.min(40, Math.max(1, Math.round(L / (home ? 3 : 3.4)))), w = Math.min(home ? 1.1 : 1.7, L / n - 0.6), mid = Math.floor(n / 2), y0 = i === door ? Math.max(ground.at((a[0] + b[0]) / 2, (a[1] + b[1]) / 2), floor - 1) + 0.05 : 0; if (i === door) { const s = L * (mid + 0.5) / n, wide = shed ? Math.min(2.6, L - 0.6) : home ? 1.05 : Math.min(2.2, L - 0.5); h.door = { x: a[0] + ux * s, z: a[1] + uz * s, out: [uz, -ux], wide, floor: y0, colour: shed ? 0xdadada : DOORS[hash(h.id + "d") % DOORS.length] }; pane(h.door.colour, s, wide, y0, Math.min(y0 + 2.1, eaves - 0.1)); }
             for (let k = 0; k < rows; k++) for (let j = 0; j < n; j++) { const s = floor + 3 * k + 0.95; if ((k === 0 && i === door && j === mid) || s + 1 > eaves) continue; pane(0x33475a, L * (j + 0.5) / n, w, s, Math.min(s + 1.35, eaves - 0.15)); }
         }
     }, drives = []; if (ground) for (const q of p.roads) if (!q.foot) for (let i = 1; i < q.line.length; i++) drives.push([...q.line[i - 1], ...q.line[i]]);
@@ -97,6 +97,8 @@ export function layers(p, earcut, ground = null) {
     }
     for (const k of Object.keys(out)) out[k] = { pos: new Float32Array(out[k].pos), col: new Float32Array(out[k].col) }; return out;
 }
+/** The doorway of a house: the door that is drawn, or, where none is, the middle of its longest wall. */
+export function doorwayOf(h) { if (h.door) return h.door; let best = null, long = 0; h.outline.forEach((a, i) => { const b = h.outline[(i + 1) % h.outline.length], L = Math.hypot(b[0] - a[0], b[1] - a[1]); if (L > long) { long = L; best = { x: (a[0] + b[0]) / 2, z: (a[1] + b[1]) / 2, out: [(b[1] - a[1]) / L, -(b[0] - a[0]) / L], wide: 1.05, floor: h.floor || 0 }; } }); return best; }
 /** The town as OpenCities would give it. */
 export function townFromMap(THREE, data, at, { ground = null } = {}) {
     const p = plan(data, at); if (ground) settle(p, ground); const group = new THREE.Group(), made = {}, L = layers(p, (r) => THREE.ShapeUtils.triangulateShape(r.map((q) => new THREE.Vector2(q[0], q[1])), []), ground);

@@ -21,7 +21,7 @@ export function createPlaces(p, reach = 1480) {
 }
 /** Moves something round of radius r by (dx, dz); a house pushes it back out, so it slides along the wall. Returns how much of the way was lost to walls, 0 to 1. */
 export function move(b, dx, dz, r, places) {
-    const L = Math.hypot(dx, dz), n = Math.max(1, Math.ceil(L / 0.3)); let lost = 0; for (let i = 0; i < n; i++) { b.x += dx / n; b.z += dz / n; for (let k = 0; k < 4; k++) { const h = places.hit(b.x, b.z, r); if (!h) break; b.x += h.nx * (h.deep + 1e-4); b.z += h.nz * (h.deep + 1e-4); if (L) lost = Math.max(lost, -(h.nx * dx + h.nz * dz) / L); } }
+    const L = Math.hypot(dx, dz), n = Math.max(1, Math.ceil(L / (places.fine || 0.3))); let lost = 0; for (let i = 0; i < n; i++) { const X = b.x, Z = b.z; b.x += dx / n; b.z += dz / n; for (let k = 0; k < 4; k++) { const h = places.hit(b.x, b.z, r); if (!h) break; b.x += h.nx * (h.deep + 1e-4); b.z += h.nz * (h.deep + 1e-4); if (L) lost = Math.max(lost, -(h.nx * dx + h.nz * dz) / L); } if (places.fine && places.hit(b.x, b.z, r)) { b.x = X; b.z = Z; } }
     const e = places.reach; b.x = clamp(b.x, -e, e); b.z = clamp(b.z, -e, e); return Math.max(0, lost);
 }
 export const EYE = 1.68, STROLL = 1.7, RUN = 6, FAST = 16;

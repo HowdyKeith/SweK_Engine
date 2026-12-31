@@ -1,7 +1,7 @@
 {
  "built": "deterministic",
  "source": "importers of WebGLEngine/vendor/<name>/, with each one's last commit",
- "head": "e0d43b5e9cc08c0cc96bb0f2a4dbcffad4556177",
+ "head": "4fba44420e39fcdbe12f06c08389f01ddf2ebee5",
  "bodies": {
   "abyssal-garden": [
    {
@@ -2021,7 +2021,7 @@
    },
    {
     "path": "my-town.html",
-    "bytes": 22895,
+    "bytes": 24725,
     "sha": "e0d43b5e9cc08c0cc96bb0f2a4dbcffad4556177"
    },
    {
@@ -2397,7 +2397,7 @@
    {
     "path": "tools/ship/glbNodes-selfcheck.mjs",
     "bytes": 13982,
-    "sha": "27f756717cc112814b7ea09b8709268d32db6a3c"
+    "sha": "97db67bcc151046896ed936e34ac8054b9e9ebaa"
    },
    {
     "path": "tools/ship/handGrab-selfcheck.mjs",
@@ -2605,6 +2605,11 @@
     "sha": "7959e274760b4cf4314c80adcaf5584ab9d73fd1"
    },
    {
+    "path": "ui/roomBuild.mjs",
+    "bytes": 6147,
+    "sha": null
+   },
+   {
     "path": "ui/seaDepthTint-selfcheck.mjs",
     "bytes": 8677,
     "sha": "c58b227665da9d3c6681cc7e5d1acc0793306949"
@@ -2621,7 +2626,7 @@
    },
    {
     "path": "ui/townRoom.mjs",
-    "bytes": 50534,
+    "bytes": 45450,
     "sha": "637fe77db9c6b2416f090c19fe691a30e10e0802"
    },
    {
