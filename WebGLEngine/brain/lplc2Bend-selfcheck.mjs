@@ -3,7 +3,10 @@
 // It holds: the registered grids; a cell's total and its store against a slow way and a closed form; the readings in per cent, the curve on each cell and not on the mean; both scans against calcium stepped by hand, and
 // with neither stage against Part 155's own scan bit for bit; the best rows, edges, the four things an arm must do, the choice; the verdict and the report; the committed run against itself; and that no export is unnamed.
 //
-// SABOTAGED in scratch worktrees: the log is at the foot of this header.
+// SABOTAGED in scratch worktrees (2026-12-31): 47 breaks of the library, 47 red by name on the first draft, four UNBROKEN controls green.
+//   grids (3) -> 1; the total and the store: from the start, past the motion, empty frames, another cell's total, emptied before the output or by the frame, the refill's absence, end and unit, four refusals -> 2 to 2d;
+//   the leak, the peak, a mute cell, one cell's peak for all, the shift, the curve on the mean, peaks unbent -> 3 to 3c; the scans: K unused, either side not tired, partials by their own totals, the arms' pairs, the
+//   exponent, an unknown arm -> 4 to 4d; ties, mixed arms, edges, null -> 5 to 5c; the four demands and the choice (8) -> 5d, 5e.
 "use strict";
 import fs from "node:fs";
 import * as B from "./lplc2Bend.mjs";
