@@ -84,3 +84,14 @@ ok("8 every export of brain/lplc2Eye.mjs is named here", same(Object.keys(E).sor
 
 console.log(fails ? `lplc2Eye-selfcheck: ${fails} FAILED` : "lplc2Eye-selfcheck: all checks pass");
 process.exit(fails ? 1 : 0);
+
+// SABOTAGED 2026-12-31 in scratch worktrees beside UNBROKEN controls (green), before the round was run: 49 ways, 49 red BY NAME. The first list's "detectors off the top" was no break (it asked for the same thing in other
+// words) and stayed green; asked properly, with no lower bound at all, it goes red (3, 4).
+//   the registration: the width, the arms, those read beside them (1)
+//   the blur: a standard deviation for the width, cut short, a width below 0 (2); not adding up to 1, grey or the wrong edge beyond the frame, one axis only (2b)
+//   the detectors: no grey levels, the high-pass late, the OFF cutoff, either path or the OFF delay lost, left for right, half a detector, OFF signals crossed, the delay updated first (3, 3b); not centred, either arm a pixel apart,
+//   wrapping round or running off the frame, the edge form between neighbours, one way only, its sign (4)
+//   what is refused: even arms, a negative strength, the frame's size (4b), an unknown form (3); blurred every step or never again (4c)
+//   the walk: the eye, the edge form or the area form not handed on (3, 4d)
+//   the fit: the arm's name lost (5); every arm's rows, rows without a miss, any exponent always, the square always (5b); the exponent's end, one end of the decay (5c)
+//   the words: the arms in another order, the looms read without the response (6); the settings beside left out, no verdict line (6b)
