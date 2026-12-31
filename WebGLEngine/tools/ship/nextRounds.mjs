@@ -6146,7 +6146,7 @@ export const NEXT_ROUNDS = [
     },
     {
         id: "rain-garden-fly-blind-spots",
-        blocker: "OPEN -- a registered round in the sandbox, about half an hour of flights.",
+        blocker: "OPEN -- TAKEN 2026-12-31 by claude/sweet-lovelace-8leivh.",
         what: "Where the garden's fly still does not see a dark predator in time (brain/FLY_RAIN_WORLD_WIP.md section 22.6): from under its own branch (0 of 4), and one that arrives just as it ends a quick turn of 60 degrees or more (0 of 3), since its looming cells start afresh in every step of such a turn. Thinly: from behind (one of two missed), and faint ones (a fifth of the contrast: 8 of 14 missed; a tenth: all 14).",
         how: "The turn: real flies' visual cells are told of the fly's own turns and their answer to it is taken away (Kim, Fitzgerald and Maimon 2015, doi 10.1038/nn.4083; Fenk, Kim and Maimon 2021, doi 10.1016/j.cub.2021.09.068), and a walking fly turns by some 15 degrees in a tenth of a second (Geurten et al. 2014, doi 10.3389/fnbeh.2014.00365), not by 60 and more. "
             + "Two things to try in practice: many small quick turns with still moments between, or the shift the turn alone would make taken out of what the cells see, instead of starting them afresh. The branch: the eye has no view through it, so only another seat, or the fly looking over its edge, could help. Fresh gardens from 1345.",
@@ -6154,7 +6154,7 @@ export const NEXT_ROUNDS = [
     },
     {
         id: "rain-garden-more-than-one-cell",
-        blocker: "OPEN -- a small registered round in the sandbox, about ten minutes of flights.",
+        blocker: "OPEN -- TAKEN 2026-12-31 by claude/sweet-lovelace-8leivh.",
         what: "The Giant Fiber here fires when ONE of 57 looming cells is active for one frame; nearly every false alarm in the rain is that. A coming predator turns on 8 or 9 at once. Does asking for more at once stop the false alarms and keep every escape?",
         how: "Fresh seeds (not 101 to 110). Registered before flying: a threshold of 2 and of 4 cells, against the model as it is, on LOOM (several speeds and sizes, since a slow or small predator may light fewer cells), RECEDE, VANISH, PASS and RINGS; the cost is escapes lost or later, in frames. Then ask why the rings do it: the same rings held still but flickering, against rings that spread.",
         why: "Post hoc on stage 1's record, 2 cells would leave 0 of 10 false alarms for a leaving predator (9 today) and 1 of 10 for rings (6). A threshold chosen after seeing the numbers is a guess until fresh seeds say so. "
@@ -7243,7 +7243,7 @@ export const NEXT_ROUNDS = [
     // ---- 2026-12-25 -- recorded by me from the rig's reading, not on Keith's direction; whether it is built is Keith's call. ----
     {
         id: "fly-real-light-panel",
-        blocker: "OPEN",
+        blocker: "OPEN -- TAKEN 2026-12-31 by claude/sweet-lovelace-8leivh.",
         what: "The rig read the lifelike fly on 2026-12-25 (docs/fly-real.md, 6.4; GTX 1080): a moving picture in the 420 x 230 panel costs the card 5.75 ms where the row asked for 4; the first picture comes 4.23 s after the page opens where it asked for 2; and a fly in the air costs about 24 ms in the 1920 x 1080 view, which is under 60 pictures a second. The large view costs only 9 percent more than the panel with 5.4 times as many pixels, so the work is in the fly and not in the pixels: 272,550 triangles, drawn once for the eye and once for the shadow of each of two lamps. The male has the same triangles and the same drawing orders.",
         how: "First measure how the two numbers split: the 5.75 ms between the picture and the two shadows, the 4.23 s between the building in the worker, the card's programs and the first picture (the model itself was in memory after 1.59 s). Then a fly with fewer triangles for the panel and for the shadows, checked against the full one by outline and by difference of the pictures; the large view keeps the full fly at least when it stands still. The bounds stay 4 ms and 2 s, and a round of its own registers its rows before any code.",
         why: "Section 4 of the register says that a miss of the panel's row calls for this, and it would serve both flies at once.",
@@ -7455,14 +7455,14 @@ export const NEXT_ROUNDS = [
     },
     {
         id: "fly-on-a-wall-sees-nobody-come",
-        blocker: "OPEN -- free for any chat.",
+        blocker: "OPEN -- TAKEN 2026-12-31 by claude/sweet-lovelace-8leivh.",
         what: "In the voxel world a fly that sits on the side of a block does not jump when somebody walks up to it. Seen 2026-12-30 in 2 of 14 traced runs of voxelFly-selfcheck: in both the fly had climbed (its place 9 fly lengths up) and let itself be touched at under a block; in the 12 others it sat on flat ground and jumped at 2.4 to 3.2 blocks. v4954 has it too.",
         how: "world/voxelFly.mjs turns the eyes with the body (still() ? body() : eyes), and ui/flyReact.mjs reads one picture taken that way. Put a fly on a wall by hand, walk at it from the front, the side and above, and see which part of the picture holds the walker and whether the looming cells answer: the lenses may point at the sky, or the wall may fill half of them. A real fly on a wall does flee, so the measure is the distance at which it jumps, wall against floor.",
         why: "Found by the chat on claude/busy-wozniak-3g5zgb while it looked for why one test failed now and then.",
     },
     {
         id: "gpu-timer-auto-steady-under-load",
-        blocker: "OPEN -- free for any chat.",
+        blocker: "CLOSED -- 2026-12-31 by claude/sweet-lovelace-8leivh. The row waits, for at most 10 s, for a frame that draws nothing to take next to nothing; its limit is as it was. Green twice beside six busy programs, red with a timer that never goes idle.",
         what: "gpuTimerAuto-selfcheck goes red on a busy computer (0.03 ms over a limit, three times on 2026-12-30) and is green alone. v4953 and v4954 do the same, so no release is at fault.",
         how: "Compare against something timed in the same moment, or take the least of several readings, rather than raise the limit.",
         why: "It was red in the checks of v4954, and a test that fails by the weather is one nobody reads.",
@@ -7540,7 +7540,7 @@ export const NEXT_ROUNDS = [
     },
     {
         id: "distant-hills-cheaper",
-        blocker: "OPEN -- waits for one run of tools/ship/engineCardRun-selfcheck.mjs on the GTX 1080 (Greener), once GitHub can be reached again.",
+        blocker: "CLOSED -- 2026-12-31. The run on the GTX 1080 for v4955 has every view with hills under 16.7 ms for 3 frames in 4: 8.5 on the ground, 16.0 from a hill, 12.5 from high up (gate-reports/engineCardRun-selfcheck.json).",
         progress: "2026-12-30 -- MOST OF THE 2 TO 3 MS WAS THE TEST. Trees on or off makes all 207 tiles again, 2 ms in every frame for some seconds, and engineCardRun's clock ran in the middle of that (seen again here: 176 of 207 still to make when its clock stopped); the extra was nearly the same in three views whose hills cover 4, 10 and 54 in 100 of the picture. It waits for them now and fails if any is left. BESIDES, the land is drawn nearest first (NearFirst in render/farGround.mjs): the colors worked out per pixel of the picture went from 2.00 to 1.25 on the ground, 1.60 to 1.25 from a hill, 1.19 to 1.18 from high up, with trees; nine pictures are the same to the last pixel. While walking 8 blocks a second the tiles need work in 81 of 3,600 frames. Close it when that run has every view under 16.7 ms for 3 frames in 4.",
         what: "Distant hills add 2 to 3 ms a frame on the GTX 1080 at 1920 x 1080 (median ms, plain / hills: on the ground 13.7 / 16.2, from a hill 15.9 / 18.2, from high up 12.3 / 15.2), so the view from a hill runs at about 55 pictures a second. Trees add next to nothing on top.",
         how: "render/farGround.mjs, drawn by render/voxelrenderer.js after the loaded chunks. First measure where the time goes: the tiles' update on the processor, their triangles, or the pixels. Not known yet. Then bring every view under 16.7 ms for 3 frames in 4, which is engineCardRun's READING row. The pictures must stay the same: render/farGround-selfcheck.mjs and render/landTrees-selfcheck.mjs.",
