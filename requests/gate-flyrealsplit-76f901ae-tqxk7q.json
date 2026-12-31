@@ -1,0 +1,19 @@
+{
+ "version": 1,
+ "id": "gate-flyrealsplit-76f901ae-tqxk7q",
+ "kind": "gate",
+ "gate": "tools/ship/flyRealSplit-selfcheck.mjs",
+ "target": {
+  "gpu": "any",
+  "peers": [
+   "Greener",
+   "greener"
+  ],
+  "platform": "win32"
+ },
+ "created": "2026-12-31T22:09:26Z",
+ "commit": "76f901ae9e1379184078161a994e87de25a850d6",
+ "by": "vm",
+ "timeoutS": 900,
+ "note": "Lifelike fly: where the 5.75 ms a picture and the 4.23 s to the first picture go. About 2 minutes, opens browsers."
+}
