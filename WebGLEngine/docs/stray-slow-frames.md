@@ -240,3 +240,22 @@ writes beside each.
 So a next step is a reading and not a repair: on the card, for each major collection, the browser's reason, how full its memory was and
 what its limit was, how long it took, and whether a stray frame lies on it. The old list and the new one are not to be told apart by strays yet;
 until then the repair is on its branch only.
+
+## 18. Why each clear-up starts, on the card: registered 2026-12-31 before its code
+
+By the owner's word ("Build the reading"). No repair and nothing to be reached: a reading of what the browser writes about its own memory, on
+the GTX 1080. The page with the old list and with the new one of section 16 in turns (old, new, new, old), 12 dwellers, 120 s of frames each under the
+browser's record, and after that 45 s each without it, in which the browser samples which code makes the memory that outlives
+the small collections.
+
+| row | what is asked | hard |
+|---|---|---|
+| GR1 | At least 9 in 10 of the page's major collections are read with their start, its reason, the fill and both limits (that of the scripts' old memory, that of all memory together). | yes |
+| GR2 | How many are started by which limit, and how far apart they are. | reading |
+| GR3 | What filled the memory from one to the next: script objects, the browser's own objects, buffers, in MB a second. | reading |
+| GR4 | For each stray frame: how much of it was clearing up, and the three largest parts of that by the browser's names. | reading |
+| GR5 | The code that made most of what outlives, old list and new, in MB a minute. | reading |
+| GR6 | Strays with either list, added to those of section 17 (2 and 7, already seen when this was written). If the new list then has more than twice as many, of 10 or more in all, it is taken out again. | rule |
+
+Forecasts. V1: at least 8 in 10 start at the limit of all memory together. V2: buffers grow the most of the three. V3: in at least two thirds
+of the strays that are no wait for the card, 20 ms or more are clearing up.
