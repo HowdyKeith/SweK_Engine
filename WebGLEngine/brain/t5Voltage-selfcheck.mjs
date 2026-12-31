@@ -1,5 +1,7 @@
 // WebGLEngine/brain/t5Voltage-selfcheck.mjs -- the gate of brain/t5Voltage.mjs (fly Part 193): a motion detector settled on T5's own recordings.
 // Run: node brain/t5Voltage-selfcheck.mjs   (Node; exits 1 on any failure)
+// SABOTAGED in scratch worktrees (2026-12-31), 66 ways beside four UNBROKEN controls: 65 red by name, the controls green. The one that is not cannot be: the walks AREA and POOL ask for are asked for by the peaks too. Three were let through at
+// first and closed holes: the edge detector left signed (a setting where the inhibition wins is tried now), an older detector's flash read at one place (two places are compared now), and the search started from its worst settings.
 "use strict";
 import fs from "node:fs";
 import path from "node:path";
@@ -46,6 +48,7 @@ part("search", () => {
     let seed = 7; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647, laid = Object.fromEntries([R.ref, ...R.fit].flatMap((c) => { const [k, w, ms] = c.split(" "); return k === "AREA" || k === "POOL" ? [] : [[c, { n: 6, places: k === "FLASH" ? 3 : 1 }]]; })); for (const q of Object.values(laid)) for (const k of ["x", "y", "z"]) q[k] = Float64Array.from({ length: q.n * q.places }, rnd);
     const small = { ...R, weights: [0, 1, 4], rs: [0, 0.5] }, truth = { a: 1.25, m: 3.2, i: 1.25, r: 0.45 }, fly = numbers193((c) => volts193(laid[c], truth), R.fit).map((mid) => ({ mid, sd: 0.1 })), got = search193(laid, fly, { r: small }), none = search193(laid, fly, { off: "i", r: small });
     ok("search193 comes down to the setting that made the numbers", got.settled && got.score < 0.05, `${got.score.toExponential(1)}, ${JSON.stringify(got.p)}`);
+    const on = { a: 1, m: 4, i: 1, r: 0.5 }, bare = search193(laid, numbers193((c) => volts193(laid[c], on), R.fit).map((mid) => ({ mid, sd: 0.1 })), { r: { ...small, halvings: -1 } }); ok("search193 starts from the best of the grid", bare.score < 1e-9 && JSON.stringify(bare.p) === JSON.stringify(on));
     ok("search193: a part taken off stays off, and costs", none.p.i === 0 && none.score > got.score && search193(laid, fly, { off: "a", r: small }).p.a === 0 && search193(laid, fly, { off: "m", r: small }).p.m === 0);
 });
 // 6. the walks, laid out, against the two libraries they stand on
@@ -63,11 +66,12 @@ part("edges", () => {
     const p = { a: 1, m: 2, i: 3, r: 0.2 }, arr = { X: "Tm9", Y: "Tm2", Z: "Tm1", state: "mixed" }, w = 61, m1 = layer193(t5.filters, arr, p, w), m2 = layer193(t5.filters, arr, p, w, 1, 2), e = N.inputs175({ w, h: 1, filters: t5.filters.control }), g = N.inputs175({ w, h: 1, filters: t5.filters.raw }); let worst = 0, square = 0, most = 0;
     for (let k = 0; k < 300; k++) { const f = { w, h: 1, data: Float32Array.from({ length: w }, (_, i) => (i < k / 5 ? 0 : 0.5)) }, a = m1.step(f).maps, b = m2.step(f).maps, s = e.step(f), t = g.step(f); if (!a) continue; const x = t.Tm9.off[25], y = s.Tm2.off[30], z = s.Tm1.off[35], v = Math.max(0, (x + 2 * y - 0.6 * z) / (1 + x + 2 * y + 3 * z)); worst = Math.max(worst, Math.abs(a.dh[30] - v)); square = Math.max(square, Math.abs(b.dh[30] - v * v)); most = Math.max(most, v); }
     ok("layer193: the membrane's positive part at each pixel, and its square", worst < 1e-12 && square < 1e-12 && most > 0.1);
+    const low = layer193(t5.filters, arr, { a: 0, m: 0.01, i: 3, r: 1 }, w); let least = 0, any = 0; for (let k = 0; k < 300; k++) { const a = low.step({ w, h: 1, data: Float32Array.from({ length: w }, (_, i) => (i < k / 5 ? 0 : 0.5)) }).maps; if (a) for (const v of a.dh) { least = Math.min(least, v); any = Math.max(any, v); } } ok("layer193 gives nothing where the inhibition wins", least === 0 && any < 0.05, `${any}`);
 });
 // 8. the older detectors through this reader
 part("older", () => {
     const v = old193("THREE 0.01", t5.filters), rows = L.rows191(L.unit191("THREE 0.01", t5.filters), L.bars191(true, 40)), pd = v("PD 4 40"), nd = v("ND 4 40"), f = v("FLASH 4 40"), g = old193("THREE 0.01", t5.filters, "NO GATE")("PD 4 40");
-    ok("old193: Part 191's rows every 5 ms, the null pass their negative, a flash place by place, and the gate taken off", pd.n === rows.length / 5 && pd.v.every((x, k) => x === rows[5 * k][30] && nd.v[k] === -x) && f.places === R.W && f.n === 68 && f.v.length === 68 * R.W && g.v.some((x, k) => !near(x, pd.v[k], 1e-6)));
+    ok("old193: Part 191's rows every 5 ms, the null pass their negative, a flash place by place, and the gate taken off", pd.n === rows.length / 5 && pd.v.every((x, k) => x === rows[5 * k][30] && nd.v[k] === -x) && f.places === R.W && f.n === 68 && f.v.length === 68 * R.W && ((q) => [20, 33].every((j) => q.every((x, k) => (k % 5 ? true : f.v[j * 68 + k / 5] === x[j]))))(L.rows191(L.unit191("THREE 0.01", t5.filters), L.bars191(false, 40))) && g.v.some((x, k) => !near(x, pd.v[k], 1e-6)));
     const thin = old193("SHARP", t5.filters)("PD 1 40"); ok("old193 gives each bar its own width", thin.v.some((x) => x > 0) && Math.max(...thin.v) < Math.max(...old193("SHARP", t5.filters)("PD 4 40").v) * 1.0001 && !near(Math.max(...old193("THREE 0.01", t5.filters)("PD 1 40").v), Math.max(...pd.v), 1e-3 * Math.max(...pd.v)));
 });
 // 9. the words, on made-up runs
