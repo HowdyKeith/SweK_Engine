@@ -1,0 +1,13 @@
+{
+ "id": "gate-strayframesrun-ba3425a3-tqxdsz",
+ "peer": "Greener",
+ "status": "red",
+ "exit": 1,
+ "seconds": 867.042,
+ "files": [
+  "peerjob.log"
+ ],
+ "skipped": [],
+ "finished": "2026-12-31T20:07:58.058Z",
+ "note": "the gate exited 1; 1 FAIL row(s), the first: FAIL no page raised an error, the old one was handed the code before, and each had its 12 dwellers 12 12 14 12"
+}

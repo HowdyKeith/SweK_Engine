@@ -1,0 +1,147 @@
+
+1. THE REGISTER AND THE RULE FOR RUNNING   [0 s]
+  PASS  the register (everything before its score) is as it was committed
+  PASS  and so is the register of the lighter look
+  PASS  and so is the register of the repair
+  PASS  and so is the register of what fills the page's memory
+  PASS  and so is the register of the list of tiles
+  PASS  and so is the register of why each clear-up starts
+  PASS  it opens the page in a job that asks for it by name and nowhere else
+
+2. THE READER, ON A TRACE MADE BY HAND   [0 s]
+  PASS  !! the innermost work that holds the extra time is named, with the place it ran in; a part too small is not, nor what is always there, nor a wrapping, nor a wait for the card   linkProgram 1.00; MajorGC 1.02; (none) 0.00; (none) 0.00
+  PASS  !! a wait of the page is not a cause by itself: it takes its name from what the graphics process did, or has none   walk a.js:1|linkProgram (x)||MajorGC (x)|
+  PASS  !! a frame's extra time is placed: in the graphics call before the code that made it, in the code, the reading back, a script beside it, the machine before all; and nowhere when it is spread   getParameter in render sky.js:1|the engine's frame code|the reading back|a script beside the frame: timer x.js|the machine: the idle clock stood still too||
+  PASS  !! each major collection of the page is read with its own start, its frame and its time: not a worker's, nor one outside the marks; and one without a start says so   [{"at":0.02,"ms":30,"frame":1,"start":{"by":"all","old":30,"oldLimit":50,"all":95,"allLimit":100}},{"at":0.08,"ms":1,"frame":2,"start":null}]
+  PASS  !! what came into memory is told apart, script objects, the browser's own and buffers, and what left does not count against it   5.00,30.00,10.00
+  PASS  !! the clearing up in a frame is counted once where parts lie in parts, only as far as it lies in the frame, without other work, and each part without those inside it   {"ms":36,"parts":[{"name":"V8.GC_MC_EVACUATE","ms":16},{"name":"MajorGC","ms":10},{"name":"CppGC.Sweep","ms":6}]}
+  PASS  !! the makers of memory: one function's parts put together, the largest first   b a.js:5,5,a a.js:5,1
+
+3. THE CARD   [0 s]
+  PASS  !! a real card draws, not the processor   ANGLE (NVIDIA, NVIDIA GeForce GTX 1080 (0x00001B80) Direct3D11 vs_5_0 ps_5_0, D3D11)
+
+4. THE ENGINE PAGE WITH THE OLD LIST OF TILES AND WITH THE NEW ONE   [8 s]
+  PASS  the code before is in this checkout, and another one: render/voxelrenderer.js
+  PASS  the code before is in this checkout, and another one: ui/idleWorkersHUD.js
+  ----  old: 12 dwellers, 120 s, 7650 frames, the usual one 15.3 ms (frame code 6.1, reading back 7.7), 4 slow, 9 major collections; the heap fell by more than 5 MB in 50 frames, together 1043 MB
+  ----     49.6 s, 48.0 ms: (not placed); heap -25.7 MB
+  ----        clearing up 30.3 ms: V8.GC_MC_CLEAR_JOIN_JOB 8.6, V8.GC_HEAP_EMBEDDER_TRACING_EPILOGUE 4.5, V8.GC_MC_MARK_FULL_CLOSURE_PARALLEL 3.4
+  ----     69.7 s, 46.5 ms: (not placed); heap -15.2 MB
+  ----        clearing up 26.9 ms: V8.GC_MC_CLEAR_JOIN_JOB 7.7, V8.GC_HEAP_EMBEDDER_TRACING_EPILOGUE 3.4, V8.GC_MC_MARK_FULL_CLOSURE_PARALLEL 3.3
+  ----     93.3 s, 200.0 ms: getParameter in SkyRenderer.render (render/skyRenderer.js:422:53) < loop (main.js:9286:64) < eval (eval at evaluate (:303:30), <anonymous>:4:143); heap 0.4 MB
+  ----        clearing up 0.0 ms: none
+  ----     114.5 s, 51.6 ms: the engine's frame code; heap -16.8 MB
+  ----        clearing up 31.4 ms: V8.GC_MC_CLEAR_JOIN_JOB 6.7, V8.GC_HEAP_EMBEDDER_TRACING_EPILOGUE 4.4, V8.GC_MC_INCREMENTAL 2.7
+  ----     clear-up at 6.5 s, 23.9 ms in a frame of 42.6: approaching old generation allocation limit; scripts 40 of 56 MB, all 263 of 282
+  ----     clear-up at 21.1 s, 23.8 ms in a frame of 44.9: approaching global allocation limit; scripts 36 of 58 MB, all 223 of 237
+  ----     clear-up at 33.1 s, 24.1 ms in a frame of 40.8: approaching global allocation limit; scripts 34 of 56 MB, all 218 of 232
+  ----     clear-up at 49.4 s, 29.5 ms in a frame of 48.0: approaching global allocation limit; scripts 37 of 60 MB, all 227 of 238
+  ----     clear-up at 56.5 s, 25.6 ms in a frame of 39.4: approaching global allocation limit; scripts 31 of 56 MB, all 207 of 232
+  ----     clear-up at 69.5 s, 26.5 ms in a frame of 46.5: approaching global allocation limit; scripts 35 of 73 MB, all 226 of 254
+  ----     clear-up at 87.5 s, 26.7 ms in a frame of 42.6: approaching global allocation limit; scripts 39 of 80 MB, all 236 of 257
+  ----     clear-up at 101.1 s, 26.7 ms in a frame of 43.2: approaching global allocation limit; scripts 36 of 74 MB, all 222 of 255
+  ----     clear-up at 114.4 s, 27.9 ms in a frame of 51.6: approaching global allocation limit; scripts 36 of 76 MB, all 222 of 251
+  ----  new: 14 dwellers, 120 s, 7913 frames, the usual one 14.8 ms (frame code 5.7, reading back 7.8), 3 slow, 6 major collections; the heap fell by more than 5 MB in 51 frames, together 991 MB
+  ----     23.3 s, 48.2 ms: (not placed); heap -19.7 MB
+  ----        clearing up 30.0 ms: V8.GC_MC_CLEAR_JOIN_JOB 8.1, V8.GC_MC_MARK_FULL_CLOSURE_PARALLEL 4.0, V8.GC_HEAP_EMBEDDER_TRACING_EPILOGUE 3.5
+  ----     34.8 s, 46.3 ms: the engine's frame code; heap -7.0 MB
+  ----        clearing up 29.0 ms: V8.GC_MC_CLEAR_JOIN_JOB 6.6, V8.GC_HEAP_EMBEDDER_TRACING_EPILOGUE 3.6, V8.GC_MC_INCREMENTAL 2.6
+  ----     60.8 s, 46.6 ms: (not placed); heap -19.3 MB
+  ----        clearing up 28.9 ms: V8.GC_MC_CLEAR_JOIN_JOB 6.7, V8.GC_MC_MARK_FULL_CLOSURE_PARALLEL 4.5, V8.GC_HEAP_EMBEDDER_TRACING_EPILOGUE 3.5
+  ----     clear-up at 23.1 s, 29.5 ms in a frame of 48.2: approaching global allocation limit; scripts 35 of 57 MB, all 268 of 283
+  ----     clear-up at 34.6 s, 25.8 ms in a frame of 46.3: approaching global allocation limit; scripts 29 of 53 MB, all 217 of 233
+  ----     clear-up at 48.5 s, 30.4 ms in a frame of 40.8: approaching global allocation limit; scripts 29 of 52 MB, all 218 of 233
+  ----     clear-up at 60.6 s, 28.4 ms in a frame of 46.6: approaching global allocation limit; scripts 29 of 52 MB, all 214 of 230
+  ----     clear-up at 70.4 s, 27.5 ms in a frame of 43.4: approaching global allocation limit; scripts 28 of 52 MB, all 207 of 229
+  ----     clear-up at 98.8 s, 26.4 ms in a frame of 43.5: global allocation limit reached; scripts 33 of 69 MB, all 257 of 257
+  ----  new: 12 dwellers, 120 s, 7888 frames, the usual one 14.9 ms (frame code 5.5, reading back 8.0), 6 slow, 7 major collections; the heap fell by more than 5 MB in 48 frames, together 910 MB
+  ----     19.0 s, 47.8 ms: the engine's frame code; heap -13.4 MB
+  ----        clearing up 30.3 ms: V8.GC_MC_CLEAR_JOIN_JOB 7.5, V8.GC_HEAP_EMBEDDER_TRACING_EPILOGUE 4.4, V8.GC_MC_EVACUATE_UPDATE_POINTERS_TO_NEW_ROOTS 2.7
+  ----     36.1 s, 47.1 ms: the engine's frame code; heap -11.5 MB
+  ----        clearing up 28.9 ms: V8.GC_MC_CLEAR_JOIN_JOB 6.9, V8.GC_MC_MARK_FULL_CLOSURE_PARALLEL 3.9, V8.GC_HEAP_EMBEDDER_TRACING_EPILOGUE 3.7
+  ----     49.7 s, 53.0 ms: the engine's frame code; heap -18.5 MB
+  ----        clearing up 32.6 ms: V8.GC_MC_CLEAR_JOIN_JOB 8.5, V8.GC_MC_MARK_FULL_CLOSURE_PARALLEL 4.5, V8.GC_HEAP_EMBEDDER_TRACING_EPILOGUE 3.6
+  ----     60.4 s, 46.4 ms: (not placed); heap -6.6 MB
+  ----        clearing up 29.7 ms: V8.GC_MC_CLEAR_JOIN_JOB 8.0, V8.GC_MC_MARK_FULL_CLOSURE_PARALLEL 3.8, V8.GC_HEAP_EMBEDDER_TRACING_EPILOGUE 3.5
+  ----     73.4 s, 54.6 ms: (not placed); heap -5.9 MB
+  ----        clearing up 35.7 ms: V8.GC_MC_MARK_FULL_CLOSURE_PARALLEL 9.6, V8.GC_MC_CLEAR_JOIN_JOB 7.2, V8.GC_HEAP_EMBEDDER_TRACING_EPILOGUE 3.7
+  ----     108.4 s, 67.2 ms: the engine's frame code; heap -37.4 MB
+  ----        clearing up 45.7 ms: V8.GC_MC_MARK_FULL_CLOSURE_PARALLEL 10.7, V8.GC_MC_CLEAR_JOIN_JOB 10.5, V8.GC_HEAP_EMBEDDER_TRACING_EPILOGUE 6.2
+  ----     clear-up at 18.8 s, 29.4 ms in a frame of 47.8: approaching global allocation limit; scripts 34 of 53 MB, all 249 of 263
+  ----     clear-up at 35.9 s, 28.5 ms in a frame of 47.1: global allocation limit reached; scripts 30 of 55 MB, all 232 of 232
+  ----     clear-up at 49.5 s, 29.6 ms in a frame of 53.0: approaching global allocation limit; scripts 29 of 52 MB, all 215 of 232
+  ----     clear-up at 60.2 s, 29.3 ms in a frame of 46.4: approaching global allocation limit; scripts 29 of 54 MB, all 211 of 231
+  ----     clear-up at 73.2 s, 31.4 ms in a frame of 54.6: approaching global allocation limit; scripts 29 of 72 MB, all 220 of 253
+  ----     clear-up at 91.2 s, 27.2 ms in a frame of 43.7: approaching global allocation limit; scripts 30 of 77 MB, all 229 of 253
+  ----     clear-up at 108.2 s, 41.9 ms in a frame of 67.2: approaching global allocation limit; scripts 30 of 73 MB, all 225 of 252
+  ----  old: 12 dwellers, 120 s, 7902 frames, the usual one 14.8 ms (frame code 5.5, reading back 8.0), 9 slow, 8 major collections; the heap fell by more than 5 MB in 47 frames, together 1016 MB
+  ----     14.5 s, 73.2 ms: the engine's frame code; heap -35.5 MB
+  ----        clearing up 53.0 ms: V8.GC_MC_INCREMENTAL_EMBEDDER_TRACING 15.0, V8.GC_MC_CLEAR_JOIN_JOB 8.4, V8.GC_HEAP_EMBEDDER_TRACING_EPILOGUE 3.9
+  ----     25.4 s, 45.0 ms: (not placed); heap -12.2 MB
+  ----        clearing up 29.0 ms: V8.GC_MC_CLEAR_JOIN_JOB 7.8, V8.GC_HEAP_EMBEDDER_TRACING_EPILOGUE 3.7, V8.GC_MC_MARK_FULL_CLOSURE_PARALLEL 3.6
+  ----     43.8 s, 46.0 ms: the engine's frame code; heap 0.1 MB
+  ----        clearing up 12.4 ms: V8.GC_MC_INCREMENTAL 6.3, V8.GC_MC_MARK_EMBEDDER_PROLOGUE 3.0, V8.GC_MC_INCREMENTAL_EMBEDDER_TRACING 1.2
+  ----     43.8 s, 46.4 ms: the engine's frame code; heap -25.5 MB
+  ----        clearing up 31.5 ms: V8.GC_MC_CLEAR_JOIN_JOB 9.0, V8.GC_MC_MARK_FULL_CLOSURE_PARALLEL 4.6, V8.GC_HEAP_EMBEDDER_TRACING_EPILOGUE 3.5
+  ----     58.5 s, 49.7 ms: the engine's frame code; heap 0.1 MB
+  ----        clearing up 19.0 ms: V8.GC_MC_MARK_EMBEDDER_PROLOGUE 11.4, V8.GC_MC_INCREMENTAL_EMBEDDER_TRACING 2.7, V8.GC_MC_INCREMENTAL 2.5
+  ----     58.5 s, 46.5 ms: the engine's frame code; heap -27.7 MB
+  ----        clearing up 31.0 ms: V8.GC_MC_CLEAR_JOIN_JOB 9.7, V8.GC_HEAP_EMBEDDER_TRACING_EPILOGUE 3.7, V8.GC_MC_MARK_FULL_CLOSURE_PARALLEL 2.3
+  ----     66.9 s, 48.1 ms: (not placed); heap -38.0 MB
+  ----        clearing up 30.6 ms: V8.GC_MC_CLEAR_JOIN_JOB 9.3, V8.GC_MC_MARK_FULL_CLOSURE_PARALLEL 3.6, V8.GC_HEAP_EMBEDDER_TRACING_EPILOGUE 3.5
+  ----     85.2 s, 46.1 ms: (not placed); heap -32.7 MB
+  ----        clearing up 28.7 ms: V8.GC_MC_CLEAR_JOIN_JOB 5.8, V8.GC_HEAP_EMBEDDER_TRACING_EPILOGUE 4.8, V8.GC_MC_MARK_FULL_CLOSURE_PARALLEL 3.9
+  ----     118.2 s, 54.2 ms: (not placed); heap 0.2 MB
+  ----        clearing up 22.4 ms: V8.GC_MC_INCREMENTAL_EMBEDDER_TRACING 10.9, V8.GC_MC_INCREMENTAL 5.0, V8.GC_MC_MARK_EMBEDDER_PROLOGUE 3.0
+  ----     clear-up at 14.4 s, 28.9 ms in a frame of 73.2: approaching old generation allocation limit; scripts 46 of 60 MB, all 259 of 286
+  ----     clear-up at 25.2 s, 28.6 ms in a frame of 45.0: approaching global allocation limit; scripts 34 of 57 MB, all 219 of 234
+  ----     clear-up at 43.6 s, 31.1 ms in a frame of 46.4: approaching global allocation limit; scripts 39 of 58 MB, all 237 of 240
+  ----     clear-up at 58.3 s, 28.3 ms in a frame of 46.5: approaching global allocation limit; scripts 37 of 57 MB, all 228 of 233
+  ----     clear-up at 66.7 s, 30.3 ms in a frame of 48.1: approaching global allocation limit; scripts 32 of 56 MB, all 207 of 233
+  ----     clear-up at 85.0 s, 28.1 ms in a frame of 46.1: approaching global allocation limit; scripts 39 of 73 MB, all 233 of 258
+  ----     clear-up at 96.7 s, 26.4 ms in a frame of 35.6: approaching global allocation limit; scripts 34 of 74 MB, all 220 of 250
+  ----     clear-up at 118.0 s, 27.6 ms in a frame of 42.7: approaching global allocation limit; scripts 41 of 74 MB, all 245 of 258
+
+5. THE ROWS OF SECTION 18   [825 s]
+  FAIL  no page raised an error, the old one was handed the code before, and each had its 12 dwellers    12 12 14 12
+  PASS  the browser's record holds the mark of nearly every frame   1.000 1.000 1.000 1.000
+  PASS  !! GR1: at least 9 in 10 of the major collections are read with the reason they started, the fill and both limits   30 of 30
+  ----  GR2 READING: 2 approaching old generation allocation limit; 26 approaching global allocation limit; 2 global allocation limit reached; 13.6 s apart by the middle one; old list 9 and 8, new 6 and 7
+  ----  GR3 READING, old list: what came, MB a second: script objects 0.56, the browser's own 1.76, buffers 0.10
+  ----  GR3 READING, new list: what came, MB a second: script objects 0.19, the browser's own 1.98, buffers 0.09
+  ----  GR4 READING: 22 strays, 1 of them a wait for the card; of the others 19 had 20 ms or more of clearing up, 20 had it for at least half of what they took too long
+  ----  GR5 READING, old list: 154 MB a minute outlive the small collections
+  ----        32.9  set :0
+  ----        23.2  stepTo world/surfaceProbe.mjs:186
+  ----        12.8  waySearch world/surfaceProbe.mjs:197
+  ----        10.3  loop main.js:7888
+  ----        8.6  draw render/landTrees.mjs:160
+  ----        4.4  innerSerialize :180
+  ----        3.7  (anon) world/surfaceProbe.mjs:243
+  ----        3.5  (V8 API) :0
+  ----        3.5  stepTerrain physics/character/terrainWalk.mjs:295
+  ----        3.1  draw render/farGround.mjs:194
+  ----        2.8  profEnd debug/frameProfiler.js:50
+  ----        2.3  render render/cloudLayer.js:144
+  ----        2.1  _followPathOrSteer simulation/BotManager.js:1301
+  ----        2.0  random :0
+  ----  GR5 READING, new list: 63 MB a minute outlive the small collections
+  ----        6.2  loop main.js:7888
+  ----        4.4  draw render/landTrees.mjs:160
+  ----        4.2  innerSerialize :180
+  ----        4.1  (V8 API) :0
+  ----        3.0  stepTo world/surfaceProbe.mjs:186
+  ----        2.8  (anon) world/surfaceProbe.mjs:243
+  ----        2.5  profEnd debug/frameProfiler.js:50
+  ----        2.4  random :0
+  ----        2.1  stepTerrain physics/character/terrainWalk.mjs:295
+  ----        2.0  window.requestAnimationFrame :4
+  ----        1.9  draw render/farGround.mjs:194
+  ----        1.3  render render/cloudLayer.js:144
+  ----        1.2  _followPathOrSteer simulation/BotManager.js:1301
+  ----        1.2  stepTerrainFan physics/character/terrainWalk.mjs:279
+  ----  GR6 READING: strays 13 with the old list, 9 with the new; with those of section 17 15 and 16
+  ----  the usual frame 15.3 and 14.8 ms with the old list, 14.8 and 14.9 with the new; browser objects made in a second, 2.6 and 2.9 MB and 2.7 and 3.8
+
+1 FAIL   (19 passed)
+[peerjobs] CARD QUIET; before 0% in use, 1622 of 8192 MiB, 139 MHz P8; after 0% in use, 1597 of 8192 MiB, 1126 MHz P2
