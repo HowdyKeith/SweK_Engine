@@ -284,3 +284,26 @@ but script objects are the small part, so it could not halve the clear-ups.
 Where the 30 KB may come from, read without a card before section 16 (one run, KB a frame): 30 as it is; 21 with the radar's sweep not turned; 25 and,
 with the robot's and the lamps' animations stopped as well, 14; 9 with the engine's loop skipped too. So these two small moving pictures may be about
 half of it. Section 16 left them alone as gaining little, by a count of clear-ups that was not the card's.
+
+## 20. The little robot moves in layers of its own, registered 2026-12-31 before its code
+
+By the owner's word ("Lighten the animations"). Read without a card first, 12 dwellers, KB of the browser's own objects a frame (scratch scripts, two pages):
+
+- 25, 25 and 28 as it is; 18 with the robot's lamps still, 16 with its bob still, 20 with its eyes still, 8 and 9 with all three.
+- With the robot still, the radar's sweep makes no difference any more: 9.0 with it turning in the drawing, 9.9 in a layer of its own, 10.0
+  gone. Section 19 took it for about a third; that was wrong. The radar is left as it is.
+
+The robot (ui/swekRobot.js) is one drawing, and a browser can move only whole boxes without drawing them anew. The repair: the lamps, their glow, the
+swirl and the spark of the brain each get a drawing of their own over the robot, moved by the same keyframes, and the whole is moved up and
+down as one box. Its eyes blink when it is time and have no movement in between.
+
+| row | what is asked | hard |
+|---|---|---|
+| RL1 | Next to the robot as it was, at the same moments of the same movements, at rest, in each move, in alarm, with the brain on and in each state of its lamps, at two sizes: no picture has more than 1 in 100 of its points off by more than 40 of 255 in a colour. | yes |
+| RL2 | At rest, and with the brain on, everything that moves on it is a whole box whose place or opacity alone changes, except during a blink. It blinks every 5.5 s. | yes |
+| RL3 | On the card, the page with the old robot and with the new in turns (old, new, new, old), 120 s each, 12 dwellers: major collections a minute with the new robot are at most two thirds of those with the old. | yes |
+| RL4 | The browser's own objects that came, MB a second, old and new. | reading |
+| RL5 | Strays a minute and the usual frame, old and new. | reading |
+
+Forecasts. W1: the browser's own objects fall to 6 tenths or less. W2: at most 6 tenths of the major collections are left. W3: fewer strays with the
+new robot than with the old.
