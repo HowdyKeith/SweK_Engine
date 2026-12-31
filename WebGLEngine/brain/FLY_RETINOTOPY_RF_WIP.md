@@ -6997,3 +6997,35 @@ The slowest peak goes from 32 ms late to 26 early with BEND, by a jump of 50 bet
 **WHAT THE FLY'S SPEEDS SAY** (seen after the run, not tested). Up to about 25 degrees the fly's three curves are nearly one curve of the disc's SIZE: 6, 30, 49, 68 % at 10, 15, 20 and 25 degrees at the slowest speed, 5, 20, 44, 64 at four times that; and a growth 40 times shorter than the slowest still gives three quarters of the peak. A cell that adds up its output over time would do that if its output rose about in step with the speed. An exponent of 0.25 presses out nearly all of whatever the detectors know of speed. So speed is a second and independent hold on the exponent, and it pulls the other way from the partial growths.
 
 **WHAT FOLLOWS** (backlog `fly-lplc2-speeds`): first read what the model's detectors themselves do with speed, before any exponent; then fit the exponent, the decay and one stage to the partial growths AND the six speeds together, with the looms held out.
+
+## Part 173. SIX SPEEDS OF GROWTH AND THE DETECTORS BEHIND THEM, REGISTERED (2026-12-31; backlog `fly-lplc2-speeds`; before its code and before any run)
+
+Keith: "Yes, start the growth-speeds round".
+
+**WHY.** Part 172: every growth fitted since Part 153 moved at 10 degrees/s, and the settings those fits chose miss the fly's answers at other speeds by two and a half times the bar. Speed is an independent hold on the exponent and on the motion detectors themselves. The detectors compare points one degree apart; Part 163 gave them the eye's own optics (a blur of 5.7 degrees, arms 5 apart) and judged that at ONE speed, where it lost. How far apart a detector's arms are sets which speeds it likes, so that judgement was the least fair to it.
+
+**SEEN BEFORE THIS WAS WRITTEN:** all of Parts 151 to 172, Extended Data Figure 3 D and E; the eye's misses on the partial growths (18.23 at the exponent 2, 13.37 at 0.5, no stage after); BEND and TIRE at six speeds at the exponent 0.25. **Not seen:** what the detectors do with speed at any exponent; the eye with a stage after it or at another speed; a grating on either.
+
+**1. THE DETECTORS ALONE, no fit.**
+- **GRATINGS:** a sine grating of 30 degrees at full contrast, drifting at 0.25 to 16 Hz; the frequency at which layer 1's mean answer is largest. **AS MEASURED** if from 1.5 to 4 Hz. Measured: T4 and T5's calcium peaks at about 2 to 3 Hz at a wavelength of about 30 degrees, and at 6 to 7 with a drug that stands in for the moving fly's state (Creamer, Mano and Clark 2018, Neuron, PMC6405217); Fisher, Silies and Clandinin 2015 (PMC4664581) found about 20 degrees/s with a grating read as 20 degrees, about 1 Hz. **Both were read through an extract, not in the papers' own words**, so the band is wide.
+- **THE DRIVE WITH SPEED:** each cell's rectified sum, before any exponent, averaged while the disc is 15 to 45 degrees across, at the six speeds; its slope in a log-log plot from 2.5 to 10 and from 10 to 100 degrees/s. With an exponent p the output goes as p times that. A number, not a word.
+
+**2. THE FIT, on both sets at once.** Two layers 1, **SHARP** (as it stands) and **EYE** (Part 163's); after the cell's sum an exponent p in 0.25, 0.3, 0.4, 0.5, 0.75, 1, 1.5, 2, 3; a leak on Part 155's 27 decays; and one of three stages: **PLAIN** (none), **BEND** (Part 169's fifteen K) or **TIRE** (its thirteen uses, no refill). So six arms.
+- **GROWTHS:** the 100 readings of the four partial growths, as Part 155. FITS at 5.0 or less, NOT SETTLED if a pixel either way changes it.
+- **SPEEDS:** panel E's three curves, 51 readings, in per cent of the fast one's mean peak, as Part 171. FIT at 7.5 or less, else DO NOT.
+- **The joint miss** is the root of the mean of the two squared, so each set weighs the same; an arm's setting is its least. **THE BEST ARM** has the least of the six.
+- Beside it, each set's own best exponent in the best arm: if one setting cannot serve both, how far apart they pull.
+
+**HELD OUT, for every arm at its joint best:** **FAST PEAKS** at 50, 100 and 200 degrees/s (panel D, in per cent of the peak at 10; FORETOLD at 10 or less); the **WHOLE** growth's trace (7.5, and shifts); **SILENCE**; **TIMING**, the Giant Fiber hearing the output after the store, if there is one, and no release power.
+
+**THE BEST ARM STANDS** if GROWTHS FIT, SPEEDS FIT and all four held out are passed; else DOES NOT STAND.
+
+**THE CHECKS (nothing is written unless all hold).** SHARP PLAIN's misses on the growths are Part 155's rows and EYE PLAIN's Part 163's wherever the settings are shared, bit for bit; SHARP BEND's and TIRE's are Part 169's; at p 2 the SHARP looms peak where Part 97's do; every cell answers and every reading is finite.
+
+**THE VERDICT.** `SPEEDS: GRATINGS SHARP a Hz <word>, EYE b Hz <word>; DRIVE SHARP slopes c, d, EYE e, f; <each arm: its setting, GROWTHS miss, SPEEDS miss>; BEST <arm> (GROWTHS <word>, SPEEDS <word>, FAST PEAKS <word>, WHOLE <word>, SILENCE <word>, TIMING <word>) <STANDS | DOES NOT STAND>; EXPONENTS growths alone g, speeds alone h`.
+
+**WHAT EACH OUTCOME WOULD MEAN.** The best arm stands: it is proposed for the population. SPEEDS FIT and GROWTHS not (or the other way): the exponents beside it say which set wants what, and if they lie apart in all six arms no stage after the sum serves both. The best arm is an EYE's: Part 163's judgement is reopened, whatever else fails. GRATINGS not as measured: the detectors' own time constants are wrong and come before any stage.
+
+**EXPECTATIONS.** GRATINGS AS MEASURED: SHARP 75 %, EYE 70 %. EYE's slope from 10 to 100 is the steeper 85 %. The best arm has the EYE 65 %, and a stage 90 %. In it: GROWTHS FIT 8 %, SPEEDS FIT 40 %, FAST PEAKS FORETOLD 35 %, WHOLE FORETOLD 35 %, SILENCE KEPT 70 %, TIMING KEPT 25 %. The growths alone want the smaller exponent 85 %. STANDS 3 %.
+
+**The code, after this is committed:** `brain/lplc2Speeds.mjs`, `brain/lplc2Speeds-selfcheck.mjs`, and `tools/ship/takeLplc2Speeds.mjs [--write | --read]`, which writes `brain/lplc2SpeedsRun.json` once.
