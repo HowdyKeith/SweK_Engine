@@ -7306,3 +7306,34 @@ Both give too little at the slowest edge and at the fastest two, and nothing at 
 **EXPECTATIONS GRADED: 12 of 17 on the likely side. Wrong:** LEAK HELD under 5 (80; 5.04), a HELD arm chosen (60), SPEEDS HOLD (88), the FAST PEAKS (40; foretold), some detector's SIZE RIGHT (40; one is).
 
 **WHAT FOLLOWS.** `fly-lplc2-detectors-beside-target`: the same comparison, which needs six growths and no fit, for the detectors this round left out and for THREE's constant.
+
+## Part 183. TWENTY-SIX DETECTORS BESIDE THE FLY'S OWN SIZE AND SPEED CURVES, REGISTERED (2026-12-31; backlog `fly-lplc2-detectors-beside-target`; before its code and before any walk)
+
+Keith: "yes" (to the round that compares the remaining detectors).
+
+**WHY.** Part 182 left a target, LPLC2's f(size) and g(speed), and five detectors beside it: THREE MIXED has the size RIGHT and no detector the speed. The target reads a detector without fitting a cell, so the ones left out can be read cheaply.
+
+**THE DETECTORS (26), each under the 83 centred cells at the six speeds:**
+- **EYE** (Part 163).
+- **TM1** with its inputs' filters in three states from the paper's table: CONTROL (the indicator taken out), CDM (the same in flies given the octopamine agonist: the active state, which is faster), RAW (as imaged). **TM9** in CONTROL and CDM (RAW and MIXED are Part 182's).
+- **THREE** in CONTROL, CDM, MIXED and RAW, at five constants each: 0.0001, 0.001, 0.01, 0.1, 1.
+
+**HOW THE CELLS ARE WALKED.** The filters run on every frame of 1 ms. A detector has no memory of its own past them, so its maps and the cells' sums are read only every 20, 10 and 5 ms at 2.5, 5 and 10 degrees/s (50 readings in each 5 degrees) and every 1 ms above, and each reading stands for the frames since the last. EYE keeps its own state and is walked whole.
+
+**THE READING.** Part 181's own f and g on its 12 powers, beside the target (BEND's in `brain/lplc2BothRun.json`): SIZE (rms, RIGHT at 10) and SPEED (largest over smallest ratio, RIGHT at 1.5). One number for both: the **SCORE** is the larger of SIZE / 10 and ln SPEED / ln 1.5; it is 1 or less exactly when both are RIGHT. A detector is read at its power of least score.
+- **BEST** is the least score of the 26. **BOTH RIGHT** at 1 or less, else **SIZE ONLY**, **SPEED ONLY** or **NEITHER**. **SETTLED** if the word is the same beside BEND HELD's target (the same detector, its own least score there), else **NOT SETTLED**.
+- **BETTER** if its score is at least 0.1 under THREE MIXED's of Part 182 (1.65), else **NOT BETTER**.
+- **THE ENDS:** the best's g over the fly's at 2.5, 100 and 200, taken at the speed 10 as 1: which of the three are within a factor of 1.5.
+- **AT THE EDGE** if the best is a THREE at 0.0001 or 1.
+
+**THE CHECKS (nothing is written unless all hold).** EYE's drives are Part 174's bit for bit. THREE MIXED at 0.0001 and THREE RAW at 0.001, read thinly, give Part 182's own f within 1 point and g within 2 % at every power (this is what says the thin reading is good enough). Every cell answers at 10 degrees/s; every number is finite.
+
+**THE VERDICT.** `BESIDE: <EYE, each TM1 and TM9, each state of THREE at its best constant: score (size, speed) at p>; BEST <detector> at p <n> <BOTH RIGHT | SIZE ONLY | SPEED ONLY | NEITHER> <SETTLED | NOT SETTLED>, ENDS <those had, or none>, <BETTER | NOT BETTER> than 1.65`.
+
+**SEEN BEFORE THIS WAS WRITTEN:** all of Part 182; the drives of EYE, TM1, TM9 and THREE in CONTROL by speed (Parts 174 and 176), and what those detectors made of LPLC2's traces through fitted stages. **Not seen:** any detector in CDM under LPLC2; the size curve of any of the new ones; THREE at another constant than its chosen one.
+
+**WHAT EACH OUTCOME WOULD MEAN.** BOTH RIGHT: a detector with nothing after it but a power gives LPLC2's output; the next round walks it through every test. BETTER, not RIGHT: that one replaces THREE MIXED as the one to build on, and the ends say what is missing. NOT BETTER: no state of these inputs gives g its shape, and what is missing is another input or a stage that acts on speed.
+
+**EXPECTATIONS.** The best is a THREE 85 %, in CDM 40 %, CONTROL 30 %, MIXED 27 %. BOTH RIGHT 8 %; BETTER 50 %. It has the end at 2.5: 25 %, at 100: 55 %, at 200: 45 %. EYE's score over 2: 80 %. Every TM9 over 3: 70 %. The best is at the edge of the constants 35 %. The checks hold at the first run 85 %.
+
+**The code, after this is committed:** `brain/lplc2Beside.mjs`, `brain/lplc2Beside-selfcheck.mjs`, `tools/ship/takeLplc2Beside.mjs [--write | --read]`, which writes `brain/lplc2BesideRun.json` once; `own181` is split in two so that a worker can hand back one speed (its numbers must not move).
