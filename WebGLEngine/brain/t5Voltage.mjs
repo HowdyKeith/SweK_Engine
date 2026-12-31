@@ -15,7 +15,7 @@ export const T5V193 = Object.freeze({
     fit: cond("PD 1 40, PD 1 160, PD 4 40, ND 1 40, ND 1 160, ND 4 40, ND 4 160, FLASH 1 40, FLASH 1 160, FLASH 4 40, FLASH 4 160, AREA 4 40, AREA 4 160, POOL 4 40, POOL 4 160"),
     held: cond("PD 2 40, PD 2 80, PD 2 160, ND 2 40, ND 2 80, ND 2 160, FLASH 2 40, FLASH 2 160, PD 1 80, ND 1 80, PD 4 80, ND 4 80"),
     X: Object.freeze(["Tm1", "Tm9"]), Y: Object.freeze(["Tm1", "Tm2", "Tm4"]), Z: Object.freeze(["Tm1", "Tm9"]), states: Object.freeze(["control", "raw", "mixed"]), cells: Object.freeze(["Tm1", "Tm2", "Tm4", "Tm9"]),
-    weights: Object.freeze([0, 0.1, 0.3, 1, 3, 10, 30]), rs: Object.freeze([0, 0.1, 0.25, 0.5, 1]), factor: 1.25, step: 0.05, starts: 3, halvings: 5, gain: 1e-4, most: 300, fits: 1, inside: 10, edges: 10, tie: 1.1,
+    weights: Object.freeze([0, 0.1, 0.3, 1, 3, 10, 30]), rs: Object.freeze([0, 0.1, 0.25, 0.5, 1]), factor: 1.25, step: 0.05, starts: 3, halvings: 5, most: 300, fits: 1, inside: 10, edges: 10, tie: 1.1,
 });
 const key = (c) => { const [kind, w, ms] = c.split(" "); return { kind, w: +w, ms: +ms }; };
 /** Every walk the numbers need: "PASS w ms" and "FLASH w ms". */
@@ -74,7 +74,7 @@ export function search193(laid, fly, { off = null, r = T5V193 } = {}) {
     for (const a of W("a")) for (const m of W("m")) for (const i of W("i")) for (const q of i === 0 ? [0] : r.rs) { if (a + m === 0) continue; const p = { a, m, i, r: q }; grid.push({ p, score: at(p) }); }
     let best = null; for (const start of grid.sort((x, y) => x.score - y.score).slice(0, r.starts)) {
         let here = { ...start, settled: true }; for (let h = 0; h <= r.halvings; h++) { const f = { factor: r.factor ** (0.5 ** h), step: r.step * 0.5 ** h }, one = (p) => steps193(p, f); let k = 0;
-            for (; k < 400; k++) { let next = here; for (const p of [...one(here.p), ...one(here.p).flatMap(one)]) { const score = at(p); if (score < next.score && score < here.score - r.gain) next = { ...here, p, score }; } if (next === here) break; here = next; } if (k === 400) here.settled = false; }
+            for (; k < 400; k++) { let next = here; for (const p of [...one(here.p), ...one(here.p).flatMap(one)]) { const score = at(p); if (score < next.score - 1e-9) next = { ...here, p, score }; } if (next === here) break; here = next; } if (k === 400) here.settled = false; }
         if (!best || here.score < best.score) best = here;
     }
     return best;

@@ -25,7 +25,7 @@ const JOBS = {
 /** Jobs on four workers, the answers in the jobs' order. */
 function crew() {
     const ws = Array.from({ length: 4 }, () => new Worker(fileURLToPath(import.meta.url)));
-    return { all: (jobs) => { const out = [], queue = jobs.map((j, i) => [i, j]); return Promise.all(ws.map((w) => new Promise((yes, no) => { const next = () => { const j = queue.shift(); if (j) w.postMessage(j); else { w.removeAllListeners(); yes(); } }; w.on("message", ([i, r]) => { out[i] = r; next(); }); w.on("error", no); next(); }))).then(() => out); }, end: () => Promise.all(ws.map((w) => w.terminate())) };
+    return { all: (jobs) => { const out = [], queue = jobs.map((j, i) => [i, j]); return Promise.all(ws.map((w) => new Promise((yes, no) => { const next = () => { const j = queue.shift(); if (j) w.postMessage(j); else { w.off("message", took); w.off("error", no); yes(); } }, took = ([i, r]) => { out[i] = r; next(); }; w.on("message", took); w.on("error", no); next(); }))).then(() => out); }, end: () => Promise.all(ws.map((w) => w.terminate())) };
 }
 async function write() {
     if (fs.existsSync(OUT)) { console.error(`${SAY} brain/t5VoltageRun.json is there: the round runs once`); process.exit(1); }

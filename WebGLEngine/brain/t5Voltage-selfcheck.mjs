@@ -20,7 +20,7 @@ const R = T5V193, t5 = N.t5of175(read("arenz2017T5.json")), F = (...x) => Float6
 
 // 1. what was registered
 ok("T5V193: the registration's fifteen, twelve, places and search", R.fit.length === 15 && R.held.length === 12 && new Set([...R.fit, ...R.held, R.ref]).size === 28 && R.held.every((c) => c.split(" ")[1] === "2" || c.endsWith(" 80")) && R.fit.every((c) => ["1", "4"].includes(c.split(" ")[1]) && !c.endsWith(" 80")) && R.ref === "PD 4 160" && R.W === 61 && R.apart === 5 && R.every === 5 && R.pixel === 2.25
-    && R.weights.join() === "0,0.1,0.3,1,3,10,30" && R.rs.join() === "0,0.1,0.25,0.5,1" && R.factor === 1.25 && R.step === 0.05 && R.starts === 3 && R.halvings === 5 && R.gain === 1e-4 && R.fits === 1 && R.inside === 10 && R.edges === 10 && R.tie === 1.1 && R.most === 300);
+    && R.weights.join() === "0,0.1,0.3,1,3,10,30" && R.rs.join() === "0,0.1,0.25,0.5,1" && R.factor === 1.25 && R.step === 0.05 && R.starts === 3 && R.halvings === 5 && R.fits === 1 && R.inside === 10 && R.edges === 10 && R.tie === 1.1 && R.most === 300);
 ok("ARRANGEMENTS193: thirty-six, all different; WALKS193: nine passes and six flashes; OLD193: ten detectors and five without the gate", ARRANGEMENTS193.length === 36 && new Set(ARRANGEMENTS193.map((x) => JSON.stringify(x))).size === 36 && WALKS193.length === 15 && WALKS193.filter((x) => x.startsWith("PASS")).length === 9 && OLD193.length === 15 && OLD193.filter((x) => x.cut === "NO GATE").length === 5);
 // 2. the membrane, by hand
 part("membrane", () => {
