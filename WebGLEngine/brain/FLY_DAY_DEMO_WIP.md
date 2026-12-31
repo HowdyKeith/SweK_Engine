@@ -9461,3 +9461,74 @@ Brier score 0.022, where saying 0.5 to everything gives 0.250. That is a low sco
 - **Her Giant Fiber fires all the way through.** About 104 times a second on the left and never on the right, in every courtship; with the pips about 33. By this ear his song is an alarm three times as strong as the recording. On the page it moves nothing. If it did, she would leave before he had sung a second.
 - With dPR1 silenced hg1 falls from 75 to 50 Hz a cell and ps1 from 63 to 29, which is what section 44 found in the whole of him (78 to 51 and 63 to 28).
 - He keeps her in front on 99.6 % of the ticks, against 98.3 % with the pips. He tracks her no better: she is slower.
+
+## 46. STAGE 20 REGISTRATION: the day's clock (2026-12-31, written after the practice of 46.2 and before any of its code is committed; Keith: "all pass register next stage", then "register, build and run")
+
+**Stage 20 is the backlog's** (`brain/BACKLOG_2026-12-24_FLY_DAY.md`): "The fly rests at midday and at night, its activity following the clock neurons (LNv, LNd, DN1 to DN3, from memory)", standing on stage 4b's day clock and the male's tables, with one thing open: "the molecular clock is not in any connectome: it needs a published oscillator model (none in the tree)".
+
+**The question.** A connectome has no time in it. So this stage puts two published things together: a molecular oscillator with a day's period, and the male's own clock cells with their synapses. Does a day built that way rest at midday, and is the rest his wiring's doing?
+
+### 46.1 What was read or seen before this (said first)
+
+- **Four papers' text, from PubMed Central's open-access copies, read for the four items below and nothing else.**
+  - **Guo et al. 2016** (Nature 536:292, PMC5247284): a subset of dorsal clock neurons, the DN1s, "promote sleep, releasing glutamate to directly inhibit key pacemaker neurons"; "glutamatergic DN1s negatively feedback onto M and E cells and thereby promote sleep, especially during the mid-day". M cells are the small LNv, E cells the LNd and the 5th LNv. The paper also says the DN1s are themselves activated by M cells, which makes the loop. Its DN1 activity is higher in males than females, and males have the deeper midday rest.
+  - **Liang et al. 2016** (Science, PMC4836443) for the phases: "the s-LNv (M cells) always peaked around dawn, while the LNd (E cells) always peaked before dusk", and the calcium peaks come "~4 hours before their respective behaviors".
+  - **Shafer et al. 2022** (eLife 79139, PMC9365390) for which LNd is which: LNd4 and LNd5 are the E1 cells, LNd6 is E2 and pairs with the 5th s-LNv, LNd1 to LNd3 are the Cry-negative E3 cells.
+  - **Reinhard et al. 2024** (Nat Commun, PMC11621569), the FlyWire clock connectome, for the shape to expect: strong connections from DN1a and DN1pA to the ITP cells and the Cry-positive LNd, and a clock of about 240 cells rather than 150.
+  - **Flourakis et al. 2015** (Cell, PMC4537776) was read for one thing: the clock's control of membrane excitability runs through a resting sodium leak, so these cells are "more depolarized in the morning than in the evening". That is why this stage drives them with a steady depolarisation and not with a Poisson rate.
+- **The oscillator, by name and from the text of a third paper.** Goldbeter 1995 (Proc R Soc B 261:319) is not open access. Its five equations and the names of its parameters were read from PMC3027063, which prints them in full and adapts its figure; the parameter values (vs 0.76, vm 0.65, Km 0.5, ks 0.38, vd 0.95, Kd 0.2, k1 1.9, k2 1.3, V1 3.2, V2 1.58, V3 5, V4 2.5, K1 to K4 2, KI 1, n 4) came from two arXiv papers that reproduce its Table 1, through a web search, **not from the paper itself**. If the original table differs, every number of 20a is wrong together, and the gate cannot tell.
+- **His clock cells, by name, in his annotation table:** 52 bodies in ten types -- s-LNv 8, l-LNv 8, 5thsLNv_LNd6 4, LNd_b 4, LNd_c 6, DN1a 4, DN1pA 8, DN1pB 4, LPN_a 4, LPN_b 2. By the release's own transmitter calls, the LNd, the 5th and the s-LNv are cholinergic, every DN1 glutamatergic, the l-LNv unclear. **His release names no DN2 or DN3 group that 46.2's rule matches**, though Reinhard et al. count more than 70 DN3 a side.
+- **What the practice of 46.2 has already seen, which no row below may ask again.** All of it scores nothing.
+
+### 46.2 The practice (2026-12-31, in scratch, try-out seeds 9001 to 9213 only, no registered seed used, nothing of it committed)
+
+1. **The oscillator runs.** The five equations, integrated with Runge-Kutta at 0.001 h from (R, P0, P1, P2, PN) = (0.1, 0.25, 0.25, 0.25, 0.25), give a **period of 23.66 h** over eight peaks of the 240 h after the first 48. Moving vd alone: 0.5 gives 20.27 h, 0.8 gives 22.60, 1.2 gives 25.55, 2.0 gives 35.45. **It did not stop oscillating anywhere in that range**, though the paper's own claim is that a rhythm occurs only between two critical values of vd.
+2. **All 52 of his clock cells are in the graph** this tree already has (sha256 `c3429a41188fc932…`, 166,700 bodies), none missing.
+3. **His wiring, with signs** (M = the 8 s-LNv; E = the 14 LNd_b, LNd_c and 5thsLNv_LNd6; DN1p = the 12 DN1pA and DN1pB): **DN1p onto E, -1,696 synapses over 92 edges**; DN1p onto M, -2 over 2; M onto DN1p, +2 over 2; M onto M, +46; E onto E, +755; E onto DN1p, +368; DN1a onto E, -475 over 9. **So the inhibition Guo et al. describe onto the E cells is there in his wiring and large, the one onto the M cells is two synapses, and the M cells' drive of the DN1s is two synapses.**
+4. **Pinned drive cannot show inhibition, and that is a fact about the model, not the fly.** Five one-second trials at 150 Hz: driving the E cells gave them 2,130 spikes, driving them with DN1p as well 2,152, and with DN1p silenced 1,994. A cell driven in Shiu's model is held by its Poisson input and has no refractory period, so what arrives at it cannot be read off its own firing. **Every arm of this stage therefore drives with iExt, a steady depolarisation, and not with a rate.**
+5. **The depolarisation that makes them fire is +8 mV,** not less: at +5, +6 and +7 mV the whole net was silent for a second; at +8 the clock cells fired (M 176, E 308, DN1p 264 spikes) and at +10 more (M 305, E 353, DN1p 442).
+6. **And at the registered weight the inhibition does nothing.** With the E cells at +8 mV, their 14 cells fired **308 spikes with DN1p at +8, 308 with DN1p at rest, and 308 with DN1p silenced** -- the same number three times. 1,696 inhibitory synapses did not take one spike off a cell held above threshold by a current. Whether a heavier synapse changes that is open, and 20b's ladder is the test.
+7. **The clock does not reach his walking command.** Onto DNa02 (two bodies, 10360 and 523769): no direct synapse from M, E, DN1p or the l-LNv, and two-step sums of 0.000, 0.166, -0.013 and 0.006. DNa02 did not fire in any trial. **So this stage cannot read the day's activity off a descending neuron, and does not try to.** Its activity is the clock network's own firing.
+8. **A trial costs 2 to 17 s** of one core, more when more cells fire.
+
+### 46.3 Fixed choices
+
+- **The cells,** by `type` in his annotation table: **M** = `s-LNv` (8). **E** = `LNd_b`, `LNd_c`, `5thsLNv_LNd6` (14). **DN1P** = `DN1pA`, `DN1pB` (12). **DN1A** = `DN1a` (4). **LLNV** = `l-LNv` (8). **LPN** = `LPN_a`, `LPN_b` (6). **CLOCK** = all 52. Their bodies and transmitters come from the release's two tables, as stage 18's extract does, into `vendor/male-cns/clock-circuit.json`.
+- **The oscillator** is Goldbeter 1995's five equations with the parameters of 46.1, integrated by the classical fourth-order Runge-Kutta at a step of 0.001 h, from (0.1, 0.25, 0.25, 0.25, 0.25), the first 48 h thrown away. **Its state is PN**, the nuclear protein that represses the gene.
+- **From the oscillator to a depolarisation.** One oscillator per group, the same parameters, offset in phase. A group's depolarisation at hour h is `V(h) = lo + (hi - lo) * u(h)`, where u is PN scaled to run 0 to 1 over one period of that oscillator, **lo = 6.0 mV and hi = 9.0 mV** (46.2's floor is 8: this is a band around it, so that a group can be below and above firing in one day). **The phases, from Liang et al. and Guo et al.:** M peaks at ZT 0 (dawn), E at ZT 10, DN1P at ZT 7, DN1A, LLNV and LPN at ZT 0 with M. The calcium peak comes about 4 h before the behaviour, so the depolarisation of a group peaks 4 h before the activity it is said to drive; **the phases above are of the depolarisation, and the 4 h is why M's peak at dawn is not read as a morning peak of firing at dawn.**
+- **The day** is 24 trials, one an hour, ZT 0 to ZT 23. Each is **one second of his whole nervous system from rest** (166,700 bodies, 10,000 steps of 0.1 ms, `stepCpuActive`, rule brian2), with every clock cell's iExt set by its group's V(h) and nothing else driven. **Ten days, seeds 0 to 9**; a day's trial at hour h uses seed `s * 24 + h`.
+- **The model and the weight** are 31.2's: one synapse 0.275 / k mV with k = 1.74615011748648 from `vendor/male-cns/taste-circuit.json`, signs by transmitter (glutamate and GABA inhibit).
+- **The arms:** WHOLE (the day as above); **CUT** (the same, DN1P silenced -- it still fires, it sends nothing); and the **LADDER**, the same day with every synapse at ×2, ×4, ×8 and ×16 of the registered weight, WHOLE and CUT at each, **two days each (seeds 0 and 1)**, to find where the inhibition first shows.
+- **Reported, never a row** (five seeds): the day with LLNV silenced; the day at lo 5 and hi 10; the oscillator at each parameter ±10 %, one at a time.
+- **The bars.** "Fires" is 5 Hz, a cell's mean, as in section 44. **Runaway** is 31.2's, more than 77,453 spikes in a trial. A **trough** is the mean firing of a day's middle hours (ZT 5 to 9) against the mean of its morning (ZT 0 to 4) and evening (ZT 10 to 14) peaks; it is a **siesta** if the middle is at most 0.75 of the lower of the two.
+
+### 46.4 Rows and forecasts
+
+| row | the question | it comes when | forecast |
+|---|---|---|---|
+| **CELLS** (integrity) | are they the cells and the parameters named above? | the ten counts of 46.1, the graph's hash, the oscillator's 18 parameters, all 24 hours of every day present; else nothing is weighed | 0.96 |
+| **PERIOD** | does the ported oscillator keep a day? | its period is between 23 and 25 h, measured over the peaks of 240 h | 0.93 |
+| **DIES** | is the paper's claim true in the port, that a rhythm needs vd in a range? | some vd at or under 0.2, and some at or over 4, leaves no peak in 240 h | 0.55 |
+| **ROBUST** | does the day survive a nudge? | with each of the 18 parameters moved ±10 % alone, 30 of the 36 runs still have a period between 20 and 28 h | 0.60 |
+| **CALM** | does the model stay out of runaway? | no trial of WHOLE or CUT, at any weight, is over the bar | 0.75 |
+| **FIRES** | does the day's clock fire at all? | the CLOCK cells' mean rate is 5 Hz or more in at least 12 of WHOLE's 24 hours | 0.70 |
+| **TWO PEAKS** | does his day have a morning and an evening peak? | in at least 8 of the 10 days WHOLE's clock firing has a peak hour in ZT 0 to 4 and another in ZT 10 to 14 | 0.45 |
+| **SIESTA** | does it rest at midday? | in at least 8 of the 10 days the middle hours are at most 0.75 of the lower peak | 0.30 |
+| **HOLDS** | is the rest the DN1 cells' doing? | at the registered weight, CUT's middle-to-peak ratio is higher than WHOLE's in at least 8 of the 10 days. NOT WEIGHED if SIESTA misses | 0.15 |
+| **LADDER** | does a heavier synapse let the inhibition show? | at some rung of ×2 to ×16, CUT's E-cell firing is at least 1.25 times WHOLE's, on both seeds | 0.50 |
+| **E-QUIET** | does the big inhibition reach the E cells at all? | at the heaviest rung that stays calm, WHOLE's E cells fire less than its M cells do, a cell | 0.55 |
+
+**The claim: "HIS CLOCK CELLS MAKE A DAY WITH A MIDDAY REST"**, forecast **0.20**. **SUPPORTED** if CELLS, PERIOD, CALM, FIRES, TWO PEAKS and SIESTA all come. **REFUTED** if CELLS, PERIOD, CALM and FIRES come and TWO PEAKS or SIESTA misses. **UNDECIDED** otherwise.
+
+**Why these numbers.** 46.2 found the inhibition inert at the registered weight and the M-cell drive of the DN1s only two synapses, so the loop Guo et al. describe has one strong arm and two weak ones in him. What is left to make a shape over the day is mostly the oscillator's own phases, which were chosen from the measured peaks -- so TWO PEAKS is as much about whether the firing follows the current as about the wiring, and that is why it is 0.45 and not higher: the groups are wired to each other, and 46.2 showed E onto E is +755 synapses, which can flatten or sharpen anything. SIESTA is 0.30 because nothing in the model makes a trough except the phases; HOLDS is 0.15 because 46.2 already saw the inhibition do nothing at this weight, and if it does nothing the cut changes nothing.
+
+**What it cannot say.**
+
+- **The molecular clock is not his.** Goldbeter's equations are a 1995 model of per in a cell, with parameters from a secondary source; nothing ties their numbers to this male, and the phases are hand-set from two papers' figures, not fitted. A day that looks right is the phases looking right.
+- **The activity is the clock's own firing, not behaviour.** 46.2 showed the clock does not reach DNa02 in two steps, so nothing here walks, rests or sleeps. "Rest" means the clock cells fire less.
+- **No DN2 and no DN3**, though the release holds more than 70 DN3 a side under names 46.3's rule does not match, and Reinhard et al. say they carry clock output. The clock here is 52 cells of the roughly 240 that paper counts.
+- **Light does not enter.** No eye, no eyelet, no CRY; the day is the oscillator's own, free-running, with ZT a label.
+- **A steady depolarisation is not a sodium leak.** Flourakis et al.'s mechanism is why the drive is a current; the current itself is ours, and so are 6.0 and 9.0 mV.
+- **The weight ladder is not evidence about the fly.** If ×8 makes the inhibition show, that says what this model needs, not what his synapses do.
+
+**The order:** this section, then the code, then the runs (committed unread), then the read, once. Files: `brain/flyClock.mjs` (the oscillator, the groups, the day, the rows), `tools/flyClockCells.py` (the cells, into `vendor/male-cns/clock-circuit.json`), `tools/flyClockRun.mjs` (runs and reads), `tools/ship/flyClock-selfcheck.mjs`, `brain/flyDay-stage20.run.json`. No page act is registered: it waits for the read.

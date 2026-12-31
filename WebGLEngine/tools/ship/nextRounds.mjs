@@ -7461,6 +7461,13 @@ export const NEXT_ROUNDS = [
         why: "Keith (2026-12-31): \"register and run stage 18 after the four checks fix.\" The row in the backlog asks for two brains in one scene, and the page half was left out of the registration on purpose.",
     },
     {
+        id: "fly-day-the-days-clock",
+        blocker: "OPEN -- registered 2026-12-31 as section 46 of brain/FLY_DAY_DEMO_WIP.md, on claude/inspiring-mayer-9mdcut; not built when this row was written. That branch has it.",
+        what: "Stage 20 of the fly day: a day with a midday rest. A published molecular oscillator (Goldbeter 1995's five equations for PER, ported) gives each of his clock groups a steady depolarisation over 24 hours, phased by the measured calcium peaks (s-LNv near dawn, LNd before dusk), and his whole nervous system is run for one second an hour, ten days, with the DN1p cells silenced in a second arm and a weight ladder of x2 to x16.",
+        how: "The cells are in his release by name: 52 bodies in ten types (s-LNv, l-LNv, 5thsLNv_LNd6, LNd_b, LNd_c, DN1a, DN1pA, DN1pB, LPN_a, LPN_b), all of them in the graph the taste fetch left. Three things the practice of 46.2 settled before the registration, and anyone building on this needs them: a cell driven by a Poisson rate in Shiu's model is pinned and has no refractory period, so what arrives at it cannot be read off its own firing -- drive with iExt instead, and +8 mV is the floor at which these cells fire at all; his DN1p cells inhibit his E cells with 1,696 synapses over 92 edges and his M cells with only 2, while the M cells reach the DN1s with 2, so Guo et al. 2016's feedback loop has one strong arm and two weak ones in him; and the clock reaches DNa02 in no two steps, so the day cannot be read off a descending neuron.",
+        why: "Keith (2026-12-31): \"all pass register next stage\", then \"register, build and run\". It was the backlog's stage 20 and the only numbered stage left that waits on no other chat's work.",
+    },
+    {
         id: "fly-on-a-wall-sees-nobody-come",
         blocker: "OPEN -- free for any chat.",
         what: "In the voxel world a fly that sits on the side of a block does not jump when somebody walks up to it. Seen 2026-12-30 in 2 of 14 traced runs of voxelFly-selfcheck: in both the fly had climbed (its place 9 fly lengths up) and let itself be touched at under a block; in the 12 others it sat on flat ground and jumped at 2.4 to 3.2 blocks. v4954 has it too.",
