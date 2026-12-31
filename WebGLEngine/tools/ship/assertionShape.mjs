@@ -1218,8 +1218,9 @@ export const SHAPE_AT_V4480 = Object.freeze({
     // 2026-12-31 (H196 and H197, NeDO's rigid step at equal time, and fly Part 155's decay): gates 3518 -> 3521, usesOk 3483 -> 3486, definesOk 3323 -> 3326, nameFirst 3206 -> 3209. Read off the gate.
     // 2026-12-31 (fly Part 157's calcium): gates 3521 -> 3522, usesOk 3486 -> 3487, definesOk 3326 -> 3327, nameFirst 3209 -> 3210. Read off the gate.
     // 2026-12-31 (fly Part 159's limit): gates 3522 -> 3523, usesOk 3487 -> 3488, definesOk 3327 -> 3328, nameFirst 3210 -> 3211. Read off the gate.
-    gates: 3523, usesOk: 3488, definesOk: 3328, importsOk: 0,
-    distinctDefinitions: 98, nameFirst: 3211, condFirst: 101, unknownSignature: 176,
+    // 2026-12-31 (fly Part 161's weights): gates 3523 -> 3524, usesOk 3488 -> 3489, definesOk 3328 -> 3329, nameFirst 3211 -> 3212. Read off the gate.
+    gates: 3524, usesOk: 3489, definesOk: 3329, importsOk: 0,
+    distinctDefinitions: 98, nameFirst: 3212, condFirst: 101, unknownSignature: 176,
     suspects: 0,
     // Written three times in three rounds by this session, all caught by reading and none by running.
     writtenThisSession: Object.freeze([

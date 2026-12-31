@@ -6633,3 +6633,31 @@ d is 80 x 2^(-j/2) degrees, j = 0 to 10 (80 down to 2.5), then three values even
 **What it would not say.** How strong a synapse is; whether a site near the centre is nearer the cell's output; the lobula's own inputs to LPLC2 (these are the lobula plate's only); LC4 or the left side. The kernel of 2.4 degrees is a choice and is not varied.
 
 **The code, after this is committed:** `brain/lplc2Weight.mjs`, `brain/lplc2Weight-selfcheck.mjs`, and `tools/ship/takeLplc2Weight.mjs [--write --eyemap <json outside this repository> | --read]`, which writes `brain/lplc2WeightRun.json` once.
+
+## Part 162. HOW THE CELL WEIGHS ITS FIELD, RESULT OF PART 161 (2026-12-31; `brain/lplc2WeightRun.json`, run once in 2,003 s, committed unread at `c1e662e30`, read once)
+
+**VERDICT: `WEIGHT: MEASURED decay 3 s DOES NOT FIT (miss 12.75), AT THE EDGE: decay; ONE WEIGHT d 7.71, decay 3 s DOES NOT FIT (miss 12.35), AT THE EDGE: decay, MORE CENTRAL THAN THE SYNAPSES; WITH AN EXPONENT d 11.9, p 0.5, decay 3 s DOES NOT FIT (miss 9.19), AT THE EDGE: exponent and decay, MORE CENTRAL THAN THE SYNAPSES; SILENCE KEPT | KEPT | KEPT; TIMING LOST | LOST | LOST; CIRCLES EDGE g 0.453 DOES NOT FIT (miss 2.04) | EDGE g 0.453 DOES NOT FIT (miss 1.77) | EDGE g 0.0422 DOES NOT FIT (miss 1.53); WITH THE RESPONSE: SILENCE KEPT | KEPT | KEPT; GROWTHS KEPT | KEPT | KEPT; TIMING LOST | LOST | LOST; SHARE TOO SMALL | TOO SMALL | TOO SMALL`.** **Nothing is adopted.**
+
+**THE CHECKS HELD:** the eye map gave back every cell's committed offset and spread by layer; with every weight 1, 135 misses are Part 155's and the four peak times Part 97's, bit for bit. One sub-field of 332 kept its disc.
+
+| | Weight within 10 degrees of the centre | Miss (bar 5) | Ends of the four growths, % | Slowest loom's peak, ms |
+|---|---|---|---|---|
+| The fly | | | 40.4, 82.7, 42.5, 2.0 | |
+| The discs (decay free) | 31.5 % | 14.19 | | |
+| **MEASURED** | **32.6 %** | **12.75** | **15.8, 69.6, 10.1, 0.1** | **-200** |
+| ONE WEIGHT | 59.5 % | 12.35 | 29.9, 64.0, 1.8, 0.0 | -277 |
+| WITH AN EXPONENT | 49.6 % | 9.19 | 30.3, 62.1, 16.4, 0.0 | -238 |
+
+- **The synapses do not favour the middle.** By distance from the cell's centre they lie almost exactly as the discs do: 32.6 % within 10 degrees against 31.5, and within 2.3 points in every 5-degree ring. The premise of the round, that the discs threw away a weight on the middle, is wrong for the lobula plate's inputs.
+- **A weight on the middle trades one end of the growth for the other.** ONE WEIGHT brings the 5-to-20 growth from the measured cell's 15.8 to 29.9 % and drops the 40-to-60 one to 1.8, where the fly's stand at 40.4 and 42.5, level with each other. No single distance can hold both up, and the misses show it: 14.00 at 80 degrees, a shallow best of 12.35 at 7.7, 23.83 at 2.5.
+- **The measured fields still take 1.43 off the discs,** with nothing fitted but the decay, and bring the held discs' circles from 3.14 to 2.04 with a 20-degree peak (5.36, the fly 6.47) as the largest. Since the weight by distance is the discs', that comes from where each sub-field truly lies or how patchy it is. The round does not separate the two.
+- **Every arm is LOST on the looms.** All peak earlier, the measured one's slowest by 40 ms more than ONE LIMIT's in Part 160. **A caution on that reading:** the Giant Fiber's constants here were fitted to the discs' output (Part 97's), and only the overall scale is set again for a new cell. A measured cell with its own fit was not tried, so LOST says the measured cell cannot be dropped in as it is, not that it is wrong.
+- **All three decays went to 3.0 s, the end of the grid,** where the fly's own traces fall with 1.3 to 2.2 s (Klapoetke's panel g). The fits use the decay to hold up answers the cell does not give.
+
+**WHAT IT MEANS.** By the registration: the answer to a small growth is not a matter of where in the field it falls. Parts 154 to 162 have now varied the reach, the overlap, the inhibitions, the output's exponent, the calcium's decay and compression, a limit on the local signals and the weight over the field. Only a near-switch brought the miss under 5.
+
+**WHAT IS LEFT THAT WAS NEVER VARIED** is what the registration named as the inputs' own fields. The model's motion detectors compare points ONE degree apart in a sharp image, while the fly's eye samples about every five degrees through lenses that blur by about as much (Part 49's median column spacing is 4.8). Parts 81 and 84 offset the one-degree lattice; its spacing was listed as a next step more than once and never run. Which way it moves a small growth's answer is not known. That is `fly-lplc2-eye-resolution` in the backlog.
+
+**PREDICTIONS, GRADED.** MEASURED FITS 5 %: no. Its miss under 14.19 60 %: yes. ONE WEIGHT FITS 25 %: no. Under 10 60 %: no. MORE CENTRAL THAN THE SYNAPSES 60 %: yes. The exponent takes off more than 1.0 beyond it 65 %: yes (3.16). SILENCE KEPT 70 %: yes. TIMING KEPT 40 %: no. The CIRCLES FIT 15 %: no. The SHARE TOO SMALL 75 %: yes. Nine of ten on the likelier side.
+
+**WHAT IT DOES NOT SAY.** How strong a synapse is; anything about LPLC2's inputs in the lobula; what the measured cell does with the Giant Fiber's constants fitted to it; anything about LC4 or the left side. The 2.4-degree kernel was not varied.
