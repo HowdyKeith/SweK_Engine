@@ -15,5 +15,6 @@
  "commit": "d24cc0fca43b1c5ec2d965f04147418ae1f54852",
  "by": "vm",
  "timeoutS": 1800,
- "note": "Stray frames: long memory clear-ups with the old and the new little robot (about 11 min)"
+ "note": "Stray frames: long memory clear-ups with the old and the new little robot (about 11 min)",
+ "sig": "09afa0731c16eaafed879ae8e271e3036928b3930def3e58b9ddf7972c1268ca"
 }
