@@ -24,11 +24,11 @@ export const NEXT_ROUNDS = [
     // When the round starts, keep this entry current (progress:, then blocker: "CLOSED ..." with where it landed); do not delete it.
     {
         id: "v4953-left-red-checks",
-        blocker: "OPEN -- for the chat that publishes the version after v4953.",
-        what: "Checks v4953 was published past, by Keith's choice (2026-12-27: \"publish as is\"). The full verify was ALL GREEN on both Windows computers at f3b3d96a0; afterVerdict left four red, each on one computer only and green on the other. No fault in the engine was found behind them.",
-        how: "(1) townHeadset (Intel rig): the sea's cost ratio read 3.11/4.39 = 0.71 against 0.7, one timing; the sea itself is the same to 0. Measure it more than once. (2) roundhouseRoutes (Intel rig): a TimeoutError, the gate ending at 60.6 s; Greener took 41.9 s in all. Its log there says which wait. "
-            + "(3) flyEscapeJump (Greener): the chart still read 366 wide, not 680, after setViewportSize: probably read before the page's resize event, NOT proven; wait for the redraw. (4) solidWood (Intel rig): woodMix 3.2e-3 off with its options moved, against 1e-3, in WGSL and GLSL alike. Moving the input by 3e-6 moves the wood 1.3e-3 to 2.7e-3, so the card's rounding is likely, NOT proven. Loosening MIX_TOL is Keith's to decide. "
-            + "ALSO OPEN, red on v4952 too and run by no ship step: postChain (a sixth bloomPass draw, the god rays, comes in partway through) and libmSensitivity (libm-prediction-2-adjoint, below). (.github/workflows/release.yml, named here too, was repaired on 2026-12-27: run 52084305041 unpacked v4953 and read its version on Linux, macOS and Windows, the first green run since v4487.)",
+        blocker: "OPEN IN PART -- the four checks were mended 2026-12-31 on claude/inspiring-mayer-9mdcut and wait for a run on the two Windows computers; libmSensitivity is open (libm-prediction-2-adjoint, below).",
+        what: "Checks v4953 was published past, by Keith's choice (2026-12-27: \"publish as is\"): the full verify was ALL GREEN on both Windows computers at f3b3d96a0, and afterVerdict left four red, each on one computer only. No limit was loosened to mend them.",
+        how: "(1) solidWood (Intel rig, 3.2e-3 against 1e-3) was the engine's: the shader asked the card for the sine and cosine of the wood's angle, and a card may be a little off there. woodUniforms now hands over the tangent of half the angle. The gate has a row for a card five millionths off: 4.0e-3 the old way, 5.8e-5 now. "
+            + "(2) flyEscapeJump (Greener) read the chart before the page had drawn it again; a page that draws 400 ms late gives Greener's very reading, [[366,366],366]. It waits for the drawing now. (3) roundhouseRoutes (Intel rig) died of Playwright's 30 s while a page opened, with every earlier page still drawing; pages are closed after use and a slow one is given 120 s. Which page it was is not known. "
+            + "(4) townHeadset (Intel rig, 0.71 against 0.7) timed the sea once; it takes the best of five turns now. postChain and the release check on GitHub were mended by other chats (2026-12-30 and 2026-12-27).",
         why: "So that the next publish starts from what is known instead of finding it again.",
     },
     {
