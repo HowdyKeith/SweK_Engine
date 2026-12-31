@@ -1,7 +1,7 @@
 {
  "host": "linux-x64-4c-16gb-ca2972",
  "note": "THIS BOX'S OWN gate runtimes, written by tools/ship/boxTimings.mjs. The shared sweep-timings.json is host-claimed and a foreign box cannot write it (v4647, and that refusal is right); this is how a box records what IT measured without overwriting another machine's numbers. `kinds` says which quantity each ms is, as in the shared record: `alone` is an uncontended serial reading, `capped` is a FLOOR and not a runtime. Read for COVERAGE -- has this gate ever been timed -- and NOT for the ship-time budget, which still reads the shared file. See task #87. `serialRing` holds the last three alone readings; recordReach's margin row reads it on a box that does not own the shared record, because that row asks what a gate costs HERE and nothing here can refresh another box's ring.",
- "captured": "2026-12-31T06:10:54.124Z",
+ "captured": "2026-12-31T06:12:45.251Z",
  "timings": {
   "tools/ship/townHands-selfcheck.mjs": 466,
   "tools/ship/screenLink-selfcheck.mjs": 157,
@@ -20,7 +20,7 @@
   "tools/ship/townOwnGate-selfcheck.mjs": 18029,
   "tools/ship/townLife-selfcheck.mjs": 19563,
   "tools/ship/townStreets-selfcheck.mjs": 23642,
-  "tools/ship/myTownHeadset-selfcheck.mjs": 54844
+  "tools/ship/myTownHeadset-selfcheck.mjs": 56817
  },
  "at": {
   "tools/ship/townHands-selfcheck.mjs": "2026-12-25T07:19:40.148Z",
@@ -40,7 +40,7 @@
   "tools/ship/townOwnGate-selfcheck.mjs": "2026-12-31T04:48:38.544Z",
   "tools/ship/townLife-selfcheck.mjs": "2026-12-31T05:16:09.110Z",
   "tools/ship/townStreets-selfcheck.mjs": "2026-12-31T06:10:30.450Z",
-  "tools/ship/myTownHeadset-selfcheck.mjs": "2026-12-31T06:10:54.124Z"
+  "tools/ship/myTownHeadset-selfcheck.mjs": "2026-12-31T06:12:45.251Z"
  },
  "kinds": {
   "tools/ship/townHands-selfcheck.mjs": "alone",
@@ -169,8 +169,9 @@
    23642
   ],
   "tools/ship/myTownHeadset-selfcheck.mjs": [
-   54845,
-   54844
+   54844,
+   56279,
+   56817
   ]
  }
 }
