@@ -7177,3 +7177,39 @@ The checks held: TM9 RAW and THREE RAW alone are Part 176's, and SHARP PLAIN's 2
 **THE CODE:** cells that share a window now share its readings (`sums177`): V.sum161's bits in 1.6 ms where 83 cells took 6.
 
 **WHAT FOLLOWS.** `fly-lplc2-output-by-speed`: Part 165's question at three speeds in place of one. With only the leak assumed, the fly's curves at 2.5, 5 and 10 degrees/s say what the cell's output must be at each size AND speed. If that table is one curve of size times one of speed, the second can be laid beside T5's; if it is not, no stage of the kind tried so far can work. No walk is needed.
+
+## Part 179. THE OUTPUT AT EACH SIZE AND EACH SPEED, FROM THE RECORDINGS ALONE, REGISTERED (2026-12-31; backlog `fly-lplc2-output-by-speed`; before its code and before any fit)
+
+Keith: "Yes, start the output-by-size-and-speed round".
+
+**WHY.** Part 178 left the detectors alone: the one that answers edges as T5 does fits LPLC2 worst. Part 165 asked the recordings directly what the cell puts out at each size, at one speed. Here the same question at three speeds: **is the output one curve of size times one number for each speed, R(d, v) = f(d) g(v)?** If so, g can be laid beside T5's own.
+
+**A CORRECTION FIRST, to Part 178's point 2.** It set T5's eightfold fall from 10 to 100 degrees/s against LPLC2's fall by a quarter as if they were one quantity. They are not. T5's number is the peak of one small field that an edge crosses in less time the faster it goes, read through a 0.35 s leak; LPLC2's is the peak over a whole growth, read through a leak of a second or two. Both have to be turned into a RATE first, and this part does it. The round's result does not rest on that sentence: the detectors were run on the real stimuli.
+
+**THE DATA IN THE FIT:** the three curves of Extended Data Figure 3 E at 2.5, 5 and 10 degrees/s of edge speed, 17 diameters each (10 to 90 degrees), 51 readings, in per cent of the 10 degrees/s curve's largest.
+
+**THE OUTPUT:** f is one number for each 5 degrees of growth from 5 to 90 (17, none below 0), constant within the 5 degrees (1, 0.5 and 0.25 s at the three speeds). g is 1 at 10 degrees/s and free at the other two. A disc standing still adds nothing.
+
+**THREE ARMS from output to reading,** each with Part 165's leak (its 27 decays) and the sensor's rise (0 to 0.6 s by 0.1): **LEAK**, nothing more; **BEND**, the reading is F(c) = c (100 + K) / (c + K), K in 31.6, 56.2, 100, 178, 316, 1000; **TIRE**, a store emptied by the drive and not refilled, with e^-u of it left after the whole growth at 10 degrees/s, u in 0.25, 0.5, 1, 2, 4. At every setting f and g are fitted by least squares (f as squares, Levenberg and Marquardt's steps, two starts, the better kept). The best setting is the least miss; ties to the first.
+
+**BESIDE THEM, THE TABLE:** through the plain leak with no rise, each speed's curve given its own 17 outputs, none below 0 (exact, by pooling neighbours). It is the least miss any output at all can have there. If it is over 5.0, the leak itself is wrong.
+
+**THE READINGS.**
+1. **PRODUCT HOLDS** at a miss of 5.0 or less over the 51 readings, else **FAILS**.
+2. **g, SETTLED or OPEN.** Over every setting of the arm within 0.5 of its best miss, g(2.5) and g(5) each keep within a factor of 1.5 (largest over smallest): SETTLED. The slope of g is the straight line through the three speeds on two logarithms: **RISES** above 0.2, **FALLS** below -0.2, else **FLAT**.
+3. **HELD OUT, THE FAST PEAKS** at 50, 100 and 200 degrees/s (86, 75, 47 % of the peak at 10): g carried on along that line, the growth from 5 to 90 run at each speed. **FORETOLD** at a miss of 10 or less.
+4. **HELD OUT, THE FOUR PARTIAL GROWTHS** of Extended Data Figure 4 g (100 readings, another experiment on the same kind of cell at 10 degrees/s): the same f over 5 to 20, 20 to 40, 40 to 60 and 60 to 80, in per cent of the peak to a growth from 5 to 60. **FORETOLD** at 7.5 or less.
+5. **AGAINST T5.** The g each fast peak needs by itself is found (or IMPOSSIBLE, where no output gives it), so g is known at six speeds. T5's rate at speed v is taken from Figure 3G as A(v) / (1 - e^(-w / (0.35 v))), an answer that lasts while the edge crosses w degrees, for w of 5, 10 and 20; below 3 degrees/s its value at 3. A growing disc's edge keeps a band of w degrees answering at that rate at any speed, so the rate is what g would be if LPLC2 only added T5 up. **FOLLOWS T5** if at some w the ratio of the two keeps within a factor of 2 over the speeds, else **DOES NOT**, with the factor.
+An arm **STANDS** on 1, 3 and 4. The best arm is the least miss of 1.
+
+**SEEN BEFORE THIS WAS WRITTEN:** the curves, peaks and traces, many times; Part 166 (a plain leak makes the partial growths add up to 147 %, so LEAK is likely to fail reading 4). Worked out in the head: with a plain leak of 1.5 s, g must rise about threefold from 10 to 100 degrees/s to hold the peak at 75 %, where T5's rate falls by about half. **Not seen:** any fit below.
+
+**THE CHECKS (nothing is written unless all hold).** Each arm, its best setting run forward afresh, gives its miss back; the arm is given its own best curves as data and finds g again within 2 % and a miss under 0.1; the TABLE is no worse than LEAK at the same decay and no rise; every reading is finite.
+
+**THE VERDICT.** `BY SPEED: TABLE a; <each arm: miss, HOLDS | FAILS; g at 2.5, 5, SETTLED | OPEN; slope s <word>; FAST b <word>; PARTIALS c <word>; T5 <word> (factor f at w)>; BEST <arm> <STANDS | DOES NOT STAND>`.
+
+**WHAT EACH OUTCOME WOULD MEAN.** The product HOLDS and g RISES: a faster edge makes LPLC2 put out more where T5 puts out less, so there is a stage after T5 that favours speed (or an input other than T5), and g is its curve. It HOLDS and FOLLOWS T5: T5 added up is enough, and the model's fault is in f. It FAILS in every arm: size and speed do not come apart, and every stage tried since Part 153 (a fixed output of the drive, then leak, bend or store) is ruled out for these recordings. It HOLDS and the partial growths are NOT FORETOLD: the two experiments want something with a memory of when the motion began.
+
+**EXPECTATIONS.** The TABLE is under 2.0: 75 %. The product HOLDS in LEAK 60 %, in BEND 75 %, in TIRE 75 %. The best arm is LEAK 5 %, BEND 45 %, TIRE 50 %. In the best arm: g SETTLED 45 %; its slope RISES 80 %; the FAST PEAKS FORETOLD 35 %; the PARTIALS FORETOLD 40 %; FOLLOWS T5 15 %. LEAK foretells the partials 10 %. Some arm STANDS 15 %.
+
+**The code, after this is committed:** `brain/lplc2BySpeed.mjs`, `brain/lplc2BySpeed-selfcheck.mjs`, and `tools/ship/takeLplc2BySpeed.mjs [--write | --read]`, which writes `brain/lplc2BySpeedRun.json` once.
