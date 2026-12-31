@@ -72,10 +72,10 @@ const firstsOf = () => Object.fromEntries(SG.SONG.recorded.map((g) => [g, { L: n
 /** One courtship one way, as flyDayCourt.runCourtship runs it (25.2), a tick at a time: walk() then listen(k) is one of its ticks, and result() its result. `samples`: the ear fills the tick's samples
  *  too (they feed nothing). */
 export class Courtship {
-    constructor(model, { seed, lifSeed = null, S, delay = K.COURT.delay, ticks = K.COURT.ticks, trace = false, countsFrom = null, samples = false }) {
+    constructor(model, { seed, lifSeed = null, S, delay = K.COURT.delay, ticks = K.COURT.ticks, trace = false, countsFrom = null, samples = false, earOf = null }) {
         if (typeof S !== "function") throw new Error("flyDayCourtPage.Courtship: S, the chase's read-out");
         this.life = new K.CourtLife({ delay, ticks }).reset(seed);
-        this.ear = model ? new SG.Ear(model, { seed: lifSeed, ticks, samples }) : null;
+        this.ear = model ? (earOf || ((m, o) => new SG.Ear(m, o)))(model, { seed: lifSeed, ticks, samples }) : null;   // earOf: another singer's (brain/flySingPage.mjs)
         this.cols = trace ? Object.fromEntries([...K.COURT_FIELDS, ...(this.ear ? K.EAR_FIELDS : [])].map((f) => [f, []])) : null;
         this.relayTicks = []; this.groups = this.ear ? groupsOf() : null; this.first = this.ear ? firstsOf() : null;
         this.heard = 0; this.stepsOff = 0; this.S = S; this.countsFrom = countsFrom; this.last = null;
@@ -92,7 +92,7 @@ export class Courtship {
     listen(k) {
         let x = null, relay = 0, gfL = 0, gfR = 0;
         if (this.ear) {
-            x = this.ear.tick(k.sings ? k.r : Infinity, k.eh);
+            x = this.ear.tick(k.sings ? k.r : Infinity, k.eh, k);   // 12b's ear takes the first two; stage 18b's reads the tick
             for (const [g, s, step] of x.spikes) {
                 this.groups[g][s]++;
                 if (this.first[g][s] === null) this.first[g][s] = { tick: k.t, step, r: k.r, eh: k.eh, sings: k.sings };
@@ -172,7 +172,7 @@ export function drawCourtTop(g, s) {
 }
 /** Her step over the courtship. s: { vs (her step each tick so far), heardAt (the ticks her relay spiked), ticks }. */
 export function drawHerStep(g, s) {
-    const W = g.canvas.width, H = g.canvas.height, n = s.ticks || K.COURT.ticks, X = (t) => 8 + (W - 16) * t / n, lo = 0.018, hi = 0.0202, Y = (v) => 18 + (H - 34) * (hi - v) / (hi - lo);
+    const W = g.canvas.width, H = g.canvas.height, n = s.ticks || K.COURT.ticks, X = (t) => 8 + (W - 16) * t / n, lo = s.vs && s.vs.length && s.vs[s.vs.length - 1] < 0.018 ? 0.0098 : 0.018, hi = 0.0202, Y = (v) => 18 + (H - 34) * (hi - v) / (hi - lo);
     g.fillStyle = COL.bg; g.fillRect(0, 0, W, H);
     g.strokeStyle = COL.grid; g.beginPath(); g.moveTo(X(0), Y(0.02)); g.lineTo(X(n), Y(0.02)); g.moveTo(X(0), Y(0.019)); g.lineTo(X(n), Y(0.019)); g.stroke();
     const vs = s.vs || []; g.strokeStyle = COL.her; g.beginPath(); vs.forEach((v, t) => { if (t === 0) g.moveTo(X(t), Y(v)); else g.lineTo(X(t), Y(v)); }); g.stroke();
@@ -241,10 +241,11 @@ export function viewsOf(canvases, { way, lib, court }) {
         },
     };
 }
-/** The courtships on the page (26.2): each courtship's ways a tick at a time, drawn every `every` ticks (with canvases), every tick timed whole and the ear's share apart; yields to the page every
+/** `earOf(courtship, model, options)` and `moreViews(court)` hand in another singer and one more picture (stage 18b); without them the act is stage 13b's.
+ *  The courtships on the page (26.2): each courtship's ways a tick at a time, drawn every `every` ticks (with canvases), every tick timed whole and the ear's share apart; yields to the page every
  *  `every` ticks unpaced, so the pictures paint and Stop is heard. Returns { courtships: [{ k, seed, lifSeed, full, off, a, b (the ways asked) }] }, each way wayRecordOf's record with early, ms
  *  { whole, ear }, and with the song the drives { sL, sR } and the samples' sha256 (and, with keepAudio, the samples, not enumerable). */
-export async function courtActOnPage({ kit, courtships, ways = K.WAYS, canvases = null, every = COURT_PAGE.every, pace = null, stop = null, onWay = null, keepAudio = false,
+export async function courtActOnPage({ kit, courtships, ways = K.WAYS, canvases = null, every = COURT_PAGE.every, pace = null, stop = null, onWay = null, keepAudio = false, earOf = null, moreViews = null,
     now = () => performance.now(), yieldNow = () => new Promise((r) => setTimeout(r, 0)) }) {
     if (!kit || typeof kit.S !== "function" || !kit.a || !kit.b) throw new Error("flyDayCourtPage.courtActOnPage: a kit (courtKitOf)");
     for (const w of ways) if (!K.WAYS.includes(w)) throw new Error(`flyDayCourtPage.courtActOnPage: no way ${w} (${K.WAYS.join(", ")})`);
@@ -252,17 +253,18 @@ export async function courtActOnPage({ kit, courtships, ways = K.WAYS, canvases 
     for (const c of courtships) {
         const rec = { k: c.k, seed: c.seed, lifSeed: c.lifSeed, full: !!c.full };
         for (const w of ways) {
-            const model = w === "off" ? null : kit[w], court = new Courtship(model, { seed: c.seed, lifSeed: c.lifSeed, S: kit.S, trace: true, countsFrom: w === "b" ? kit.a.n : null, samples: !!model });
-            const views = canvases ? viewsOf(canvases, { way: w, lib: kit.lib, court }) : null, whole = [], ear = [];
+            const model = w === "off" ? null : kit[w], court = new Courtship(model, { seed: c.seed, lifSeed: c.lifSeed, S: kit.S, trace: true, countsFrom: w === "b" ? kit.a.n : null, samples: !!model, earOf: earOf && ((m, o) => earOf(c, m, o)) });
+            const views = canvases ? viewsOf(canvases, { way: w, lib: kit.lib, court }) : null, more = moreViews ? moreViews(court) : null, whole = [], ear = [];
             let early = false;
             while (!court.done) {
                 if (stop && stop()) { early = true; break; }
                 const t0 = now(), k = court.walk(), t1 = now(), st = court.listen(k), t2 = now();
                 if (views) { views.push(court, st); if (court.tick % every === 0 || court.done) views.draw(court); }
+                if (more) { more.push(court); if (court.tick % every === 0 || court.done) more.draw(); }
                 whole.push(now() - t0); ear.push(t2 - t1);
                 if (pace) await pace(court); else if (court.tick % every === 0) await yieldNow();
             }
-            if (views && early) views.draw(court);
+            if (views && early) views.draw(court); if (more && early) more.draw();
             const r = court.result(), way = await wayRecordOf(r, rec.full);
             way.early = early;
             if (model) {

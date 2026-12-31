@@ -276,6 +276,10 @@ sec("11. the later stages' runners (11b, 13b and 15b) on a scripted page");
         { stage: "15b", run: X.runDay15b, script: X.PAGE_SCRIPT_15B, of: FD.DAY_FOLLOW, other: [{ walks: [] }, { days: X.days8Of(true) }], why: /other walks and days are a try-out's only/, sent: (a, t) => day(a, t) && eq(a.walks, FD.pageWalks(t)) && eq(a.forageFiles, S3.DAY_FORAGE.files), back: ["copy", "forage", "walks", "days"], loads: "/brain/flyDayFollowPage.mjs", hashed: "brain/flyDayFollowPage.mjs" },
     ];
     ok("each has a page script of its own: one async function that parses, and loads its stage's page module", new Set(LATER.map((L) => L.script)).size === 3 && LATER.every((L) => new Function("return " + L.script)().constructor.name === "AsyncFunction" && L.script.includes(`import("${L.loads}")`)));
+    {   // stage 18b (section 45): its answer has two songs and no list of courtships; what comes back is held by tools/ship/flySingPage-selfcheck.mjs
+        let asked = null; const page = async (o) => { asked = o; return { ok: true, result: { r: { own: [1], quiet: [2] }, browser: null } }; }; const r = await X.runDay18b({ kit: { runPage: page } }), script = asked && asked.script;
+        ok("18b has a page script of its own too, which parses and loads its stage's module, asked once within the hour's time-out", r.round === "fly-day-stage18b" && !LATER.some((L) => L.script === script) && new Function("return " + script)().constructor.name === "AsyncFunction" && script.includes('import("/brain/flySingPage.mjs")') && asked.timeoutMs === X.DAY_PAGE_TIMEOUT_MS && !("launchArgs" in asked));
+    }
     for (const L of LATER) {
         let asked = null, clock = 0; const kit = (answer) => ({ units: () => UNITS, weights: () => ({ weights: WEIGHTS }).weights, loadavg: () => [1, 2, 3], cores: () => 7, now: () => (clock += 250), runPage: async (o) => { asked = o; return answer; } }), good = { ok: true, result: { r: got, browser: { userAgent: "made up" } }, pageErrors: ["one"] };
         for (const t of [true, false]) { asked = null; const r = await L.run({ tryout: t, kit: kit(good) });

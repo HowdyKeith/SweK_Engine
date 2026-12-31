@@ -18569,6 +18569,15 @@ export const SWEEP_SINCE_V4297 = Object.freeze({
         widened: Object.freeze([]),
         verdict: "GREEN on arrival; 30 planted faults, 4 of them green at first and closed",
     }),
+    since791: Object.freeze({
+        at: "2026-12-31 (fly day stage 18b: he sings to her by his own wiring, on the page, claude/inspiring-mayer-9mdcut)", swept: 1, green: 1, red: 0,
+        added: Object.freeze([
+            "tools/ship/flySingPage-selfcheck.mjs",
+        ]),
+        redOnArrival: Object.freeze([]),
+        widened: Object.freeze([]),
+        verdict: "GREEN on arrival; 55 planted faults, 4 of them green at first and closed",
+    }),
 });
 
 export function coversRegressions(sweptGates, knownRedGates) {

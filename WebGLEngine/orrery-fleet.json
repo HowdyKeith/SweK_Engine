@@ -1,7 +1,7 @@
 {
  "built": "deterministic",
  "source": "importers of WebGLEngine/vendor/<name>/, with each one's last commit",
- "head": "d2b12a16711833d55faf51605dcd517fe97c3d46",
+ "head": "c3eea2267edd505a308d910732aca7481b06b333",
  "bodies": {
   "abyssal-garden": [
    {
@@ -996,7 +996,7 @@
    },
    {
     "path": "brain/flyDaySong.mjs",
-    "bytes": 27313,
+    "bytes": 27576,
     "sha": "89bbd57e391d88732eb81fcb4374585b9a3095e4"
    },
    {
@@ -1038,6 +1038,11 @@
     "path": "brain/flySing.mjs",
     "bytes": 14345,
     "sha": "bc2114a37ddf49061e2c821cbd2e490fa1da10b9"
+   },
+   {
+    "path": "brain/flySingPage.mjs",
+    "bytes": 17635,
+    "sha": null
    },
    {
     "path": "brain/flySteering-selfcheck.mjs",
@@ -1106,7 +1111,7 @@
    },
    {
     "path": "fly-day.html",
-    "bytes": 69783,
+    "bytes": 71563,
     "sha": "8947386c90b29499be11f45e4237f5a82c002ba5"
    },
    {
@@ -1200,6 +1205,11 @@
     "sha": "8947386c90b29499be11f45e4237f5a82c002ba5"
    },
    {
+    "path": "tools/flySingCut.mjs",
+    "bytes": 3971,
+    "sha": null
+   },
+   {
     "path": "tools/flySingRun.mjs",
     "bytes": 5577,
     "sha": "bc2114a37ddf49061e2c821cbd2e490fa1da10b9"
@@ -1261,7 +1271,7 @@
    },
    {
     "path": "tools/ship/flyDayCourtPage-selfcheck.mjs",
-    "bytes": 71760,
+    "bytes": 71931,
     "sha": "9870b291b2ce0a8928fb5ddda0e55a0bf0804b3d"
    },
    {
@@ -1281,7 +1291,7 @@
    },
    {
     "path": "tools/ship/flyDayRun-selfcheck.mjs",
-    "bytes": 193566,
+    "bytes": 195866,
     "sha": "7f2019f14d53274b18ac3ca6dd7d6d21f5867834"
    },
    {
@@ -1387,7 +1397,12 @@
    {
     "path": "tools/ship/flySing-selfcheck.mjs",
     "bytes": 17429,
-    "sha": "bc2114a37ddf49061e2c821cbd2e490fa1da10b9"
+    "sha": "21b243c1b96d01561fcd331630138e37097d7842"
+   },
+   {
+    "path": "tools/ship/flySingPage-selfcheck.mjs",
+    "bytes": 21948,
+    "sha": null
    },
    {
     "path": "tools/ship/flyTaste-selfcheck.mjs",
@@ -1520,7 +1535,7 @@
    },
    {
     "path": "tools/ship/flyDayRun-selfcheck.mjs",
-    "bytes": 193566,
+    "bytes": 195866,
     "sha": "7f2019f14d53274b18ac3ca6dd7d6d21f5867834"
    },
    {
