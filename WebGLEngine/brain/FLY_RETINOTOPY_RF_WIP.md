@@ -7388,4 +7388,6 @@ Keith: "yes" (to the round that puts the two detectors through the full tests).
 
 **EXPECTATIONS.** The best is a THREE MIXED 0.01 85 %. BETTER 60 %. In the best: GROWTHS FITS 40 %, SPEEDS FIT 50 %, FAST FORETOLD 30 %, WHOLE FORETOLD 50 %, SILENCE KEPT 7 %, TIMING KEPT 7 %, STANDS 1 %. THREE CDM's GROWTHS FIT 12 %. The power AGREES for THREE MIXED 70 %, for THREE CDM 55 %.
 
+**AMENDED BEFORE ANY WALK (2026-12-31; found by the gate's first draft, nothing seen):** the fit's grid is Part 173's, as said, but that is **9** powers, 0.25 to 3, not the 12 written above (those are Part 183's). It stays 9, so that the check against Part 178 holds bit for bit; a best at 0.25 is said to be AT THE EDGE.
+
 **The code, after this is committed:** `brain/lplc2Candidates.mjs`, `brain/lplc2Candidates-selfcheck.mjs`, `tools/ship/takeLplc2Candidates.mjs [--write | --read]`, which writes `brain/lplc2CandidatesRun.json` once; `course183` learns to take a timed frame, as `course177` does.
