@@ -1,0 +1,47 @@
+
+1. FEWER TRIANGLES OVER THE SAME POINTS   [0.0 s]
+  TIME  no corner moved by more than 2 thousandths of a millimetre: 48965 triangles of 259094 are left, made in 2.73 s
+  PASS  the 2 list keeps to its bound and names only points there are   2.00
+  TIME  no corner moved by more than 4 thousandths of a millimetre: 21406 triangles of 259094 are left, made in 2.46 s
+  PASS  the 4 list keeps to its bound and names only points there are   4.00
+  TIME  no corner moved by more than 8 thousandths of a millimetre: 8678 triangles of 259094 are left, made in 2.26 s
+  PASS  the 8 list keeps to its bound and names only points there are   8.00
+  ----  ANGLE (NVIDIA, NVIDIA GeForce GTX 1080 (0x00001B80) Direct3D11 vs_5_0 ps_5_0, D3D11) (the harness's hardware pair)
+
+2. ONE MOVING PICTURE ON THE CARD   [8.9 s]
+  PASS  the page drew every line with no error, and the card's clock was not disturbed for more than a tenth   [[],0,0]
+  PASS  leaving a part out leaves its triangles out   1172026, 829178, 1000602, 914890, 653838, 696650, 671194, 961897, 934338, 229385, 176370, 51896, 49896, 229385, 1172026, 229385
+  TIME  the panel as it is                                    1172026 triangles   card 1.92 ms   stopwatch 1.99   once a refresh 1.92
+  TIME  without the grown hairs                                829178 triangles   card 1.71 ms   stopwatch 1.77   outline: 104 of 7755 dots differ
+  TIME  its hairs in half as many steps                       1000602 triangles   card 1.85 ms   stopwatch 1.91   outline: 34 of 7755 dots differ
+  TIME  its hairs in one step                                  914890 triangles   card 1.81 ms   stopwatch 1.87   outline: 111 of 7755 dots differ
+  TIME  without the body's shadows                             653838 triangles   card 1.70 ms   stopwatch 1.78   outline: 0 of 7755 dots differ
+  TIME  shadows of the 4 list                                  696650 triangles   card 1.86 ms   stopwatch 1.91   outline: 0 of 7755 dots differ
+  TIME  shadows of the 8 list                                  671194 triangles   card 1.85 ms   stopwatch 1.91   outline: 0 of 7755 dots differ
+  TIME  body of the 2 list for the eye                         961897 triangles   card 1.58 ms   stopwatch 1.66   outline: 59 of 7755 dots differ
+  TIME  body of the 4 list for the eye                         934338 triangles   card 1.48 ms   stopwatch 1.55   outline: 109 of 7755 dots differ
+  TIME  2 for the eye, 4 for the lamps, one step               229385 triangles   card 1.41 ms   stopwatch 1.47   once a refresh 1.42   outline: 168 of 7755 dots differ
+  TIME  4 for the eye, 8 for the lamps, one step               176370 triangles   card 1.31 ms   stopwatch 1.39   once a refresh 1.31   outline: 218 of 7755 dots differ
+  TIME  no body, no hairs: ground, wings, lamps' maps, film     51896 triangles   card 0.94 ms   stopwatch 1.01
+  TIME  the same without wings                                  49896 triangles   card 0.79 ms   stopwatch 0.86
+  TIME  2, 4, one step, drawn at 1.5 times the panel           229385 triangles   card 1.01 ms   stopwatch 1.07   outline: 168 of 7755 dots differ
+  TIME  1920 x 1080 as it is                                  1172026 triangles   card 6.22 ms   stopwatch 6.28   once a refresh 6.25
+  TIME  1920 x 1080 with 2, 4, one step                        229385 triangles   card 5.39 ms   stopwatch 5.47   once a refresh 5.42
+  PASS  the thinned fly is still the fly: its outline is off by less than one dot in twenty   [168,7755]
+
+3. FROM THE PAGE'S START TO THE FIRST FINISHED PICTURE   [30.8 s]
+  PASS  a finished picture as it is, no error   [[],0,36044]
+  TIME  as it is  start 32 (+32)  modules 131 (+99)  model 1062 (+931)  look 1903 (+841)  posed 1945 (+42)  programs 2545 (+600)  asked 2682 (+138)  first 2793 (+111)  finished 2852 (+59)   the worker: fetch 37, build 872; 9 programs
+  PASS  a finished picture with the programs made ready meanwhile, no error   [[],0,36044]
+  TIME  early   start 30 (+30)  modules 121 (+91)  look 1276 (+1155)  programs 2012 (+737)  rehearsed 2261 (+249)  model 2546 (+285)  swapped 2546 (+0)  posed 2584 (+38)  asked 2603 (+19)  first 2636 (+33)  finished 2694 (+58)   the worker: fetch 33, build 1193; 9 programs
+  PASS  a finished picture as it is, no error   [[],0,36044]
+  TIME  as it is  start 29 (+29)  modules 120 (+90)  model 1218 (+1098)  look 2034 (+817)  posed 2074 (+40)  programs 2643 (+569)  asked 2799 (+156)  first 2904 (+105)  finished 2956 (+53)   the worker: fetch 24, build 1054; 9 programs
+  PASS  a finished picture with the programs made ready meanwhile, no error   [[],0,36044]
+  TIME  early   start 33 (+33)  modules 129 (+96)  look 1236 (+1107)  programs 1954 (+719)  rehearsed 2178 (+224)  model 2584 (+406)  swapped 2585 (+0)  posed 2618 (+33)  asked 2635 (+17)  first 2671 (+36)  finished 2730 (+60)   the worker: fetch 104, build 1198; 9 programs
+  PASS  a finished picture as it is, no error   [[],0,36044]
+  TIME  as it is  start 31 (+31)  modules 120 (+89)  model 1288 (+1168)  look 2086 (+798)  posed 2121 (+35)  programs 2701 (+580)  asked 2851 (+151)  first 2956 (+105)  finished 3019 (+64)   the worker: fetch 41, build 1102; 9 programs
+  PASS  a finished picture with the programs made ready meanwhile, no error   [[],0,36044]
+  TIME  early   start 32 (+32)  modules 122 (+89)  look 1218 (+1096)  programs 1906 (+689)  rehearsed 2115 (+209)  model 2142 (+27)  swapped 2142 (+0)  posed 2155 (+12)  asked 2169 (+14)  first 2205 (+36)  finished 2248 (+43)   the worker: fetch 34, build 841; 9 programs
+
+all checks pass   (12 passed, 50.2 s)
+[peerjobs] CARD QUIET; before 0% in use, 1691 of 8192 MiB, 139 MHz P8; after 0% in use, 1692 of 8192 MiB, 1885 MHz P0
