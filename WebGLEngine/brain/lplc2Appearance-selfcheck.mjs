@@ -3,7 +3,10 @@
 // It holds: the registered detectors and bars; every detector's model against the walk that published it, frame for frame; the peaks in the waits against a sum done by hand, for each stage; the three misses together; a published
 // fit read again and its word; the agreement with a published run; the bests and the price; the verdict and the report; the committed run; every export.
 //
-// SABOTAGED in scratch worktrees: see below.
+// SABOTAGED in scratch worktrees (2026-12-31): 50 breaks of the library beside UNBROKEN controls. (A first run of 49 counted for nothing: its controls were red, row 2's cells never answering the plain detector.)
+//   the detectors and bars (8) -> 1, 1b; the models (4) -> 2; the waits and the scan (13) -> 3, 4, 4b; a published fit again (11) -> 5 to 5c; the agreement (4) -> 5d; the bests (6) -> 6 to 6c; the words (4) -> 7, 7b.
+//   GOT THROUGH, 45 of 50 red on the first draft: a growing disc's top taken in its wait too (twice; the made wait was no larger than the motion), a fit read at the grid's decay or bend (the rows asked for were that one), and a word
+//   given by the growths WITH the appearance (both lay on one side of the bar). The rows were changed and all five go red.
 "use strict";
 import fs from "node:fs";
 import * as A from "./lplc2Appearance.mjs";
@@ -36,7 +39,7 @@ const v175 = N.course175(stim, cells, { filters: T.control, c: 0.01 }), first = 
 const bad = r.detectors.filter((d) => !eq(mine(d.name), whole[d.name])).map((d) => d.name); ok("2 each detector's walk is the one that published it, bit for bit", bad.length === 0, bad.join() || "eleven");
 
 // 3. the waits
-const rnd = (seed) => { let x = seed; return () => (x = (x * 48271) % 2147483647) / 2147483647; }, made = (n, hold, seed) => { const q = rnd(seed); return { n, hold: [1, hold], last: n - 3, has: new Uint8Array(n).fill(1), s: [0, 1].map(() => Float64Array.from({ length: n }, () => q() * 100)) }; }, grow = made(60, 20, 7), growths = [11, 12, 13, 14].map((q) => made(50, 20, q)), byHand = (s, tau, from, to) => { let c = 0, m = 0; for (let k = 0; k < to; k++) { c = c * Math.exp(-step / tau) + s[k] * step; if (k >= from && c > m) m = c; } return m; };
+const rnd = (seed) => { let x = seed; return () => (x = (x * 48271) % 2147483647) / 2147483647; }, made = (n, hold, seed) => { const q = rnd(seed); return { n, hold: [1, hold], last: n - 3, has: new Uint8Array(n).fill(1), s: [0, 1].map(() => Float64Array.from({ length: n }, () => q() * 100)) }; }, grow = (() => { const g = made(60, 20, 7); g.s.forEach((q) => { for (let k = 5; k < 15; k++) q[k] *= 20; }); return g; })(), growths = [11, 12, 13, 14].map((q) => made(50, 20, q)), byHand = (s, tau, from, to) => { let c = 0, m = 0; for (let k = 0; k < to; k++) { c = c * Math.exp(-step / tau) + s[k] * step; if (k >= from && c > m) m = c; } return m; };
 const hand = (g, cs, tau, K) => cs.map((c) => [0, 1].reduce((a, i) => a + U.bend165((100 * byHand(c.s[i], tau, 0, c.hold[1])) / byHand(g.s[i], tau, g.hold[1], g.n), K), 0) / 2), w3 = A.waits189(grow, growths, 0.02, [Infinity, 50]);
 ok("3 a wait's peak over the growing disc's, each through the bend, meaned over the cells", w3.length === 2 && w3[0].every((x, i) => near(x, hand(grow, growths, 0.02, Infinity)[i])) && w3[1].every((x, i) => near(x, hand(grow, growths, 0.02, 50)[i])) && w3[0].every((x) => x > 5));
 
@@ -52,9 +55,9 @@ ok("4b the three together: each miss once", Object.values(rows).flat().every((x)
 // 5. a published fit again
 const bare = A.bare189(layer), all = [bare.grow, ...bare.growths, ...Object.values(bare.speeds)], src = [layer.grow, ...layer.growths, ...Object.values(layer.speeds)];
 ok("5 without the appearance: every course nought until its growth starts, the rest as it was", all.length === 8 && Object.keys(bare.speeds).join() === Object.keys(layer.speeds).join() && all.every((c, q) => c.s.every((s, i) => s.every((x, k) => x === (k < c.hold[1] ? 0 : src[q].s[i][k])))) && layer.grow.s[0][5] === 0.3);
-const pub = (st, i, g) => { const { pct, appearing, three, ...x } = rows[st][i]; return { ...x, arm: `OLD NAME ${st}`, growths: g ?? x.growths }; }, ag = (st, i, g, k) => A.again189(layer, fly, "X", pub(st, i, g), { ...r, growths: k }), bareRow = (st, i) => A.scan189(bare, fly, "X", st, 0.5, small)[i], pairs = [["PLAIN", 1], ["BEND", 2], ["TIRE", 3]];
+const pub = (st, i, g) => { const { pct, appearing, three, ...x } = rows[st][i]; return { ...x, arm: `OLD NAME ${st}`, growths: g ?? x.growths }; }, ag = (st, i, g, k) => A.again189(layer, fly, "X", pub(st, i, g), { ...r, growths: k }), bareRow = (st, i) => A.scan189(bare, fly, "X", st, 0.5, small)[i], pairs = [["PLAIN", 0], ["PLAIN", 1], ["BEND", 1], ["BEND", 2], ["TIRE", 2], ["TIRE", 1]];
 ok("5b read again at its own setting, with the appearance and without", pairs.every(([st, i]) => { const x = ag(st, i, undefined, 5), b = bareRow(st, i); return x.stage === st && JSON.stringify(x.now) === JSON.stringify(rows[st][i]) && x.bare.growths === b.growths && x.bare.speeds === b.speeds && x.bare.growths !== x.now.growths && x.published.arm === `OLD NAME ${st}`; }));
-const bg = bareRow("PLAIN", 1).growths; ok("5c LEANED, HOLDS or no fit", ag("PLAIN", 1, bg - 1, bg - 0.5).word === "LEANED" && ag("PLAIN", 1, bg - 1, bg).word === "HOLDS" && ag("PLAIN", 1, bg + 1, bg + 0.5).word === "NO FIT" && ag("PLAIN", 1, bg + 0.5, bg + 0.5).word === "HOLDS");
+const bg = bareRow("PLAIN", 1).growths, mid = (bg + rows.PLAIN[1].growths) / 2; ok("5c LEANED, HOLDS or no fit, by the growths without the appearance", ag("PLAIN", 1, mid - 1, mid).word === (bg > mid ? "LEANED" : "HOLDS") && ag("PLAIN", 1, bg - 1, bg - 0.5).word === "LEANED" && ag("PLAIN", 1, bg - 1, bg).word === "HOLDS" && ag("PLAIN", 1, bg + 1, bg + 0.5).word === "NO FIT" && ag("PLAIN", 1, bg + 0.5, bg + 0.5).word === "HOLDS");
 const kn = [{ stage: "BEND", expo: 1, tau: 1, K: 10, joint: 9 }, { stage: "BEND", expo: 1, tau: 1, K: 20, joint: 14.9 }, { stage: "PLAIN", expo: 1, tau: 1, joint: 15 }, { stage: "TIRE", expo: 1, tau: 1, u: 2, joint: 3 }], my = [{ stage: "TIRE", expo: 1, tau: 1, u: 2, joint: 3.3 }, { stage: "TIRE", expo: 1, tau: 1, u: 3, joint: 70 }, { stage: "BEND", expo: 1, tau: 1, K: 20, joint: 14.5 }, { stage: "BEND", expo: 1, tau: 1, K: 10, joint: 9.1 }, { stage: "PLAIN", expo: 1, tau: 1, joint: 90 }], gp = A.gap189(my, kn);
 ok("5d the agreement: the largest gap at the same stage and constants, under the limit only", near(gp.worst, 0.4) && gp.n === 3 && refuses(() => A.gap189(my.slice(1), kn), /TIRE,1,1,,2 is missing/));
 
