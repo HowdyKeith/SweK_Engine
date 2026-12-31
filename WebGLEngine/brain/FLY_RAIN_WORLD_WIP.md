@@ -2149,3 +2149,62 @@ Both misses are the same kind: the paper's fly was wrong less often than in prac
 **The rings** set the paper's fly off because they spread. The same rings coming and going without moving, or running inwards, never did it in ten rains each: to these cells a spreading ring is a small coming thing, and flicker is not.
 
 **Seen in the record, not forecast.** without lightning and without anything vanishing, 2 cells would have done nearly as well as the calm fly (1 false in 70); what they do not stand is a predator that vanishes, and lightning.
+
+## 25. The fly's blind spots: turning and its own branch (registered 2026-12-31, before its code and its run)
+
+Keith, 2026-12-31: "1 through 4, and 6"; this is the fourth. Section 22 left two places where the calm fly does not see a dark predator in time: one that arrives as a quick turn of 60 degrees or more ends (0 of 3), because its looming cells start afresh in every step of such a turn, and one from under its own branch (0 of 4), because the branch is in the way.
+
+### 25.1 What is built
+
+`brain/flyBlind.mjs`, two things, each by itself:
+
+* **Turning in small steps.** After every 15 degrees of quick turn the roaming fly stands still for 8 ticks (0.08 s) and then turns on. In such a rest nothing of it goes on: its compass, its nose and its clock are not stepped either, only its eyes see. A jump ends a rest at once. This is laid round the trained fly from outside; not one of its weights changes.
+* **A seat at the end of the limb.** The fly now sits on the third piece of its limb, with more of the limb in front of and under it. The new seat is the far end of the limb's last piece, looking the same way out.
+
+### 25.2 Seen before this was written (practice, gardens 1 to 64)
+
+* *Tried and left:* carrying the cells through a quick turn, with the picture shifted back by the turn. It sees attackers during the turn and also startles at nothing in 5 of 6 quiet turns: the lenses are too coarse to take a turn out of a picture cleanly.
+* *Small steps:* 12 of 12 attackers seen in time that arrived 0.08 or 0.16 s before the turn's end, at it, or 0.04 s after, against none of those at the end as it is; no false startle in 8 quiet turns. In 90 s a stepping fly visits 10, 15, 13 and 12 flowers where the fly as it is visits 12, 17, 11 and 15.
+* *The limb's end:* by drawing lines, none of 73 directions stays hidden there until the attacker is 40 degrees wide, against 22 or 23 at the seat as it is. Of eight from below seven were seen in time (missed: 30 round, 60 down). One from the front 30 down was seen at 46 degrees; steeper ones and ones from right behind, five, were missed but one. The end swings more: in 13 sits of 2.3 s, two startles in the first 0.1 s after the pause of 25 frames and one later; in two sits of 10 s none.
+
+### 25.3 The runs
+
+90 flights, gardens 1345 to 1394, 10 m/s, dry; 64 looks a lens. What comes is section 22's dark predator. Read by the calm fly (LASTS); nothing counts in the first 25 frames of a flight, at the limb's end the first 40.
+
+| set | flights | gardens | what |
+|---|---|---|---|
+| TURN | 24 | 1345 to 1356 | it arrives 0.08 s before the end of a quick turn, at the end, or 0.06 s after it, four gardens each; the turn is the first one after tick 700, 2000 or 3500. Each garden with small steps and with the turn as it is |
+| CALM | 12 | 1357 to 1368 | the same with small steps and nobody coming, from 0.5 s before the turn to 0.4 s after |
+| DAY | 12 | 1369 to 1374 | 90 s of roaming, nobody comes, nothing is drawn for the looming cells: with small steps and as it is |
+| BELOW | 20 | 1375 to 1384 | section 22's ten ways from below: four under the branch, six at the sides. At the limb's end and at the seat as it is |
+| LEVEL | 4 | 1385 to 1388 | level, from 60 and 30 degrees to either side, at the limb's end |
+| SIT | 18 | 1389 to 1394 | ten seconds and nobody comes, at the limb's end and at the seat as it is, 10 m/s; and at the limb's end at 5 m/s |
+
+"In time" is, as in section 22, the first counted startle with the attacker 10 to 70 degrees wide.
+
+### 25.4 Forecasts
+
+| id | forecast | chance |
+|---|---|---|
+| B1 | small steps: 11 of the 12 attackers in time or more | 0.8 |
+| B2 | the turn as it is: of the 8 that arrive before its end or at it, 2 in time or fewer | 0.7 |
+| B3 | small steps, nobody comes: false in 1 of 12 or none | 0.8 |
+| B4 | small steps cost it little: over the six days it visits at least 0.8 times as many flowers as it does now | 0.8 |
+| B5 | and it gets home as well: the median distance from home when it stops there is at most 0.5 cm more | 0.65 |
+| B6 | from under the branch, at the limb's end: 3 of 4 in time or more | 0.6 |
+| B7 | and at the seat as it is: 1 of 4 or none | 0.88 |
+| B8 | from below at the sides, at the limb's end: 5 of 6 in time or more | 0.75 |
+| B9 | level, at the limb's end: 4 of 4 in time | 0.8 |
+| B10 | nobody comes, the limb's end at 10 m/s: 2 startles or fewer in the six sits together (a minute) | 0.6 |
+| B11 | and at 5 m/s: none or 1 | 0.75 |
+
+### 25.5 What will be done with it
+
+* B1, B3 and B4 held: the page's roaming fly turns in small steps. One missed: it turns as it does now.
+* B6, B8 and B10 held: the page's fly sits at the limb's end, with a pause of 40 frames there. One missed: it stays where it sits.
+
+Either way the backlog's entry says what is left. Section 22's thinner spots (right behind, faint ones) are not tried here.
+
+### 25.6 What it will not say
+
+Whether real flies turn like this: they do turn in jumps of about 15 degrees and not of 60 (Geurten et al. 2014), but the rest between them here is a choice of mine, and a real fly's brain does not stop meanwhile. The attacker flies through leaves and limbs as if they were not there, as before.
