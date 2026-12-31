@@ -41,7 +41,7 @@ const JOBS = {
     fit: ({ k, fly }) => L.scan159(walk("grow", k), O.STEPS151.map((s) => walk(s, k, { long: true })), fly, lim(k)),
     loom: ({ rv, k, expo, form, g }) => { const tl = P.loomTimeline(rv); return G.trace153(L.course159(tl, cells("there"), lim(k), { W: P.POP.frame, form, g, frameOf: (t) => P.discFrame(tl.theta(t), P.POP.frame) }), expo); },
     popped: ({ deg, k, expo, form, g }) => { const tl = P.popOnTimeline(deg); return G.trace153(L.course159(tl, cells("there"), lim(k), { W: P.POP.frame, form, g, frameOf: (t) => P.discFrame(tl.theta(t), P.POP.frame) }), expo); },
-    circles: ({ k, form, g, calcia }) => { const grow = walk("grow", k, { form, g }), steps = O.STEPS151.map((s) => walk(s, k, { form, g, upTo: "hold" })), tops = C.tops157(grow); return calcia.map((c) => C.circles157(steps, C.grow157(grow, c, tops), c, tops)); },
+    circles: ({ k, form, g, calcia }) => { const grow = walk("grow", k, { form, g }), steps = O.STEPS151.map((s) => walk(s, k, { form, g, upTo: "hold" })); return calcia.map((c) => L.circles159(steps, grow, c)); },
     above: ({ ks }) => L.above159(O.stimulus151("grow"), ks),
 };
 if (!isMainThread) parentPort.on("message", ({ i, job, args }) => { try { parentPort.postMessage({ i, value: JOBS[job](args) }); } catch (e) { parentPort.postMessage({ i, error: e.stack }); } });
@@ -82,7 +82,9 @@ async function write() {
                 const from = (q) => async (gs) => (await all(gs.map((g) => at(form, g)))).map((x) => x[q]), search = { gs: R.gs, between: R.between };
                 const main = await C.search157(from(0), target, R.passes, search), band = await all([[1, target], [2, target], [0, less]].map(([q, t]) => C.search157(from(q), t, R.bandPasses, search)));
                 arm.forms[form] = { ...main, misses: [main.miss, ...band.map((x) => x.miss)], bandG: band.map((x) => x.g) };
+                if (!arm.forms[form].misses.every(Number.isFinite)) stop(`${name}, ${form}: at no strength of the response does every cell answer the growing disc`);
             }));
+            for (const form of O.ONSET151.forms) arm.forms[form].silenced = (await all([...done].filter(([key]) => key.startsWith(`${form}/`)).map(([, x]) => x))).filter((x) => x[0].includes(Infinity)).length;
             arm.form = O.better151({ edge: arm.forms.edge.misses[0], area: arm.forms.area.misses[0] }); lap(`${name}: ${done.size} strengths of a response are walked`);
             const how = { k, form: arm.form, g: arm.forms[arm.form].g };
             const [gr, lng, sil, lms, popped] = await all([p.run("walk", { name: "grow", ...how }), all(O.STEPS151.map((s) => p.run("walk", { name: s, long: true, ...how }))), all(O.SILENT151.map((s) => p.run("walk", { name: s, ...how }))), all(RVS.map((rv) => p.run("loom", { rv, expo, ...how }))), all(P.POPON122.sizes.map((deg) => p.run("popped", { deg, expo, ...how })))]);

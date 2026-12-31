@@ -47,6 +47,10 @@ export function above159(stim, ks, { W = P.POP.window, model = O.layer151(W) } =
 }
 /** One limit's misses: every registered exponent and decay against the fly's traces. */
 export const scan159 = (grow, growths, fly, k, r = LIMIT159) => r.expos.flatMap((expo) => D.scan155(grow, growths, fly, expo, { d: { ...D.DECAY155, taus: r.taus, rises: [0] } }).map(({ rise, ...x }) => ({ k, ...x })));
+/** The held discs' circles at one strength of a response, or, if the response leaves a cell with no answer to the growing disc, circles without end: that strength cannot be a best (Part 159's amendment). */
+export function circles159(steps, grow, c) {
+    const tops = C.tops157(grow); return tops.every((t) => t > 0) ? C.circles157(steps, C.grow157(grow, c, tops), c, tops) : steps.map(() => Infinity);
+}
 /** The two arms' best rows: the output its square, and any registered exponent; the first of a tie from the largest k down. */
 export function arms159(rows) {
     const down = [...rows].sort((a, b) => b.k - a.k); return { limit: C.best157(down.filter((x) => x.expo === 2)), exponent: C.best157(down) };
@@ -74,7 +78,7 @@ export function report159(run, fly) {
     for (const [name, x] of [["ONE LIMIT", run.limit], ["WITH AN EXPONENT", run.exponent]]) {
         out.push(`${name}: k ${num(x.k)}, p ${x.expo}, decay ${x.tau} s, miss ${f(x.misses[0])} (a pixel earlier ${f(x.misses[1])}, later ${f(x.misses[2])}; by growth ${list(x.each)}); ends ${list(x.ends)} %; ${f(100 * x.above, 1)} % of the local signals are above k`);
         out.push(`  silent ${quiet(x.silent)} (${x.silence}); ${ms(x)} (${x.timing})`);
-        for (const form of O.ONSET151.forms) { const q = x.forms[form]; out.push(`  ${form.toUpperCase()}${form === x.form ? " (the better form)" : ""}: g ${num(q.g)}${q.edge ? " AT THE EDGE" : ""}, circles ${list(q.circles)} (the fly ${list(fly.staticPct)}), miss ${f(q.misses[0])} (band ${list(q.misses.slice(1))}): ${C.circlesWord157(q.misses)}`); }
+        for (const form of O.ONSET151.forms) { const q = x.forms[form]; out.push(`  ${form.toUpperCase()}${form === x.form ? " (the better form)" : ""}: g ${num(q.g)}${q.edge ? " AT THE EDGE" : ""}${q.silenced ? ` (${q.silenced} strengths left a cell with no answer)` : ""}, circles ${list(q.circles)} (the fly ${list(fly.staticPct)}), miss ${f(q.misses[0])} (band ${list(q.misses.slice(1))}): ${C.circlesWord157(q.misses)}`); }
         const h = x.with; out.push(`  with it: silent ${quiet(h.silent)} (${h.silence}); growths' miss ${f(h.growthsMiss)} (${h.growths}); ${ms(h)} (${h.timing}); shares ${list(h.shares)} mV (${h.share})`);
     }
     out.push(`VERDICT: ${verdict159(run)}`);

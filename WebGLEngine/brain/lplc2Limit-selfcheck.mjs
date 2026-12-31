@@ -53,6 +53,10 @@ const grow = made(O.stimulus151("grow"), (j, i, m) => (j > 0 && j <= m ? 2 + i +
 ok("6 scan159 is every registered exponent at every decay, no rise, Part 155's miss, with its limit on every row; and the same traces give the same miss", rows.length === 135 && rows.every((x) => x.k === 7 && !("rise" in x)) && new Set(rows.map((x) => `${x.expo}/${x.tau}`)).size === 135 && r.expos.every((e) => D.scan155(grow, parts, fly.traces, e).filter((x) => x.rise === 0).every((x) => rows.find((q) => q.expo === e && q.tau === x.tau).miss === x.miss))
     && [rows[3], rows[70], rows[130]].every((x) => { const c = { kind: "power", expo: x.expo, tau: x.tau }; return D.miss155(C.traces157(parts, C.grow157(grow, c, tops), c, tops), fly.traces).miss === x.miss; }), rows[130].miss.toFixed(3));
 
+// 6b. a response that silences a cell (the amendment)
+const c2 = { kind: "power", expo: 2, tau: 1.6 }, dead = { ...grow, s: [grow.s[0], new Float64Array(grow.n).fill(-1)] };
+ok("6b circles159 is circles157 when every cell answers the growing disc, and without end when one does not, so that strength is never the best", same(L.circles159(parts, grow, c2), C.circles157(parts, C.grow157(grow, c2, tops), c2, tops)) && L.circles159(parts, grow, c2).every(Number.isFinite) && same(L.circles159(parts, dead, c2), [Infinity, Infinity, Infinity, Infinity])
+    && O.readFit151(L.circles159(parts, dead, c2), figure.staticPct).miss === Infinity && C.best157([{ g: 1, miss: Infinity }, { g: 2, miss: 9 }]).g === 2);
 // 7. the arms, the finer limits, the edges
 const R = (k, expo, tau, miss) => ({ k, expo, tau, miss }), list = [R(1, 2, 1, 9), R(10, 2, 1.1, 9), R(100, 2, 1, 12), R(1, 0.5, 1, 7), R(10, 1, 1, 7), R(100, 1, 1, 8)], best = L.arms159(list);
 ok("7 ONE LIMIT is the best with the output its square, the other the best of all, a tie going to the larger limit", best.limit.k === 10 && best.limit.expo === 2 && best.exponent.k === 10 && best.exponent.expo === 1);
@@ -62,12 +66,12 @@ ok("7c the edges are named, and an exponent of 2 is none", same(L.edges159({ k: 
 
 // 8. the verdict and the report
 const heard = (w) => ({ times: [-0.001, -0.02, -0.07, -0.17], timingMiss: 0.002, timingWithout: 0.003, timing: w }), silent = { b: 1, d: 2, e: 3, g: 4, i: 5 };
-const arm = (k, expo, tau, misses, above, w, form, g, ring) => ({ k, expo, tau, misses, each: [1, 2, 3, 4], ends: [40, 80, 41, 2], above, silent, silence: w[0], ...heard(w[1]), form, forms: Object.fromEntries(O.ONSET151.forms.map((f) => [f, { g: f === form ? g : 7, edge: f === form && g > 5, circles: [1, 2, 3, 4], misses: f === form ? ring : [9, 9, 9, 9] }])), with: { silent, silence: w[2], growthsMiss: 5.1, growths: w[3], ...heard(w[4]), shares: [0, 0, 0.5, 1, 0, 0], share: w[5] } });
+const arm = (k, expo, tau, misses, above, w, form, g, ring) => ({ k, expo, tau, misses, each: [1, 2, 3, 4], ends: [40, 80, 41, 2], above, silent, silence: w[0], ...heard(w[1]), form, forms: Object.fromEntries(O.ONSET151.forms.map((f) => [f, { g: f === form ? g : 7, edge: f === form && g > 5, silenced: f === form ? 0 : 3, circles: [1, 2, 3, 4], misses: f === form ? ring : [9, 9, 9, 9] }])), with: { silent, silence: w[2], growthsMiss: 5.1, growths: w[3], ...heard(w[4]), shares: [0, 0, 0.5, 1, 0, 0], share: w[5] } });
 const run = { counted: 83, checked: "x", rows: list, limit: arm(0.5, 2, 1.5, [4, 4.1, 4.2], 0.2, ["KEPT", "KEPT", "LOST", "KEPT", "LOST", "TOO SMALL"], "edge", 0.0123, [0.8, 0.9, 0.7, 0.6]), exponent: arm(r.ks[16], 0.5, 1, [4.9, 5.5, 4.9], 0.6, ["LOST", "LOST", "KEPT", "LOST", "KEPT", "TOO LARGE"], "area", 10, [2, 2, 2, 2]) }, v = L.verdict159(run);
 ok("8 the verdict is in the registration's words, ONE LIMIT first", v === "LIMIT: ONE LIMIT k 0.5, decay 1.5 s FITS (miss 4.00); WITH AN EXPONENT k 0.0001, p 0.5, decay 1 s NOT SETTLED (miss 4.90), AT THE EDGE: k and exponent, NEARLY A SWITCH; SILENCE KEPT | LOST; TIMING KEPT | LOST; CIRCLES EDGE g 0.0123 FITS (miss 0.80) | AREA g 10 (AT THE EDGE) DOES NOT FIT (miss 2.00); WITH THE RESPONSE: SILENCE LOST | KEPT; GROWTHS KEPT | LOST; TIMING LOST | KEPT; SHARE TOO SMALL | TOO LARGE", v.slice(0, 70));
 const lines = L.report159(run, figure);
 ok("8b the report gives each limit's best, both arms with their silent stimuli, looms, circles and what the response did, and the verdict", lines.length === 13 && /100: 12.00 \| 8.00; 10: 9.00 \| 7.00; 1: 9.00 \| 7.00$/.test(lines[1]) && /^ONE LIMIT: k 0.5, p 2, decay 1.5 s, miss 4.00 \(a pixel earlier 4.10, later 4.20; by growth 1.00, 2.00, 3.00, 4.00\); ends 40.00, 80.00, 41.00, 2.00 %; 20.0 % of/.test(lines[2])
-    && /silent b 1.00, d 2.00.*\(KEPT\); looms -1.0, -20.0, -70.0, -170.0 ms, miss 2.00 against 3.00 \(KEPT\)/.test(lines[3]) && /EDGE \(the better form\): g 0.0123, circles 1.00.*the fly 3.60, 6.47, 3.02, 1.13.*FITS$/.test(lines[4]) && /shares 0.00, 0.00, 0.50, 1.00.*TOO SMALL/.test(lines[6]) && lines[12] === `VERDICT: ${v}`);
+    && /silent b 1.00, d 2.00.*\(KEPT\); looms -1.0, -20.0, -70.0, -170.0 ms, miss 2.00 against 3.00 \(KEPT\)/.test(lines[3]) && /EDGE \(the better form\): g 0.0123, circles 1.00.*the fly 3.60, 6.47, 3.02, 1.13.*FITS$/.test(lines[4]) && /AREA: g 7 \(3 strengths left a cell with no answer\), circles/.test(lines[5]) && /shares 0.00, 0.00, 0.50, 1.00.*TOO SMALL/.test(lines[6]) && lines[12] === `VERDICT: ${v}`);
 
 // 9. the committed run, once there is one
 if (fs.existsSync(new URL("./lplc2LimitRun.json", import.meta.url))) {
@@ -76,7 +80,7 @@ if (fs.existsSync(new URL("./lplc2LimitRun.json", import.meta.url))) {
         && quiet(a.silent, a.silence) && kept(a) && quiet(a.with.silent, a.with.silence) && kept(a.with) && C.readGrowths157(a.with.growthsMiss, a.misses[0]) === a.with.growths && O.readShare151(a.with.shares, points).word === a.with.share && a.form === O.better151({ edge: a.forms.edge.misses[0], area: a.forms.area.misses[0] }) && O.ONSET151.forms.every((f) => O.readFit151(a.forms[f].circles, target).miss === a.forms[f].misses[0]); }), L.verdict159(x));
 } else console.log("  note  brain/lplc2LimitRun.json is not written yet, so its row is not run");
 
-const named = ["LIMIT159", "limit159", "maps159", "course159", "above159", "scan159", "arms159", "next159", "edges159", "isSwitch159", "verdict159", "report159"];
+const named = ["LIMIT159", "limit159", "maps159", "course159", "above159", "scan159", "circles159", "arms159", "next159", "edges159", "isSwitch159", "verdict159", "report159"];
 ok("10 every export of brain/lplc2Limit.mjs is named here", same(Object.keys(L).sort(), named.slice().sort()), `${named.length} exports`);
 
 console.log(fails ? `lplc2Limit-selfcheck: ${fails} FAILED` : "lplc2Limit-selfcheck: all checks pass");
