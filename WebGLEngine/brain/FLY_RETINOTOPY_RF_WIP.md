@@ -7699,3 +7699,31 @@ the distances in degrees as in Part 175's detectors, X, Y and Z the dark path of
 **EXPECTATIONS.** STANDS 2 %. BETTER 25 %. APPEARING at 1.0 or less for any of the six 5 %; the best candidate's over 4.04 (worse than no answer at all) 80 %. The drive at the end of a standing 20 degree disc is over a tenth of the growing disc's largest 75 %. SPEEDS 7.5 or less 15 %; under SHARP's 11.12 60 %. GROWTHS without the appearance over 5 80 %. TIMING LOST 75 %. SILENCE LOST 70 %. SIZE or SPEED right against the target for one of the three 35 %. WHICHEVER THE MIDDLE CELL 85 %. The best arm is BEND 65 %.
 
 **The code, after this is committed:** `brain/lplc2OnT5.mjs`, `brain/lplc2OnT5-selfcheck.mjs`, `tools/ship/takeLplc2OnT5.mjs [--write | --read]`, which writes `brain/lplc2OnT5Run.json` once.
+
+## Part 196. IT DOES WORSE THAN EVERY DETECTOR BEFORE IT, BECAUSE IT DOES NOT LET GO OF A DISC THAT STANDS: PART 195's RESULT (2026-12-31; one run of 433 s, committed unread at 7f87a37e2)
+
+**THE VERDICT, IN BRIEF:** BEST **T5 TM1 PLAIN** (p 3, the end of the grid; decay 1 s): GROWTHS 15.56, SPEEDS 25.93, APPEARING 16.27, none fits; FAST PEAKS and WHOLE NOT FORETOLD, SILENCE and TIMING LOST: **DOES NOT STAND, NOT BETTER** (19.83 against 7.49); WHICHEVER THE MIDDLE CELL. Nothing is adopted. The eleven older detectors' bests ran from 7.49 to 17.45, so this is the worst yet.
+
+**THE CHECKS HELD:** THREE MIXED 0.01 is within 0.055 of Part 186's joint misses over 672 settings and on its loom peaks; the maps are `layer193`'s.
+
+| at each detector's best | growths | speeds | appearing | together |
+|---|---|---|---|---|
+| T5, Tm1 in the middle, squared | 15.6 | 25.9 | 16.3 | **19.8** |
+| T5, Tm4 | 16.7 | 27.5 | 19.2 | 21.7 |
+| T5, Tm2 (Part 194's winner) | 24.0 | 31.8 | 31.2 | 29.2 |
+| that, the voltage itself / its cube / dark path only | 20.1 / 31.7 / 28.8 | 27.7 / 30.8 / 32.5 | 23.9 / 38.9 / 36.2 | 24.1 / 34.0 / 32.7 |
+| SHARP (Part 190) | 5.3 | 11.1 | 4.0 | 7.5 |
+
+**1. THE DRIVE OF A DISC THAT STANDS DOES NOT DIE; IT GROWS.** Over the growing disc's largest, Tm2's form: at 20 degrees 40 % in the first half second and **59 % two seconds on**; at 40 degrees 55 and **76 %**; at 5 and 60 degrees 2 to 4 %. The other two middle cells end at 45 to 48 and 59 to 64 %. This was worked out before the run: Tm9's measured filter has no high-pass, so inside a standing edge the leading arm stays on, pointing outward, and the opposite direction is shunted. The fits run to the grid's highest power to push it down.
+
+**2. IT SPOILS THE SPEEDS THE SAME WAY.** A drive that lasts gives a slow edge more: the detector's speed curve is off by a factor of 5.0 to 5.4 where 1.5 is right, and its size curve by 36 where 10 is. At 2.5 degrees/s the cell peaks at 98 to 124 % of its 10 degrees/s answer, where the fly has 86.
+
+**3. WHAT IT DOES GET.** The Giant Fiber's peaks: Tm2's form is 3.0 ms off the fly's four looms, where 4.26 is what the engine has without the change, and 2.0 ms with the dark path alone. A loom never stands still.
+
+**WHAT PART 194 COULD NOT SEE.** T5 was fitted and tested on bars of at most 160 ms. A detector that holds on for seconds and one that lets go in a second look alike there. **So Part 194's detector is T5's for brief things only**, and nothing here says whether T5 itself lets go.
+
+**LIMITS.** The bright path borrows the dark one's form; leaving it out changes nothing that matters. The squared output is Arenz's edges' asking, tried at 1 and 3 too. Tm9's filter is as imaged through a calcium indicator (0.46 s), one paper's.
+
+**EXPECTATIONS GRADED: 11 of 13 on the likely side.** Right: not STANDS (2); not BETTER (25); APPEARING fits for none (5); the best candidate's over 4.04 (80); the drive at 20 degrees over a tenth (75); SPEEDS over 7.5 (15); GROWTHS over 5 without the appearance (80); TIMING LOST for the best (75); SILENCE LOST (70); neither SIZE nor SPEED right (35); WHICHEVER (85). **Wrong:** SPEEDS under SHARP's 11.12 (60); the best arm BEND (65).
+
+**WHAT FOLLOWS.** Whether T5 lets go. The recordings Part 194 used hold what it left out, for lasting stimuli: moving and standing gratings in eleven of the cells each, two-bar stimuli up to 480 ms in one cell and 320 in two more, one cell's flash of 320 ms, and what every voltage does after its bar has gone. None of it has been read (backlog `fly-t5-lets-go`).

@@ -4854,13 +4854,13 @@ export const NEXT_ROUNDS = [
         why: "Every per cent Klapoetke gives is of that growing disc, so nothing can be fitted to them properly while the cells answer it differently from the fly's.",
     },
     {
-        id: "fly-lplc2-on-t5",
-        blocker: "OPEN -- FREE FOR ANY CHAT, nothing registered and nothing built for it. Part 194 (brain/FLY_RETINOTOPY_RF_WIP.md; closed fly-t5-own-detector): a membrane with two excitations and a shunting inhibition from Arenz's measured cells answers bars as T5's voltage does "
-            + "(fits at 0.49 of the cells' spread, 10 of 12 held-out numbers inside the cells' range); with its output squared it also has Arenz's edges (8.6, bar 10).",
-        what: "Does LPLC2 come right on a detector that answers as T5 does: the partial growths, the three speeds and the disc that only appears, together?",
-        how: "Here: brain/t5Voltage.mjs's winner in four directions with its output squared, nothing of it refitted, in place of the older detectors in Part 189's walk (brain/lplc2Appearance.mjs), with the disc's appearance counted from the start, and the silent patterns and the escape neuron's timing after. "
-            + "The runner-up arrangements (Tm4 or Tm1 in the middle) beside it, since the cells are not settled. Dark path only: say so for the bright patterns.",
-        why: "Every LPLC2 fit so far stood on a detector that is not T5's. This is the first test of the cell itself.",
+        id: "fly-t5-lets-go",
+        blocker: "OPEN -- FREE FOR ANY CHAT, nothing registered and nothing built for it. Part 196 (brain/FLY_RETINOTOPY_RF_WIP.md; closed fly-lplc2-on-t5): under LPLC2 Part 194's T5 detector does worse than every older one (19.8 against 7.5), because its drive does not die while a disc stands "
+            + "(59 to 76 % of the growing disc's largest after two seconds). It was fitted on bars of at most 160 ms, which cannot show that.",
+        what: "Does T5's voltage let go of something that stands still, and how fast?",
+        how: "Here. Gruntman et al.'s recordings (tools/gruntman2019T5Passing.py names the source; not in the repository) hold stimuli Part 194 left out and nobody has read: standing and moving gratings (11 cells each), two-bar stimuli up to 480 ms, one flash of 320 ms, and the voltage after each bar has gone. "
+            + "Check first how long the standing gratings were shown. Read the decay, then ask brain/t5Voltage.mjs's detector the same; if it holds on where T5 does not, give Tm9's arm (or the output) the measured decay and nothing else, and put that through Part 195's command. If they are too short, look for a published long flash.",
+        why: "It is the one fault that spoils the growths, the speeds and the appearance together, and it can be measured on T5 before any LPLC2 fit.",
     },
     {
         id: "fly-lplc2-first-growth-weakness",

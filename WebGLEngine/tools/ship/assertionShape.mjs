@@ -1235,8 +1235,9 @@ export const SHAPE_AT_V4480 = Object.freeze({
     // 2026-12-31 (fly Part 189): +1 gate, brain/lplc2Appearance-selfcheck.mjs. Read off recordDrift.
     // 2026-12-31 (fly Part 191): +1 gate, brain/lplc2Flash-selfcheck.mjs. Read off recordDrift.
     // 2026-12-31 (fly Part 193): +1 gate, brain/t5Voltage-selfcheck.mjs. Read off recordDrift.
-    gates: 3540, usesOk: 3505, definesOk: 3345, importsOk: 0,
-    distinctDefinitions: 98, nameFirst: 3228, condFirst: 101, unknownSignature: 176,
+    // 2026-12-31 (fly Part 195): +1 gate, brain/lplc2OnT5-selfcheck.mjs. Read off recordDrift.
+    gates: 3541, usesOk: 3506, definesOk: 3346, importsOk: 0,
+    distinctDefinitions: 98, nameFirst: 3229, condFirst: 101, unknownSignature: 176,
     suspects: 0,
     // Written three times in three rounds by this session, all caught by reading and none by running.
     writtenThisSession: Object.freeze([
