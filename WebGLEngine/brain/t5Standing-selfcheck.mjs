@@ -3,6 +3,7 @@
 // It holds: the registered numbers; frames of several bars by hand; the walk against Part 193's own reader; place 0 by brute force; the last 20 ms by hand; the patterns of a made-up cell, which way they run and what they are called;
 // the reader's rules on made-up traces; the cells' range; the reading, its firmness and the verdict each way; the report; the file read from outside; the committed run; every export.
 //
+// SABOTAGED in scratch worktrees (2026-12-31, before the run was there): 65 breaks of the library beside four UNBROKEN controls; all 65 red by name (check 11, red without its run, not counted), the controls green.
 "use strict";
 import fs from "node:fs";
 import * as F from "./lplc2FlashOnset.mjs";
