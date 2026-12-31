@@ -1,0 +1,13 @@
+{
+ "id": "gate-strayframesrun-d24cc0fc-tqxfow",
+ "peer": "Greener",
+ "status": "red",
+ "exit": 1,
+ "seconds": 683.681,
+ "files": [
+  "peerjob.log"
+ ],
+ "skipped": [],
+ "finished": "2026-12-31T20:46:39.861Z",
+ "note": "the gate exited 1; 1 FAIL row(s), the first: FAIL !! RL3: major collections a minute with the new robot are at most two thirds of those with the old 2.8 (5 and 6) ag"
+}
