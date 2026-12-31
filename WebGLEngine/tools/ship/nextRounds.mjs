@@ -7385,9 +7385,9 @@ export const NEXT_ROUNDS = [
     },
     {
         id: "town-gate-to-your-own-town",
-        blocker: "OPEN -- nobody has it. For the owner's page only, because it shows where they live.",
+        blocker: "DONE -- 2026-12-30 (claude/focused-allen-haxlqm): world/townOwnGate.mjs, ui/townOwnGate.mjs, my-town.html?start=walk, and <meta name=\"swek:private\"> in ui/guide.mjs; tools/ship/townOwnGate-selfcheck.mjs. Tried on a made-up village only.",
         what: "A gate in Avatar Town, like those to Racing City and the Rain Garden, that leads to the owner's real town (my-town.html): walk, drive or take the tour.",
-        how: "The gates are in world/avatarTown.mjs and the page. A friend, Town TV and broadcasts must not learn that it is there, nor its place.",
+        how: "It stands on the grass by the road to the pier, only on the owner's own page and not while a picture goes out. Through it you are on foot by your house. \"What is this?\" passes nothing of that page on to an AI.",
         why: "Suggested to Keith on 2026-12-30.",
     },
     {

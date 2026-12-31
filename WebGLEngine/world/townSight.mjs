@@ -3,7 +3,7 @@
 // world/avatarTown.mjs knows where a walker may go, which needs only the ground. A camera that finds its own place (world/townDirector.mjs) has to know what it would look into, and over what it can see.
 // The sizes are measured on Kenney's models (vendor/kenney-city), eight metres to a tile. Pure. Gate: tools/ship/townTv-selfcheck.mjs.
 "use strict";
-import { pieces, heightAt, blocked } from "./avatarTown.mjs"; import { HOME, HOME_WALLS } from "./townHome.mjs"; import { SCREEN, SCREEN_WALLS } from "./townScreen.mjs"; import { DOORS, PIER, SEA_LEVEL } from "./townPlaces.mjs"; import { YARD } from "./labYard.mjs"; import { STATUE } from "./townFlyStand.mjs"; import { MIND } from "./townMind.mjs"; import { VEGAS } from "./townVegas.mjs"; import { onLot, inland, POND, WATER } from "./townPond.mjs"; import { BOARD } from "./townBoard.mjs";
+import { pieces, heightAt, blocked } from "./avatarTown.mjs"; import { HOME, HOME_WALLS } from "./townHome.mjs"; import { SCREEN, SCREEN_WALLS } from "./townScreen.mjs"; import { DOORS, PIER, SEA_LEVEL } from "./townPlaces.mjs"; import { OWN } from "./townOwnGate.mjs"; import { YARD } from "./labYard.mjs"; import { STATUE } from "./townFlyStand.mjs"; import { MIND } from "./townMind.mjs"; import { VEGAS } from "./townVegas.mjs"; import { onLot, inland, POND, WATER } from "./townPond.mjs"; import { BOARD } from "./townBoard.mjs";
 
 const ROOF = { a: 7.7, b: 13.1, c: 14.1, d: 8.1, g: 4.5 };
 // from the middle of a tile: where the crown is, half its width, its bottom and its top; and where the trunk stands
@@ -18,7 +18,7 @@ export const SOLIDS = Object.freeze(pieces().flatMap((p) => {
     [box(MIND.x, MIND.z, MIND.r, MIND.r, 0, MIND.high, "brain"), box(MIND.x, MIND.z, 2.3, 2.3, MIND.high, 3.2, "brain")],   // 2026-12-31 -- the GPU brain on its own
     [box(VEGAS.x, VEGAS.z, VEGAS.r, VEGAS.r, 0, VEGAS.high, "vegas")],   // 2026-12-31 -- and the pedestal for a model out of New Vegas
     [box(BOARD.x, BOARD.z, BOARD.wide / 2 + 0.14, 0.12, BOARD.foot - 0.1, BOARD.foot + BOARD.high + 0.6, "board")],   // 2026-12-30 -- the notice board
-    DOORS.map((d) => { const s = Math.abs(Math.sin(d.face)), c = Math.abs(Math.cos(d.face)); return box(d.x, d.z, 1.35 * c + 0.35 * s, 0.35 * c + 1.35 * s, 0, 3.5, "door"); }),
+    [...DOORS, OWN /* 2026-12-30: also where it is not drawn, so that everybody walks the same ways */].map((d) => { const s = Math.abs(Math.sin(d.face)), c = Math.abs(Math.cos(d.face)); return box(d.x, d.z, 1.35 * c + 0.35 * s, 0.35 * c + 1.35 * s, 0, 3.5, "door"); }),
     [[5.75, -0.5], [-5.9, -0.5]].map(([x, z]) => box(YARD.x + x, YARD.z + z, 1.75, 0.95, 0.5, 3.2, "board")), [box(YARD.x, YARD.z + 4.72, 1.5, 0.6, 0, 1.45, "desk")]));
 
 let all = SOLIDS; const more = new Map();

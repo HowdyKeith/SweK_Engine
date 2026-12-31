@@ -4,7 +4,7 @@
 // WHERE: not on a street, in a wall, on the pond, in My home, before a door, on the lawns of the SweK houses, in one another, or where Ada and Bo stand to talk.
 // WHICH FILES: a .glb that has everything in it. One that names files elsewhere is refused, on the friend's side too: opening it would make a friend's browser call an address of somebody's choice. Pure. Gate: tools/ship/townThings-selfcheck.mjs.
 "use strict";
-import { tileAt, rooted, HOMES, START } from "./avatarTown.mjs"; import { inTheYard } from "./townSight.mjs"; import { DOORS } from "./townPlaces.mjs"; import { MEET, LOOKS, lane } from "./townPaths.mjs"; import { onLot } from "./townPond.mjs"; import { inHome } from "./townHome.mjs"; import { BOARD } from "./townBoard.mjs"; import { onRow } from "./townRow.mjs";
+import { tileAt, rooted, HOMES, START } from "./avatarTown.mjs"; import { inTheYard } from "./townSight.mjs"; import { DOORS } from "./townPlaces.mjs"; import { OWN } from "./townOwnGate.mjs"; import { MEET, LOOKS, lane } from "./townPaths.mjs"; import { onLot } from "./townPond.mjs"; import { inHome } from "./townHome.mjs"; import { BOARD } from "./townBoard.mjs"; import { onRow } from "./townRow.mjs";
 
 export const MOST = 24, TEXT = 80, NAME = 40, FILE = Object.freeze({ model: 30e6, picture: 4e6 }), TRIANGLES = 200000, EDGE = 34.5, FOOT = 8;
 /** size: how tall a model is; how wide a sign or a picture. */
@@ -26,7 +26,7 @@ const inside = (t, D, x, z, r) => { const [a, b] = own(t, x, z), u = Math.max(0,
 /** What a walker is stopped by. A rug is walked over. */
 export function thingsWall(things) { const l = things.map((t) => [t, dims(t)]).filter(([, D]) => D.h >= 0.35); return l.length ? (x, z, r = 0) => l.some(([t, D]) => inside(t, D, x, z, r)) : null; }
 export const thingsBoxes = (things, ground = 0.4) => things.map((t) => { const D = dims(t), c = Math.abs(Math.cos(t.turn)), s = Math.abs(Math.sin(t.turn)), a = (D.w * c + D.d * s) / 2, b = (D.w * s + D.d * c) / 2; return { x0: t.x - a, x1: t.x + a, z0: t.z - b, z1: t.z + b, y0: ground, y1: ground + D.h, what: "placed" }; });
-const KEEP = [...HOMES, START, BOARD.stand, ...MEET, ...LOOKS].map((p) => ({ x: p.x, z: p.z, r: 1.1 })).concat(DOORS.map((d) => ({ x: d.x, z: d.z, r: 2.2 })));
+const KEEP = [...HOMES, START, BOARD.stand, ...MEET, ...LOOKS].map((p) => ({ x: p.x, z: p.z, r: 1.1 })).concat([...DOORS, OWN].map((d) => ({ x: d.x, z: d.z, r: 2.2 })));
 /** "" when it may stand there, or why not. others: what stands there already; people: { x, z }. */
 export function whyNot(t, others = [], people = []) {
     const D = dims(t), c = Math.cos(t.turn), s = Math.sin(t.turn), nx = Math.max(1, Math.ceil(D.w / 0.4)), nz = Math.max(1, Math.ceil(D.d / 0.4)), wall = thingsWall(others.filter((o) => o.id !== t.id));

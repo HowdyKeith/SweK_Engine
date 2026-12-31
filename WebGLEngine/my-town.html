@@ -5,10 +5,11 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>My Town</title>
 <meta name="demo:title" content="My Town">
+<meta name="swek:private" content="it shows where you live: ui/guide.mjs tells nobody what stands on it">
 <meta name="demo:desc" content="Your own town in 3D from the open map: type your address, see your house and its street, walk or drive through town, or take the tour.">
 <!-- UNNUMBERED, 2026-12-30 (the owner: "can i see my house?"): render/townFromMap.mjs, render/cityPick.mjs, ai-bridge/cityStore.js. Gate: tools/ship/townFromMap-selfcheck.mjs.
      2026-12-30, later (the owner: "walking through my own town, can that be auto toured?"): the real ground, trees, walking, driving and the tour: render/townGround.mjs, world/townVisit.mjs, ui/townVisit.mjs. Gate: tools/ship/townVisit-selfcheck.mjs.
-     my-town.html?tour=1 starts the tour by itself and goes round for as long as it is open. -->
+     my-town.html?tour=1 starts the tour by itself and goes round for as long as it is open; ?start=walk puts you on foot at your house, as the gate in Avatar Town does. -->
 <style>
   html,body { margin:0; height:100%; overflow:hidden; background:#a9c8e6; color:#e8f0fb; font:14px/1.45 system-ui,-apple-system,Segoe UI,Roboto,sans-serif; }
   canvas { position:fixed; inset:0; display:block; }
@@ -51,7 +52,7 @@ scene.add(new THREE.HemisphereLight(0xdfeeff, 0x6a7350, 1.5)); const sun = new T
 const ground = new THREE.Mesh(new THREE.CircleGeometry(6000, 48).rotateX(-Math.PI / 2), new THREE.MeshStandardMaterial({ color: 0x8fa06c, roughness: 1 })); ground.receiveShadow = true; scene.add(ground);
 const turn = new OrbitControls(camera, renderer.domElement); turn.maxPolarAngle = 1.5; turn.minDistance = 12; turn.maxDistance = 2600; turn.enableDamping = true;
 const mark = new THREE.Mesh(new THREE.ConeGeometry(2.6, 7, 20).rotateX(Math.PI), new THREE.MeshBasicMaterial({ color: 0xff3d57 })), glow = new THREE.Mesh(new THREE.BufferGeometry(), new THREE.MeshBasicMaterial({ color: 0xffc83d, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 })); mark.visible = glow.visible = false; scene.add(mark, glow);
-const visit = createVisit({ THREE, scene, camera, canvas: renderer.domElement, turn, board: $("board"), pad: $("pad"), changed: (m) => { document.body.classList.toggle("out", m !== "above"); $("above").hidden = m === "above"; $("fast").hidden = m !== "tour"; for (const k of ["walk", "drive"]) $(k).setAttribute("aria-pressed", String(m === k)); $("tour").hidden = m === "tour"; $("tour").textContent = visit && visit.off ? "Carry on with the tour" : "Take the tour"; dirty = 2; } }), alone = new URLSearchParams(location.search).get("tour") === "1";
+const visit = createVisit({ THREE, scene, camera, canvas: renderer.domElement, turn, board: $("board"), pad: $("pad"), changed: (m) => { document.body.classList.toggle("out", m !== "above"); $("above").hidden = m === "above"; $("fast").hidden = m !== "tour"; for (const k of ["walk", "drive"]) $(k).setAttribute("aria-pressed", String(m === k)); $("tour").hidden = m === "tour"; $("tour").textContent = visit && visit.off ? "Carry on with the tour" : "Take the tour"; dirty = 2; } }), alone = new URLSearchParams(location.search).get("tour") === "1"; let afoot = new URLSearchParams(location.search).get("start") === "walk";
 let land = null, woods = null, up = { at: () => 0 };
 let town = null, at = null, picked = null, dirty = 2, loads = 0;
 const say = (t) => { $("said").textContent = t; }, xz = (la, lo) => [(lo - at[1]) * M * Math.cos(at[0] * Math.PI / 180), -(la - at[0]) * M], latlon = ([x, z]) => ({ lat: at[0] - z / M, lon: at[1] + x / (M * Math.cos(at[0] * Math.PI / 180)) });
@@ -71,7 +72,7 @@ async function open(point, { first = "" } = {}) {
     $("credit").replaceChildren(...creditNodes(town.credit.html), ...(real ? [" | ", ...creditNodes(HEIGHTS)] : [])); const named = town.buildings.filter((h) => h.address).length;
     say(town.buildings.length ? `${town.buildings.length} buildings within ${HALF / 1000} km, ${named} with an address. Drag to turn, scroll to zoom, click a house.` : "The map has no buildings here. It may not have been drawn yet; try a point nearby."); if (!real) $("said").textContent += " The heights did not come, so the ground is flat.";
     turn.target.set(0, 0, 0); camera.position.set(160, Math.max(150, up.at(160, 220) + 60), 220); const typed = first && /\d/.test(first) ? housesNamed(town.buildings, first.split(",").slice(0, 2).join(" ")) : [], h = typed[0] || houseAt(town.buildings, 0, 0); if (h) show(h); else show(null); buttons(); dirty = 2;
-    visit.open(town.plan, real, h ? h.centre : [0, 0], h); $("ways").hidden = !town.plan.roads.length; woods = drawTrees(THREE, trees(town.plan, visit.places.free), up.at); scene.add(woods.group); if (alone) visit.set("tour", { loop: true });
+    visit.open(town.plan, real, h ? h.centre : [0, 0], h); $("ways").hidden = !town.plan.roads.length; woods = drawTrees(THREE, trees(town.plan, visit.places.free), up.at); scene.add(woods.group); if (alone) visit.set("tour", { loop: true }); else if (afoot && home()) { afoot = false; visit.set("walk"); }
   } catch (e) { if (n === loads) say(`Your town did not come: ${String((e && e.message) || e).slice(0, 200)}. Try again in a minute.`); }
 }
 const buttons = () => { const h = home(); $("go").hidden = !(h && h.chosen); $("forget").hidden = !(h && h.chosen); $("bomber").hidden = !h; };
