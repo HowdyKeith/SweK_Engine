@@ -2208,3 +2208,9 @@ Either way the backlog's entry says what is left. Section 22's thinner spots (ri
 ### 25.6 What it will not say
 
 Whether real flies turn like this: they do turn in jumps of about 15 degrees and not of 60 (Geurten et al. 2014), but the rest between them here is a choice of mine, and a real fly's brain does not stop meanwhile. The attacker flies through leaves and limbs as if they were not there, as before.
+
+### 25.7 Between the registration and the run
+
+* 25.3 says "10 m/s" of all flights. That is right for the sitting fly. The roaming fly (TURN, CALM, DAY) has flown in 4 m/s since section 17, in section 22's turns and in the practice of 25.2 too, and it does here; the gate found the difference, before any registered flight, by holding my scene against section 22's.
+* A gate drew the lines of 25.2 again in other gardens: at the limb's end one way of eight was hidden in one garden of three (straight below or near it), not none. At the seat as it is, six of the eight.
+* Two more practice sits of ten seconds at the limb's end: one startle. So one in the 40 seconds of the four.
