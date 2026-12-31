@@ -10,11 +10,11 @@ import { flightRows } from "./flyRain.mjs";
 import { ROAM, roamPose } from "./flyRoam.mjs";
 import { ROAM_RUNS, gardenOf, filmOf, startLife } from "./flyRoamRuns.mjs";
 import { readHard } from "./flyHard.mjs";
+import { STEPS, inSteps, stepping } from "./flySteps.mjs";
 import { LASTS } from "./flyLasts.mjs";
 
+export { STEPS, inSteps, stepping };   // they are the page's too, and live by themselves since section 25.8
 const DEG = Math.PI / 180, from = (a, n) => Object.freeze(Array.from({ length: n }, (_, i) => a + i));
-/** Small steps: after so many degrees of quick turn a rest of so many ticks. */
-export const STEPS = Object.freeze({ by: 15, still: 8 });
 /** At the end of the limb nothing counts for so many frames. */
 export const END_PAUSE = 40;
 /** Section 25.3's choices. */
@@ -24,17 +24,6 @@ export const BLIND_RUNS = Object.freeze({
     calm: from(1357, 12), lead: 50, tail: 40, day: from(1369, 6), ticks: 9000,
     below: from(1375, 10), ways: Object.freeze([[0, -30], [60, -45], [0, -45], [-60, -45], [30, -60], [90, -45], [-30, -60], [-90, -45], [120, -30], [-120, -30]]), level: from(1385, 4), sides: Object.freeze([60, -60, 30, -30]), sit: from(1389, 6), frames: 1000, breeze: 5,
 });
-
-/**
- * A fly's steps with rests in its quick turns. S: its state (brain/flyRoam.mjs); go(...): one tick of it. After `by` degrees of quick turn without a break the next `still` calls leave it as it is, with S.turned 0.
- * { step(...) -> S, free(): ends a rest and forgets the turn so far, resting() }
- */
-export function inSteps(S, go, { by, still } = STEPS) {
-    let rest = 0, far = 0; const line = by * DEG - 1e-9;
-    return { step(...a) { if (rest > 0) { rest--; S.turned = 0; return S; } go(...a); const t = Math.abs(S.turned); if (t > ROAM.turn) { far += t; if (far >= line) { rest = still; far = 0; } } else far = 0; return S; }, free() { rest = far = 0; }, resting: () => rest > 0 };
-}
-/** createRoamer's fly, turning in small steps: { S, step(ring, wind), startle(side) }, to be handed to createGuest in its place. A jump ends a rest at once. */
-export function stepping(roamer, how = STEPS) { const s = inSteps(roamer.S, roamer.step, how); return { S: roamer.S, step: s.step, startle(side) { const jumps = roamer.startle(side); if (jumps) s.free(); return jumps; } }; }
 
 /** The last piece of the limb the fly sits on. */
 export function endOf(tree) { const i = S.perchOf(tree); return tree.branches.find((b) => b.pieces.includes(i)).pieces.at(-1); }

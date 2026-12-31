@@ -6146,10 +6146,9 @@ export const NEXT_ROUNDS = [
     },
     {
         id: "rain-garden-fly-blind-spots",
-        blocker: "OPEN -- TAKEN 2026-12-31 by claude/sweet-lovelace-8leivh.",
-        what: "Where the garden's fly still does not see a dark predator in time (brain/FLY_RAIN_WORLD_WIP.md section 22.6): from under its own branch (0 of 4), and one that arrives just as it ends a quick turn of 60 degrees or more (0 of 3), since its looming cells start afresh in every step of such a turn. Thinly: from behind (one of two missed), and faint ones (a fifth of the contrast: 8 of 14 missed; a tenth: all 14).",
-        how: "The turn: real flies' visual cells are told of the fly's own turns and their answer to it is taken away (Kim, Fitzgerald and Maimon 2015, doi 10.1038/nn.4083; Fenk, Kim and Maimon 2021, doi 10.1016/j.cub.2021.09.068), and a walking fly turns by some 15 degrees in a tenth of a second (Geurten et al. 2014, doi 10.3389/fnbeh.2014.00365), not by 60 and more. "
-            + "Two things to try in practice: many small quick turns with still moments between, or the shift the turn alone would make taken out of what the cells see, instead of starting them afresh. The branch: the eye has no view through it, so only another seat, or the fly looking over its edge, could help. Fresh gardens from 1345.",
+        blocker: "OPEN -- free for any chat. The turn is mended (section 25, 2026-12-31: with small steps 12 of 12 seen in time); the rest is left.",
+        what: "Where the garden's fly still does not see a dark predator in time (brain/FLY_RAIN_WORLD_WIP.md sections 22.6 and 25.8): the sitting fly, from under its own branch and from below at its sides (0 of 10). At the end of its limb it saw 8 of those 10 with no more false alarms, but one of the forecasts that were to decide it missed (4 of 6 at the sides, 5 were asked for), so the page keeps the old seat. Thinly: from behind (one of two missed), and faint ones (a fifth of the contrast: 8 of 14 missed; a tenth: all 14).",
+        how: "The limb's end again in fresh gardens (from 1395), more ways and more flights, with one row that decides and says beforehand how many it wants; the pieces are in the note's section 25 and need no new code. Behind and the faint ones have no idea yet.",
         why: "What is left is no longer the rule for counting: LASTS was kept for what it could mend, and these two it was not meant to.",
     },
     {

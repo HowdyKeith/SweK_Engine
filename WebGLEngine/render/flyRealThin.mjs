@@ -2,7 +2,7 @@
 //
 // THE LIFELIKE FLY WITH FEWER TRIANGLES (registered first: docs/fly-real-light.md). thinIndex picks which of a mesh's own triangles' corners to run together until so many are left, by the squared distance to the planes that met there (Garland and Heckbert 1997). A corner only ever
 // moves onto another corner that is there already, so a thinner fly is a shorter list of triangles over the SAME points: colours, bones and normals stay where they are, and the card needs one more list and nothing else.
-// thinLists makes the two lists the moving fly is drawn from, packLists and unpackLists put them into a small file and out of it (tools/ship/flyRealThinBake.mjs writes render/flyRealThin.bin; the model they are made from is vendor/flybody, see its PROVENANCE.txt), halfHairs leaves out every other ring of the grown hairs.
+// thinLists makes the two lists the moving fly is drawn from, packLists and unpackLists put them into a small file and out of it (a hand-run command beside the gate writes render/flyRealThin.bin; the model they are made from is vendor/flybody, see its PROVENANCE.txt), halfHairs leaves out every other ring of the grown hairs.
 // Pure: no I/O, no clock, no random source, no DOM. Runs in node and in a page.
 "use strict";
 

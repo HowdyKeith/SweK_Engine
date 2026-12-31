@@ -2214,3 +2214,27 @@ Whether real flies turn like this: they do turn in jumps of about 15 degrees and
 * 25.3 says "10 m/s" of all flights. That is right for the sitting fly. The roaming fly (TURN, CALM, DAY) has flown in 4 m/s since section 17, in section 22's turns and in the practice of 25.2 too, and it does here; the gate found the difference, before any registered flight, by holding my scene against section 22's.
 * A gate drew the lines of 25.2 again in other gardens: at the limb's end one way of eight was hidden in one garden of three (straight below or near it), not none. At the seat as it is, six of the eight.
 * Two more practice sits of ten seconds at the limb's end: one startle. So one in the 40 seconds of the four.
+
+### 25.8 RESULT (2026-12-31)
+
+90 flights, committed unread, read once. 9 of 11 held.
+
+| id | | what came out |
+|---|---|---|
+| B1 | **HELD** | small steps: 12 of 12 attackers in time |
+| B2 | **MISSED** | the turn as it is: of the 8 that arrive before its end or at it 4 in time, where at most 2 were expected; of the 4 that arrive after it all |
+| B3 | **HELD** | small steps, nobody comes: false in 1 of 12 |
+| B4 | **HELD** | flowers visited in six days: 69 with small steps, 77 without (0.9 times as many; 0.8 was asked for) |
+| B5 | **HELD** | the median distance from home when it stops there: 0.51 cm and 0.44 |
+| B6 | **HELD** | from under the branch, at the limb's end: 4 of 4 in time |
+| B7 | **HELD** | and at the seat as it is: 0 of 4 |
+| B8 | **MISSED** | from below at the sides, at the limb's end: 4 of 6 in time, where 5 were asked for; at the seat as it is 0 of 6 |
+| B9 | **HELD** | level, at the limb's end: 4 of 4 |
+| B10 | **HELD** | a minute and nobody comes: 1 startle at the limb's end, 1 at the seat as it is |
+| B11 | **HELD** | and in half the wind: none |
+
+**By the rule of 25.5 the page's roaming fly turns in small steps, and its sitting fly stays where it sits.**
+
+* **The turn.** It was less of a blind spot than section 22's three flights said: with whole turns 8 of the 12 were seen in time. The three it saw nothing of all arrived in the very frame in which the turn ended. (The fourth was seen, but had been given a false alarm 37 frames before, which by the rule spoils the flight.) With small steps none was lost at any of the three moments.
+* **The limb's end.** One seat, ten ways: 8 of 10 in time against 0 of 10, and no more false alarms. One of the two that spoiled B8 came from behind on the right and was not seen at all; the other was seen, but after a startle too many 126 frames before. I would take that seat on these numbers, but it was B8 that was to decide and it missed. To try it again it wants fresh gardens and a row of its own, not a softer reading of this one.
+* The small steps live in brain/flySteps.mjs now, word for word as they flew, so that the page need not load the tests.
