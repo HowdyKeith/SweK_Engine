@@ -1,7 +1,7 @@
 // WebGLEngine/tools/ship/glbNodes-selfcheck.mjs -- UNNUMBERED (the version is chosen at ship time)
 // SABOTAGED 2026-11-30 (the definitionGates naming rows), each alone on a backup copy of the module and restored (red rows by name): G1 the matrix not transposed 3 | G2 the y column scaled by sx 1 | G3 tx and ty swapped 3 | G4 the rotation's sign 3.
 //
-// Run: node tools/ship/glbNodes-selfcheck.mjs      (~0.5 s)
+// Run: node tools/ship/glbNodes-selfcheck.mjs      (~0.22s)
 //
 // THE MODEL INSPECTOR (tools/ship/glbNodes.mjs and its command tools/ship/glbNodesCmd.mjs). The answer key is a .glb WRITTEN HERE with known parts: a hierarchy with a translated, rotated and scaled parent, a child
 // with a column-major `matrix`, an indexed and a non-indexed mesh, names with the characters three.js's loader strips, and the suggested parts map's own node names. Its boxes are checked against three.js's own

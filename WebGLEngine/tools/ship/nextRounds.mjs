@@ -7378,7 +7378,7 @@ export const NEXT_ROUNDS = [
     },
     {
         id: "gpu-brain-maps-the-town",
-        blocker: "DONE -- 2026-12-31 (claude/focused-allen-haxlqm): world/townGround.mjs, world/townRobotsScene.mjs, ui/townRobots.mjs, ai-bridge/townMind.js (POST /town/mind); tools/ship/townGround-selfcheck.mjs. The brain itself did it on a processor; on a card: tools/ship/townCardRun-selfcheck.mjs, sent to Greener.",
+        blocker: "DONE -- 2026-12-31 (claude/focused-allen-haxlqm): world/townGround.mjs, world/townRobotsScene.mjs, ui/townRobots.mjs, ai-bridge/townMind.js (POST /town/mind); tools/ship/townGround-selfcheck.mjs. The brain itself did it on a processor; on the GTX 1080 (peer job gate-towncardrun-29ede5ad-tqw11j, 2026-12-30): it found the card, mapped the town 2.1 s after it was started, 10.8 ms a map, by its processor solver, which is its default even with a card, and all three robots arrived. The town there at 1920 x 1080, half of the frames within: noon 7.6 ms, night 8.6, storm 9.1, snow 8.8, fire 8.8; every view 98 in 100 within 15.6. The card was a fifth in use just before.",
         what: "While no game uses it, the GPU brain maps Avatar Town, and three robots go through the plaza by its map. The owner clicks on the ground to send them.",
         how: "The town goes to the brain as one more snapshot, so brain.js needs no change for it. A game always comes first. People, cars and each other the robots see for themselves.",
         why: "Keith, 2026-12-31: \"yes, start on the gpu brain mapping avatar town. items 1, 2, 3, and 4.\"",
