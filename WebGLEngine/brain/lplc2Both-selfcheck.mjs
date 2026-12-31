@@ -6,6 +6,7 @@
 // SABOTAGED in scratch worktrees (2026-12-31): 50 breaks of the library, 48 red by name on the first draft, the UNBROKEN controls green.
 //   settings (6) -> 1, 1b; bases, partial growths, the whole (8) -> 2 to 2c; the fitter (9) -> 3 to 3d; the arm chosen and read (4) -> 4, 4b; bars and words (6) -> 6; the model's own f and g (11) -> 5 to 5d; beside a target (4) -> 5e, 5f; the text (2) -> 6b, 6c.
 //   GOT THROUGH: cells not put in units of their own totals (the made cells had one shape: row 5g has two, and it goes red). The other changed nothing (the target's two lists of g share no speed); leaving the needed g out goes red at 4c.
+//   Row 7 was red on the committed run as first written: it asked for a largest of exactly 100, and 100 x / x can be 100.00000000000001. The row was wrong, the run was not; it now allows the rounding.
 "use strict";
 import fs from "node:fs";
 import * as D from "./lplc2Decay.mjs";
@@ -69,7 +70,7 @@ ok("6c the report: the fly, every arm, the target, every detector, the verdict",
 
 // 7. the committed run, once there is one
 if (fs.existsSync(new URL("./lplc2BothRun.json", import.meta.url))) {
-    const x = read("lplc2BothRun.json"); ok("7 the committed run: every setting once, each arm the least of its rows, its misses its own setting's, every detector at every power", x.rows.length === 2646 && new Set(x.rows.map((q) => [q.name, q.tau, q.lag, q.K].join())).size === 2646 && r.arms.every((k) => { const a = x.arms[k], q = Y.misses181(a.x, data, Y.bases181(a.x.tau, a.x.lag)); return a.x.joint === Math.min(...x.rows.filter((z) => z.name === k).map((z) => z.joint)) && near(q.joint, a.x.joint) && near(a.wholeMiss, rms(Y.whole181(a.x, Y.bases181(a.x.tau, a.x.lag)), data.whole)); }) && Object.keys(x.own).join() === r.detectors.join() && Object.values(x.own).every((o) => o.map((q) => q.expo).join() === r.expos.join() && o.every((q) => near(q.g[10], 1) && Math.max(...q.f) === 100)) && x.counted === 83);
+    const x = read("lplc2BothRun.json"); ok("7 the committed run: every setting once, each arm the least of its rows, its misses its own setting's, every detector at every power", x.rows.length === 2646 && new Set(x.rows.map((q) => [q.name, q.tau, q.lag, q.K].join())).size === 2646 && r.arms.every((k) => { const a = x.arms[k], q = Y.misses181(a.x, data, Y.bases181(a.x.tau, a.x.lag)); return a.x.joint === Math.min(...x.rows.filter((z) => z.name === k).map((z) => z.joint)) && near(q.joint, a.x.joint) && near(a.wholeMiss, rms(Y.whole181(a.x, Y.bases181(a.x.tau, a.x.lag)), data.whole)); }) && Object.keys(x.own).join() === r.detectors.join() && Object.values(x.own).every((o) => o.map((q) => q.expo).join() === r.expos.join() && o.every((q) => near(q.g[10], 1) && near(Math.max(...q.f), 100))) && x.counted === 83);
 } else console.log("  note  brain/lplc2BothRun.json is not written yet, so its row is not run");
 
 const named = ["BOTH181", "settings181", "bases181", "partials181", "whole181", "misses181", "fit181", "choose181", "read181", "words181", "stands181", "target181", "own181", "percent181", "beside181", "model181", "verdict181", "report181"];

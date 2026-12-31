@@ -4854,13 +4854,13 @@ export const NEXT_ROUNDS = [
         why: "Every per cent Klapoetke gives is of that growing disc, so nothing can be fitted to them properly while the cells answer it differently from the fly's.",
     },
     {
-        id: "fly-lplc2-both-experiments",
-        blocker: "OPEN -- FREE FOR ANY CHAT, nothing registered and nothing built for it. Part 180 (brain/FLY_RETINOTOPY_RF_WIP.md; closed fly-lplc2-output-by-speed): the fly's three speed curves are one curve of size times one number a speed (a miss of 1.65 over 51 readings, the fast peaks foretold), "
-            + "speed raises the output where T5's rate falls (a factor of 5.9 apart), and the partial growths are not foretold (15.2). The fits took decays of 0.5 to 0.9 s, where the partial growths die away over about 2.",
-        what: "Is there one f(size) and one g(speed), with one decay, that give the speed curves AND the partial growths? If so, which of the two does the walked model get wrong?",
-        how: "Here, in about a minute: brain/lplc2BySpeed.mjs's fit179 with the 100 partial readings added to the 51, LEAK and BEND (TIRE fitted and foretold worst). Kept back: the whole growth's trace (brain/klapoetke2017FigED4a.json) and the fast peaks. "
-            + "Watch the growth from 60 to 80 degrees: the fly gives 1 % and f there is not 0, so the tail may need a growth that began small. Then walk the model once at six speeds, keep its output by size, and lay its own f and g beside these (the walks of Part 177 were not kept).",
-        why: "It would give the cell's output for a growing disc as measured, and so split the model's fault into size and speed, which no round has been able to do.",
+        id: "fly-lplc2-detectors-beside-target",
+        blocker: "OPEN -- FREE FOR ANY CHAT, nothing registered and nothing built for it. Part 182 (brain/FLY_RETINOTOPY_RF_WIP.md; closed fly-lplc2-both-experiments): one output by size and speed nearly serves both of the fly's experiments (speeds 5.29 against a bar of 5.0, partial growths 3.88, the whole growth and the fast peaks foretold). "
+            + "Laid beside it, THREE MIXED at p 0.5 has the size curve RIGHT (9.9), and every detector gives too little at 2.5 degrees/s and at 100 and 200.",
+        what: "Which detector, with nothing added after it, comes nearest to the fly's own f(size) and g(speed), and can any get the two ends of g?",
+        how: "Here, about ten minutes: brain/lplc2Both.mjs's own181 and beside181 on the detectors Part 181 left out (Part 175's TM1, TM9 and THREE with every filter corrected; Part 163's EYE) and on THREE over its constants, against the target in brain/lplc2BothRun.json (arms.BEND). Six growths a detector and no fit, so a detector costs a minute or two. "
+            + "Read it against BEND HELD's target too: g at 50 to 200 moves with the arm (2.4 to 3.0, 3.5 to 5.0, 3.3 to 6.0).",
+        why: "The target tells size from speed at once, where every round so far had to fit a whole cell to learn that something was wrong.",
     },
     {
         id: "fly-lplc2-first-growth-weakness",

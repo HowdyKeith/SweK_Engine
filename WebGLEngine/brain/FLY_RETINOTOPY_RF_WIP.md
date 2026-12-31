@@ -7272,3 +7272,37 @@ Keith: "yes, start in 35 minutes" (to the round that fits both experiments toget
 **EXPECTATIONS.** Joint miss under 5: LEAK 45 %, BEND 60 %, LEAK HELD 80 %, BEND HELD 88 %. The chosen arm is a HELD 60 %; its decay is 1.5 s or more 70 %. In it SPEEDS HOLD 88 %, PARTIALS HOLD 75 %, WHOLE FORETOLD 55 %, FAST FORETOLD 40 %, STANDS 20 %. In a HELD arm a(60) under 0.3: 75 %. The model: SHARP's SIZE RIGHT at some power 25 %, its SPEED RIGHT at some power 25 %; some detector's SIZE RIGHT 40 %, some SPEED RIGHT 35 %; ONE POWER DOES BOTH for any 4 %.
 
 **The code, after this is committed:** `brain/lplc2Both.mjs`, `brain/lplc2Both-selfcheck.mjs`, and `tools/ship/takeLplc2Both.mjs [--write | --read]`, which writes `brain/lplc2BothRun.json` once.
+
+## Part 182. ONE OUTPUT NEARLY SERVES BOTH EXPERIMENTS, AND THE MODEL FALLS SHORT OF IT AT BOTH ENDS OF SPEED: PART 181's RESULT (2026-12-31; one run of 589 s, committed unread at be8f37530)
+
+The checks held. The gate's row on the committed run was red when it first saw it: it asked for a largest of exactly 100 where rounding gives 100.00000000000001. The row was corrected, the run was not touched.
+
+**THE VERDICT, IN BRIEF:** CHOSEN **BEND** (decay 1.8 s, rise 0.1 s, K 100): SPEEDS 5.29 **FAIL**, PARTIALS 3.88 HOLD, WHOLE 6.43 FORETOLD, FAST 8.72 FORETOLD: **DOES NOT STAND**, by 0.29. MODEL: THREE MIXED's SIZE RIGHT (9.9 at p 0.5); no detector's SPEED RIGHT; ONE POWER DOES BOTH none. Nothing is adopted.
+
+| arm | joint | speeds (5.0) | partials (5.0) | whole (7.5) | fast (10) |
+|---|---|---|---|---|---|
+| LEAK | 6.23 | 5.08 | 7.20 | 8.0 | 15.2 |
+| **BEND** | 4.64 | 5.29 | **3.88** | **6.4** | **8.7** |
+| LEAK HELD | 5.04 | 5.04 | 5.04 (not settled) | 4.5 | 17.5 |
+| BEND HELD | 4.45 | 5.10 | 3.69 | 8.1 | 7.5 |
+
+**1. IT IS A NEAR MISS, AND IT IS A MISS.** Everything else the arm was asked it did, the two readings held out among them. After the data: of BEND's 1,134 settings one has both under 5 (4.93 and 4.84), and 20 of BEND HELD's. The registration picks by the joint miss, so none of them counts. What is left over in the speed curves is not noise: at 2.5 degrees/s the arm is about 10 too low from 60 to 75 degrees, and at 10 as much too high from 80 on. The long tail at slow speeds is still not had.
+
+**2. THE STANDING DISC IS NOT NEEDED.** HELD's own numbers bring the joint miss down by 0.19 with the bend, less than the half it had to earn. The growth from 60 to 80, which Part 180 thought would need it, comes out at 5 % at most in BEND (the fly 1 %).
+
+**3. THE BEND IS.** Without it neither held-out reading nor either set is had (LEAK). Part 180's two halves of an answer agree now: the decay both experiments want is 1.6 to 2.2 s (BEND's settings within 0.25 of its best), and g is 0.45 to 0.49 at 2.5 and 0.52 to 0.55 at 5 over them.
+
+**4. THE MODEL, SIZE AGAINST SPEED.** Its own f and g at p 0.5, beside the target:
+
+| | size, rms (10) | g over the fly's at 2.5, 5, 10, 50, 100, 200 |
+|---|---|---|
+| SHARP (as it stands) | 13.0 | 0.63, 1.16, 1, 0.63, 0.50, 0.63 |
+| THREE MIXED | **9.9** | 0.51, 0.94, 1, 1.00, 0.70, 0.58 |
+
+Both give too little at the slowest edge and at the fastest two, and nothing at all past 65 to 70 degrees, where the fly's f is 0 to 13 % of its largest. The fly's g is nearly level from 2.5 to 5, climbs seven or eight times over from 5 to 100, and is level again. TM9 RAW, the only one that answers edges as T5 does, is the furthest from the fly's f (46): it is largest from 40 to 55 degrees, the fly from 15 to 35. TM9 MIXED is like it. So the filters that suit T5's figure put LPLC2's answer at the wrong SIZE too, which Part 178 could not see.
+
+**HOW FAR THE TARGET CAN BE TRUSTED.** f and the slow g hardly move between arms; g at 50, 100 and 200 does (2.4 to 3.0, 3.5 to 5.0, 3.3 to 6.0). Against BEND HELD's target (after the data) no word changes for THREE MIXED (size 7.6 at p 1, speed 1.77 at p 0.4), nor for the others: still no power does both.
+
+**EXPECTATIONS GRADED: 12 of 17 on the likely side. Wrong:** LEAK HELD under 5 (80; 5.04), a HELD arm chosen (60), SPEEDS HOLD (88), the FAST PEAKS (40; foretold), some detector's SIZE RIGHT (40; one is).
+
+**WHAT FOLLOWS.** `fly-lplc2-detectors-beside-target`: the same comparison, which needs six growths and no fit, for the detectors this round left out and for THREE's constant.
