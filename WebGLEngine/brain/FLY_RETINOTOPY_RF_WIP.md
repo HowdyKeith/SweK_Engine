@@ -7925,3 +7925,29 @@ Part 202: at the rim of a disc that only stands, the detector that meets T5's ba
 **AGAINST WHAT WAS EXPECTED.** Right: T5 DOES THIS (55 %); RIM's middle cell over 0.7 (65 %); WIDE 160's under 1 (60 %, by a hundredth); PD over ND in all eleven cells (70 %). Wrong: the detector's WIDE 160 at 1 or more (70 %; 0.98).
 
 **WHAT FOLLOWS** (backlog `fly-lplc2-appearing-disc`). LPLC2, or what T5 releases onto it, has to tell a disc that appears from one that grows. Part 202 has shown what the difference is not: not the inside, not inward motion, not a fade alone (the appearance is over after two seconds but larger at first). Before another stage is built, the recording is to be read again: whether the disc of Klapoetke's partial growths truly comes on at once, and what the calcium does in the first half second. Then the two stimuli are to be put side by side at LPLC2's own inputs, arm by arm and moment by moment, to see what differs at all.
+
+## Part 205. AN APPEARING DISC BESIDE A GROWING ONE AT LPLC2's INPUTS, REGISTERED (2026-12-31; backlog `fly-lplc2-appearing-disc`; before its code and before any walk)
+
+**THE RECORDING, READ AGAIN FIRST.** Klapoetke et al. 2017 (PMC7457385, Methods): "All stimuli included a 2 second pre- and post-motion holding window", put there "to decouple the visual response from the appearance of a new visual stimulus versus the motion of that stimulus", at least 8 s of 50 % grey between stimuli. The page does not say whether a disc fades in. Extended Data Figure 4g draws its size from 2 s before the growth, starting at once, and the mean trace of the 20 degree disc makes a small step there and stays level until the growth. So the disc comes on at once as the model shows it, and the fly's 3.6, 6.5, 3.0 and 1.1 % are what the cells do. The recording is not the fault.
+
+**THE QUESTION.** Under the detector that meets T5 (Parts 200, 204), does anything that can be read off its voltages differ between a disc that appears and one that grows, by as much as the cells do? This is a comparison, not a fit: no exponent, no gain, nothing chosen.
+
+**THE CANDIDATES,** eleven, each put through the 83 cells as they stand (arms, inhibition):
+- **SUM:** outward less inward, each voltage squared: the engine's way.
+- **FADE:** the same after Part 202's STEP 0 (0.45 s high-pass, power 2.53).
+- **PLACES d t** (d 5, 10, 15 degrees; t 0.1, 0.3, 1 s): a T5 cell counts only after the one d degrees behind it on its own way has answered. Its voltage times a MARK left there, the mark being the larger of that cell's voltage now and its last mark, fading with t. An appearing rim lights one ring of cells together; a growing one lights them in turn. **PLACES 10 0.3 is named as the guess.**
+
+**THE NUMBERS.** The cell's summed drive, rectified, power 1, through a calcium that decays in 1.8 s (Part 182's), and the peak a per cent of the same cell's to the disc growing at 10 degrees/s; the mean of the cells. APPEAR 5, 20, 40, 60: the two seconds a disc stands before it grows. GROW 5 to 20, 20 to 40, 40 to 60, 60 to 80: from the growth's start on, the calcium at nought there. SPEED 2.5, 5, 50, 100, 200, over 10's, likewise.
+- **SEPARATION:** the least of GROW 5 to 20, 20 to 40, 40 to 60 and SPEED 50, 100, 200, over the greatest of APPEAR. The fly's: 43.3 over 6.5, 6.7.
+- **MISS:** the rms over the thirteen numbers, reported.
+
+**THE READING.** SEPARATES at 3 or more, PARTLY from 1.5, else NO; FIRM when a decay of 1 s and one of 3 s say the same. SUM's courses are printed beside each other at 50, 100, 200, 500, 1000 and 2000 ms, appearing and growing.
+- **A STAGE IS WORTH BUILDING** when a candidate SEPARATES firmly: the one of least MISS among them goes into the next round, fitted and through every test, silence and timing with it.
+- **NOTHING LOCAL WILL DO** when none reaches 1.5: LPLC2 must then be told by something these T5 cells do not carry.
+- **HALF AN ANSWER** otherwise.
+
+**CHECKS (nothing is written unless all hold).** SUM and FADE come out of the walk as Part 201's own AS IT STANDS and STEP 0 at the growing disc, bit for bit. Every number finite; no cell without an answer to the growing disc under SUM.
+
+**WHAT IT CANNOT SAY.** PLACES is a guess at a mechanism; that it separates would not show that the fly has it.
+
+**EXPECTED:** SUM NO 97 %, FADE NO 97 %. Some PLACES SEPARATES firmly 55 %; PLACES 10 0.3 does 40 %; every PLACES 5 does worse than its PLACES 15 80 %. SPEED 200 is what limits the best candidate 60 %. NOTHING LOCAL 15 %.
