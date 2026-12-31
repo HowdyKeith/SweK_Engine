@@ -6,6 +6,7 @@
 // SABOTAGED in scratch worktrees (2026-12-31): 45 breaks of the library, 41 red by name on the first draft, 3 that stop the gate with an error (a course filled out of order, a silent cell let in twice), the UNBROKEN controls green.
 //   settings (8) -> 1, 1b; a cell at a layout (6) -> 2, 2b; the rings (3) -> 2c; the walk (6) -> 3; a course made whole (4) -> 3b; the screen, its thirds, its agreement (7) -> 4 to 4c; the choice and the words (11) -> 5 to 5d.
 //   GOT THROUGH: the screen's joint miss printed as its growths' (row 5d's made layouts had the two alike). They differ now, and it goes red.
+//   After the amendment (the wait read, the choice without the appearance, the seventh test) broken again 55 ways, the 39 that still apply and 16 new ones -> 3, 3b, 3c, 4d, 5, 5c, 5e: 53 red by name, 2 that stop the gate with an error.
 "use strict";
 import fs from "node:fs";
 import * as A from "./lplc2Layout.mjs";
