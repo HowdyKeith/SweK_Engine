@@ -7377,6 +7377,27 @@ export const NEXT_ROUNDS = [
         why: "Keith, 2026-12-31: \"like the fly model statue in the avatar plaza, can we also make one for a gpu brain, that shows activity and what the gpu brain is mapping out?\"",
     },
     {
+        id: "town-robot-fire-brigade",
+        blocker: "DONE -- 2026-12-30 (claude/focused-allen-haxlqm): world/townBrigade.mjs, the hose in world/townFire.mjs, helmets and water in world/townRobotsScene.mjs, ui/townRobots.mjs; tools/ship/townBrigade-selfcheck.mjs. Not seen on a graphics card.",
+        what: "When it rains fire on Avatar Town, the three robots put on helmets, hurry to the flames by the GPU brain's map and put them out with water. The owner clicks on a fire to say which first.",
+        how: "Every page works out its own fires, as before, and its robots put out what burns there; only the owner's page picks where they go.",
+        why: "Keith, 2026-12-30: \"yes, start on the robot fire brigade\".",
+    },
+    {
+        id: "town-gate-to-your-own-town",
+        blocker: "OPEN -- nobody has it. For the owner's page only, because it shows where they live.",
+        what: "A gate in Avatar Town, like those to Racing City and the Rain Garden, that leads to the owner's real town (my-town.html): walk, drive or take the tour.",
+        how: "The gates are in world/avatarTown.mjs and the page. A friend, Town TV and broadcasts must not learn that it is there, nor its place.",
+        why: "Suggested to Keith on 2026-12-30.",
+    },
+    {
+        id: "town-guest-car-ice-and-fire",
+        blocker: "OPEN -- nobody has it.",
+        what: "The car that a friend's computer sends into Avatar Town knows ice and fire, as the owner's and the brain's cars do.",
+        how: "world/townRace.mjs takes { ice, fires }; the guest's car is driven elsewhere (ui/townBrains.mjs, brain/townDriver.mjs).",
+        why: "Left over from the weather round of 2026-12-30.",
+    },
+    {
         id: "gpu-brain-maps-the-town",
         blocker: "DONE -- 2026-12-31 (claude/focused-allen-haxlqm): world/townGround.mjs, world/townRobotsScene.mjs, ui/townRobots.mjs, ai-bridge/townMind.js (POST /town/mind); tools/ship/townGround-selfcheck.mjs. The brain itself did it on a processor; on the GTX 1080 (peer job gate-towncardrun-29ede5ad-tqw11j, 2026-12-30): it found the card, mapped the town 2.1 s after it was started, 10.8 ms a map, by its processor solver, which is its default even with a card, and all three robots arrived. The town there at 1920 x 1080, half of the frames within: noon 7.6 ms, night 8.6, storm 9.1, snow 8.8, fire 8.8; every view 98 in 100 within 15.6. The card was a fifth in use just before.",
         what: "While no game uses it, the GPU brain maps Avatar Town, and three robots go through the plaza by its map. The owner clicks on the ground to send them.",

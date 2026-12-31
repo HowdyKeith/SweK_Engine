@@ -18451,6 +18451,15 @@ export const SWEEP_SINCE_V4297 = Object.freeze({
         widened: Object.freeze([]),
         verdict: "green on arrival, where it says NOT RUN; rehearsed on a processor with the real brain",
     }),
+    since765: Object.freeze({
+        at: "2026-12-30", swept: 1, green: 1, red: 0,
+        added: Object.freeze([
+            "townBrigade",
+        ]),
+        redOnArrival: Object.freeze([]),
+        widened: Object.freeze([]),
+        verdict: "all checks pass",
+    }),
     since727: Object.freeze({
         at: "The checks that were red before the fly families, 2026-12-30 (claude/focused-allen-haxlqm)", swept: 1, green: 1, red: 0,
         added: Object.freeze([

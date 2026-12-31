@@ -28,7 +28,7 @@ export function createFire({ scene, pieces, models, tile = 8, still = false, ran
         fragmentShader: "varying vec2 q; varying vec2 m; varying float life; uniform float t; uniform vec3 tint;\n" + NOISE + "void main(){ float a = n(q * 1.7 + m.x * 30.0 + vec2(0.0, -t * 0.4)), k = smoothstep(1.0, 0.15, length(q) + (a - 0.5) * 0.7) * smoothstep(0.0, 0.12, life) * (1.0 - life) * 0.62 * smoothstep(0.0, 0.4, m.y); if (k < 0.01) discard; gl_FragColor = vec4(mix(tint * (0.7 + 0.5 * a), vec3(0.85, 0.30, 0.08), 0.5 * smoothstep(0.25, 0.0, life)), k); }" })); smoke.m.renderOrder = 2;
     const data = new Uint8Array(N * N * 4), map = new THREE.DataTexture(data, N, N); map.magFilter = map.minFilter = THREE.NearestFilter; map.needsUpdate = true; BURN.swekBurn.value = map; BURN.swekTile.value = tile; const lamp = new THREE.PointLight(0xff7a2a, 0, 46, 1.2); lamp.visible = false; scene.add(lamp); let shown = false, clock = 0;
     return {
-        blaze, flames: flames.m, street: pits.m, smoke: smoke.m, lamp, map,
+        blaze, /** How high a thing burns, for the robots' water. */ top: (o) => { const l = o.left === undefined && tops[pieces[o.i].name]; return l ? Math.max(1, tile * l.reduce((a, q) => a + q[1], 0) / l.length) : 0.4; }, flames: flames.m, street: pits.m, smoke: smoke.m, lamp, map,
         /** eye: where whoever looks is; hours: world/townDay.mjs's sky. */
         step(dt, sky, eye, hours = { lit: 1 }, clear) {
             const heat = blaze.step(dt, sky, clear), hot = blaze.pits.some((p) => p.heat > 0), any = hot || all.some((o) => o.heat > 0 || o.burnt > 0); clock += dt * (still ? 0.3 : 1); if (!any && !shown) return 0; shown = any;
