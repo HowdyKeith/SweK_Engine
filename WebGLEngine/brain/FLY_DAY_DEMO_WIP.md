@@ -9383,3 +9383,54 @@ Brier score 0.208, where saying 0.5 to everything gives 0.250. The forecasts wer
 - **pMP2 does not differ from pIP10 as in a fly.** Driving pMP2, which brings on pulse song only, gives hg1 80.7 Hz as well.
 - **The answer does not hang on the scale nearby.** At 0.75, 1.25 and 1.5 times the weight both motor neurons stay above 50 Hz, and at 50 Hz of drive at about 40. At 1.5 times, and with no scale, the whole model is in runaway (over 100,000 spikes a trial).
 - **Other wing cells fire more than the song's:** hg3 at 107.7 Hz and hg4 at 86.2 with the command driven, and the flight power neurons DLMn at 26 to 47.
+
+## 45. STAGE 18b REGISTRATION: he sings to her by his own wiring, on the page (2026-12-31, written after the practice of 45.2 and before any of its code is committed; Keith: "Register the page act")
+
+### 45.1 Why
+
+The courtship act (stage 13) already has the two flies: he follows her, sings when she is within 1 cm, and her ear and her slowing answer. But what he sings there is a recording's pips (12b). Section 44 found that his song command drives his song's motor neurons by his own wiring. So the act gets a second song: the one his wiring makes, worked out while you watch.
+
+### 45.2 What the practice found (in scratch, scores nothing)
+
+21 trials on his whole nervous system, seeds 900 to 941, and 13a's try-out courtships 0 and 1. No registered courtship was run.
+
+- **197 to 257 of his 166,700 cells fire while pIP10 is driven for a second,** and nearly the same ones each time: 246 in the first trial, 269 in fourteen together.
+- **Those cells by themselves sing about the same.** 298 cells and 14,004 connections, cut from 13 trials, were laid beside 8 others. The four song motor neurons' spikes together were the same to within 3 % in all 8, and each neuron's own were exactly the same in 4. The furthest any single one was off was 13 %.
+- **It is fast enough:** in node, his song and her ear took 2.6 ms a tick (median) and 2.9 (p95), where a tick is 10 ms. Nothing was drawn.
+- **She slows far more to it than to the pips.** Her step over the last 10 s was 0.0120 and 0.0117 cm, against 0.0184 and 0.0184 with the pips. With his dPR1 silenced it was 0.0131 and 0.0128. So SLOWS and DPR1 below are close to known. The practice silenced his song at once beyond 1 cm; 45.3 lets it die away by itself.
+
+### 45.3 Fixed choices
+
+- **His wiring.** Every cell of his nervous system that fires in any of 40 one-second trials with pIP10 at 150 Hz, at section 31's weight: 30 with nothing silenced (seeds 1100 to 1129) and 10 with dPR1 silenced (1130 to 1139). With them, whether they fired or not, section 44's pIP10, pMP2, dPR1 and TN1A and the 67 wing motor neurons; and every synapse between them. `vendor/male-cns/song-cut.json`, off the graph of section 44. Each cell's draws go by its place in the whole nervous system.
+- **His song.** On a tick when she is within 1 cm his two pIP10 fire at 150 Hz, and on any other tick they are not driven. Nothing else is told to sing or to stop. The loudness a(t) is 44.2's. The seed of courtship k is 1800000001 + 7919 k.
+- **What she hears.** Her ear's cells fire at 150 Hz × a(t) × 25.2's drive of that side, min(1, s₀(r) G(e′)). The song goes on for as long as his motor neurons do, so nobody cuts it at 1 cm. Everything else is stage 13's: his tracking, her ear (b), her seed, her rule for slowing, her Giant Fibers that move nothing.
+- **What you hear** is a(t) times each side's drive times a steady 225 Hz tone, times 0.5. **The tone is ours.** His wiring gives a loudness and no pitch.
+- **The page:** the courtship act gets a choice, "his song": his own wiring (chosen when the page opens), his own wiring with dPR1 silenced, or the recording's pips (stage 12b). It shows how loud he is and when his hg1 and ps1 fire. With the pips chosen the act is stage 13b's, and the gate holds it so.
+- **The strip on the page says:** 298 cells or so out of 166,700; the loudness is a stand-in and no wing is modelled; sine and pulse sound together, which no fly does; there is no pulse beat; her ear is a male's.
+- **The runs.** In node: courtships 0 to 39, his wiring whole and with dPR1 silenced; the pips' numbers are 13a's, from its record. On the page, in headless Chromium on this container, unpaced, nothing else running: courtships 0 to 3, both ways, by `tools/ship/flyDay.mjs --stage 18b`.
+
+### 45.4 Rows
+
+| row | question | bar | forecast |
+|---|---|---|---|
+| **FILES** (integrity) | is it what was registered? | the graph's and the circuits' hashes, 13a's record, every trial and courtship there; else nothing is weighed | 0.97 |
+| **CUT** | do the cut cells sing as the whole does, on ten trials that did not make the cut (seeds 1000 to 1009, one second)? | the four motor neurons' spikes together within 10 % in at least 9 of 10 | 0.93 |
+| **LONG** | and for longer, with a pause? | the same, in all of 3 trials of 5 s (seeds 1010 to 1012), pIP10 not driven from 2.0 to 2.5 s | 0.85 |
+| **SLOWS** | does she slow more to his wiring than to the pips? | a smaller mean step over ticks 5000 to 5999 in at least 38 of 40 courtships | 0.98 |
+| **DPR1** | is it his wiring she answers? | with dPR1 silenced that step is larger than with it, in at least 38 of 40 | 0.95 |
+| **PAGE** | does the page play what node ran? | 26.3's rule for the walk, her ear and her step, and his four motor neurons' spike counts equal, on 4 of 4 courtships, both ways | 0.85 |
+| **SOUND** | is the sound the song's? | the page's samples are the ones node computes from the page's own drives and his own spikes, by sha256, on 8 of 8 | 0.88 |
+| **D3-SING** | can you watch it at the fly's pace? | a whole tick with the drawing: median at most 10 ms, p95 at most 20 | 0.92 |
+
+**The claim: "HE SINGS TO HER BY HIS OWN WIRING, AND THE PAGE SHOWS IT"**, forecast 0.65. REFUTED if CUT, LONG or DPR1 misses. SUPPORTED if those three, PAGE, SOUND and D3-SING all come. UNDECIDED otherwise. SLOWS is not in it.
+
+**Why these numbers.** The practice saw CUT, SLOWS, DPR1 and the time come, on other seeds. LONG is the one it knows least: over 5 s the whole nervous system has more chances to wake cells the cut lacks. PAGE and SOUND are as sure as a new build is; stage 13b's both came.
+
+**What it cannot say.**
+
+- **That his wiring sings better than the recording.** She slows more because his song here is a hum without gaps, so her relay fires on most ticks. A real female answers to pulses and their spacing, and this song has none (44.5's BEAT).
+- **That he chooses to sing.** The rule "within 1 cm" is still a rule. Nothing joins his eyes to pIP10 here.
+- **That the cut is his song circuit.** It is the cells that fire in this model when pIP10 alone is driven. With anything else going on in him it says nothing.
+- She stands for a female, with a male's ear, and her slowing is 25.2's stand-in.
+
+**The order:** this section, then the code, then the runs (committed unread), then the read, once. Files: `brain/flySingPage.mjs`, `tools/flySingCut.mjs`, `tools/flySingPageRun.mjs` (runs and reads), `tools/ship/flySingPage-selfcheck.mjs`, `brain/flyDay-stage18b.node.json`, `brain/flyDay-stage18b-page.json`; changed: `brain/flyDayCourtPage.mjs`, `fly-day.html`, `tools/ship/flyDay.mjs`.

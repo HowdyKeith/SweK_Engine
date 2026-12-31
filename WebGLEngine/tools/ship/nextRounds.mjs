@@ -7455,9 +7455,9 @@ export const NEXT_ROUNDS = [
     },
     {
         id: "fly-day-song-on-the-page",
-        blocker: "OPEN -- free for any chat. Stage 18's numbers are in (brain/FLY_DAY_DEMO_WIP.md 44.5); nothing of it is on fly-day.html yet.",
+        blocker: "OPEN -- registered 2026-12-31 as section 45 of brain/FLY_DAY_DEMO_WIP.md, on claude/inspiring-mayer-9mdcut; not built. That branch has it.",
         what: "The male's own song command drives his song's motor neurons in the model, and a second fly's ear hears it. Show it: two flies, one singing by its wiring, the other's ear answering, with the sound.",
-        how: "The whole nervous system is too large for a page, so cut the cells that fire while pIP10 alone is driven, as tools/flyMealCut.mjs did for sugar (about 250 cells fire in a trial), and hold the cut to the whole by its spikes. Say on the page what is a stand-in: the loudness from four motor neurons' rates, no wing, no pulse beat, and sine and pulse together, which no fly does. Register it first, as section 45 or later.",
+        how: "The whole nervous system is too large for a page, so cut the cells that fire while pIP10 alone is driven, as tools/flyMealCut.mjs did for sugar (about 300 cells), and hold the cut to the whole by its spikes. The courtship act gets it as a second song. Say on the page what is a stand-in: the loudness from four motor neurons' rates, no wing, no pulse beat, and sine and pulse together, which no fly does.",
         why: "Keith (2026-12-31): \"register and run stage 18 after the four checks fix.\" The row in the backlog asks for two brains in one scene, and the page half was left out of the registration on purpose.",
     },
     {
