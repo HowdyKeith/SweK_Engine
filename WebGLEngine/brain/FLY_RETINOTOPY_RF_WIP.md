@@ -6726,8 +6726,46 @@ Keith: "Yes, merge main and start the eye-resolution round".
 
 **A READING OF THE FLY'S OWN NUMBERS, made after the run and not registered.** The first three growths are the one long growth cut in three, and their ends add up to 165.6 % of its peak. That could have meant a cell that tires over a long growth. It need not: if the calcium only decays, the whole should end at 40.4 e^(-2/tau) + 82.7 e^(-1/tau) + 42.5, which is 95.6 at 1.5 s, **100.8 at 1.7 s** and 104.8 at 1.87 s, and the fly's own traces decay with 1.32 to 2.23. **The recordings are consistent with an output that depends on the disc's size and motion at each moment, added up by a plain leak:** no tiring, and no compression of the calcium (Part 157's idea), is called for. Three numbers and one free constant cannot prove it; they can say where to look.
 
+**CORRECTED 2026-12-31, while registering Part 165: that reading does not hold as it was put.** It took each growth's value at the moment the motion ends and let it only decay, but the fly's traces go on rising for up to half a second after that. Added up as they were recorded, each moved to its place in the long growth, the three traces peak at 149 % of the whole, with no decay assumed at all. So something between the disc and the trace does NOT simply add up. What it is, is Part 165's question.
+
 **WHAT FOLLOWS.** If that holds, the cell's output at every size can be taken straight from the published traces, with no model of the cell at all. Ten parts have guessed at stages and compared the ends; the shape a stage must have can be read first. That is `fly-lplc2-output-by-size` in the backlog.
 
 **PREDICTIONS, GRADED.** THE EYE FITS 7 %: no. Under 14.19 50 %: no. WITH MEASURED FIELDS under 12.75 50 %: no. WITH AN EXPONENT FITS 12 %: no; under 9.19 45 %: no. The arms alone move the miss further than the blur alone 60 %: yes (4.25 against 3.28). SILENCE KEPT 65 %: yes. TIMING KEPT 40 %: no. The CIRCLES FIT 12 %: no. The SHARE TOO SMALL 70 %: yes.
 
 **WHAT IT DOES NOT SAY.** Anything about a hexagonal lattice, light adaptation, contrast gain in the fly's own lamina and medulla (which could undo what the blur does to a small disc, and is not in the model), LC4 or the left side.
+
+## Part 165. WHAT THE RECORDINGS SAY THE CELL PUTS OUT AT EACH SIZE, WITH NO MODEL OF THE CELL, REGISTERED (2026-12-31; backlog `fly-lplc2-output-by-size`; before its code and before any fit)
+
+Keith: "Yes, start the output-by-size round and fix the tinydroid line".
+
+**WHY.** Ten parts changed one stage of the model and compared the outcome. Klapoetke's growths of 5 to 20, 20 to 40 and 40 to 60 degrees are the long growth of 5 to 60 cut in three, so the recordings can be asked directly: what must come out of the cell at each size, and does the whole follow from its parts?
+
+**SEEN BEFORE THIS WAS WRITTEN:** the traces, many times; the ends' sum (Part 164); **the traces added up at their places in the long growth, which peak at 149 % 2.25 s after it starts**; and that with a plain leak the cell would have to go on putting out at full strength for about half a second after the disc of the first growth stops. **Not seen:** any fit below, any arm's prediction, the model's output by size.
+
+**THE CELL'S OUTPUT** is one unknown number for each 5 degrees of growth, 11 in all, none below 0 (a disc's edge moves at 10 degrees/s, so each is a quarter of a second: 3 in the first growth, 4 in each other). A disc that stands still adds nothing (the fly's stand at 6.5 % or less).
+
+**FOUR ARMS, from output to trace.** All have the calcium's decay (Part 155's 26 tenths and 1.87) and one lag (0 to 0.8 s by 0.05). They differ in what the lag is and in whether anything stops the parts adding up:
+- **LINEAR:** the lag is the sensor's rise. Everything adds.
+- **AFTERGLOW:** no rise. When the disc stops, the last output dies away with the lag; while it moves there is none. The long growth never stops until 60, so its parts do not carry each other's afterglow.
+- **COMPRESSED:** LINEAR, and the trace is F(c) = c (100 + K) / (c + K) of the calcium c. K is not fitted to the traces: it is the one for which the whole growth peaks at 100 %.
+- **TIRING:** LINEAR, and each output uses up a store that does not refill within a growth, the output being the drive times what is left. Its one constant is set the same way.
+For each arm the 11 outputs, the decay and the lag are fitted to the three growths' 75 readings (every pair of the grid; the outputs exactly, by non-negative least squares; ties to the smaller lag, then the smaller decay). The 60 to 80 growth is not used. **The whole growth is not in the fit:** LINEAR and AFTERGLOW predict its peak; COMPRESSED and TIRING are tied to it and can claim nothing from it.
+
+**THE READINGS.**
+1. **SUPERPOSITION**, from the raw traces alone: the peak of their sum. **ADDS UP** within 10 of 100 %, else **DOES NOT ADD UP**.
+2. **Each arm's miss** over the 75 readings: FITS at 5.0 or less, else DOES NOT FIT (Part 155's bar, a low one for 11 free outputs; the misses' order is the reading). And for LINEAR and AFTERGLOW the predicted whole, ADDS UP or not.
+3. **An arm is ADMISSIBLE** if it FITS and its whole is within 10 of 100. Read again with the traces a pixel (0.13 s) earlier and later, all fitted afresh; if that changes whether it is, the arm is **NOT SETTLED**.
+4. **THE SHAPE:** the mean output over 5 to 20, 20 to 40 and 40 to 60 degrees, each as a share of the largest of the three. Over the admissible arms, at all three times (a NOT SETTLED arm's own admissible readings count), **SETTLED** if no share spreads by more than 0.20, else **OPEN**, with the range. Single 5-degree outputs are printed and nothing is claimed from them: a lag makes neighbours hard to tell apart.
+5. **THE MODEL BESIDE IT:** the same three shares from the population as it stands (Part 155's 83 cells on the growing disc, each cell's output over its own total), at exponents 2, 0.5 and 0.1. For the 5-to-20 share: **TOO WEAK ON SMALL DISCS** if under half the lowest admissible value, **IN RANGE** if within the admissible range widened by 0.10 each way, else **OFF**.
+
+**THE CHECKS (nothing is written unless all hold).** The population's walk gives Part 155's miss at the model as it stands bit for bit; every arm run forward from its fitted outputs gives back its own miss; the whole growths of COMPRESSED and TIRING peak at 100 to 1e-6; every reading is finite. If no K or no store brings a whole to 100, that arm is written NOT POSSIBLE and is not admissible.
+
+**THE VERDICT.** `OUTPUT: SUPERPOSITION a % <word>; LINEAR miss b, whole c % <words>; AFTERGLOW ...; COMPRESSED miss d <word>, K e; TIRING miss f <word>; ADMISSIBLE <list>; SHAPE <word> x : y : z; MODEL p 2 <word>, p 0.5 <word>, p 0.1 <word>`.
+
+**WHAT EACH OUTCOME WOULD MEAN.** AFTERGLOW alone admissible: the cell's output outlives the motion and is replaced by new motion, a stage the model lacks. COMPRESSED admissible and fitting better than the others: the recording saturates, and the growths' percentages understate the large answers, so the model was scored on a bent scale (Part 157 bent the model's calcium; this asks what the data want without the model). TIRING: a stage with memory. Several at once: the recordings cannot say which, and only what they agree on (the SHAPE) may be used. None: 11 outputs and one curve are not enough, and the readings themselves come into question.
+
+**EXPECTATIONS.** LINEAR DOES NOT ADD UP 97 %. AFTERGLOW is admissible 45 %. COMPRESSED FITS 90 %, and better than LINEAR 70 % (the larger answers fall more slowly in the fly: 2.23 s from 81 %, 1.87 from 51, 1.32 from 44, as a bent scale would make them). TIRING FITS 85 %. The SHAPE is SETTLED 35 %. The model at p 2 is TOO WEAK ON SMALL DISCS 85 %.
+
+**What it would not say.** Which cell or synapse does it; anything about single cells (these are means of ten); other speeds than 10 degrees/s; the discs that appear and stand.
+
+**The code, after this is committed:** `brain/lplc2Output.mjs`, `brain/lplc2Output-selfcheck.mjs`, and `tools/ship/takeLplc2Output.mjs [--write | --read]`, which writes `brain/lplc2OutputRun.json` once.
