@@ -3,7 +3,9 @@
 // It holds: the registered settings; the partial growths, the whole one and the misses against the cell stepped every 0.1 ms; the fitter on made data in all four arms, on data no output gives, moved by a pixel and on the speeds
 // alone; which arm is chosen; the model's own f and g on made courses whose f and g are known; the readings beside a target; the words at their bars, the verdict and the report; the committed run against itself; every export.
 //
-// SABOTAGED in scratch worktrees: see below.
+// SABOTAGED in scratch worktrees (2026-12-31): 50 breaks of the library, 48 red by name on the first draft, the UNBROKEN controls green.
+//   settings (6) -> 1, 1b; bases, partial growths, the whole (8) -> 2 to 2c; the fitter (9) -> 3 to 3d; the arm chosen and read (4) -> 4, 4b; bars and words (6) -> 6; the model's own f and g (11) -> 5 to 5d; beside a target (4) -> 5e, 5f; the text (2) -> 6b, 6c.
+//   GOT THROUGH: cells not put in units of their own totals (the made cells had one shape: row 5g has two, and it goes red). The other changed nothing (the target's two lists of g share no speed); leaving the needed g out goes red at 4c.
 "use strict";
 import fs from "node:fs";
 import * as D from "./lplc2Decay.mjs";
@@ -52,6 +54,7 @@ const step = P.POP.step, gm = { 2.5: 0.5, 5: 0.7, 10: 1, 50: 1.6, 100: 2.2, 200:
 const o2 = Y.own181(courses(2), 2), pc = Y.percent181(f); ok("5 made cells of very different sizes give their f and g back, and come apart cleanly", all(o2.f, pc, 2e-3) && r.speeds.every((v) => near(o2.g[v], gm[v], 1e-2)) && o2.apart < 0.5 && o2.expo === 2, `${o2.apart.toFixed(3)}`);
 ok("5b at another power, and with frames the detectors gave no maps for", (() => { const a = Y.own181(courses(0.5), 0.5), c = Y.own181(courses(1, { gaps: true }), 1), d = Y.own181(courses(2), 1); return all(a.f, pc, 2e-3) && all(c.f, pc, 2e-3) && slow.every((v) => near(c.g[v], gm[v], 1e-2)) && all(d.f, Y.percent181(f.map(Math.sqrt)), 5e-3); })());
 ok("5c what comes in the half second after the end counts to g and not to f; a part of one speed's own shows in `apart`", (() => { const a = Y.own181(courses(2, { tail: 300 }), 2), whole = (v) => f.reduce((s, x) => s + x, 0) * gm[v] * (5 / (2 * v)) + 150; return all(a.f, pc, 2e-3) && r.speeds.every((v) => near(a.g[v], (whole(v) / whole(10)) * (v / 10), 1e-2)) && Y.own181(courses(2, { twist: 1 }), 2).apart > 4; })());
+ok("5g a loud cell and a quiet one of another shape count alike", (() => { const c = courses(2), k = f.reduce((s, x) => s + x, 0); for (const v of r.speeds) { const q = c[v].s[0], n = Math.round(85 / (2 * v) / step), back = q.slice(); for (let j = 1; j <= n; j++) back[40 + j] = q[40 + n + 1 - j]; c[v].s[0] = back; } return all(Y.own181(c, 2).f, Y.percent181(f.map((x, i) => (x + f[16 - i]) / k)), 3e-3); })());
 ok("5d a cell with no answer is refused", refuses(() => { const c = courses(2); c[10].s[1].fill(-1); Y.own181(c, 2); }, /no answer/));
 const own = { expo: 2, f: pc, g: gm, apart: 1 }, t1 = { f: f.map((x) => 7 * x), g: { ...gm, 50: 0.8, 200: null } }, q1 = Y.beside181(own, t1), q2 = Y.beside181(own, { f: f.slice().reverse(), g: Object.fromEntries(r.speeds.map((v) => [v, 3 * gm[v] * (v === 5 ? 1.3 : v === 100 ? 0.8 : 1)])) });
 ok("5e beside a target: the rms in per cent of each one's largest, the largest over the smallest ratio, a speed without a g left out", near(q1.size, 0) && near(q1.speed, 2) && q1.left.join() === "200" && near(q2.size, rms(pc, pc.slice().reverse())) && near(q2.speed, 1.3 / 0.8) && q2.left.length === 0);
