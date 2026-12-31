@@ -1,0 +1,18 @@
+{
+ "version": 1,
+ "id": "gate-towncardrun-57714786-tqwdn1",
+ "kind": "gate",
+ "gate": "tools/ship/townCardRun-selfcheck.mjs",
+ "target": {
+  "gpu": "any",
+  "peers": [
+   "Greener"
+  ],
+  "platform": "win32"
+ },
+ "created": "2026-12-31T06:49:49Z",
+ "commit": "577147861baf715da56fd525f394f469fd01074f",
+ "by": "vm",
+ "timeoutS": 2400,
+ "note": "Your own town with buses, sound and a picture for each eye, and Avatar Town again"
+}
