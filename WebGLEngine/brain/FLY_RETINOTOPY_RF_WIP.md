@@ -7487,3 +7487,29 @@ Keith: "yes" (to the cell-layout round).
 **EXPECTATIONS GRADED: 8 of 12 on the likely side.** Right: the best of all BETTER (65), RULED OUT (65), its SPEEDS do not FIT (30); the best allowed not BETTER (35); none STANDS (2), keeps SILENCE (10), keeps TIMING (10), and no APPEARANCE FITS (3). **Wrong:** its radius over 1 (75: it is 1, with the offset 1.5); the best allowed not AS IT STANDS (80; SUBTRACTION 0 lost by 0.01); MEASURED under AS IT STANDS (60); a subtraction moves the joint by more than 0.25 (35: 0.80 at 2, 2.01 at 4).
 
 **WHAT FOLLOWS.** The appearance was a constraint and it had fallen out of the fit. Before another stage is tried, the detectors are to be fitted again with the appearance counted, from walks that need no new part (backlog `fly-lplc2-appearance`). It pulls the exponent up, where the growths and the speeds pull it down; if no exponent serves all three, a power on the cell's sum is the wrong form, whatever feeds it.
+
+## Part 189. THE FITS OF PARTS 174 TO 186 WITH THE DISC'S APPEARANCE COUNTED, REGISTERED (2026-12-31; backlog `fly-lplc2-appearance`; before its code and before any walk)
+
+**WHY.** Part 188: THREE MIXED 0.0001's fit of the partial growths is 4.89 with the calcium the disc's appearance leaves behind and 8.90 without, and that appearance is four to ten times the fly's. The other detectors have not been looked at.
+
+**SEEN BEFORE:** every published fit of Parts 174, 176, 178 and 186; THREE MIXED 0.0001's appearance (8.0, 27.5, 31.2, 2.5 % against 3.60, 6.47, 3.02, 1.13) and that of 18 layouts under it. Read since: Part 182's target does not lean on this, its chosen arm having no answer to a standing disc at all. Nothing else.
+
+**THE DETECTORS, eleven, each as published:** SHARP and EYE (Part 174); TM1, TM9 and THREE 0.01 on the control filters (Part 176); TM9 RAW, TM9 MIXED, THREE RAW 0.001, THREE MIXED 0.0001 (Part 178); THREE MIXED 0.01, THREE CDM 0.001 (Part 186). The cells as they stand. The growing disc, the four partial growths and the three slower speeds, the wait included, read every 5 ms (10 at 5 deg/s, 20 at 2.5) as Part 187 read them.
+
+**THE THREE MISSES, all in per cent of the growing disc's peak:** GROWTHS (Part 155's) and SPEEDS (Part 173's) as published; APPEARING, the root-mean-square miss of the four peaks in the waits from the fly's four circles, through the arm's own stage (the bend on the readings, the store on the outputs).
+
+**1. THE PUBLISHED FITS LOOKED AT AGAIN**, 31 of them (each detector's best PLAIN, BEND and TIRE; Part 186 ran no TIRE), at their own settings: APPEARING, and the growths' miss with the wait set to nought. A fit whose growths were 5.0 or less is **LEANED** if without the appearance they are over 5.0, else **HOLDS**.
+
+**2. FITTED AGAIN** over Part 173's whole grid (9 exponents, 27 decays, the bend's and the store's constants), every detector and stage, by the root mean square of the three misses, each counted once. They are in the same unit, so no weights are chosen.
+
+**3. DOES ANY SETTING SERVE ALL THREE?** GROWTHS 5.0, SPEEDS 7.5, APPEARING 1.0, the bars as they have always been. **THE PRICE:** the least joint miss (growths and speeds) over all settings, over those with APPEARING at 1.0 or less, and over those at 4.04 or less (no worse than a cell that does not answer an appearance at all). The exponent each of the three would choose alone is given for every detector.
+
+**THE CHECKS (nothing is written unless all hold):** at every setting a published run holds with a joint miss under 15, the growths-and-speeds joint miss is within 0.25 of it. A detector that is off by more is walked again with every frame read and must then agree within 0.01; it is named. Every number finite.
+
+**THE VERDICT:** `APPEARANCE: PUBLISHED FITS <n> LEANED, <m> HOLD; REFIT BEST <arm> <setting>: GROWTHS <..>, SPEEDS <..>, APPEARING <..>; ALL THREE <SERVED by n settings | NOT SERVED>; PRICE <any> ANY, <..> NO WORSE THAN NONE, <..> APPEARING HAD`.
+
+**WHAT EACH OUTCOME WOULD MEAN.** SERVED: a cell to take through the other tests. NOT SERVED, and the price of having the appearance is high: a power on the cell's sum, with or without a bend or a store after it, is the wrong form for these detectors; the next stage tried must tell a brief burst from a lasting drive (a slow rise, or a detector that answers a flash less). NOT SERVED but the price is small: the false answer was a convenience, not a need, and the trouble lies in the growths and speeds as before. **No looms and no silent patterns are walked:** nothing can STAND on this round alone.
+
+**EXPECTATIONS.** ALL THREE SERVED 2 %. Every published fit at 5.0 or less LEANED 80 %; Part 176's THREE BEND (3.92) goes over 7 without 70 %. The best refit is one of the THREEs 65 %; its exponent is over 0.3 70 %; its joint is under 10 50 %; its stage is not PLAIN 60 %. Some setting has APPEARING at 1.0 or less 60 %; the least joint among them is over 12, or there is none, 75 %. The least joint at 4.04 or less is under 10 35 %. Without its appearance SHARP's growths lose less than THREE's (BEND) 60 %. No detector has to be walked again whole 75 %.
+
+**The code, after this is committed:** `brain/lplc2Appearance.mjs`, `brain/lplc2Appearance-selfcheck.mjs`, `tools/ship/takeLplc2Appearance.mjs [--write | --read]`, which writes `brain/lplc2AppearanceRun.json` once.
