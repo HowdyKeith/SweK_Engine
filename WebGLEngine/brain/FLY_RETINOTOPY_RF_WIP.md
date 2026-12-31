@@ -6530,3 +6530,39 @@ Keith: "Let's do the next fly round".
 **PREDICTIONS, GRADED.** Saturation under the power's miss 45 %: no. It FITS, settled, 25 %: no. Circles FIT under saturation 25 %: no; under the power 15 %: no (NOT SETTLED). EDGE better under saturation 65 %: yes. Under saturation SILENCE KEPT 55 %: yes; GROWTHS KEPT 75 %: yes; TIMING KEPT 35 %: yes, against my guess, because the strength came out thousands of times smaller than I had in mind. TOO SMALL under both 80 %: yes. Eight of nine on the likelier side.
 
 **WHAT IT DOES NOT SAY.** Where in the fly any compression is; anything about a disc off a cell's centre, LC4 or the left side.
+
+## Part 159. A LIMIT ON EACH LOCAL MOTION SIGNAL, BEFORE THE CELL ADDS THEM UP, REGISTERED (2026-12-31; backlog `fly-lplc2-local-motion-limit`; before its code and before any run)
+
+Keith: "Yes, start the local motion limit round".
+
+**WHY.** Parts 156 and 158 fitted the calcium of four growths only by making it nearly a switch, and both compressions ran to the extreme they were allowed. That says the model's drive rises and falls too steeply over a growth, and the steepness starts before the cell: a local motion signal is a product of two contrasts with no upper limit, and the cell squares the sum of thousands of them. One limit on each local signal is asked here. The Giant Fiber hears it too, so its looms can refute it.
+
+**SEEN BEFORE THIS WAS WRITTEN:** Parts 151 to 158; and, of layer 1 alone during the growing disc, that its local signals run from about 1e-8 to 6,201 in layer 1's units, most of them between 1e-4 and 10, and that the largest q of a disc that appears is 7,740. **Not seen:** any cell's answer with a limit. **No measured value of the limit was found.** Two papers were tried for T4's and T5's half-saturating contrast: Ramos-Traslosheros and Silies 2021 uses one contrast and gives none, and Drews et al. 2020, which finds that contrast sensitivity in the medulla is set by the surround, could not be opened from here. So k is a fitted constant with nothing to be held against, and a passing fit would still owe a measurement.
+
+**THE LIMIT.** Every local signal m of layer 1's two motion maps becomes m / (1 + |m| / k), before anything in the cell reads it (its sub-fields, its opposing and its tangential inhibitions alike). A signal of k is halved, none passes k, and k without end is the model as it stands. A response to things that appear, where there is one, is a local signal too: EDGE's part is added to the motion before the limit, and AREA's g q is limited by itself.
+
+**THE ARMS (fixed now).**
+- **ONE LIMIT**, the round's question: k and the calcium's decay, the output its square, the calcium uncompressed.
+- **WITH AN EXPONENT**, labelled as one constant more: the output's exponent in 0.5, 0.75, 1, 1.5, 2 as well, heard by the calcium and by the Giant Fiber alike (Part 155's arrangement). It stops at 0.5 so that it cannot become Part 156's switch.
+k is 10^(4 - j/2), j = 0 to 16 (10,000 down to 0.0001), then three values evenly in the logarithm between each arm's best and each of its neighbours, once. The decay is on Part 155's 27 values, no rise. The best is the smallest miss, the first of a tie from the largest k down. A best k, decay or exponent at the end of its grid is named AT THE EDGE (an exponent of 2 is not: it is the model's own).
+
+**THE SCORE:** Part 155's, unchanged: the root-mean-square miss over the hundred readings of the four growths, **FITS** at 5.0 or less, **NOT SETTLED** if moving the fly's traces a pixel either way changes the word. The numbers beside it are 14.97 as it stands and 4.78 with Part 156's exponent.
+
+**IS IT A SWITCH AGAIN?** Fixed before any run, because of Part 158: if more than half of the local signals above zero during the growing disc's motion are above k, the arm's limit is named **NEARLY A SWITCH**, and nothing is adopted on it whatever else it does.
+
+**HELD OUT (fixed now), for the best of each arm whether or not it fits.**
+1. **SILENCE** and **TIMING** with no response to things that appear, as in Part 155.
+2. **CIRCLES:** Part 151's two forms, g fitted to the four circles as in Part 157 but on 10^(k/2), k = -10 to 2, with its two finer passes, its bar (1.0), its band and its better form.
+3. With that form and strength in: **SILENCE**, **GROWTHS** (at most 1.0 worse than without), **TIMING** and the Giant Fiber's **SHARE**, as in Part 157. A new output can make other shares than Part 152's, so its limit on that reading does not carry over.
+
+**THE CHECKS (nothing is written unless all hold).** With k without end, all 135 misses (five exponents, 27 decays) are `brain/lplc2DecayRun.json`'s bit for bit, and the four looms give Part 97's peak times; every cell answers the growing disc at every setting; every reading is finite.
+
+**THE VERDICT.** `LIMIT: ONE LIMIT k a, decay b <word> (miss x)<, edges><, NEARLY A SWITCH>; WITH AN EXPONENT k a, p c, decay b <word> (miss y)<...>; SILENCE; TIMING; CIRCLES <form> g d <word> (miss z) | ...; WITH THE RESPONSE: SILENCE; GROWTHS; TIMING; SHARE`, two words each, the arms in that order.
+
+**WHAT EACH OUTCOME WOULD MEAN.** ONE LIMIT FITS, not a switch, with silence and timing kept: the growths were the model's unlimited local signals, and k becomes the population's proposed constant, waiting on a measured one. It FITS and the looms are LOST: the drive cannot be flattened for the calcium without spoiling what the Giant Fiber hears, and the two figures ask different things of one output. It DOES NOT FIT: the steepness is not in the size of the local signals, which leaves how the cell weighs WHERE they are, its sub-fields' profile, as the next place to look.
+
+**EXPECTATIONS.** ONE LIMIT FITS, settled: 15 %. Its miss is under 10: 55 %. The exponent takes off more than 1.0 beyond it: 60 %. ONE LIMIT is NEARLY A SWITCH: 35 %. For ONE LIMIT: SILENCE KEPT 75 %, TIMING KEPT 40 %, the CIRCLES FIT 15 %, the SHARE TOO SMALL 75 %.
+
+**What it would not say.** Whether the limit is a saturation of T4 and T5 or a gain set by the surround (Drews et al. 2020 say the second for the medulla); anything about LC4 or the left side.
+
+**The code, after this is committed:** `brain/lplc2Limit.mjs`, `brain/lplc2Limit-selfcheck.mjs`, and `tools/ship/takeLplc2Limit.mjs [--write | --read]`, which writes `brain/lplc2LimitRun.json` once.
