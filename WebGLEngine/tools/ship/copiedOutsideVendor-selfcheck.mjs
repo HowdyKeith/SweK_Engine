@@ -189,10 +189,11 @@ console.log("\n3. *** A POINTER IS NOT AN INCLUSION: what the copies carried bef
     // 2026-12-27 -- forty: vendor/firing-order/LICENSE (Meenic/firing-order, MIT), beside the sound of the town's car.
     // 2026-12-29 -- forty-three: vendor/opencities/LICENSE, THIRD-PARTY.md (three.js authors' notice) and DATA-LICENSE.md (which quotes the notice of a data source), all byte for byte from the package, arrived with
     // bomber-city.html, under vendor/ and in world/vendoredLicences.mjs.
+    // 2026-12-31 -- forty-five: vendor/astrobotany/LICENSE and its THIRD_PARTY.md (the notices of what it was built from), byte for byte, for the alien garden, under vendor/ and in world/vendoredLicences.mjs.
     ok("the tree held " + preexisting.length + " MIT permission notices (15 before v4263, plus vendor/three-webgpu at v4319, vendor/three-webgpu-r185 at v4805, vendor/web-ocean at v4880, vendor/snowflow at v4895, vendor/smaa at v4933, vendor/atlantis and vendor/abyssal-garden at v4939, and vendor/hyparquet and vendor/hyparquet-compressors at v4950), quoters and in-file copies aside",
-        preexisting.length === 43, preexisting.join(" ").slice(0, 120) + "...");
-    ok("*** and 42 of those 43 are under vendor/ -- the 43rd is a packaged dependency, not engine code ***",
-        underVendor.length === 42 && preexisting.filter((f) => !f.startsWith("vendor/")).join("") ===
+        preexisting.length === 45, preexisting.join(" ").slice(0, 120) + "...");
+    ok("*** and 44 of those 45 are under vendor/ -- the 45th is a packaged dependency, not engine code ***",
+        underVendor.length === 44 && preexisting.filter((f) => !f.startsWith("vendor/")).join("") ===
         "tools/strict-libm-pkg/LICENSE",
         underVendor.length + " under vendor/, plus " + preexisting.filter((f) => !f.startsWith("vendor/")).join(" "));
     ok("  so NO engine-source copy outside vendor/ carried one",

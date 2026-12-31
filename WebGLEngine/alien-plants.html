@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Alien Plants</title>
+<meta name="demo:title" content="Alien Plants">
+<meta name="demo:desc" content="Grow alien plants from a seed, with their glass and glow, breed two into a third, and take one to Avatar Town, to your own town, or away as a model.">
+<!-- 2026-12-31. Plants by AstrobotanyJS (Adam Sturrock, MIT, vendor/astrobotany), drawn by its own materials on the newer three.js (vendor/three-webgpu): WebGPU, or WebGL 2 where there is none.
+     A plant is its recipe (world/townGarden.mjs), and so is this page's address after the #. Gate: tools/ship/plantPage-selfcheck.mjs. -->
+<style>
+  html, body { margin:0; height:100%; background:#0e1522; color:#e8f0fb; font:14px/1.45 system-ui,-apple-system,Segoe UI,Roboto,sans-serif; overflow:hidden; }
+  #stage { position:fixed; inset:0 0 0 340px; } #stage canvas { display:block; touch-action:none; }
+  #bar { position:fixed; left:0; top:0; bottom:0; width:340px; box-sizing:border-box; overflow:auto; background:#0d1726; border-right:1px solid #2f486c; padding:14px; }
+  h1 { font-size:18px; margin:0 0 4px; } h2 { font-size:14px; margin:18px 0 4px; color:#a8d8ff; } p { margin:6px 0; } .row { display:flex; gap:7px; flex-wrap:wrap; align-items:center; margin:7px 0; } .soft { color:#b5c6dc; }
+  button, select, input[type=number] { background:#1c3557; color:#e8f0fb; border:1px solid #3a567f; border-radius:6px; padding:7px 10px; font:inherit; } button { cursor:pointer; } button:disabled { opacity:.5; cursor:default; } button:hover:not(:disabled), button:focus-visible, select:focus-visible { border-color:#8fc7ff; } button[aria-pressed=true] { background:#2f6fb0; }
+  #name { font-size:17px; font-weight:600; } #seed { width:92px; } a { color:#9fd0ff; } #said { min-height:1.4em; color:#ffd479; } [hidden] { display:none !important; }
+  @media (max-width:760px) { #stage { inset:0 0 52vh 0; } #bar { top:auto; width:auto; right:0; height:52vh; border-right:0; border-top:1px solid #2f486c; } }
+</style>
+<script type="importmap">{ "imports": { "three": "/vendor/three-webgpu/three.webgpu.js", "three/webgpu": "/vendor/three-webgpu/three.webgpu.js", "three/tsl": "/vendor/three-webgpu/three.tsl.js" } }</script>
+</head>
+<body>
+<div id="stage"></div>
+<main id="bar">
+  <h1>Alien Plants</h1>
+  <div id="name" aria-live="polite">Growing&hellip;</div><div id="kin" class="soft"></div>
+  <h2>Grow another</h2>
+  <div class="row"><select id="kind" aria-label="Kind of plant"></select><input id="seed" type="number" min="1" max="999999" aria-label="Its seed"><button id="new" type="button">New seed</button></div>
+  <h2>Breed</h2>
+  <div id="first" class="soft">No first parent yet.</div>
+  <div class="row"><button id="keep" type="button">Make this the first parent</button><button id="cross" type="button" disabled>Breed it with this one</button></div>
+  <h2>Look</h2>
+  <div class="row"><button id="night" type="button" aria-pressed="true">Night</button><button id="wind" type="button" aria-pressed="false">Strong wind</button><button id="again" type="button">Watch it grow</button></div>
+  <h2>Take it along</h2>
+  <div class="row"><button id="take" type="button">To my gardens</button><button id="save" type="button">Save as a model (.glb)</button><button id="link" type="button">Copy its link</button></div>
+  <p id="said" role="status"></p>
+  <p class="soft">In your gardens it waits as a seed: plant it in the alien garden in <a href="/avatar-town.html">Avatar Town</a>, or by your house in <a href="/my-town.html">My Town</a>. The model keeps its shape and colours, but it stands still and only glows evenly.</p>
+  <p class="soft">Plants by <a href="https://github.com/AdamJSturrock/AstrobotanyJS" target="_blank" rel="noopener">AstrobotanyJS</a>, MIT licence. <a href="/vendor/astrobotany/THIRD_PARTY.md" target="_blank" rel="noopener">What it is built from</a>.</p>
+</main>
+<script type="module">
+import * as THREE from "three/webgpu";
+import { OrbitControls } from "/vendor/three/jsm/controls/OrbitControls.js";
+import { createPlant, setAge } from "/vendor/astrobotany/src/three/plant.js"; import { world } from "/vendor/astrobotany/src/three/material.js";
+import { genomeOf } from "/world/plantForge.mjs"; import { plantGlb } from "/world/plantModel.mjs"; import { createGrower } from "/ui/plantGrower.mjs"; import { intoPouch } from "/ui/townGarden.mjs";
+import { KINDS, readRecipe, sayRecipe, breed, newSeed } from "/world/townGarden.mjs";
+const $ = (id) => document.getElementById(id), data = document.body.dataset, said = (t) => { $("said").textContent = t; }, calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
+for (const k of KINDS) $("kind").add(new Option(k.name, k.id));
+const stage = $("stage"), scene = new THREE.Scene(), cam = new THREE.PerspectiveCamera(34, 1, 0.02, 400), sky = new THREE.HemisphereLight(0xdfe9ff, 0x4a4038, 1.4), sun = new THREE.DirectionalLight(0xfff0d8, 2.4), ground = new THREE.Mesh(new THREE.CircleGeometry(1, 64).rotateX(-Math.PI / 2), new THREE.MeshStandardMaterial({ roughness: 0.95 })); sun.position.set(4, 8, 6); ground.receiveShadow = true; scene.add(sky, sun, ground); scene.background = new THREE.Color();
+let recipe = "", plant = null, first = "", turn = 0, age = 1, night = true;
+function light() { sky.intensity = night ? 0.5 : 1.7; sky.color.set(night ? 0x7f9cff : 0xeaf3ff); sun.intensity = night ? 0.7 : 2.8; sun.color.set(night ? 0x9db4ff : 0xfff0d8); scene.background.set(night ? 0x0a1020 : 0xa9cbe2); ground.material.color.set(night ? 0x1a2233 : 0x8fa088); world.glow.value = night ? 1.25 : 0.8; $("night").setAttribute("aria-pressed", String(night)); }
+/** Fetches, grows and shows a recipe, and writes it into the address. */
+async function show(r, { grow = true } = {}) {
+    if (!readRecipe(r)) { said("That link does not hold a plant that grows here."); r = "netwood.25"; } const n = ++turn; data.plant = "growing"; $("name").textContent = "Growing\u2026";
+    try { const genome = await genomeOf(r); await new Promise((f) => setTimeout(f)); if (n !== turn) return; const m = createPlant(genome, { detail: 0.6 }); if (plant) { scene.remove(plant); plant.geometry.dispose(); } plant = m; recipe = r; scene.add(m);
+        const b = new THREE.Box3(new THREE.Vector3(...m.userData.plant.lo), new THREE.Vector3(...m.userData.plant.hi)), c = b.getCenter(new THREE.Vector3()), far = b.getSize(new THREE.Vector3()).length() / 2; ground.scale.setScalar(far * 7); ground.position.y = Math.min(0, b.min.y) - 0.002 * far; eyes.target.copy(c); const d = far / Math.sin((cam.fov * Math.PI) / 360) / Math.min(1, cam.aspect); cam.position.set(c.x + d * 0.35, c.y + d * 0.28, c.z + d * 0.9); cam.near = d / 200; cam.far = d * 30; cam.updateProjectionMatrix(); eyes.minDistance = far * 0.4; eyes.maxDistance = d * 3;
+        age = grow && !calm ? 0.04 : 1; setAge(m, age); $("name").textContent = genome.name.common; const p = readRecipe(r); $("kin").textContent = `${/^a /.test(sayRecipe(r)) ? sayRecipe(r)[0].toUpperCase() + sayRecipe(r).slice(1) : sayRecipe(r)}, ${m.userData.plant.triangles.toLocaleString("en-US")} triangles`; if (p.family) { $("kind").value = p.family; $("seed").value = p.seed; }
+        history.replaceState(null, "", "#" + encodeURIComponent(r)); data.recipe = r; data.name = genome.name.common; data.plant = "ready"; parents();
+    } catch (e) { if (n !== turn) return; $("name").textContent = "It would not grow"; said(String((e && e.message) || e).slice(0, 200)); data.plant = "failed"; }
+}
+const parents = () => { $("cross").disabled = !first; $("first").textContent = first ? `First parent: ${firstName}, ${sayRecipe(first).toLowerCase()}.` : "No first parent yet."; }; let firstName = "";
+$("kind").onchange = () => show(`${$("kind").value}.${newSeed()}`); $("new").onclick = $("kind").onchange; $("seed").onchange = () => { const s = Math.round(+$("seed").value); if (s >= 1 && s <= 999999) show(`${$("kind").value}.${s}`); else said("A seed is a number from 1 to 999999."); };
+$("keep").onclick = () => { first = recipe; firstName = data.name; parents(); said("Now find it a partner, then breed them."); };
+$("cross").onclick = () => { const other = data.mate && recipe === data.child ? data.mate : recipe, child = breed(first, other, newSeed()); if (!child) return said("Their family tree is too long already. Pick a plant that was not bred."); data.mate = other; data.child = child; said("Press Breed again for another child of the same two."); show(child); };
+$("night").onclick = () => { night = !night; light(); }; $("wind").onclick = () => { const on = world.strength.value < 1.5; world.strength.value = on ? 2.6 : 1; $("wind").setAttribute("aria-pressed", String(on)); }; $("again").onclick = () => { age = 0.04; };
+$("take").onclick = () => { said(recipe && intoPouch(localStorage, recipe) ? `${data.name} waits in your gardens.` : "This browser would not keep it."); };
+const grower = createGrower({ options: { detail: 0.5, triangles: 40000 }, keep: 2 });
+$("save").onclick = async () => { if (!recipe) return; $("save").disabled = true; said("Making the model\u2026"); const of = recipe, name = data.name; try { const glb = plantGlb(await grower.grow(of)), a = Object.assign(document.createElement("a"), { href: URL.createObjectURL(new Blob([glb], { type: "model/gltf-binary" })), download: name.replace(/[^\w-]+/g, "_") + ".glb" }); a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 20000); data.saved = String(glb.byteLength); said(`${a.download} is saved, ${(glb.byteLength / 1e6).toFixed(1)} MB.`); } catch (e) { said("The model could not be made: " + e.message); } $("save").disabled = false; };
+$("link").onclick = async () => { try { await navigator.clipboard.writeText(location.href); said("Copied. Whoever opens it on this SweK sees this very plant."); } catch (e) { said("The browser would not copy it. The link is this page's address."); } };
+let renderer, eyes; try {
+    renderer = new THREE.WebGPURenderer({ antialias: true, forceWebGL: new URLSearchParams(location.search).has("webgl") }); await renderer.init(); renderer.setPixelRatio(Math.min(devicePixelRatio, 2)); stage.append(renderer.domElement); renderer.domElement.setAttribute("role", "img"); renderer.domElement.setAttribute("aria-label", "The plant. Drag to turn it, scroll to come closer"); eyes = new OrbitControls(cam, renderer.domElement); eyes.enableDamping = true; eyes.maxPolarAngle = 1.55;
+    const fit = () => { const w = stage.clientWidth, h = stage.clientHeight; renderer.setSize(w, h); cam.aspect = w / h; cam.updateProjectionMatrix(); }; addEventListener("resize", fit); fit(); light(); if (calm) world.strength.value = 0.15;
+    let last = performance.now(); renderer.setAnimationLoop(() => { const now = performance.now(), dt = Math.min(0.1, (now - last) / 1000); last = now; if (plant && age < 1) { age = Math.min(1, age + dt / 6); setAge(plant, age); } eyes.update(); renderer.render(scene, cam); });
+    addEventListener("hashchange", () => { const r = decodeURIComponent(location.hash.slice(1)); if (r !== recipe) show(r); }); let from = ""; try { from = decodeURIComponent(location.hash.slice(1)); } catch (e) {} await show(from || "netwood.25");
+    window.plants = { get plant() { return plant; }, get age() { return age; }, show, renderer, scene, cam };
+} catch (e) { $("name").textContent = "This browser cannot draw the plants"; said(String((e && e.message) || e).slice(0, 200)); data.plant = "failed"; }
+</script>
+</body>
+</html>
