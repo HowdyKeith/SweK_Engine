@@ -1,7 +1,7 @@
 {
  "built": "deterministic",
  "source": "importers of WebGLEngine/vendor/<name>/, with each one's last commit",
- "head": "6e2e6d9bb802787e9e1a924af19fd06d1dc6471a",
+ "head": "7ff7430e0d7fc073b77c42d8f437dbee92ef21a2",
  "bodies": {
   "abyssal-garden": [
    {
@@ -14,7 +14,7 @@
    {
     "path": "alien-plants.html",
     "bytes": 11594,
-    "sha": "6a7e67082fa67283e393d247acac3af1997cc28c"
+    "sha": "7ff7430e0d7fc073b77c42d8f437dbee92ef21a2"
    },
    {
     "path": "world/plantForge.mjs",
@@ -43,7 +43,7 @@
    {
     "path": "ai-bridge/server.js",
     "bytes": 779836,
-    "sha": "5e8025f097a418ca4d4ff2ff31068bb4720a0fc7"
+    "sha": "7ff7430e0d7fc073b77c42d8f437dbee92ef21a2"
    },
    {
     "path": "physics/backendRouting-selfcheck.mjs",
@@ -215,7 +215,7 @@
    {
     "path": "avatar-town.html",
     "bytes": 97771,
-    "sha": "6a7e67082fa67283e393d247acac3af1997cc28c"
+    "sha": "7ff7430e0d7fc073b77c42d8f437dbee92ef21a2"
    },
    {
     "path": "finger-layer.html",
@@ -696,7 +696,7 @@
    {
     "path": "sub-aquarium.html",
     "bytes": 69506,
-    "sha": "c58b785f0f03a73142d2c78fdcc74cc7c5469588"
+    "sha": "7ff7430e0d7fc073b77c42d8f437dbee92ef21a2"
    },
    {
     "path": "switchboard.html",
@@ -1779,7 +1779,7 @@
    {
     "path": "alien-plants.html",
     "bytes": 11594,
-    "sha": "6a7e67082fa67283e393d247acac3af1997cc28c"
+    "sha": "7ff7430e0d7fc073b77c42d8f437dbee92ef21a2"
    },
    {
     "path": "aquarelle.html",
@@ -1814,7 +1814,7 @@
    {
     "path": "avatar-town.html",
     "bytes": 97771,
-    "sha": "6a7e67082fa67283e393d247acac3af1997cc28c"
+    "sha": "7ff7430e0d7fc073b77c42d8f437dbee92ef21a2"
    },
    {
     "path": "avatarpreview.html",
@@ -2304,7 +2304,7 @@
    {
     "path": "sub-aquarium.html",
     "bytes": 69506,
-    "sha": "c58b785f0f03a73142d2c78fdcc74cc7c5469588"
+    "sha": "7ff7430e0d7fc073b77c42d8f437dbee92ef21a2"
    },
    {
     "path": "sub-vs-ship3d.html",
@@ -2726,7 +2726,7 @@
    {
     "path": "alien-plants.html",
     "bytes": 11594,
-    "sha": "6a7e67082fa67283e393d247acac3af1997cc28c"
+    "sha": "7ff7430e0d7fc073b77c42d8f437dbee92ef21a2"
    },
    {
     "path": "fsr-three.html",
@@ -3298,7 +3298,7 @@
    {
     "path": "ui/townBrains.mjs",
     "bytes": 26609,
-    "sha": "01928822446213c80a3ac04b119853969d0af8d6"
+    "sha": "7ff7430e0d7fc073b77c42d8f437dbee92ef21a2"
    }
   ],
   "zebrafish-vestibular": [
