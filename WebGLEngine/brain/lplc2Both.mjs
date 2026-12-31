@@ -67,17 +67,20 @@ export const stands181 = (a) => { const w = words181(a); return w.speeds === "HO
 /** The fly's f and g as the chosen arm has them: g at the fast speeds is what each peak needs, null where none does. */
 export const target181 = (a) => ({ f: a.x.f, g: { ...a.x.g, ...a.need } });
 
-/** The model's own f and g at one power, from its cells' sums at the six speeds { speed: course }: each cell in units of its own total at the reference speed. { f (per cent of its largest), g, apart }. */
-export function own181(courses, expo) {
-    const step = P.POP.step, cells = courses[R.ref].s.length, one = (v) => {
-        const c = courses[v], from = c.hold[1] - 1, edge = Array.from({ length: R.bins + 1 }, (_, j) => from + Math.round((j * Z.dwell179(v)) / step)), bins = [], totals = [];
-        for (let i = 0; i < cells; i++) { let t = 0; const q = new Array(R.bins).fill(0); for (let j = 0; j < R.bins; j++) { let n = 0; for (let k = edge[j] + 1; k <= edge[j + 1]; k++) if (c.has[k]) { q[j] += G.out153(c.s[i][k], expo); n++; } t += q[j]; if (n) q[j] /= n; } for (let k = edge[R.bins] + 1; k < c.n; k++) if (c.has[k]) t += G.out153(c.s[i][k], expo); bins.push(q); totals.push(t * step); }
-        return { bins, totals };
-    };
-    const all = Object.fromEntries(BOTH181.speeds.map((v) => [v, one(v)])), unit = all[R.ref].totals; if (!unit.every((t) => t > 0)) throw new Error("lplc2Both.own181: a cell with no answer at the reference speed");
+/** One speed's walk at one power: each cell's mean output in each 5 degrees, and all it puts out from the growth's start to the walk's end: { bins, totals }. */
+export function speed181(c, v, expo) {
+    const step = P.POP.step, from = c.hold[1] - 1, edge = Array.from({ length: R.bins + 1 }, (_, j) => from + Math.round((j * Z.dwell179(v)) / step)), bins = [], totals = [];
+    for (let i = 0; i < c.s.length; i++) { let t = 0; const q = new Array(R.bins).fill(0); for (let j = 0; j < R.bins; j++) { let n = 0; for (let k = edge[j] + 1; k <= edge[j + 1]; k++) if (c.has[k]) { q[j] += G.out153(c.s[i][k], expo); n++; } t += q[j]; if (n) q[j] /= n; } for (let k = edge[R.bins] + 1; k < c.n; k++) if (c.has[k]) t += G.out153(c.s[i][k], expo); bins.push(q); totals.push(t * step); }
+    return { bins, totals };
+}
+/** The model's own f and g at one power from its six speeds { speed: speed181 }: each cell in units of its own total at the reference speed. { expo, f (per cent of its largest), g, apart }. */
+export function join181(all, expo) {
+    const unit = all[R.ref].totals; if (!unit.every((t) => t > 0)) throw new Error("lplc2Both.own181: a cell with no answer at the reference speed");
     const mean = (xs) => xs.reduce((a, b) => a + b, 0) / xs.length, prof = Object.fromEntries(R.speeds.map((v) => [v, Array.from({ length: R.bins }, (_, j) => mean(all[v].bins.map((q, i) => q[j] / unit[i])))])), shape = Array.from({ length: R.bins }, (_, j) => mean(R.speeds.map((v) => prof[v][j] / mean(prof[v])))), g = Object.fromEntries(BOTH181.speeds.map((v) => [v, mean(all[v].totals.map((t, i) => t / unit[i])) * (v / R.ref)]));
     const at = mean(prof[R.ref]), top = Math.max(...R.speeds.flatMap((v) => prof[v])); return { expo, f: percent181(shape), g, apart: (100 * L.rms167(R.speeds.flatMap((v) => prof[v]), R.speeds.flatMap((v) => shape.map((s) => s * at * g[v])))) / top };
 }
+/** Both at once, from the cells' sums { speed: course }. */
+export const own181 = (courses, expo) => join181(Object.fromEntries(BOTH181.speeds.map((v) => [v, speed181(courses[v], v, expo)])), expo);
 /** Numbers in per cent of the largest. */
 export const percent181 = (xs) => { const m = Math.max(...xs); return xs.map((x) => (100 * x) / m); };
 /** One own f and g beside the target: { size: rms over the sizes in per cent of the largest, speed: the largest over the smallest ratio of the two g, left: the speeds no output gives }. */

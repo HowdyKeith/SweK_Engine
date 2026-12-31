@@ -73,7 +73,7 @@ if (fs.existsSync(new URL("./lplc2BothRun.json", import.meta.url))) {
     const x = read("lplc2BothRun.json"); ok("7 the committed run: every setting once, each arm the least of its rows, its misses its own setting's, every detector at every power", x.rows.length === 2646 && new Set(x.rows.map((q) => [q.name, q.tau, q.lag, q.K].join())).size === 2646 && r.arms.every((k) => { const a = x.arms[k], q = Y.misses181(a.x, data, Y.bases181(a.x.tau, a.x.lag)); return a.x.joint === Math.min(...x.rows.filter((z) => z.name === k).map((z) => z.joint)) && near(q.joint, a.x.joint) && near(a.wholeMiss, rms(Y.whole181(a.x, Y.bases181(a.x.tau, a.x.lag)), data.whole)); }) && Object.keys(x.own).join() === r.detectors.join() && Object.values(x.own).every((o) => o.map((q) => q.expo).join() === r.expos.join() && o.every((q) => near(q.g[10], 1) && near(Math.max(...q.f), 100))) && x.counted === 83);
 } else console.log("  note  brain/lplc2BothRun.json is not written yet, so its row is not run");
 
-const named = ["BOTH181", "settings181", "bases181", "partials181", "whole181", "misses181", "fit181", "choose181", "read181", "words181", "stands181", "target181", "own181", "percent181", "beside181", "model181", "verdict181", "report181"];
+const named = ["BOTH181", "settings181", "bases181", "partials181", "whole181", "misses181", "fit181", "choose181", "read181", "words181", "stands181", "target181", "speed181", "join181", "own181", "percent181", "beside181", "model181", "verdict181", "report181"];
 ok("8 every export of brain/lplc2Both.mjs is named here", Object.keys(Y).sort().join() === named.slice().sort().join(), `${named.length} exports`);
 
 console.log(fails ? `lplc2Both-selfcheck: ${fails} FAILED` : "lplc2Both-selfcheck: all checks pass");
