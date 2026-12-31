@@ -1,7 +1,7 @@
 {
  "built": "deterministic",
  "source": "importers of WebGLEngine/vendor/<name>/, with each one's last commit",
- "head": "f48854dacf05a77c97be596151e5f58f636609c9",
+ "head": "590ef3dc4d5768ab3b03bd932b4635ca794b4d13",
  "bodies": {
   "abyssal-garden": [
    {
@@ -2561,8 +2561,8 @@
    },
    {
     "path": "tools/ship/townReact-selfcheck.mjs",
-    "bytes": 8819,
-    "sha": "04726c7f0d72b833f7e422758d0038fa3191dbd3"
+    "bytes": 9800,
+    "sha": "590ef3dc4d5768ab3b03bd932b4635ca794b4d13"
    },
    {
     "path": "tools/ship/townVisit-selfcheck.mjs",

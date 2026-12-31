@@ -1583,7 +1583,7 @@
    "id": "fly-avatar.html",
    "display": "Fly Avatar",
    "href": "/fly-avatar.html",
-   "section": "Recent New Pages",
+   "section": null,
    "collision": false
   },
   {
@@ -3103,7 +3103,7 @@
    "id": "rainbow.html",
    "display": "Rainbow",
    "href": "/rainbow.html",
-   "section": "Recent New Pages",
+   "section": null,
    "collision": false
   },
   {

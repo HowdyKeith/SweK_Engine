@@ -1559,7 +1559,7 @@
    "f": "fly-avatar.html",
    "t": "SweK &middot; Fly Avatar (a procedural fly, painted in software)",
    "d": "A fruit fly built from rules (a tripod gait, a takeoff, a song, a groom), painted by a software ray-caster, that stands in the avatar corner and acts out what the host says, and replays what hand-written flies did in the escape environment.",
-   "g": "recentnew",
+   "g": "",
    "s": "avatars",
    "p": 0
   },
@@ -3079,7 +3079,7 @@
    "f": "rainbow.html",
    "t": "Rainbow",
    "d": "A double rainbow over the hills, worked out from the way raindrops bend light.",
-   "g": "recentnew",
+   "g": "",
    "s": "worlds",
    "p": 0
   },
