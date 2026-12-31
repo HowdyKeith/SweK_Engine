@@ -82,3 +82,11 @@ ok("10 every export of brain/lplc2Calcium.mjs is named here", same(Object.keys(C
 
 console.log(fails ? `lplc2Calcium-selfcheck: ${fails} FAILED` : "lplc2Calcium-selfcheck: all checks pass");
 process.exit(fails ? 1 : 0);
+
+// SABOTAGED 2026-12-31 in a scratch worktree beside an UNBROKEN control (green), before the round was run: 34 ways, 34 red BY NAME.
+//   the registration: the power's exponent, the parts' grid cut at 0.001, the strengths in whole decades (1)
+//   the drives: the largest sum counting frames with no maps (3); the half not squared, one half for all cells, a saturation of the sum, not rectified (2); an unknown compression or a zero part let through, the square left out (2b)
+//   the calcium: frames with no maps not skipped, the hold one frame long, the circles from the motion, the silent stimuli from the hold, the decay ignored (4); a silent cell let through (4c)
+//   the traces and the scan: the shift ignored, every cell over the first one's peak (4b, 5), the scan's part ignored (5)
+//   the search: the last of a tie (6b); finer strengths even in g, one side only, rows in no order (6); one pass whatever was asked, the edge never said (6c)
+//   the words: the band ignored, the bar strict (7); growths kept to any miss (7b); the decay's edge not named (7c); the held-out words swapped, the other form read (8); no verdict line (8b)
