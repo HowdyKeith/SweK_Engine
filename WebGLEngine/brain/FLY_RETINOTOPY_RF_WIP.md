@@ -7896,3 +7896,32 @@ Part 202: at the rim of a disc that only stands, the detector that meets T5's ba
 **WHAT FOLLOWS.** At fault: the numbers go into a refit, then Part 195's command. T5 does this: LPLC2 has to tell a standing rim from a moving one, and that is the next round. Not settled: said so, and which place it hangs on.
 
 **EXPECTED:** T5 DOES THIS 55 %, AT FAULT 25 %. RIM's middle cell over 0.7: 65 %. WIDE 160's middle cell under 1: 60 %; the detector's WIDE 160 at 1 or more: 70 %. RUN PD over RUN ND in every cell at 160 ms: 70 %.
+
+## Part 204. RESULT: THE REAL T5 DOES IT TOO (2026-12-31; Part 203 run once, 17 s)
+
+`VERDICT: T5 DOES THIS` (Part 200's MET detector, T5 TM4 REFITTED, nothing refitted)
+
+| number | the fly's middle cell (range, cells) | the detector at -1, 0, 1 pixel | |
+|---|---|---|---|
+| **RIM** (standing over running) | 1.60 (0.99 to 2.73, 11) | 1.89, 1.83, 1.84 | INSIDE |
+| **RIM HELD** | 1.45 (0.92 to 2.25, 11) | 1.82, 1.78, 1.78 | INSIDE |
+| **WIDE 160** (18 degrees over 9) | 0.99 (0.80 to 1.15, 4) | 1.07, 0.98, 0.93 | INSIDE |
+| STAND 160 | 0.91 (0.78 to 1.35, 11) | 0.91, 0.91, 0.91 | INSIDE |
+| STAND 40 | 0.78 (0.64 to 1.09, 11) | 0.85, 0.85, 0.85 | INSIDE |
+| STAND HOLD 160 | 0.93 (0.76 to 0.98, 11) | 0.96, 0.96, 0.97 | INSIDE |
+| RUN PD 160 | 0.61 (0.43 to 0.78, 11) | 0.48, 0.50, 0.50 | INSIDE |
+| RUN PD 40 | 0.53 (0.46 to 0.72, 11) | 0.47, 0.47, 0.45 | INSIDE, NOT FIRM |
+| RUN ND 160 | 0.43 (0.31 to 0.63, 11) | 0.38, 0.39, 0.39 | INSIDE |
+| RUN ND 40 | 0.43 (0.25 to 0.54, 11) | 0.35, 0.37, 0.36 | INSIDE |
+| WIDE 40 | 1.15 (1.05 to 1.24, 2) | 0.97, 0.97, 0.98 | UNDER |
+| WIDE HOLD 160 | 0.86 (0.42 to 0.97, 4) | 0.94, 0.68, 0.64 | INSIDE |
+
+**1. A T5 CELL ANSWERS A STANDING PATTERN MORE THAN A MOVING ONE.** The standing grating at its best phase gives 1.6 times the running one's second cycle in the middle cell, and in ten of eleven cells more than 1 (the eleventh 0.99). After 160 ms, 93 % of it is still there. A bar of 18 degrees gives what one of 9 does. So the detector is not at fault for Part 202's rim, as far as these recordings reach.
+
+**2. THE DETECTOR FORETOLD IT.** None of these numbers was in its fit, and eleven of twelve are inside the cells' range. WIDE 40 is under both cells that have it. The range is lenient: the detector's RIM is 1.83 where the middle cell's is 1.60, and its running gratings are weaker than the middle cell's in all four. Its companions fare worse: Tm1's and Tm2's are NOT SETTLED (WIDE 160 hangs on the place for both, and Tm2's RIM HELD is OVER at one pixel).
+
+**3. WHAT IT DOES NOT SAY.** Nothing stood longer than 160 ms, WIDE 160 is four cells, and the bands of the gratings are 9 degrees. It is voltage; LPLC2 is driven by what T5 releases.
+
+**AGAINST WHAT WAS EXPECTED.** Right: T5 DOES THIS (55 %); RIM's middle cell over 0.7 (65 %); WIDE 160's under 1 (60 %, by a hundredth); PD over ND in all eleven cells (70 %). Wrong: the detector's WIDE 160 at 1 or more (70 %; 0.98).
+
+**WHAT FOLLOWS** (backlog `fly-lplc2-appearing-disc`). LPLC2, or what T5 releases onto it, has to tell a disc that appears from one that grows. Part 202 has shown what the difference is not: not the inside, not inward motion, not a fade alone (the appearance is over after two seconds but larger at first). Before another stage is built, the recording is to be read again: whether the disc of Klapoetke's partial growths truly comes on at once, and what the calcium does in the first half second. Then the two stimuli are to be put side by side at LPLC2's own inputs, arm by arm and moment by moment, to see what differs at all.

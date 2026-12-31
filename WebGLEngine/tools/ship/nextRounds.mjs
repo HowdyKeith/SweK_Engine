@@ -4876,11 +4876,18 @@ export const NEXT_ROUNDS = [
     },
     {
         id: "fly-t5-standing-edge",
-        blocker: "OPEN -- FREE FOR ANY CHAT, nothing registered and nothing built for it. Part 202: at the rim of a disc that only stands, the detector that meets T5's bars still gives 0.72 of a growing disc's outward drive after 580 ms. The bars it was fitted to are 9 degrees at most.",
+        blocker: "CLOSED 2026-12-31 by Parts 203 and 204 (brain/FLY_RETINOTOPY_RF_WIP.md): T5 DOES THIS. Its voltage to a standing grating is 1.6 times that to a moving one (middle of 11 cells), 93 % of it still there after 160 ms, and a bar of 18 degrees gives what one of 9 does; the MET detector foretold it unchanged.",
         what: "Does the real T5 answer a standing wide edge as the detector does?",
-        how: "Here. Gruntman et al. 2019 (FigShare 10.25378/janelia.11328086.v1, CC BY-NC: the recordings stay outside the repository, only derived ratios go in) hold standing and moving gratings in 11 cells, shown 40 and 160 ms a step and used by no fit yet. Read the standing answer over the moving one, a cell at a time, "
-            + "and foretell it with brain/t5PatchedRun.json's MET arrangement unchanged. Over the cells' range: refit with it, then Part 195's command. Inside: T5 does this, and LPLC2's own arms are next. Say plainly that 160 ms is not two seconds.",
-        why: "It decides whether the detector or LPLC2 is at fault for the answer to a disc's appearing, the largest miss there is.",
+        how: "brain/t5Standing.mjs, its gate and `node tools/ship/takeT5Standing.mjs --read`.",
+        why: "What is left is fly-lplc2-appearing-disc.",
+    },
+    {
+        id: "fly-lplc2-appearing-disc",
+        blocker: "OPEN -- FREE FOR ANY CHAT, nothing registered and nothing built for it. Parts 202 and 204: T5's voltage at a standing rim is as large as at a moving one, in the detector and in the fly, yet LPLC2's calcium answers an appearing disc of 40 degrees with 3 % of a growing one's.",
+        what: "What, between T5 and LPLC2's calcium, tells a disc that appears from one that grows?",
+        how: "Here. First read again whether the disc of Klapoetke 2017's partial growths truly comes on at once and what the calcium does in the first half second (brain/klapoetke2017FigED4g.json; the paper's methods). Then put an appearing and a growing disc side by side at LPLC2's inputs under the MET detector, "
+            + "arm by arm and 5 ms by 5 ms, the fast growths included, and register a stage only for something that differs. Part 202 rules out the disc's inside, inward T5, and a fade alone.",
+        why: "It is the largest miss there is (APPEARING 21 against a bar of 4.29), and T5 is no longer the suspect.",
     },
     {
         id: "fly-lplc2-first-growth-weakness",
