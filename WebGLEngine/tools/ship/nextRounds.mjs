@@ -7482,6 +7482,12 @@ export const NEXT_ROUNDS = [
         why: "Keith (2026-12-30): \"yes, add tinydroid to v4955 and backlog the other two\".",
     },
     {
+        id: "fly-ride-gate-sits-where-it-falls",
+        blocker: "OPEN -- free for any chat.",
+        what: "tools/ship/flyRide-selfcheck.mjs fails now and then in its rows in the engine, for the fly sits somewhere else each time. 2026-12-31: of six runs one saw too little sky once the lenses were off (0.03 of the picture), and one run on a copy pointed at nine places and none was ground within reach, so the fly was not called.",
+        how: "Give the fly one known place and heading in those rows, flat ground with sky before it, instead of where it lands; keep one run at a random place that only prints. The stick's row was mended the same day (a calm turn already due came with the push). Whether somebody in a headset is told when a call hit no ground is worth a look too.",
+    },
+    {
         id: "fly-on-a-wall-sees-nobody-come",
         blocker: "DONE 2026-12-31 (claude/busy-wozniak-3g5zgb): who comes up to it slid from its flat views to the one straight out and was in neither for long, on a wall and, from head height, on flat ground too; and a turn on the spot blinded it. Twelve tilted views, and views that stay put while it turns (world/voxelFly.mjs). Left: under a block it misses about half of those who run by below.",
         what: "In the voxel world a fly that sits on the side of a block does not jump when somebody walks up to it. Seen 2026-12-30 in 2 of 14 traced runs of voxelFly-selfcheck: in both the fly had climbed (its place 9 fly lengths up) and let itself be touched at under a block; in the 12 others it sat on flat ground and jumped at 2.4 to 3.2 blocks. v4954 has it too.",
