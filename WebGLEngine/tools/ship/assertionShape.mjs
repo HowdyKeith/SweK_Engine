@@ -1223,8 +1223,9 @@ export const SHAPE_AT_V4480 = Object.freeze({
     // 2026-12-31 (fly Part 165's output by size): gates 3525 -> 3526, usesOk 3490 -> 3491, definesOk 3330 -> 3331, nameFirst 3213 -> 3214. Read off the gate.
     // 2026-12-31 (fly Part 167's lingering output): gates 3526 -> 3527, usesOk 3491 -> 3492, definesOk 3331 -> 3332, nameFirst 3214 -> 3215. Read off the gate.
     // 2026-12-31 (fly Part 169's bend and store): gates 3527 -> 3528, usesOk 3492 -> 3493, definesOk 3332 -> 3333, nameFirst 3215 -> 3216. Read off the gate.
-    gates: 3528, usesOk: 3493, definesOk: 3333, importsOk: 0,
-    distinctDefinitions: 98, nameFirst: 3216, condFirst: 101, unknownSignature: 176,
+    // 2026-12-31 (fly Part 171's release and speeds): gates 3528 -> 3529, usesOk 3493 -> 3494, definesOk 3333 -> 3334, nameFirst 3216 -> 3217. Read off the gate.
+    gates: 3529, usesOk: 3494, definesOk: 3334, importsOk: 0,
+    distinctDefinitions: 98, nameFirst: 3217, condFirst: 101, unknownSignature: 176,
     suspects: 0,
     // Written three times in three rounds by this session, all caught by reading and none by running.
     writtenThisSession: Object.freeze([

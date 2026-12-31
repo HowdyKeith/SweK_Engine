@@ -6959,3 +6959,41 @@ Keith: "Yes, start the transmitter-release round".
 **EXPECTATIONS.** TIMING KEPT: BEND 70 %, TIRE 45 %. SPEEDS FORETOLD: BEND 10 %, TIRE 30 %. TIRE's SPEEDS miss is the smaller of the two 80 %, and the stage told apart 65 %. PEAKS FORETOLD: BEND 15 %, TIRE 20 %. Something STANDS 15 %.
 
 **The code, after this is committed:** `brain/lplc2Release.mjs`, `brain/lplc2Release-selfcheck.mjs`, and `tools/ship/takeLplc2Release.mjs [--write | --read]`, which writes `brain/lplc2ReleaseRun.json` once.
+
+## Part 172. WHAT THE AXON RELEASES, AND THREE SPEEDS OF GROWTH, RESULT OF PART 171 (2026-12-31; `brain/lplc2ReleaseRun.json`, run once in 49 s, committed unread at `23c8ba853`, read once)
+
+**VERDICT: `RELEASE: BEND TIMING LOST (miss 10.64 ms at 3.4), SPEEDS NOT FORETOLD (15.08), PEAKS NOT FORETOLD (25.27); TIRE TIMING LOST (miss 20.39 ms at 3.4), SPEEDS NOT FORETOLD (18.59), PEAKS NOT FORETOLD (22.00); WHICH STAGE BEND; NONE STANDS`.** **Nothing is adopted.**
+
+**THE CHECKS HELD:** at a power of 1 the looms are Part 169's, the 10 degrees/s course is Part 155's growing disc's and its trace Part 169's, bit for bit.
+
+**1. THE RELEASE DOES NOT MEND THE GIANT FIBER; IT THROWS THE SLOWEST LOOM PAST THE FLY'S.**
+
+| Looms' peaks, ms (the fly's -2.0, -17.8, -64.1, -163.0) | BEND | TIRE |
+|---|---|---|
+| no power (Part 170) | -1.3, -19.6, -66.2, -131.4 | -1.3, -19.6, -66.2, -108.4 |
+| 2.2 (named) | -2.3, -21.6, -67.2, -137.4 | -2.3, -22.6, -91.2, -132.4 |
+| 3.0 | -2.3, -22.6, -79.2, -189.4 | -2.3, -23.6, -90.2, -225.4 |
+| **3.4** | -2.3, -22.6, -75.2, -189.4 | -2.3, -23.6, -90.2, -212.4 |
+| 3.6 | -2.3, -22.6, -75.2, -189.4 | -2.3, -23.6, -90.2, -212.4 |
+
+The slowest peak goes from 32 ms late to 26 early with BEND, by a jump of 50 between the powers 2.2 and 3.0, and the second slowest goes early too. It is lost at every power read. (A jump is what two humps of nearly one height give; the round did not look.)
+
+**2. NEITHER STAGE FORETELLS THE SLOWER GROWTHS**, by twice the bar of 7.5 or more:
+
+| Edge speed | The fly's peak | BEND's, and miss | TIRE's, and miss |
+|---|---|---|---|
+| 2.5 deg/s | 86 % at 35 deg | 95 % at 40, 12.8 | 71 % at 25, 24.5 |
+| 5 deg/s | 82 % at 35 deg | 105 % at 45, 17.1 | 91 % at 35, 9.5 |
+| 10 deg/s | 100 % at 50 deg | 100 % at 50, 8.1 | 100 % at 45, **2.9** |
+
+- **TIRE has the fitted speed to 2.9 %, out to 90 degrees**, 30 past what it was fitted on, and loses the others: its store empties by time spent, so four times the time is far too much. BEND errs the other way: a slower growth piles up more calcium.
+- "WHICH STAGE BEND" is the registered word for 15.1 against 18.6. It is not support: BEND is the worse at 5 and at 10 degrees/s.
+- **Both miss the fast growths worse:** peaks of 54, 37 and 29 % (BEND) and 60, 41 and 31 % (TIRE) at 50, 100 and 200 degrees/s, against the fly's 86, 75 and 47.
+
+**THE EXPECTATIONS, GRADED: 7 of 9 on the likelier side.** TIMING KEPT: BEND 70 % no; TIRE 45 % no, as leaned. SPEEDS FORETOLD 10 and 30 %: no, no. TIRE's miss the smaller 80 %: no. Told apart 65 %: yes. PEAKS 15 and 20 %: no, no. Something stands 15 %: no.
+
+**WHAT IT MEANS.** By the registration, neither: Part 170's thought about release failed its test, and the exponent 0.25 is a fit to one speed. That covers more than this round: **every growth Parts 153 to 170 were fitted to moved at 10 degrees/s**, so none of them could see that.
+
+**WHAT THE FLY'S SPEEDS SAY** (seen after the run, not tested). Up to about 25 degrees the fly's three curves are nearly one curve of the disc's SIZE: 6, 30, 49, 68 % at 10, 15, 20 and 25 degrees at the slowest speed, 5, 20, 44, 64 at four times that; and a growth 40 times shorter than the slowest still gives three quarters of the peak. A cell that adds up its output over time would do that if its output rose about in step with the speed. An exponent of 0.25 presses out nearly all of whatever the detectors know of speed. So speed is a second and independent hold on the exponent, and it pulls the other way from the partial growths.
+
+**WHAT FOLLOWS** (backlog `fly-lplc2-speeds`): first read what the model's detectors themselves do with speed, before any exponent; then fit the exponent, the decay and one stage to the partial growths AND the six speeds together, with the looms held out.

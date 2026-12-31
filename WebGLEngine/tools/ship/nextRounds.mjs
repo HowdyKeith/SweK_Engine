@@ -4854,12 +4854,12 @@ export const NEXT_ROUNDS = [
         why: "Every per cent Klapoetke gives is of that growing disc, so nothing can be fitted to them properly while the cells answer it differently from the fly's.",
     },
     {
-        id: "fly-lplc2-release",
-        blocker: "OPEN -- FREE FOR ANY CHAT, nothing registered and nothing built for it. Part 170 (brain/FLY_RETINOTOPY_RF_WIP.md; closed fly-lplc2-bend-or-tire): with a store that tires, or a recording that bends, the model misses the "
-            + "fly's growths by 4.8 and the tiring one foretells the whole growth to 3.2, both at the exponent 0.25; each still loses the slowest loom at the Giant Fiber.",
-        what: "Can one LPLC2 cell give the shallow calcium of Klapoetke's axons and the steep drive the Giant Fiber needs, if what it releases is a steep power of that signal?",
-        how: "Here, no new walks of the growths. (1) FIRST find the release power: published measurements of how transmitter release goes with calcium, in Drosophila if there are any, and fix it and its range before any run. (2) Feed the Giant Fiber Part 169's TIRE and BEND outputs raised to it; Part 44's rule scales the coupling. Read the looms' four peak times by Part 155's bar and nothing refitted. (3) Then the judge between a store and a bend: read Extended Data Figure 3 C to E (the population's answers to growths at 2.5, 5 and 10 degrees/s) and let both foretell the two slower ones. Say that the figure is the population and to 90 degrees.",
-        why: "Parts 156, 168 and 170 each came near the calcium and lost the slowest loom. This is the one stage between the two that has been measured elsewhere, so it need not be fitted, and it can fail.",
+        id: "fly-lplc2-speeds",
+        blocker: "OPEN -- FREE FOR ANY CHAT, nothing registered and nothing built for it. Part 172 (brain/FLY_RETINOTOPY_RF_WIP.md; closed fly-lplc2-release): a measured release power loses the Giant Fiber's timing, and neither a bend nor a "
+            + "tiring store foretells growths at other speeds (misses 15.1 and 18.6). Every fit of Parts 153 to 170 used one speed.",
+        what: "What exponent, decay and stage give LPLC2's calcium at six speeds of growth as well as the partial growths, or do the model's motion detectors have the wrong speed tuning for any of them?",
+        how: "Here, on brain/lplc2Release.mjs's stimuli (49 s for every walk) and brain/klapoetke2017FigED3.json. (1) FIRST, alone: each cell's summed drive against speed at one disc size, no exponent, beside the published speed tuning of T4 and T5. The fly's curves are nearly one function of the disc's size up to 25 degrees, which asks for an output that rises about in step with speed. (2) Fit the exponent, the decay and BEND or TIRE to the 100 partial readings and panel E's three curves together, each set weighing the same; hold out panel D's fast peaks, the whole trace, the silent stimuli and the looms. (3) Report the best exponent for each set alone: if they disagree, no stage after the sum can fit both and the detectors are what is wrong.",
+        why: "Every round since Part 153 fitted one speed. Speed holds the exponent independently, and part (1) can acquit or convict the detectors before another stage is guessed.",
     },
     {
         id: "fly-lplc2-first-growth-weakness",
