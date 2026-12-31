@@ -7727,3 +7727,23 @@ the distances in degrees as in Part 175's detectors, X, Y and Z the dark path of
 **EXPECTATIONS GRADED: 11 of 13 on the likely side.** Right: not STANDS (2); not BETTER (25); APPEARING fits for none (5); the best candidate's over 4.04 (80); the drive at 20 degrees over a tenth (75); SPEEDS over 7.5 (15); GROWTHS over 5 without the appearance (80); TIMING LOST for the best (75); SILENCE LOST (70); neither SIZE nor SPEED right (35); WHICHEVER (85). **Wrong:** SPEEDS under SHARP's 11.12 (60); the best arm BEND (65).
 
 **WHAT FOLLOWS.** Whether T5 lets go. The recordings Part 194 used hold what it left out, for lasting stimuli: moving and standing gratings in eleven of the cells each, two-bar stimuli up to 480 ms in one cell and 320 in two more, one cell's flash of 320 ms, and what every voltage does after its bar has gone. None of it has been read (backlog `fly-t5-lets-go`).
+
+## Part 197. DOES T5 LET GO, AND WOULD THAT BE ENOUGH? REGISTERED (2026-12-31; backlog `fly-t5-lets-go`; before its code)
+
+**WHY.** Part 196: under LPLC2 Part 194's detector fails because Tm9, which has no high-pass in Arenz's table, holds on to a disc that stands.
+
+**WHAT WAS LOOKED AT BEFORE REGISTERING.** (a) Gruntman's gratings are as brief as the bars (40 and 160 ms), so they cannot say. Timings only, no voltage read. The longest single bar is 320 ms, in cell 17 alone. (b) Kohn et al. (Curr Biol 2021, 31:5249) patched the four input cells and showed them 10 s flashes: "their responses return to baseline during the course of the stimulation", Tm9 too, against its being low-pass under a calcium indicator. No time constant is given. The traces are Figure 2.4B of Kohn's thesis (Columbia 2021, 10.7916/d8-ajp7-w789), and **that figure has been seen**: Tm9 peaks at some 9 mV within half a second, is at about half after 1.5 to 2 s and at nought after about 5. The figure stays out of the repository; only fitted numbers go in.
+
+**1. THE DECAY.** The dark OFF traces (saline) of Tm1, Tm2, Tm4 and Tm9 are read off the figure, one reading a pixel column, and each fitted with A(exp(-t/T) - exp(-t/L)) from 0.1 to 6 s, all three numbers free. **T of Tm9 is MEASURED**: it becomes the high-pass of Tm9's raw filter, whose spread and low-pass (0.462 s) stay Arenz's. The others' T are only reported.
+
+**2. WHAT T5'S OWN RECORDINGS ALLOW.** HOLD: at the place of the largest peak, a flashed bar's voltage meaned over the last 20 ms it is on, over that peak: 9 degrees for 160 ms in the fourteen cells, and the 320 ms flash of cell 17 at its widest bar. The detector's own HOLD beside it for no high-pass, MEASURED, 1, 0.5 and 0.25 s; and its score on Part 193's fifteen numbers (FITS 1.0) and twelve held out (10), nothing refitted. A T is ALLOWED if it FITS, has ten of the twelve, and its two HOLDs are inside the cells' range (for the single cell, within 0.2).
+
+**3. LPLC2 ON IT**, by Part 195's command, cells, grid, tests, bars and checks. CANDIDATES: Tm2, Tm4 and Tm1 in the middle, squared, Tm9 with MEASURED. Only reported, to ask how fast it would have to be: Tm2 with Tm9's high-pass at 1, 0.5 and 0.25 s.
+
+**THE VERDICT:** `LETS GO: Tm9 T <..> s; ALLOWED <which>; ` then Part 195's words for the best candidate, against 7.49; then `; FASTER: 1 s <..>, 0.5 s <..>, 0.25 s <..>` (each one's three misses together), and `ENOUGH AT <the slowest of the four at which it is BETTER> | NOT ENOUGH AT ANY`.
+
+**WHAT EACH OUTCOME WOULD MEAN.** MEASURED is BETTER: Part 195's fault was Tm9's filter; go on with this detector. NOT, but a faster one that T5 ALLOWS is: look for what makes T5 or LPLC2 let go sooner. NOT ENOUGH AT ANY: letting go is not what is missing (or not alone); LPLC2 itself must treat what appears and what moves unlike, and the detector is not the place to look.
+
+**EXPECTATIONS.** T of Tm9 between 1.5 and 3 s 85 % (the figure was seen). MEASURED is ALLOWED 70 %; 0.25 s ALLOWED 25 %. T5's middle HOLD at 160 ms over 0.7 70 %. The best candidate with MEASURED: under Part 196's 19.83 by 0.25 80 %; BETTER than 7.49 4 %; STANDS 1 %; its drive at the end of a standing 20 degree disc under a third of the growing disc's largest 60 %; APPEARING at 4.04 or less 8 %. The three misses fall at every step from MEASURED to 0.25 s 65 %. Something is BETTER at some T 20 %.
+
+**The code, after this is committed:** `tools/kohn2021Tm10s.py` (writes `brain/kohn2021Tm10s.json`), `tools/gruntman2019T5Hold.py` (writes `brain/gruntman2019T5Hold.json`), `brain/t5LetsGo.mjs` with its gate, and `tools/ship/takeLplc2OnT5.mjs --round 197` (its `--write` once, to `brain/t5LetsGoRun.json`).
