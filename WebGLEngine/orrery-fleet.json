@@ -1,7 +1,7 @@
 {
  "built": "deterministic",
  "source": "importers of WebGLEngine/vendor/<name>/, with each one's last commit",
- "head": "dd2b7fff8f133a02b279ac35caf5114fde38cc46",
+ "head": "e0d43b5e9cc08c0cc96bb0f2a4dbcffad4556177",
  "bodies": {
   "abyssal-garden": [
    {
@@ -817,7 +817,7 @@
    },
    {
     "path": "tools/ship/orphanSets.mjs",
-    "bytes": 90697,
+    "bytes": 90917,
     "sha": "5fb723d721958bf97071a941e051f05bb77044f6"
    }
   ],
@@ -959,7 +959,7 @@
    },
    {
     "path": "tools/ship/orphanSets.mjs",
-    "bytes": 90697,
+    "bytes": 90917,
     "sha": "5fb723d721958bf97071a941e051f05bb77044f6"
    }
   ],
@@ -1717,7 +1717,7 @@
    },
    {
     "path": "tools/ship/orphanSets.mjs",
-    "bytes": 90697,
+    "bytes": 90917,
     "sha": "5fb723d721958bf97071a941e051f05bb77044f6"
    },
    {
@@ -2021,8 +2021,8 @@
    },
    {
     "path": "my-town.html",
-    "bytes": 20366,
-    "sha": "cec6bc43657c975c20ad3c67dce2c4ef103e9451"
+    "bytes": 22895,
+    "sha": "e0d43b5e9cc08c0cc96bb0f2a4dbcffad4556177"
    },
    {
     "path": "paint-model.html",
@@ -2396,7 +2396,7 @@
    },
    {
     "path": "tools/ship/glbNodes-selfcheck.mjs",
-    "bytes": 13979,
+    "bytes": 13982,
     "sha": "27f756717cc112814b7ea09b8709268d32db6a3c"
    },
    {
@@ -2421,7 +2421,7 @@
    },
    {
     "path": "tools/ship/orphanSets.mjs",
-    "bytes": 90697,
+    "bytes": 90917,
     "sha": "5fb723d721958bf97071a941e051f05bb77044f6"
    },
    {
@@ -3085,7 +3085,7 @@
    },
    {
     "path": "tools/ship/orphanSets.mjs",
-    "bytes": 90697,
+    "bytes": 90917,
     "sha": "5fb723d721958bf97071a941e051f05bb77044f6"
    },
    {
@@ -3166,7 +3166,7 @@
    },
    {
     "path": "tools/ship/orphanSets.mjs",
-    "bytes": 90697,
+    "bytes": 90917,
     "sha": "5fb723d721958bf97071a941e051f05bb77044f6"
    },
    {

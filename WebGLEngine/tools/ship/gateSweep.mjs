@@ -18505,6 +18505,24 @@ export const SWEEP_SINCE_V4297 = Object.freeze({
         widened: Object.freeze([]),
         verdict: "the owner's own town can be walked in a headset",
     }),
+    since771: Object.freeze({
+        at: "2026-12-31", swept: 1, green: 1, red: 0,
+        added: Object.freeze([
+            "tools/ship/townSounds-selfcheck.mjs",
+        ]),
+        redOnArrival: Object.freeze([]),
+        widened: Object.freeze([]),
+        verdict: "Your own town is heard: cars, weather, birds, crickets and steps, each from where it is, measured at each ear.",
+    }),
+    since772: Object.freeze({
+        at: "2026-12-31", swept: 1, green: 1, red: 0,
+        added: Object.freeze([
+            "tools/ship/townBus-selfcheck.mjs",
+        ]),
+        redOnArrival: Object.freeze([]),
+        widened: Object.freeze([]),
+        verdict: "A bus drives a round of your own town and takes you along, on the page and in a pretend headset.",
+    }),
     since727: Object.freeze({
         at: "The checks that were red before the fly families, 2026-12-30 (claude/focused-allen-haxlqm)", swept: 1, green: 1, red: 0,
         added: Object.freeze([

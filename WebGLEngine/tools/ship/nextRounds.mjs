@@ -7398,6 +7398,20 @@ export const NEXT_ROUNDS = [
         why: "Suggested on 2026-12-30 after the owner's own town got its hours and weather; the guesses are seldom right for one's own house.",
     },
     {
+        id: "own-town-sound",
+        blocker: "DONE 2026-12-31 -- world/townSounds.mjs, ui/myTownSound.mjs, the button Sound in my-town.html. Gate: tools/ship/townSounds-selfcheck.mjs, which measures at each ear what the browser plays; faults planted: one foot only, crickets by day, doors that hiss and hiss, everything from one place, no thunder; all caught. NOBODY HAS LISTENED TO IT: whether it is pleasant is Keith's to say.",
+        what: "Cars, rain, wind, thunder, birds by day, crickets at night, one's own steps, engine and bus are heard, each from where it is.",
+        how: "All of it is made by sums, no recordings. A panner gives the direction, our own sums the loudness; the nearest seven cars sound. It starts at the first press, as browsers demand.",
+        why: "Keith, 2026-12-31: \"yes, start on sound in my own town.  also items 2 and 4.\"",
+    },
+    {
+        id: "own-town-buses",
+        blocker: "DONE 2026-12-31 -- world/townBus.mjs, ui/townBusScene.mjs, the buses among the traffic of world/townLife.mjs, the button Take the bus. Gate: tools/ship/townBus-selfcheck.mjs, on the page and with a pretend headset; faults planted: taken in from across the street, taken in again at once, thrown out at every stop, a slow seat, a headset left behind, a page that lets the bus run ahead; all caught. NOT TRIED: a real headset.",
+        what: "A made-up bus drives a round of the real streets, stops for people and at red lights, and takes one along, by a window seat or standing in a headset.",
+        how: "The line is a round without turning on the spot, about 2.3 km, a stop every 260 m. Where the streets have no round there is no bus. The names of its stops are those of the streets; no real timetable or line is used.",
+        why: "Keith, 2026-12-31: \"yes, start on sound in my own town.  also items 2 and 4.\"",
+    },
+    {
         id: "own-town-headset",
         blocker: "DONE 2026-12-31 -- ui/myTownHeadset.mjs, the button Enter VR in my-town.html. Gate: tools/ship/myTownHeadset-selfcheck.mjs, with a pretend headset; faults planted: turned the wrong way, turned on and on, let go into a house, a step where the headset lost its place, shadows kept when slow, the page's own loop not given back, somebody sitting left low, through walls, through parked cars; all caught. NOT TRIED WITH A HEADSET: a real town is about 1.3 million triangles, which may be heavy for one that has no computer behind it.",
         what: "Stand on your own street in a headset: walk by stick, by the ring or by your own steps, among the town's people and traffic, by the hour and weather there.",
@@ -7420,7 +7434,7 @@ export const NEXT_ROUNDS = [
     },
     {
         id: "own-town-real-time-and-weather",
-        blocker: "DONE 2026-12-30 -- my-town.html follows the hour and the weather there: ui/townSky.mjs, world/townNight.mjs. Gate: tools/ship/townSky-selfcheck.mjs; its speed on a card: tools/ship/townCardRun-selfcheck.mjs, section 4.",
+        blocker: "DONE 2026-12-30 -- my-town.html follows the hour and the weather there: ui/townSky.mjs, world/townNight.mjs. Gate: tools/ship/townSky-selfcheck.mjs; its speed on a card: tools/ship/townCardRun-selfcheck.mjs, section 4. READ ON THE GTX 1080, 2026-12-31, before the new streets, buses and sound: Hanover, 1.35 million triangles, 5.6 to 6.3 ms a frame at 1920 x 1080.",
         what: "The owner's own town has the real sun, dusk, lit windows, street lamps, headlights, rain, snow, fog and storms, or the hour and the sky one picks.",
         how: "The weather is asked for by a place rounded to a kilometre. The street lamps are guessed along the streets where there are houses: the map seldom has them.",
         why: "Keith, 2026-12-30: \"yes, start on the real time and weather in my own town.  1 and 2 first, then 3, and 4\".",
