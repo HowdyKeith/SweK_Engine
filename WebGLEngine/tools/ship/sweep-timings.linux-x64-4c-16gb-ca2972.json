@@ -1,7 +1,7 @@
 {
  "host": "linux-x64-4c-16gb-ca2972",
  "note": "THIS BOX'S OWN gate runtimes, written by tools/ship/boxTimings.mjs. The shared sweep-timings.json is host-claimed and a foreign box cannot write it (v4647, and that refusal is right); this is how a box records what IT measured without overwriting another machine's numbers. `kinds` says which quantity each ms is, as in the shared record: `alone` is an uncontended serial reading, `capped` is a FLOOR and not a runtime. Read for COVERAGE -- has this gate ever been timed -- and NOT for the ship-time budget, which still reads the shared file. See task #87. `serialRing` holds the last three alone readings; recordReach's margin row reads it on a box that does not own the shared record, because that row asks what a gate costs HERE and nothing here can refresh another box's ring.",
- "captured": "2026-12-31T01:31:04.611Z",
+ "captured": "2026-12-31T02:41:56.205Z",
  "timings": {
   "tools/ship/townHands-selfcheck.mjs": 466,
   "tools/ship/screenLink-selfcheck.mjs": 157,
@@ -10,7 +10,11 @@
   "tools/ship/pageWrites-selfcheck.mjs": 2563,
   "tools/ship/townDoor-selfcheck.mjs": 24939,
   "tools/ship/townMind-selfcheck.mjs": 19415,
-  "tools/ship/townThings-selfcheck.mjs": 26601
+  "tools/ship/townThings-selfcheck.mjs": 26601,
+  "tools/ship/townCardRun-selfcheck.mjs": 53,
+  "tools/ship/townGround-selfcheck.mjs": 15709,
+  "tools/ship/townLamps-selfcheck.mjs": 13916,
+  "tools/ship/vegasModel-selfcheck.mjs": 27228
  },
  "at": {
   "tools/ship/townHands-selfcheck.mjs": "2026-12-25T07:19:40.148Z",
@@ -20,7 +24,11 @@
   "tools/ship/pageWrites-selfcheck.mjs": "2026-12-28T14:56:29.185Z",
   "tools/ship/townDoor-selfcheck.mjs": "2026-12-30T23:22:52.072Z",
   "tools/ship/townMind-selfcheck.mjs": "2026-12-31T01:29:52.444Z",
-  "tools/ship/townThings-selfcheck.mjs": "2026-12-31T01:31:04.611Z"
+  "tools/ship/townThings-selfcheck.mjs": "2026-12-31T01:31:04.611Z",
+  "tools/ship/townCardRun-selfcheck.mjs": "2026-12-31T02:37:17.893Z",
+  "tools/ship/townGround-selfcheck.mjs": "2026-12-31T02:40:41.749Z",
+  "tools/ship/townLamps-selfcheck.mjs": "2026-12-31T02:38:46.037Z",
+  "tools/ship/vegasModel-selfcheck.mjs": "2026-12-31T02:41:56.205Z"
  },
  "kinds": {
   "tools/ship/townHands-selfcheck.mjs": "alone",
@@ -30,7 +38,11 @@
   "tools/ship/pageWrites-selfcheck.mjs": "alone",
   "tools/ship/townDoor-selfcheck.mjs": "alone",
   "tools/ship/townMind-selfcheck.mjs": "alone",
-  "tools/ship/townThings-selfcheck.mjs": "alone"
+  "tools/ship/townThings-selfcheck.mjs": "alone",
+  "tools/ship/townCardRun-selfcheck.mjs": "alone",
+  "tools/ship/townGround-selfcheck.mjs": "alone",
+  "tools/ship/townLamps-selfcheck.mjs": "alone",
+  "tools/ship/vegasModel-selfcheck.mjs": "alone"
  },
  "codes": {
   "tools/ship/townHands-selfcheck.mjs": 0,
@@ -40,7 +52,11 @@
   "tools/ship/pageWrites-selfcheck.mjs": 0,
   "tools/ship/townDoor-selfcheck.mjs": 0,
   "tools/ship/townMind-selfcheck.mjs": 0,
-  "tools/ship/townThings-selfcheck.mjs": 0
+  "tools/ship/townThings-selfcheck.mjs": 0,
+  "tools/ship/townCardRun-selfcheck.mjs": 0,
+  "tools/ship/townGround-selfcheck.mjs": 0,
+  "tools/ship/townLamps-selfcheck.mjs": 0,
+  "tools/ship/vegasModel-selfcheck.mjs": 0
  },
  "serialRing": {
   "tools/ship/townHands-selfcheck.mjs": [
@@ -82,6 +98,26 @@
    26319,
    26394,
    26601
+  ],
+  "tools/ship/townCardRun-selfcheck.mjs": [
+   54,
+   50,
+   53
+  ],
+  "tools/ship/townGround-selfcheck.mjs": [
+   14665,
+   21088,
+   15709
+  ],
+  "tools/ship/townLamps-selfcheck.mjs": [
+   13799,
+   14240,
+   13916
+  ],
+  "tools/ship/vegasModel-selfcheck.mjs": [
+   27597,
+   27835,
+   27228
   ]
  }
 }

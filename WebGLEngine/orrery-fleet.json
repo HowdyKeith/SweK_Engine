@@ -1,7 +1,7 @@
 {
  "built": "deterministic",
  "source": "importers of WebGLEngine/vendor/<name>/, with each one's last commit",
- "head": "a6244d5174277467778009647a85ae08bcbf2c1c",
+ "head": "9aaafa5a17ea7878defaf5a663c418e184d494dd",
  "bodies": {
   "abyssal-garden": [
    {
@@ -30,8 +30,8 @@
    },
    {
     "path": "ai-bridge/server.js",
-    "bytes": 778905,
-    "sha": "5e8025f097a418ca4d4ff2ff31068bb4720a0fc7"
+    "bytes": 781204,
+    "sha": "29ede5adfe745ffbf2e822d972398a606582821e"
    },
    {
     "path": "physics/backendRouting-selfcheck.mjs",
@@ -202,8 +202,8 @@
    },
    {
     "path": "avatar-town.html",
-    "bytes": 93298,
-    "sha": "04726c7f0d72b833f7e422758d0038fa3191dbd3"
+    "bytes": 101209,
+    "sha": "29ede5adfe745ffbf2e822d972398a606582821e"
    },
    {
     "path": "finger-layer.html",
@@ -336,8 +336,8 @@
   "flybody": [
    {
     "path": "ai-bridge/phoneDoor.js",
-    "bytes": 15218,
-    "sha": "85d58d9d4f8e0cb639a3434555c60264e5c1b63f"
+    "bytes": 15289,
+    "sha": "5402abfdfd43913dcc389044cc1a14ea92da4298"
    },
    {
     "path": "tools/ship/flyDoomBodyBake.mjs",
@@ -1761,8 +1761,8 @@
    },
    {
     "path": "ai-bridge/phoneDoor.js",
-    "bytes": 15218,
-    "sha": "85d58d9d4f8e0cb639a3434555c60264e5c1b63f"
+    "bytes": 15289,
+    "sha": "5402abfdfd43913dcc389044cc1a14ea92da4298"
    },
    {
     "path": "aquarelle.html",
@@ -1796,8 +1796,8 @@
    },
    {
     "path": "avatar-town.html",
-    "bytes": 93298,
-    "sha": "04726c7f0d72b833f7e422758d0038fa3191dbd3"
+    "bytes": 101209,
+    "sha": "29ede5adfe745ffbf2e822d972398a606582821e"
    },
    {
     "path": "avatarpreview.html",
