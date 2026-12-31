@@ -6566,3 +6566,9 @@ k is 10^(4 - j/2), j = 0 to 16 (10,000 down to 0.0001), then three values evenly
 **What it would not say.** Whether the limit is a saturation of T4 and T5 or a gain set by the surround (Drews et al. 2020 say the second for the medulla); anything about LC4 or the left side.
 
 **The code, after this is committed:** `brain/lplc2Limit.mjs`, `brain/lplc2Limit-selfcheck.mjs`, and `tools/ship/takeLplc2Limit.mjs [--write | --read]`, which writes `brain/lplc2LimitRun.json` once.
+
+## Part 159, AMENDED AFTER A RUN THAT STOPPED ITSELF (2026-12-31; nothing was written, no miss, word or setting was printed or looked at)
+
+The first run stopped at its own check, "every cell answers the growing disc at every setting": the opening checks held, the 26 limits were walked with every cell answering, and then, in ONE LIMIT's search for a response to things that appear, one cell of 83 gave nothing to the growing disc at some strength. A percentage of nothing is not a number, so the reading was rightly refused; stopping the whole round for it was the mistake. The registration wrote the check for the fits and did not think of a response strong enough to silence a cell.
+
+**THE AMENDMENT, one rule:** a STRENGTH of a response at which any counted cell does not answer the growing disc is not admissible. Its miss on the circles is without end, so it cannot be a best, and the run carries how many there were for each form. Without a response the check stays as registered and stops the round. If no strength of a form is admissible, the round stops. Everything else stands: the arms, the grids, the bars, the switch rule, the held-out readings and the expectations. **What had been seen when this was written:** only the lines above and the times each stage took. The whole round is run again from the start.
