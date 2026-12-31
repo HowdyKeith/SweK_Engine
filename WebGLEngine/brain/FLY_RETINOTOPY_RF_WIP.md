@@ -7763,3 +7763,24 @@ the distances in degrees as in Part 175's detectors, X, Y and Z the dark path of
 **AGAINST WHAT WAS EXPECTED.** Right: T of Tm9 in 1.5 to 3 s (85 %); T5's middle HOLD over 0.7 (70 %); the best candidate's drive at the end of a standing 20 degree disc under a third (60 %; 19 %); nothing BETTER, nothing STANDS, no APPEARING at 4.04. Wrong: MEASURED is ALLOWED (70 %); the best candidate under 19.83 by 0.25 (80 %; 19.98); the misses fall at every step (65 %; 21.4, 21.9, 21.1, 19.6). 0.25 s ALLOWED (25 %) did not happen.
 
 **WHAT FOLLOWS** (backlog `fly-t5-voltage-inputs`). Give the detector input cells as patched, not as imaged: Kohn's decays for all of them, his 20 to 160 ms flashes for the rise if they can be read, and the two HOLDs among the numbers fitted; ask whether it still foretells Part 193's twelve; only then LPLC2, where slower inputs should raise the slow growths and cannot by themselves remove the appearance.
+
+## Part 199. T5 FROM INPUT CELLS AS PATCHED, REGISTERED (2026-12-31; backlog `fly-t5-voltage-inputs`; before its code)
+
+**THE QUESTION.** Part 198: Part 194's detector lets go of a brief bar too soon (HOLD 0.67 and 0.44 where T5 has 0.93 and 0.88), and its input cells' filters are calcium's. Does T5's voltage come out better from input cells whose own voltage was recorded?
+
+**SEEN BEFORE THIS WAS WRITTEN.** Figure 2.4B of Kohn's thesis (Part 197) and now Figure 3.2A: the four cells' voltage under full-field dark flashes of 20, 40, 80 and 160 ms, saline. By eye only: all rise in tens of ms; 20 ms gets most of what 160 does; Tm1, Tm2 and Tm4 swing to minus a third or a half of the peak for a second afterwards; Tm9 does not and falls slowly. Read in the text: the authors fit these same T5 recordings by a positive sum of Tm1 and Tm9, well with flash answers taken in octopamine, less well in saline. Nothing has been measured off Figure 3.2A.
+
+**1. THE CELLS.** Each is Arenz's own chain (field, one high-pass T, one low-pass L; the fields stay his) with **one thing added, a saturation**: V = g u / (1 + u/K) for u above 0, g u below. One filter with a ceiling can stay up for seconds, peak early and swing under; a linear one cannot. T, L, K and g are fitted for each cell to five traces at once, the four flashes and the 10 s one (0 to 6 s), every trace counting the same. A reading is a pixel column's stretch of the line less half a stroke at each end; the miss is the gap between it and the model's stretch over that column. **A cell FITS** at a miss of 10 % of its 160 ms peak or less. The same without the ceiling is reported. The figures stay out of the repository; the fitted numbers go in.
+
+**2. T5.** Part 193's membrane, search, fifteen fitted and twelve held-out numbers, **with the two HOLDs fitted too: seventeen**. The spread of the 320 ms one, a single cell's, is taken as the 160 ms one's. The input signal is u (1 + K) / (K + u), so that 1 stays 1. Two sets: PATCHED, the four fitted cells in Part 193's twelve arrangements; IMAGED, its thirty-six with Arenz's filters, fitted again to the seventeen.
+A set's best is **MET** if its score is 1.0 or less, ten of the twelve are inside, HOLD after 160 ms is inside the cells' range and after 320 within 0.2. **PATCHED IS BETTER** if its score is 0.9 of IMAGED's or less; WORSE the other way round; else NO DIFFERENCE. Arenz's edges with the output to the power 1, 2 and 3 are reported.
+
+**3. LPLC2**, only if something is MET: the MET set with the least score goes through Part 195's command, cells, tests and bars (`--round 199`): its best arrangement with each middle cell, squared, are the three candidates; nothing else is walked.
+
+**THE VERDICT:** `INPUTS: <cells that FIT>; PATCHED <score> <MET | what fails>, IMAGED <score> <...>: PATCHED <BETTER | WORSE | NO DIFFERENCE>; ` then Part 195's words against 7.49, or `LPLC2 NOT ASKED`.
+
+**WHAT EACH WOULD MEAN.** PATCHED MET and BETTER: the voltage inputs stay, whatever LPLC2 says. MET but LPLC2 no better: with a detector that is T5's on 29 numbers and in time, what fails is between T5's voltage and LPLC2. NEITHER MET: the membrane's form (no slowness of its own, three places) is what T5 breaks.
+
+**EXPECTATIONS.** All four cells FIT 50 %; without the ceiling at least one and a half times the miss for Tm1 80 %, for Tm9 60 %. PATCHED: HOLD at 160 inside 70 %, MET 35 %, BETTER 45 %. IMAGED MET 25 %. Something MET 45 %. LPLC2 if asked: the three misses under 19.6 by 1 60 %, under 12 15 %, BETTER 4 %; SPEEDS under 19.3 60 %; the 40 degree disc's early drive under half of the growing disc's 25 %.
+
+**The code, after this is committed:** `tools/kohn2021TmFlash.py` (writes `brain/kohn2021TmFlash.json`), a `K` for `lplc2Inputs.inputs175` and a HOLD for `t5Voltage.numbers193` (nothing changes without them), `brain/t5Patched.mjs` with its gate, `tools/ship/takeT5Patched.mjs` (`--write` once, to `brain/t5PatchedRun.json`).
