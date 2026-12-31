@@ -7391,6 +7391,13 @@ export const NEXT_ROUNDS = [
         why: "Suggested to Keith on 2026-12-30.",
     },
     {
+        id: "own-town-my-house",
+        blocker: "OPEN -- put off by Keith on 2026-12-31 (\"let's backlog making my house till later\"): ask Keith before starting.",
+        what: "The owner makes their house in my-town.html look like their own: the colours of walls and roof, the number of floors, and where the door, the driveway and the trees go.",
+        how: "Suggested, nothing built. Keep it in this browser beside the chosen house (setHome in render/cityPick.mjs) and never send it anywhere. render/townFromMap.mjs guesses all of it today: heightOf, WALLS, ROOFS, DOORS and front(); the trees are render/townGround.mjs's. The house is one of many in merged layers, so either rebuild the layers with the owner's choices in the plan, or leave that house out and draw it by itself.",
+        why: "Suggested on 2026-12-30 after the owner's own town got its hours and weather; the guesses are seldom right for one's own house.",
+    },
+    {
         id: "own-town-people-and-traffic",
         blocker: "DONE 2026-12-31 -- world/townLife.mjs (who goes where) and ui/townCrowd.mjs (ten draws). Gate: tools/ship/townLife-selfcheck.mjs; faults planted: the wrong side of the street, cars that do not see you, no turns at a crossing, people through walls, no umbrellas, nobody goes home, people out of nothing, no care on ice, a car one can stand in, a tour that does not wait or keeps to the middle, a car that will not back up for the tour; all caught. Its speed on a card: tools/ship/townCardRun-selfcheck.mjs, section 4.",
         what: "Cars drive the real streets of the owner's own town and people walk beside them; all are made up.",
