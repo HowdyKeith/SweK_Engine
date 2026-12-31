@@ -9343,3 +9343,7 @@ Brier 0.0244 over 4.
 **What it cannot say.** "Sings" means that the right motor neurons fire. No wing moves and no sound was compared with a recording. The listener is his own ear's wiring again, since no female's ear circuit is in the tree. A miss may be the scale's, which nobody has set for the nerve cord; the ×0.75 to ×1.5 arms will show it and rescue nothing.
 
 **The order:** this section, then the code, then the run (committed unread), then the read, once. Files: `brain/flySing.mjs`, `tools/flySingCells.py` (the names and sides, into `vendor/male-cns/song-circuit.json`), `tools/flySingRun.mjs` (runs and reads), `tools/ship/flySing-selfcheck.mjs`, `brain/flyDay-stage18.run.json`. A page act is not registered: it waits for the read.
+
+### 44.4 One rule mended while building, before any trial of his was run (2026-12-31)
+
+**BEAT's rule failed on the thing it is for.** The gate's made-up train, a sharp pulse every 34 ms, was read as 58.75 Hz: a sharp pulse's second harmonic is as strong as its beat. So the spikes in 1 ms bins are first taken as a **running mean of 10 ms**, and the rest of the rule stands. The bar, the band and the forecast (0.07) are unchanged. At this point the only thing read beyond 44.1 is the extract's own line: 32 song cells, 67 wing motor neurons, 384 paired commands. Noise alone passes a trial about one time in five by this rule (8 of 40), which is why the row asks for eight trials of ten.
