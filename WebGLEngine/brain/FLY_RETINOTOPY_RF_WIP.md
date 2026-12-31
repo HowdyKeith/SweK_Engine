@@ -6906,3 +6906,29 @@ Every arm has p and the decay free. **p is held to 0.25, 0.3, 0.4, 0.5, 0.75, 1,
 **What it would not say.** Where a bend sits (the sensor, the calcium, the microscope) or what a store is made of; anything about other speeds: Extended Data Figure 3 C to E has the population's answers at 2.5, 5 and 10 degrees/s, unread, and is the next judge if this round leaves two.
 
 **The code, after this is committed:** `brain/lplc2Bend.mjs`, `brain/lplc2Bend-selfcheck.mjs`, and `tools/ship/takeLplc2Bend.mjs [--write | --read]`, which writes `brain/lplc2BendRun.json` once.
+
+## Part 170. A RECORDING THAT BENDS OR A CELL THAT TIRES, RESULT OF PART 169 (2026-12-31; `brain/lplc2BendRun.json`, run once in 101 s, committed unread at `524b00f1d`, read once)
+
+**VERDICT: `BEND OR TIRE: BEND K 178, p 0.25, decay 1.9 s NOT SETTLED (miss 4.78, 8.18 without), AT THE EDGE: exponent; TIRE u 1, p 0.25, decay 2.1 s NOT SETTLED (miss 4.80, 8.18 without), AT THE EDGE: exponent; TIRE AND REFILL u 1, refill 10 s, p 0.25, decay 2.1 s NOT SETTLED (miss 4.77, 8.18 without), AT THE EDGE: refill and exponent; WHOLE NOT SETTLED (5.79) | FORETOLD (3.22) | FORETOLD (3.03); SILENCE KEPT | KEPT | KEPT; TIMING LOST | LOST | LOST; CIRCLES STILL EMPTY | STILL EMPTY | STILL EMPTY; NONE STANDS (fewest of the four failed: TIRE and TIRE AND REFILL, 2)`.** **Nothing is adopted.**
+
+**THE CHECKS HELD:** with neither stage 216 misses are Part 155's, twice over, and the looms peak where Part 97's do, bit for bit.
+
+| | BEND | TIRE | The fly, or the bar |
+|---|---|---|---|
+| Miss on the partial growths, and a pixel earlier and later | 4.78, 5.14, 5.97 | 4.80, 5.43, 5.89 | 5.0 at all three |
+| Miss on the whole growth, held out | 5.79, 4.79, 8.97 | **3.22**, 6.28, 4.64 | 7.5 at all three |
+| Peaks of the partial growths | 45, 74, 43, 2 % | 50, 81, 47, 3 % | 51, 80, 43, 2 % |
+| Peak of the whole | 97 % at 2.25 s | 98 % at 2.0 s | 94 % at 2.0 s |
+| The looms, r/v 10, 20, 40, 80 ms | -1.3, -19.6, -66.2, **-131.4** | -1.3, -19.6, -66.2, **-108.4** | -2.0, -17.8, -64.1, -163.0 ms |
+
+- **Either stage takes the miss from 8.2 to 4.8 with one constant**, at an exponent that is no longer a switch, and by the bar neither is settled: each is over 5.0 when the traces are moved a pixel. At every exponent either one takes a quarter or more off it.
+- **TIRE foretells the whole growth's trace** without being told its peak, to 3.2 % (5.4 for Part 167's TIRING, which had no model behind it). Its store is of an ordinary size: the whole growth leaves a cell 37 % of its output. A refill adds nothing (0.03), so the TIRE without one is the one to carry on with. BEND has the whole at two timings of three.
+- **They still cannot be told apart on the growths:** 0.02 between them. On the whole growth TIRE leads with the trace as read and with one of its two shifts, BEND with the other.
+- **What fails is the slowest loom, in all three.** The three faster looms peak within 2.1 ms of the fly's; the slowest comes 32 ms late with BEND and 55 with TIRE. With BEND the Giant Fiber hears the exponent 0.25 and nothing else, so that is the exponent's doing before it is the store's.
+- SILENCE is kept with room, and the circles stay empty.
+
+**THE EXPECTATIONS, GRADED: 12 of 13 on the likelier side, and one at even odds.** None FITS (35, 30, 35 %): no, no, no. Under 7.0 (70, 60 %): yes, yes. The best exponent 0.5 or less (85, 80 %): yes, yes. The whole foretold: BEND 50 % no; TIRE 45 % yes, against my lean. SILENCE KEPT (60, 90 %): yes, yes. TIMING KEPT (25, 25 %): no, no. Something stands (8 %): no.
+
+**WHAT IT MEANS.** By the registration, a fit whose timing is lost at BEND says the calcium and the Giant Fiber disagree about the cell's own output: the calcium wants an output that hardly tells a strong drive from a middling one, the Giant Fiber wants the steep one it was fitted with. Parts 156, 160 and 168 ran into the same wall. The two are not heard at the same place: the figure is calcium in the LPLC2 axon, and what the Giant Fiber gets is what the axon RELEASES. Release goes as a steep power of calcium at the synapses where it has been measured. A shallow calcium and a steep release are then one cell.
+
+**WHAT FOLLOWS** (backlog `fly-lplc2-release`): the Giant Fiber fed the calcium signal's drive raised to a release power that is taken from published measurements and not fitted. It costs no walk, and it can fail: the slowest loom must come back without losing the three that are right. (That thought came after the data.) The other judge is still unread: Extended Data Figure 3 C to E, three speeds, where a store and a bend must part.

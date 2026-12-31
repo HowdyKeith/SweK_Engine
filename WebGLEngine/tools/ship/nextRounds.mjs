@@ -4854,12 +4854,12 @@ export const NEXT_ROUNDS = [
         why: "Every per cent Klapoetke gives is of that growing disc, so nothing can be fitted to them properly while the cells answer it differently from the fly's.",
     },
     {
-        id: "fly-lplc2-bend-or-tire",
-        blocker: "OPEN -- FREE FOR ANY CHAT, nothing registered and nothing built for it. Part 168 (brain/FLY_RETINOTOPY_RF_WIP.md; closed fly-lplc2-afterglow): the whole growth's own trace is foretold by a recording that bends at high "
-            + "signal (miss 6.05) and by a cell that tires (5.43), not by an output that lingers (8.28); a lingering output on the model does not fit either.",
-        what: "Does the model's LPLC2 cell fit the fly's growths when its calcium is read through a curve that bends at the top, or when its output uses itself up?",
-        how: "Here, on Part 155's walks and brain/lplc2Linger.mjs's courses. (1) THE BEND: F(c) = c (100 + K) / (c + K) applied to each cell's calcium AFTER the leak (Part 157's saturation was before it), K, the exponent and the decay free. (2) TIRING: a store each cell's output empties, with its refill time named. Fit to the 100 partial readings; hold out the whole growth's trace (brain/klapoetke2017FigED4a.json), the silent stimuli and the looms' peak times. The per cent of each cell's own peak is taken after the bend. A second judge nobody has read: Extended Data Figure 3 C to E, the population's answers to growths at 2.5, 5 and 10 degrees/s.",
-        why: "Both survive the recordings and they disagree at the Giant Fiber: a bend in the recording leaves its timing alone, a tiring cell does not. If the bend is right, twelve rounds were scored on a bent scale.",
+        id: "fly-lplc2-release",
+        blocker: "OPEN -- FREE FOR ANY CHAT, nothing registered and nothing built for it. Part 170 (brain/FLY_RETINOTOPY_RF_WIP.md; closed fly-lplc2-bend-or-tire): with a store that tires, or a recording that bends, the model misses the "
+            + "fly's growths by 4.8 and the tiring one foretells the whole growth to 3.2, both at the exponent 0.25; each still loses the slowest loom at the Giant Fiber.",
+        what: "Can one LPLC2 cell give the shallow calcium of Klapoetke's axons and the steep drive the Giant Fiber needs, if what it releases is a steep power of that signal?",
+        how: "Here, no new walks of the growths. (1) FIRST find the release power: published measurements of how transmitter release goes with calcium, in Drosophila if there are any, and fix it and its range before any run. (2) Feed the Giant Fiber Part 169's TIRE and BEND outputs raised to it; Part 44's rule scales the coupling. Read the looms' four peak times by Part 155's bar and nothing refitted. (3) Then the judge between a store and a bend: read Extended Data Figure 3 C to E (the population's answers to growths at 2.5, 5 and 10 degrees/s) and let both foretell the two slower ones. Say that the figure is the population and to 90 degrees.",
+        why: "Parts 156, 168 and 170 each came near the calcium and lost the slowest loom. This is the one stage between the two that has been measured elsewhere, so it need not be fitted, and it can fail.",
     },
     {
         id: "fly-lplc2-first-growth-weakness",
