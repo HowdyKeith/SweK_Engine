@@ -144,7 +144,7 @@ export function createView3d(THREE, canvas, { length = 500, width = 300, depthMa
     const view = { yaw: 0.6, pitch: 0.55, dist: 430 };   // v4899: closer, so the tank fills its panel
     const subs = new Map(), geo = {};
     const marks = createMarks(THREE, scene, { depthMax }); let obstacles = [];   // the sea's obstacles are handed in by the page each frame (setObstacles); goals and survey stations are read from the snapshot
-    const ground = { fn: null, mesh: null, mat: null };   // FOLLOW-UP 46: the raised floor (setFloor)
+    let reef = null; const ground = { fn: null, mesh: null, mat: null };   // FOLLOW-UP 46: the raised floor (setFloor)
     let modelHost = models;   // v4909: a render/subModels3d.mjs host (or null): when a hull has a model assigned it is put on the boat, the procedural hull staying as the fallback
     // v4901 -- the ballast: bubbles while a tank is blown, a drop weight that falls (render/subBallastCues.mjs holds the arithmetic)
     let bubbles = { list: [], counter: 0 }, weights = [], lastT = null; const wasReleased = new Map();
@@ -191,11 +191,13 @@ export function createView3d(THREE, canvas, { length = 500, width = 300, depthMa
         setFloor(fn) {
             if ((fn || null) === ground.fn) return ground.mesh ? ground.mesh.geometry.index.count / 3 : 0;
             if (ground.mesh) { scene.remove(ground.mesh); ground.mesh.geometry.dispose(); ground.mesh = null; }
-            ground.fn = fn || null; if (!fn) return 0;
+            ground.fn = fn || null; if (reef) reef.floor(ground.fn); if (!fn) return 0;
             const m = raisedMesh(fn, { length, width, base: depthMax }), g = new THREE.BufferGeometry(); g.setAttribute("position", new THREE.BufferAttribute(m.positions, 3)); g.setAttribute("color", new THREE.BufferAttribute(m.colors, 3)); g.setIndex(m.index); g.computeVertexNormals();
             if (!ground.mat) { ground.mat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 1, side: THREE.DoubleSide }); if (lighting) lighting.patch(ground.mat); }
             ground.mesh = new THREE.Mesh(g, ground.mat); scene.add(ground.mesh); return m.index.length / 3;
         },
+        /** 2026-12-31 -- plants on the floor (render/alienReef.mjs's createReef), or null for none. Not over a backdrop, which has a bottom of its own. */
+        setReef(r) { if (reef) { scene.remove(reef.root); reef.dispose(); } reef = r || null; if (reef) { reef.floor(ground.fn); scene.add(reef.root); } return !!reef; },
         setObstacles(list) { obstacles = Array.isArray(list) ? list : []; return obstacles.length; },
         /** For a gate: how many of each mark the view holds right now. */
         marksCounts: () => marks.counts(),
@@ -211,7 +213,7 @@ export function createView3d(THREE, canvas, { length = 500, width = 300, depthMa
         resize(w, h) { renderer.setSize(w, h, false); camera.aspect = w / h; camera.updateProjectionMatrix(); },
         /** One frame. `pov` (optional) is { pos: [x, y, z], look: [x, y, z] } in scene coordinates and REPLACES the orbit camera for this frame (a first-person view; the follow centre keeps easing as before). */
         render(snapshot, t = 0, pov = null) {
-            sea.update(t);
+            sea.update(t); if (reef) { reef.root.visible = !backdrop; reef.step(t); }
             const live = new Set();
             for (const s of snapshot) {
                 live.add(s.id);
@@ -267,7 +269,7 @@ export function createView3d(THREE, canvas, { length = 500, width = 300, depthMa
         /** For a gate: how many dark-compass marks the view holds right now. */
         darkCount() { return dark.dark.size; },
         cues() { return { bubbles: bubbles.list.length, drawn: bubbleGeo.drawRange.count, weights: weights.length, resting: weights.filter((w) => w.rest >= 0).length }; },
-        dispose() { marks.dispose(); if (ground.mesh) ground.mesh.geometry.dispose(); if (ground.mat) ground.mat.dispose(); bubbleGeo.dispose(); weightMat.dispose(); sea.dispose(); for (const k of Object.keys(geo)) geo[k].dispose(); renderer.dispose(); },
+        dispose() { if (reef) reef.dispose(); marks.dispose(); if (ground.mesh) ground.mesh.geometry.dispose(); if (ground.mat) ground.mat.dispose(); bubbleGeo.dispose(); weightMat.dispose(); sea.dispose(); for (const k of Object.keys(geo)) geo[k].dispose(); renderer.dispose(); },
     };
 }
 

@@ -155,6 +155,8 @@ console.log(`\n  ${pure} gates assume NOTHING outside their own arithmetic.\n`);
     // its pixels, webcodecsFramesToMp4 paints the frames it hands the encoder -- and both SKIP BY NAME on a box
     // without that optional dependency of ai-bridge/, so the context is assumed only where it exists.
     const GPU_GATES = Object.freeze([
+        // 2026-12-31 -- plantPage: the plant page draws and its picture is read back; plantsElsewhere: the voxel world's own card settings are read before and after the plants are drawn. Both in headless Chromium.
+        "tools/ship/plantPage-selfcheck.mjs", "tools/ship/plantsElsewhere-selfcheck.mjs",
         // 2026-12-29 (the chats' work merged for a test version) -- pageWrites: the engine page's writes to itself are counted in headless Chromium, and its pictures read back (a 2D canvas).
         "tools/ship/pageWrites-selfcheck.mjs",
         // 2026-12-29 -- flyQuakeAlong: a phone's and a pretended headset's picture of somebody else's Quake is read back (a 2D canvas) in headless Chromium, only where SWEK_QUAKE names a folder with the game.

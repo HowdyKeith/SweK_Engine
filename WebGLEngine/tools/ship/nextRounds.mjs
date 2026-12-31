@@ -7364,7 +7364,7 @@ export const NEXT_ROUNDS = [
     },
     {
         id: "town-houses-of-the-peers",
-        blocker: "OPEN -- TAKEN 2026-12-31 by claude/busy-wozniak-3g5zgb, for v4956.",
+        blocker: "DONE 2026-12-31 on claude/busy-wozniak-3g5zgb: ai-bridge/townMachines.js and world/townMachines*.mjs; only the owner is told, and nothing of it is on the air. Never tried with two real computers.",
         what: "Each SweK computer has a small house in Avatar Town that shows whether it is there, its build and what it is doing.",
         how: "GET /lighthouse holds who has checked in; server.html and report.html show it. world/townPlaces.mjs says what stands where and world/townScene.mjs draws it. Friends and a public broadcast must not be shown the machines' names unless the owner says so.",
         why: "Suggested on 2026-12-26 by the chat that built Avatar Town; Keith, that day: \"Backlog the items so another chat can see the items\".",
@@ -7434,17 +7434,24 @@ export const NEXT_ROUNDS = [
     },
     {
         id: "town-garden-that-lives",
-        blocker: "OPEN -- TAKEN 2026-12-31 by claude/busy-wozniak-3g5zgb, for v4956.",
+        blocker: "DONE 2026-12-31 on claude/busy-wozniak-3g5zgb: world/townGarden.mjs WILD, and the fly goes to the plants. tools/ship/townGarden-selfcheck.mjs.",
         what: "The alien garden lives on its own: its plants cross and drop seeds, so that new kinds stand there between visits, and the town's fly carries the pollen.",
         how: "world/townGarden.mjs has the beds, breed() and the ages, ai-bridge/routes/town.js a room's garden; a child is a recipe of its parents and a seed, so what happens while nobody looks can be worked out from the clock, the same on every page.",
         why: "Suggested on 2026-12-31, after the alien garden; Keith, that day: \"2, 4, 5, 7, and backlog the other items for later\".",
     },
     {
         id: "alien-plants-elsewhere",
-        blocker: "OPEN -- TAKEN 2026-12-31 by claude/busy-wozniak-3g5zgb, for v4956. The rain garden is another chat's: agree it with them first.",
+        blocker: "DONE 2026-12-31 on claude/busy-wozniak-3g5zgb: the voxel world (ui/voxelPlants.mjs, the demo ALIEN PLANTS GROW HERE) and the submarines' floor (render/alienReef.mjs). Atlantis is a city on dry land drawn by WebGPU and has no seabed. The rain garden: its own row, alien-plants-rain-garden.",
         what: "Alien plants on the Atlantis seabed, in the voxel world, and in the rain garden for its fly to find.",
         how: "world/plantForge.mjs grows one as plain arrays, for any renderer; ui/plantGrower.mjs does it on a worker. atlantis-host.html and the voxel world each draw in their own way.",
         why: "Suggested on 2026-12-31, after the alien garden; Keith, that day: \"2, 4, 5, 7, and backlog the other items for later\".",
+    },
+    {
+        id: "alien-plants-rain-garden",
+        blocker: "OPEN -- WAITS FOR THE CHAT THAT BUILT THE RAIN GARDEN: its fly was trained and measured with what stands there now.",
+        what: "Alien plants in the rain garden for its fly to find.",
+        how: "world/plantForge.mjs grows one as plain arrays and world/plantMesh.mjs makes it a three.js mesh. Off unless asked for, so that the measured garden stays what it was.",
+        why: "The last third of alien-plants-elsewhere; Keith on 2026-12-31: \"2, 4, 5, 7, and backlog the other items for later\".",
     },
     {
         id: "join-the-chats-after-v4955",

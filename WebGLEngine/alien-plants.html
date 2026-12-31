@@ -74,5 +74,6 @@ let renderer, eyes; try {
     window.plants = { get plant() { return plant; }, get age() { return age; }, show, renderer, scene, cam };
 } catch (e) { $("name").textContent = "This browser cannot draw the plants"; said(String((e && e.message) || e).slice(0, 200)); data.plant = "failed"; }
 </script>
+<script type="module" src="/ui/originNotice.js"></script>
 </body>
 </html>

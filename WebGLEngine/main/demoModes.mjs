@@ -4,7 +4,7 @@
 // starts, and hands over by name what they lean on. What main.js changes later, or has not made yet, stands behind "main", which reads and sets the variable itself.
 // Gate: tools/ship/mainParts-selfcheck.mjs. To read main.js as the one text it was: mainText() in tools/ship/mainText.mjs.
 
-export const demoModes = ({ ambientNPCs, aquariumDemo, assetLoader, asteroidsDemo, boidsDemo, buildControllerLabWorld, buildSplatWalkWorld, camera, canvas, captureLevel, carryOnPlatform, CentipedeArcade, centipedeManager, cloudToParsedSplats, CONTROLLER_LAB_SPAWN, controllerLabVoxelColumns, cruiseDemo, dungeonDemo, FERRY, ferryTransformAt, FlowDemo, gl, lifeDemo, lorenzDemo, lunarDemo, main, mazeDemo, missileCommandDemo, MolDemo, MtoDemo, NrcDemo, ogreScenario, onDeck, openSeaDemo, OvmDemo, P3dDemo, persistence, PLATFORM_CARRY_RESPAWN_Y, PLATFORM_CARRY_SPAWN, platformCarryVoxelColumns, platformWorldAt, renderer, router, ShowcaseDemo, slabCloud, SnakeDemo, SPLAT_WALK_SPAWN, SPLAT_WALL_LOOK, splatScene, toaster, TronDemo, TURNTABLE, turntableTransformAt, VOXEL, voxelFly, voxelizeSplats, weatherSystem, WndDemo, world }) => [
+export const demoModes = ({ ambientNPCs, aquariumDemo, assetLoader, asteroidsDemo, boidsDemo, buildControllerLabWorld, buildSplatWalkWorld, camera, canvas, captureLevel, carryOnPlatform, CentipedeArcade, centipedeManager, cloudToParsedSplats, CONTROLLER_LAB_SPAWN, controllerLabVoxelColumns, cruiseDemo, dungeonDemo, FERRY, ferryTransformAt, FlowDemo, gl, lifeDemo, lorenzDemo, lunarDemo, main, mazeDemo, missileCommandDemo, MolDemo, MtoDemo, NrcDemo, ogreScenario, onDeck, openSeaDemo, OvmDemo, P3dDemo, persistence, PLATFORM_CARRY_RESPAWN_Y, PLATFORM_CARRY_SPAWN, platformCarryVoxelColumns, platformWorldAt, renderer, router, ShowcaseDemo, slabCloud, SnakeDemo, SPLAT_WALK_SPAWN, SPLAT_WALL_LOOK, splatScene, toaster, TronDemo, TURNTABLE, turntableTransformAt, VOXEL, voxelFly, voxelPlants, voxelizeSplats, weatherSystem, WndDemo, world }) => [
     {
         id: "kaiju",
         label: "KAIJU + TERRAIN",
@@ -378,6 +378,22 @@ export const demoModes = ({ ambientNPCs, aquariumDemo, assetLoader, asteroidsDem
         ],
         start() { ambientNPCs.start(6); if (weatherSystem.timeOfDay < 0.2 || weatherSystem.timeOfDay > 0.7) window.dayNight.setTime(0.3); /* they sleep at night: it begins by day */ voxelFly.start(4); },
         stop()  { voxelFly.stop(); ambientNPCs.stop(); },
+        tick(dt) { ambientNPCs.tick(dt); },
+    },
+    {
+        id: "alien_plants",
+        terrain: true,            // they stand on the land
+        isolation: "quiet",
+        view: { ground: 9, z: 30, pitch: -0.2 },
+        label: "ALIEN PLANTS GROW HERE \u2014 every one from a seed",
+        hint: "spires, bells and glowing trees stand on the land and sway; the same ones are there when you come back",
+        controls: [
+            "WASD + mouse \u2014 fly among them: more come up wherever you go",
+            "At night they glow: window.dayNight.setTime(0.9), and (0.35) for morning",
+            "window.voxelPlants.start() has them in any world, .stop() takes them away",
+        ],
+        start() { if (weatherSystem.timeOfDay < 0.3 || weatherSystem.timeOfDay > 0.65) window.dayNight.setTime(0.4); ambientNPCs.start(6); voxelPlants.start(); },
+        stop()  { voxelPlants.stop(); ambientNPCs.stop(); },
         tick(dt) { ambientNPCs.tick(dt); },
     },
     {

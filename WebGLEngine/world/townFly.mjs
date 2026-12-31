@@ -46,8 +46,8 @@ const leap = (fly, to, looks = false) => { fly.looks = looks; fly.to = { x: to.x
 /** Flies to somewhere open within `out` metres of a place, to see what is there. That it is curious is mine. */
 export function visit(fly, place, rand, out = 5) { if (fly.to) return false; for (let i = 0; i < 40; i++) { const a = 2 * Math.PI * rand(), d = out * (0.62 + 0.38 * rand()), x = place.x + d * Math.sin(a), z = place.z + d * Math.cos(a); if (!blocked(x, z, 0.6)) { leap(fly, { x, z }, true); return true; } } return false; }
 /** One moment of its life. all: [{ n, x, z, half?, thing?, y? }], everybody else in the room, and as `thing`s whatever the physics lab's yard is moving (world/labYard.mjs's seenFrom), which it
- *  sees where they are in the air and neither sings to nor walks round. Returns what it did, or "". */
-export function live(fly, all, dt, rand) {
+ *  sees where they are in the air and neither sings to nor walks round. flowers: [{ x, z }], what is in bloom in the alien garden (2026-12-31): now and then it goes to one, and from there to another. That it likes them is mine. Returns what it did, or "". */
+export function live(fly, all, dt, rand, flowers = []) {
     const folk = all.filter((p) => !p.thing); fly.t += dt; fly.left -= dt; fly.clock += dt; const S = fly.seen, here = new Set(), top = { left: eye(), right: eye() }; let close = 1e9, scare = null;
     for (const p of all) {
         here.add(p.n); const d = p.thing ? Math.max(p.half * 0.6, Math.hypot(p.x - fly.x, p.y - fly.y - 0.3, p.z - fly.z)) : Math.hypot(p.x - fly.x, p.z - fly.z), wide = looks(d, p.half); if (!p.thing) close = Math.min(close, d);
@@ -67,6 +67,7 @@ export function live(fly, all, dt, rand) {
     if (fly.calm > 3 && fly.state !== "sing") { be("sing", 4); fly.calm = -6; return "sang"; }
     if (fly.state === "walk") { fly.head = steer(fly.head, fly.want, 1.5 * dt); const to = move(fly, Math.sin(fly.head) * WALKS * dt, Math.cos(fly.head) * WALKS * dt, folk); if (Math.hypot(to.x - fly.x, to.z - fly.z) < 0.3 * WALKS * dt) fly.want += 1.2 * dt * 3; fly.x = to.x; fly.z = to.z; }
     const lab = all.find((p) => p.thing); if (fly.left <= 0 && lab && Math.hypot(lab.x - fly.x, lab.z - fly.z) > 9 && rand() < 0.1 && visit(fly, lab, rand)) return "went to look";
+    if (fly.left <= 0 && flowers.length && rand() < (fly.bloom ? 0.5 : 0.12)) { const o = flowers.filter((f) => !fly.bloom || f.x !== fly.bloom.x || f.z !== fly.bloom.z), f = o[Math.floor(rand() * o.length)], on = !!fly.bloom; if (f && visit(fly, f, rand, 1.4)) { fly.bloom = on && rand() < 0.4 ? null : { x: f.x, z: f.z }; return "went to a flower"; } }
     if (fly.left <= 0) { const r = rand(), s = r < 0.45 ? "walk" : r < 0.65 ? "groom" : r < 0.8 ? "feed" : "rest"; be(s, 2 + 4 * rand()); if (s === "walk") fly.want = fly.head + 2.4 * (rand() - 0.5); } return "";
 }
 /** What the room is told: the bridge knows nothing of flies, so the kind travels in the word for what a guest is doing (world/townGuests.mjs). */

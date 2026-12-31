@@ -8,6 +8,7 @@
 //   GET, POST /town/home   the owner's real lamps and switches: ai-bridge/townHome.js says what is on the list and who may use it
 //   GET, POST /town/clip, GET /town/clip/<name>   a film on its way to a TV (ai-bridge/townClips.js): this computer and its own network only
 //   POST /town/screen, /town/screen/next   the big screen's pictures one by one, for whoever a direct link does not reach
+//   GET /town/machines   the owner's SweK computers, which are on and what they do (ai-bridge/townMachines.js): the owner only
 //   GET, POST, DELETE /town/house   a scanned house friends may see, when its owner says so
 //   POST /town/scan/pair   a code for a phone to send one video with (room-scan.html)
 //   POST /town/scan/corners/pair, GET /town/scan/corners   a code and an https address for a phone to tap the room's corners with (room-corners.html, ai-bridge/phoneDoor.js), and the room that came of it: the owner only
@@ -83,6 +84,7 @@ function labOut(r, p, see, now) {
 // ---- the garden
 const BEDS = 9, RECIPE = /^(?=.{5,160}$)[(]{0,7}[a-z]{3,20}\.[1-9]\d{0,5}(?:[*(a-z.)\d]{0,160})$/, recipeOf = (v) => (typeof v === "string" && RECIPE.test(v) ? v : ""), bedOk = (v) => whole(v, 0, BEDS - 1);
 function gardenIn(r, p, d, now) {
+    if (d.look === true) return false;   // a guest with a brain of its own (town-brain.html) only looks: no garden becomes a fly's
     let G = r.garden, made = false; if (!G) { if (!Array.isArray(d.offer)) return; G = r.garden = { v: 1 + Math.floor(now / 1000) % 9e8 /* never the count of a garden that stood here before */, host: p.n, beds: new Map() }; made = true; for (const q of d.offer.slice(0, BEDS)) if (Array.isArray(q) && bedOk(q[0]) && recipeOf(q[1])) G.beds.set(q[0], { recipe: q[1], at: now - 1000 * num(q[2], 0, 1e7), by: p.n }); }
     if (!manOf(r, G.host)) G.host = p.n;   // whose it was has gone: somebody has to be able to tidy it
     for (const q of Array.isArray(d.do) ? d.do.slice(0, 4) : []) { if (!Array.isArray(q) || !bedOk(q[0])) continue; const was = G.beds.get(q[0]); if (q[1] === "") { if (was && (was.by === p.n || G.host === p.n)) { G.beds.delete(q[0]); G.v++; } } else if (!was && recipeOf(q[1])) { G.beds.set(q[0], { recipe: q[1], at: now, by: p.n }); G.v++; } else G.v++; }   // refused: the next answer says how it stands
@@ -164,11 +166,14 @@ function heard(j) {
 const { fromHere } = require("../fromHere.js");
 const fs = require("fs");
 const { HOUSE_MOST } = require("../townScan.js");
-module.exports = function townRoutes(req, res, { sendJson, readJson, _isTrustedReq, _isRemoteReq = () => false, links, home = null, clips = null, owner = () => false, scan = null, corners = null, movie = null, scanOwner = () => false, keys = null, quake = null, doom = null, vegas = null }) {
+module.exports = function townRoutes(req, res, { sendJson, readJson, _isTrustedReq, _isRemoteReq = () => false, links, home = null, clips = null, owner = () => false, scan = null, corners = null, movie = null, scanOwner = () => false, keys = null, quake = null, doom = null, vegas = null, machines = null }) {
     const u = req.url.split("?")[0]; if (!u.startsWith("/town/") && !/^\/(quake|doom)(\/|$)/.test(u)) return false;
     if (u === "/town/home" && home && (req.method === "GET" || req.method === "POST")) {
         const mine = owner(req), broke = (e) => sendJson({ ok: false, error: String((e && e.message) || e) }, 500); if (req.method === "GET") { home.list({ mine }).then((l) => sendJson(l)).catch(broke); return true; }
         if (!fromHere(req)) { sendJson({ ok: false, error: "not from this page" }, 403); return true; } readJson((d) => home.act(d && typeof d === "object" ? d : {}, { mine }).then(([o, code]) => sendJson(o, code)).catch(broke)); return true;
+    }
+    if (u === "/town/machines" && machines) {   // 2026-12-31 -- the owner's other computers: for the owner only, and anybody else is told that and nothing more
+        if (req.method !== "GET") { sendJson({ ok: false, error: "GET" }, 405); return true; } if (!scanOwner(req)) { sendJson({ ok: true, yours: false, rows: [] }); return true; } machines.list().then((rows) => sendJson({ ok: true, yours: true, rows })).catch((e) => sendJson({ ok: false, error: String((e && e.message) || e) }, 500)); return true;
     }
     if (clips && (u === "/town/clip" || u.startsWith("/town/clip/"))) {
         const mine = owner(req), get = req.method === "GET" || req.method === "HEAD"; if (u === "/town/clip" && get) { sendJson({ ok: true, yours: mine, largest: clips.largest }); return true; } if (!mine || (!get && !fromHere(req))) { sendJson({ ok: false, error: mine ? "not from this page" : "only the computer that runs this engine, and its own network" }, 403); return true; }

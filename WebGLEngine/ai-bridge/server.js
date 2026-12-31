@@ -2079,6 +2079,10 @@ const updateRoutes = require("./routes/update.js");
 const variantsRoutes = require("./routes/variants.js");
 const visitorRoutes = require("./routes/visitor.js");
 const tunnelVisitor = require("./tunnelVisitor.js");         // 2026-12-24 -- who came through a tunnel, and that they log in
+const townMachines = require("./townMachines.js")({   // 2026-12-31 -- the owner's other computers, for the little houses in avatar-town.html
+    self: async () => { const { activityOf } = await import("../tools/roundhouse/activity.mjs"); return { ...peerIdentity.self(), version: _currentVersion(), doing: activityOf(globalThis.__swekActiveRun || require("./labRun.js").doing()) }; },
+    heard: () => assetDiscovery.discovered().map((d) => ({ url: d.url, name: (d.caps && (d.caps.name || d.caps.host)) || "", lastSeen: d.lastSeen })), saved: () => assetSync.loadPeers(), known: (u) => peerIdentity.regByUrl(u), ask: (u) => _peerJSON(_peerBase(u), "/fabric/whoami?probe=1", "GET", null, 2500),
+    roster: () => Object.values(JSON.parse(require("fs").readFileSync(require("path").join(__dirname, "..", "tools", "roundhouse", "lighthouse-roster.json"), "utf8")).peers || {}) });
 const townRoutes = require("./routes/town.js");               // 2026-12-24 -- /town/*: friends in avatar-town.html
 const sourceChainBridge = require("./sourceChainBridge.js"); // v3964 — clone -> verify -> STOP; publish is a second, gated press
 const rustdeskBridge = require("./rustdeskBridge.js");
@@ -6271,7 +6275,7 @@ const server = http.createServer((req, res) => {
         // 2026-12-24 -- `doing`, the block /fingerprint publishes, comes with it: a fingerprint costs this box half a
         // second of its one thread to compute, and what a box is running is asked for every few seconds.
         const probe = /[?&]probe=1(&|$)/.test(req.url);
-        (async () => { try { const { activityOf } = await import("../tools/roundhouse/activity.mjs"), me = Object.assign({ ok: true }, fabric.identity(), { doing: activityOf(globalThis.__swekActiveRun || require("./labRun.js").doing()) }); sendJson(probe ? me : Object.assign(me, { peers: await fabric.livePeers() })); } catch (e) { sendJson({ ok: false, error: String(e && e.message || e) }); } })(); return;
+        (async () => { try { const { activityOf } = await import("../tools/roundhouse/activity.mjs"), me = Object.assign({ ok: true }, fabric.identity(), { version: _currentVersion(), doing: activityOf(globalThis.__swekActiveRun || require("./labRun.js").doing()) }); sendJson(probe ? me : Object.assign(me, { peers: await fabric.livePeers() })); } catch (e) { sendJson({ ok: false, error: String(e && e.message || e) }); } })(); return;
     }
     if (req.url === "/fabric/compute" && req.method === "POST") { readJson(d => { try { d = d || {}; sendJson({ ok: true, hash: fabric.compute(d.input), by: fabric.identity().name }); } catch (e) { sendJson({ ok: false, error: String(e && e.message || e) }); } }); return; }
     if (req.url === "/fabric/peer-run" && req.method === "POST") { readJson(d => { (async () => { try { d = d || {}; sendJson(await fabric.runOnPeer(d.peer, d.input)); } catch (e) { sendJson({ ok: false, error: String((e && e.message) || e) }); } })(); }); return; }
@@ -7208,7 +7212,7 @@ const server = http.createServer((req, res) => {
     // v1126 -- the GitHub manager. 2026-12-24 -- all 38 of its routes are in ai-bridge/routes/github.js: the first family taken out of this file, which is one request handler of 1 MB.
     if (githubRoutes(req, res, { sendJson, readJson, githubBridge, _isTrustedReq })) return;
     if (req.method === "GET" && req.url.startsWith("/city/")) { if (!_isOwner(req)) { sendJson({ ok: false, error: "for the owner of this SweK" }, 403); return; } if (cityStore.route(req, res)) return; }   // 2026-12-30
-    if (townRoutes(req, res, { sendJson, readJson, _isTrustedReq, _isRemoteReq, home: townHome, clips: townClips, scan: townScan, corners: phoneDoor, movie: townFilm, scanOwner: _isOwner, keys: flyKeys, quake: quakeHost, doom: doomHost, vegas: nvForever, owner: (r) => !tunnelVisitor.viaTunnel(r) && (_isLocalReq(r) || _isLan(r)), links: () => { let far = null; try { far = require("./tunnelHealth.js").shareableTunnelUrl(hostingBridge.tunnelStatus()) || null; } catch {} return { near: lanBaseUrl(), far }; } })) return;
+    if (townRoutes(req, res, { sendJson, readJson, _isTrustedReq, _isRemoteReq, machines: townMachines, home: townHome, clips: townClips, scan: townScan, corners: phoneDoor, movie: townFilm, scanOwner: _isOwner, keys: flyKeys, quake: quakeHost, doom: doomHost, vegas: nvForever, owner: (r) => !tunnelVisitor.viaTunnel(r) && (_isLocalReq(r) || _isLan(r)), links: () => { let far = null; try { far = require("./tunnelHealth.js").shareableTunnelUrl(hostingBridge.tunnelStatus()) || null; } catch {} return { near: lanBaseUrl(), far }; } })) return;
     // v1983 — headless render QA (tools/render-qa). Trusted/local-only: it spawns a browser + reads local
     // screenshots of this machine's pages, so keep it off the public tunnel.
     if (req.method === "GET" && req.url === "/render-qa/pages") { if (!_isTrustedReq(req)) { sendJson({ ok: false, error: "local only" }, 403); return; } Promise.resolve(renderQaBridge.pages()).then((r) => sendJson(r)).catch((e) => sendJson({ ok: false, error: String(e && e.message || e) }, 500)); return; }

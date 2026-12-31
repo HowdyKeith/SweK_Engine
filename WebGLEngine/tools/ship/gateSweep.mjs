@@ -18571,6 +18571,17 @@ export const SWEEP_SINCE_V4297 = Object.freeze({
         widened: Object.freeze([]),
         verdict: "a plant is its recipe, the same on every computer; friends in one town see one garden, and a visitor cannot dig up what is not theirs, by the page or past it. Two are bred into a third, which is saved as a model and stands by your house in My Town. Thirty planted faults; two went unseen at first and are caught since the checks were mended. It found two faults of the garden itself on its first day: a planting lost with a step that did not arrive, and a garden that never came back after the bridge restarted.",
     }),
+    // 2026-12-31 -- the garden that lives, a house for each SweK computer, alien plants on the submarines' floor and in the voxel world.
+    since774: Object.freeze({
+        at: "2026-12-31 (the garden that lives, the houses, plants elsewhere)", swept: 2, green: 2, red: 0,
+        added: Object.freeze([
+            "tools/ship/plantsElsewhere-selfcheck.mjs",
+            "tools/ship/townMachines-selfcheck.mjs",
+        ]),
+        redOnArrival: Object.freeze([]),
+        widened: Object.freeze([]),
+        verdict: "the garden seeds itself by the clock, the same on every page, and never loses what somebody planted; the owner alone is told of the computers, and nothing of them is on the air; a place in the voxel world always has the same plant. Thirty-eight planted faults; three went unseen at first and are caught since the checks were mended.",
+    }),
 });
 
 export function coversRegressions(sweptGates, knownRedGates) {
