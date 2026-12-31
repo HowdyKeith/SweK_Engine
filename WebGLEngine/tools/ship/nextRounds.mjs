@@ -4854,13 +4854,13 @@ export const NEXT_ROUNDS = [
         why: "Every per cent Klapoetke gives is of that growing disc, so nothing can be fitted to them properly while the cells answer it differently from the fly's.",
     },
     {
-        id: "fly-lplc2-cell-layout",
-        blocker: "OPEN -- FREE FOR ANY CHAT, nothing registered and nothing built for it. Part 186 (brain/FLY_RETINOTOPY_RF_WIP.md; closed fly-lplc2-two-candidates): under every test neither candidate detector is better than Part 178's, and every three-cell detector misses the slower speeds by about 9.6, "
-            + "over half of it past 50 degrees, where the fly still answers and the cell is silent.",
-        what: "Can LPLC2's own layout (the sub-fields' radius and offset, and the weight of what they subtract) give the fly's size curve, small discs weak and large ones never silent?",
-        how: "Here, some minutes: one detector (THREE MIXED 0.0001 or 0.01) at one speed, 10 deg/s, walked under the 83 cells with radius, offset and the subtraction scaled over a small grid, each read by brain/lplc2Both.mjs's size curve against Part 182's target; no fit. "
-            + "Then the best through brain/lplc2Candidates.mjs's full tests. Say first what the measured synapses (Part 162) allow, so that a layout is not taken that they rule out.",
-        why: "Twenty-six detectors and three later stages have not moved it; the layout is what has not been tried since the target was known.",
+        id: "fly-lplc2-appearance",
+        blocker: "OPEN -- FREE FOR ANY CHAT, nothing registered and nothing built for it. Part 188 (brain/FLY_RETINOTOPY_RF_WIP.md; closed fly-lplc2-cell-layout): no layout of the cell answers a large, slow disc, and the best fits lean on an answer to a disc's appearance that is four to ten times the fly's, "
+            + "which Parts 174 to 186 did not look at.",
+        what: "Which detector and exponent fit the growths, the speeds AND the disc that only appears, and do the GROWTHS words of Parts 174 to 186 survive once the appearance is counted?",
+        how: "Here, some minutes a detector: walk each detector of Parts 176, 178 and 186 whole or thinly (brain/lplc2Layout.mjs's walk and screen read the wait), first give each published best fit's appearance and its growths without it, then fit again with brain/klapoetke2017FigED4.json's four circles as a third group. "
+            + "Say first how the three groups are weighed. Look also at whether Part 182's target leans on the appearance.",
+        why: "A fit that needs a false answer cannot be built on, and if no exponent serves all three the power on the cell's sum is the wrong form.",
     },
     {
         id: "fly-lplc2-first-growth-weakness",

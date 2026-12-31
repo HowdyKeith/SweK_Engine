@@ -7462,3 +7462,28 @@ Keith: "yes" (to the cell-layout round).
 - The verdict carries both joint misses, and APPEARANCE among the words. The expectations stand as written; APPEARANCE FITS for any layout: 3 %.
 
 **The code, after this is committed:** `brain/lplc2Layout.mjs`, `brain/lplc2Layout-selfcheck.mjs`, `tools/ship/takeLplc2Layout.mjs [--write --eyemap <json outside this repository> | --read]`, which writes `brain/lplc2LayoutRun.json` once.
+
+
+## Part 188. THE LAYOUT IS NOT THE WALL, AND THE GROWTHS' FITS LEANED ON A FALSE ANSWER: PART 187's RESULT (2026-12-31; one run of 1,935 s, committed unread at 5e96be4ba, after one that stopped at its check and wrote nothing)
+
+**THE VERDICT, IN BRIEF** (joint misses without the disc's appearance; with it in brackets): AS IT STANDS 9.27 (7.60), which is also the BEST ALLOWED. BEST OF ALL: OFFSET 1.5 RADIUS 1, 8.87 (8.35), RULED OUT by the measured synapses (rings off by 0.159). MEASURED 10.21 (8.67). None of the three taken through every test STANDS. **Nothing is adopted.**
+
+**THE CHECKS HELD:** the screen of AS IT STANDS within 0.042 of Part 178 over 66 settings; read whole, the three layouts within 0.024 of their screens. All 18 layouts were admissible.
+
+**1. NO LAYOUT ANSWERS A LARGE, SLOW DISC.** At 2.5 deg/s the fly is at 19 to 22 % over the last four readings. The model's last is between 0.4 and 3.4 % in all eighteen. The best of the last-third misses is 10.1, which is AS IT STANDS's own (10.1; two others equal it to a decimal).
+- Moving the sub-fields out, widening them, or taking away all they subtract does not make a tail. Radius 1.5 is worse at every offset (13.9 to 14.8).
+- So the first suspicion of Part 186, that a large disc's edge has left the sub-fields, is not enough to explain it: fields half as far out again, or half as wide again, go as silent. **Not tried:** both farther than that, or an input that is not motion's.
+
+**2. THE MEASURED SYNAPSES ARE WORSE THAN THE DISCS HERE** (10.21 against 9.27), though they were better under the earlier detector (Part 162: 12.75 against 14.19). Whether they help depends on the detector, so neither is evidence about the cell.
+
+**3. THE BEST OF ALL IS BETTER BY 0.40 AND IS NO LEAD.** It gains on the growths (7.10 against 8.90) and loses on the speeds (10.35 against 9.61), its silence and looms are lost, and the synapses rule it out.
+
+**4. THE APPEARANCE FAILS EVERYWHERE.** At the best fits the discs that appear at 20 and 40 degrees give 13 to 42 and 4 to 39 % of the growing disc's peak; the fly gives 6.5 and 3.0. The rms miss is 16.3 to 29.3 where 1.0 fits and no answer at all is 4.0. With exponents of 0.25 to 0.4 the cell is nearly a switch, and a brief burst counts almost as much as a long one.
+
+**CORRECTIONS.**
+- **The GROWTHS words of Parts 174 to 186 were given without looking at the appearance.** Measured here for THREE MIXED 0.0001: 4.89 with it, 8.90 without. For the other detectors, first of all Part 176's THREE BEND (3.92, "the first fit that also stays fitted when the figure is shifted"), it is NOT measured, and those words are not to be relied on until it is.
+- Part 182's target is not the model's walk but was read from the figure's growths; whether it is touched has not been looked at.
+
+**EXPECTATIONS GRADED: 8 of 12 on the likely side.** Right: the best of all BETTER (65), RULED OUT (65), its SPEEDS do not FIT (30); the best allowed not BETTER (35); none STANDS (2), keeps SILENCE (10), keeps TIMING (10), and no APPEARANCE FITS (3). **Wrong:** its radius over 1 (75: it is 1, with the offset 1.5); the best allowed not AS IT STANDS (80; SUBTRACTION 0 lost by 0.01); MEASURED under AS IT STANDS (60); a subtraction moves the joint by more than 0.25 (35: 0.80 at 2, 2.01 at 4).
+
+**WHAT FOLLOWS.** The appearance was a constraint and it had fallen out of the fit. Before another stage is tried, the detectors are to be fitted again with the appearance counted, from walks that need no new part (backlog `fly-lplc2-appearance`). It pulls the exponent up, where the growths and the speeds pull it down; if no exponent serves all three, a power on the cell's sum is the wrong form, whatever feeds it.
