@@ -1,0 +1,18 @@
+{
+ "version": 1,
+ "id": "gate-towncardrun-29ede5ad-tqw11j",
+ "kind": "gate",
+ "gate": "tools/ship/townCardRun-selfcheck.mjs",
+ "target": {
+  "gpu": "any",
+  "peers": [
+   "Greener"
+  ],
+  "platform": "win32"
+ },
+ "created": "2026-12-31T02:17:43Z",
+ "commit": "29ede5adfe745ffbf2e822d972398a606582821e",
+ "by": "vm",
+ "timeoutS": 1500,
+ "note": "Avatar Town's speed on the GTX 1080 with the real GPU brain mapping it"
+}
