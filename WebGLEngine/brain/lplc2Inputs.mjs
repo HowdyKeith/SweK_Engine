@@ -34,9 +34,9 @@ export function inputs175({ w, h = w, filters, r = INPUTS175, step = P.POP.step 
     return {
         step(frame) {
             if (frame.w !== w || frame.h !== h) throw new Error(`lplc2Inputs.inputs175: the frame is ${frame.w} x ${frame.h}, the inputs ${w} x ${h}`);
-            const fresh = frame !== seen, dark = fresh ? Float64Array.from(frame.data, (v) => 1 - v / r.background) : null; seen = frame;
+            const fresh = frame !== seen, dark = fresh ? Float64Array.from(frame.data, (v) => 1 - v / r.background) : null, fields = new Map(); seen = frame;
             for (const c of cells) {
-                const was = c.x; if (fresh) { const a = spread175(dark, w, h, c.cen), b = spread175(dark, w, h, c.wide); for (let i = 0; i < n; i++) a[i] -= c.sur * b[i]; c.x = a; }
+                const was = c.x; if (fresh) { const key = `${c.f.cen} ${c.f.wide} ${c.f.sur}`; if (!fields.has(key)) { const a = spread175(dark, w, h, c.cen), b = spread175(dark, w, h, c.wide); for (let i = 0; i < n; i++) a[i] -= c.sur * b[i]; fields.set(key, a); } c.x = fields.get(key); }   // cells with one field share it
                 if (!started) { if (c.aHP === null) c.lp.set(c.x); continue; }
                 const { x, hp, lp, off, on, aHP, aLP } = c;
                 for (let i = 0; i < n; i++) { let u = x[i]; if (aHP !== null) { u = aHP * (hp[i] + x[i] - was[i]); hp[i] = u; } const v = lp[i] + aLP * (u - lp[i]); lp[i] = v; off[i] = v > 0 ? v : 0; on[i] = v < 0 ? -v : 0; }
