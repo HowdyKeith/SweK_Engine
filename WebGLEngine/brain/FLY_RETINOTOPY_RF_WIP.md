@@ -6796,3 +6796,38 @@ For each arm the 11 outputs, the decay and the lag are fitted to the three growt
 **THE EXPECTATIONS, GRADED: 6 of 7.** LINEAR does not add up (97 %): yes. AFTERGLOW admissible (45 %): no, not settled. COMPRESSED fits (90 %): yes, and better than LINEAR (70 %): yes. TIRING fits (85 %): yes. The shape settled (35 %): no, as leaned. The model at p 2 too weak on small discs (85 %): yes.
 
 **WHAT FOLLOWS** (backlog `fly-lplc2-afterglow`): the afterglow on the model's own cells, with the exponent and the decay free. It is the one arm with a claim that can fail twice more: on the four growths, and on the Giant Fiber's peak times, which a lingering output would move. COMPRESSED on the model is Part 157's saturating curve, which already failed; TIRING needs a store in the cell and has no reading of its own yet.
+
+## Part 167. THE WHOLE GROWTH'S OWN TRACE AS THE JUDGE, AND AN OUTPUT THAT LINGERS ON THE MODEL'S CELLS, REGISTERED (2026-12-31; backlog `fly-lplc2-afterglow`; before its code and before any prediction or fit)
+
+Keith: "Yes, start the lingering-output round".
+
+**WHY.** Part 166 left three ways from output to recording that fit the three partial growths: an output that lingers when the motion stops, a recording that bends at high signal, a cell that tires. Its backlog entry said to look first for the long growth's own trace, which nobody had read.
+
+**THE TRACE.** It is in the same figure (Klapoetke et al. 2017, Extended Data Figure 4, panel A, stimulus a: the mean of the same ten cells, 5 to 60 degrees). `tools/klapoetke2017FigED4a.py` reads it with panel g's rules into `brain/klapoetke2017FigED4a.json`, both committed with this part; panel g's own tool still gives panel g's file byte for byte. 25 readings, 0 to 6 s. A pixel is 1.19 % and 0.135 s; the grey bar reads 2.79 s for 2.75.
+
+**SEEN BEFORE THIS WAS WRITTEN:** that trace. It peaks at 94.0 % (not 100: each cell is in per cent of its own peak, and they do not all peak together) 2.04 s after the start, when the disc is 46 degrees across and still growing. Beside the partial traces added up (Part 165): 94 against 144 at 2 s, 50 against 73 at 4 s, 34 against 39 at 5 s, 21 against 19 at 6 s, so the two agree in the tail and not at the top. **The first 0.75 s are the same stimulus as the 5 to 20 growth and read 40.1 % against 31.5 at their end:** the figure does not repeat itself better than that. **Not seen:** what any arm predicts for this trace, and any lingering output on the model.
+
+**QUESTION 1: WHICH OF PART 165's ARMS FORETELLS THE TRACE?** The four arms exactly as `brain/lplc2OutputRun.json` holds them (their outputs, decay, lag and constant; nothing is fitted again), run on the whole growth. Each arm's three timings (the traces as they are, a pixel earlier, a pixel later) are compared with the trace read at the same shift. The miss is the root-mean-square over the 25 readings: **FORETOLD at 7.5 or less**, else **NOT FORETOLD**, **NOT SETTLED** if the three timings differ. 7.5 is Part 155's 5.0 and a half more, because these readings do not repeat themselves to 5. COMPRESSED and TIRING were tied to a peak of 100, which is one number of this trace and slightly wrong; LINEAR and AFTERGLOW were tied to nothing. The arms are ranked by the miss as the traces are; a lead of less than 1.0 is called **NO CLEAR LEAD**.
+
+**QUESTION 2: DOES A LINGERING OUTPUT MAKE THE MODEL FIT?** Part 151's 83 centred cells and Part 155's walks. A cell's output y (its sum rectified and raised to the exponent) becomes v, which follows y at once when it rises and falls no faster than its lag: v = max(y, v e^(-dt / lag)). That is the afterglow read frame by frame: new motion takes over from it and does not add to it. A lag of 0 is the model as it is. The leak follows as before.
+- **ONE:** the exponent 2 as it stands; the lag in 0, 0.1, ... 2.0 s and the decay on Part 155's grid.
+- **TWO:** the exponent free as well, on Part 155's 12 values.
+Fitted to the 100 readings of the four partial growths, scored as in Part 155: **FITS at 5.0 or less, NOT SETTLED** if a pixel either way changes it, **AT THE EDGE** named (a lag of 0 is no edge). For each, the best row with no lag beside it, and **LINGERING HELPS** if the lag takes off more than 1.0.
+
+**HELD OUT, for both best rows whether or not they fit:**
+1. **THE WHOLE TRACE**, the model's mean in per cent of each cell's own peak, by question 1's bar and shifts.
+2. The five silent stimuli (**SILENCE**), as Part 155.
+3. The looms' four peak times (**TIMING**), as Part 155, twice: with the Giant Fiber fed the lingering output, and with it fed y, the lingering then belonging to the calcium alone.
+4. Panel h's four circles, **STILL EMPTY** at 1.13 % or less.
+
+**THE CHECKS (nothing is written unless all hold).** With a lag of 0 all 324 misses are Part 155's rows bit for bit; the four peak times at the exponent 2 with no lag are Part 97's; every arm of question 1 gives back its committed miss on the partial growths and its committed whole peak; every reading is finite and every cell answers the growing disc.
+
+**THE VERDICT.** `LINGER: ARMS LINEAR <word> (a), AFTERGLOW .. (b), COMPRESSED .. (c), TIRING .. (d), <the first | NO CLEAR LEAD>; MODEL ONE lag l, decay t <word> (miss e, f without); TWO p, lag, decay <word> (miss g, h without); LINGERING <HELPS | DOES NOT HELP> | <..>; WHOLE <..> (i) | <..> (j); SILENCE <..|..>; TIMING FED <..|..>, NOT FED <..|..>; CIRCLES <..|..>`.
+
+**WHAT EACH OUTCOME WOULD MEAN.** A model arm FITS, foretells the whole and keeps silence and one TIMING: it becomes the population's proposed output (fed or not as the timing says). AFTERGLOW is foretold and the model does not fit: the lingering is right and the model's output by size is still wrong before it. COMPRESSED is foretold and AFTERGLOW not: the recording bends, the growths' percentages must be unbent before any model is scored on them, and Parts 153 to 164 were scored on the bent scale. None: the outputs read in Part 166 are not to be used.
+
+**EXPECTATIONS.** LINEAR NOT FORETOLD 97 %. AFTERGLOW FORETOLD 35 % (it cannot fall before the disc stops unless its outputs do). COMPRESSED FORETOLD 65 %, and the first of the four 60 %. TIRING FORETOLD 40 %. ONE FITS 5 %, TWO FITS 30 %. LINGERING HELPS at ONE 45 %, at TWO 40 % (Part 155 found no rise wanted, and the exponent 0.1 already keeps the cells going). At TWO: the whole FORETOLD 35 %, SILENCE KEPT 75 %, TIMING FED KEPT 20 %, NOT FED KEPT 35 %.
+
+**What it would not say.** Where a lingering would sit (the cell, its terminal, the sensor); anything about single cells; the discs that appear at once, which need a response this model has not got.
+
+**The code, after this is committed:** `brain/lplc2Linger.mjs`, `brain/lplc2Linger-selfcheck.mjs`, and `tools/ship/takeLplc2Linger.mjs [--write | --read]`, which writes `brain/lplc2LingerRun.json` once.
