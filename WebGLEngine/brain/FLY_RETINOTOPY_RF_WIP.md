@@ -7213,3 +7213,29 @@ An arm **STANDS** on 1, 3 and 4. The best arm is the least miss of 1.
 **EXPECTATIONS.** The TABLE is under 2.0: 75 %. The product HOLDS in LEAK 60 %, in BEND 75 %, in TIRE 75 %. The best arm is LEAK 5 %, BEND 45 %, TIRE 50 %. In the best arm: g SETTLED 45 %; its slope RISES 80 %; the FAST PEAKS FORETOLD 35 %; the PARTIALS FORETOLD 40 %; FOLLOWS T5 15 %. LEAK foretells the partials 10 %. Some arm STANDS 15 %.
 
 **The code, after this is committed:** `brain/lplc2BySpeed.mjs`, `brain/lplc2BySpeed-selfcheck.mjs`, and `tools/ship/takeLplc2BySpeed.mjs [--write | --read]`, which writes `brain/lplc2BySpeedRun.json` once.
+
+## Part 180. THE OUTPUT IS ONE CURVE OF SIZE TIMES ONE OF SPEED, AND SPEED RAISES IT WHERE T5 FALLS: PART 179's RESULT (2026-12-31; one run of 68 s, committed unread at a6ef64d5d)
+
+The checks held. **One number was seen before the run:** the gate, trying its report on the real curves, printed the TABLE's miss (0.00). Nothing was changed after it.
+
+**THE VERDICT, IN BRIEF:** the product **HOLDS** in all three arms. BEST BEND (1.65 over 51 readings; g SETTLED, RISES; FAST PEAKS FORETOLD; PARTIALS NOT FORETOLD; DOES NOT FOLLOW T5) **DOES NOT STAND**. Nothing is adopted; the round proposed nothing to adopt.
+
+| arm | miss (5.0) | g at 2.5, 5 (10 is 1) | slope | fast peaks (10) | partial growths (7.5) | apart from T5 by |
+|---|---|---|---|---|---|---|
+| LEAK, decay 0.9 s | 2.09 | 0.63, 0.68 | 0.33 | 16.6 | 15.5 | 6.1 |
+| **BEND**, decay 0.7 s, K 100 | **1.65** | 0.56, 0.60 | 0.42 | **7.3** | 15.2 | 5.9 |
+| TIRE, decay 0.5 s, u 0.25 | 2.90 | 0.87, 0.76 | 0.10 | 20.0 | 21.7 | 3.2 |
+
+**1. SIZE AND SPEED COME APART.** One curve of size and two numbers give all three speeds, where the best of the walked model's settings in Parts 174, 176 and 178 misses the same 51 readings by 9.5. f rises to its largest at 30 to 35 degrees and falls to about a seventh of it by 75, **where it stays**: that is the slow tail every arm so far has lacked. It is not a decay: the calcium's fall from 60 to 80 degrees looks like one of 5.1, 2.9 and 1.9 s at 2.5, 5 and 10 degrees/s, so it goes by size, not by time.
+
+**2. SPEED RAISES THE OUTPUT, AND T5'S RATE FALLS.** What the peaks need, in BEND: 0.56, 0.60, 1, 1.78, 2.44, 2.38 at 2.5 to 200 degrees/s. T5's rate, worked out from its edges: 0.95, 0.94, 1, 0.80, 0.71, 0.80 at the kindest width. They part by a factor of 5.9. Between T5 and LPLC2's calcium something favours fast edges, or something besides T5 drives the cell. The fast peaks were foretold by carrying g's line on from the three slow speeds, which nothing before had done with a passing score but two arms on the EYE and two on TM1.
+
+**3. THE PARTIAL GROWTHS FAIL, AND ONE REASON IS IN PLAIN SIGHT** (after the data). The fits choose decays of 0.5 to 0.9 s; after a disc stops, the partial growths and the whole one die away over about 2 s. At 2 s the product still HOLDS (LEAK 4.16, g 0.50 and 0.58) and the partial growths miss by 8.95, or 8.11 with a slight bend, close to the bar. So the speed curves were fitted with a decay the other panel contradicts, and nobody had asked both at once. What a longer decay would not mend: a growth from 60 to 80 degrees by itself gives 1 %, and f there is not 0 (7 % foretold even at 2 s). The tail past 60 degrees may need a growth that began small.
+
+**4. THE TABLE SAID NOTHING.** At decays up to 1.5 s any of these curves can be had exactly; it only begins to miss at 2 s (0.18) and is at 2.03 at 3 s. The bar on it was no test.
+
+**EXPECTATIONS GRADED: 9 of 12 on the likely side. Wrong:** the best arm (TIRE leaned at 50, BEND it was), g SETTLED (45), the FAST PEAKS (35, foretold).
+
+**WHAT IS OUT:** a store that empties (TIRE has the worst miss and the worst of both held-out readings, and takes the least emptying it was offered). **WHAT IS NOT SAID:** what makes g rise; anything about the Giant Fiber or the ignored patterns, which this round had no way to ask.
+
+**WHAT FOLLOWS.** `fly-lplc2-both-experiments`: the same f and g fitted to the speed curves and the partial growths together, one decay for both, and the whole growth's trace and the fast peaks kept back. If that stands, f and g are LPLC2's output for a growing disc as measured, and the model's own output by size and speed can be laid beside it to see which of the two is wrong.

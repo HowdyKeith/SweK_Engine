@@ -4854,13 +4854,13 @@ export const NEXT_ROUNDS = [
         why: "Every per cent Klapoetke gives is of that growing disc, so nothing can be fitted to them properly while the cells answer it differently from the fly's.",
     },
     {
-        id: "fly-lplc2-output-by-speed",
-        blocker: "OPEN -- FREE FOR ANY CHAT, nothing registered and nothing built for it. Part 178 (brain/FLY_RETINOTOPY_RF_WIP.md; closed fly-lplc2-slow-inputs): the one detector that answers edges as T5 does (a miss of 6.4) fits LPLC2's calcium worst (joint 17.60), "
-            + "and the best (7.56) is the farthest from T5. As registered, the detectors are now left alone.",
-        what: "What must LPLC2's output be at each disc size AND speed to give the fly's calcium, assuming only the leak? Is it one curve of size times one curve of speed?",
-        how: "Here, in seconds, no walk: brain/lplc2Output.mjs (Part 165) solves one speed's traces for an output by size; do it on the curves at 2.5, 5 and 10 degrees/s (brain/klapoetke2017FigED3.json), the fast peaks (86, 75, 47 % at 50, 100 and 200) kept back as the test. "
-            + "Then lay the speed curve beside T5's Figure 3G (brain/arenz2017T5.json): from 10 to 100 degrees/s T5 falls eightfold and LPLC2 by a quarter. Allow the recording's bend and the store as in Part 169, since either could hide a product. The ~20 % the fly holds past 60 degrees at 2.5 degrees/s has to come out of it too.",
-        why: "Four rounds in a row chose a stage first and fitted it. This says what shape any stage has to have, and can rule out the whole family tried so far.",
+        id: "fly-lplc2-both-experiments",
+        blocker: "OPEN -- FREE FOR ANY CHAT, nothing registered and nothing built for it. Part 180 (brain/FLY_RETINOTOPY_RF_WIP.md; closed fly-lplc2-output-by-speed): the fly's three speed curves are one curve of size times one number a speed (a miss of 1.65 over 51 readings, the fast peaks foretold), "
+            + "speed raises the output where T5's rate falls (a factor of 5.9 apart), and the partial growths are not foretold (15.2). The fits took decays of 0.5 to 0.9 s, where the partial growths die away over about 2.",
+        what: "Is there one f(size) and one g(speed), with one decay, that give the speed curves AND the partial growths? If so, which of the two does the walked model get wrong?",
+        how: "Here, in about a minute: brain/lplc2BySpeed.mjs's fit179 with the 100 partial readings added to the 51, LEAK and BEND (TIRE fitted and foretold worst). Kept back: the whole growth's trace (brain/klapoetke2017FigED4a.json) and the fast peaks. "
+            + "Watch the growth from 60 to 80 degrees: the fly gives 1 % and f there is not 0, so the tail may need a growth that began small. Then walk the model once at six speeds, keep its output by size, and lay its own f and g beside these (the walks of Part 177 were not kept).",
+        why: "It would give the cell's output for a growing disc as measured, and so split the model's fault into size and speed, which no round has been able to do.",
     },
     {
         id: "fly-lplc2-first-growth-weakness",

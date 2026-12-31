@@ -18561,13 +18561,13 @@ export const SWEEP_SINCE_V4297 = Object.freeze({
         verdict: "the notes of the versions stay out of main.js and brain/brain.js, and the next version is written in both with the line before it put on top of the notes; five planted faults, each red by name. No file of the bridge names what nobody defines: seven did in v4954, and one of them meant that no peer's zip was ever hashed. The 106 parts of the bridge in ai-bridge/routes/ are handed what they take, six planted faults, each red by name. The 32 parts of main.js in main/ the same, and nothing is handed over before it is made: six more. An Android app opens in a window of this computer after one press and one yes, from pinned files, without the keys of SweK: thirteen planted faults, each red by name.",
     }),
     since766: Object.freeze({
-        at: "2026-12-31 (NeDO's rigid step at equal time, and the LPLC2 cells' decay)", swept: 14, green: 14, red: 0,
+        at: "2026-12-31 (NeDO's rigid step at equal time, and the LPLC2 cells' decay)", swept: 15, green: 15, red: 0,
         added: Object.freeze([
             "brain/lplc2Calcium-selfcheck.mjs",
             "brain/lplc2Decay-selfcheck.mjs",
             "brain/lplc2Limit-selfcheck.mjs",
             "brain/lplc2Weight-selfcheck.mjs",
-            "brain/lplc2Eye-selfcheck.mjs", "brain/lplc2Output-selfcheck.mjs", "brain/lplc2Linger-selfcheck.mjs", "brain/lplc2Bend-selfcheck.mjs", "brain/lplc2Release-selfcheck.mjs", "brain/lplc2Speeds-selfcheck.mjs", "brain/lplc2Inputs-selfcheck.mjs", "brain/lplc2Slow-selfcheck.mjs",
+            "brain/lplc2Eye-selfcheck.mjs", "brain/lplc2Output-selfcheck.mjs", "brain/lplc2Linger-selfcheck.mjs", "brain/lplc2Bend-selfcheck.mjs", "brain/lplc2Release-selfcheck.mjs", "brain/lplc2Speeds-selfcheck.mjs", "brain/lplc2Inputs-selfcheck.mjs", "brain/lplc2Slow-selfcheck.mjs", "brain/lplc2BySpeed-selfcheck.mjs",
             "tools/ship/headToHead196-selfcheck.mjs",
             "tools/ship/headToHead197-selfcheck.mjs",
         ]),
@@ -18578,8 +18578,8 @@ export const SWEEP_SINCE_V4297 = Object.freeze({
                  "With that exponent in the calcium alone the held discs' circles get the fly's shape and the silent stimuli answer, so nothing is adopted (fly Part 158). " +
                  "A limit on each local motion signal takes 0.01 off the growths' miss, so that idea is refuted (fly Part 160). " +
                  "The cells' synapses do not favour the middle of their field, and a weight that does fits no better than 12.35 (fly Part 162). " +
-                 "The eye's own blur and column spacing make that fit worse, 18.23 against 14.19 (fly Part 164). The fly's three partial growths add up to 149 % of the whole one, and the squared output is too weak on small discs (fly Part 166). The whole growth's own trace speaks for a recording that bends or a cell that tires, not for an output that lingers (fly Part 168). On the model either comes to a miss of 4.8, the tiring cell foretells the whole growth, and both lose the slowest loom (fly Part 170). A measured release power does not bring it back, and neither foretells growths at other speeds (fly Part 172). Fitted to several speeds at once the model still misses, though its detectors like the gratings real ones like (fly Part 174). Detectors made of its measured inputs fit the partial growths and miss the speeds (fly Part 176). The one that answers edges as T5 does fits LPLC2 worst (fly Part 178). " +
-                 "35, 32, 31, 34, 42, 44, 49, 48, 41, 47, 46, 52, 53 and 36 planted faults: all red by name but two of H197's, which are equivalent and logged.",
+                 "The eye's own blur and column spacing make that fit worse, 18.23 against 14.19 (fly Part 164). The fly's three partial growths add up to 149 % of the whole one, and the squared output is too weak on small discs (fly Part 166). The whole growth's own trace speaks for a recording that bends or a cell that tires, not for an output that lingers (fly Part 168). On the model either comes to a miss of 4.8, the tiring cell foretells the whole growth, and both lose the slowest loom (fly Part 170). A measured release power does not bring it back, and neither foretells growths at other speeds (fly Part 172). Fitted to several speeds at once the model still misses, though its detectors like the gratings real ones like (fly Part 174). Detectors made of its measured inputs fit the partial growths and miss the speeds (fly Part 176). The one that answers edges as T5 does fits LPLC2 worst (fly Part 178). The recordings want one curve of size times one of speed, rising where T5 falls (fly Part 180). " +
+                 "35, 32, 31, 34, 42, 44, 49, 48, 41, 47, 46, 52, 53, 36 and 46 planted faults: all red by name but two of H197's, which are equivalent and logged.",
     }),
 });
 
