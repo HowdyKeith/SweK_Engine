@@ -346,3 +346,5 @@ Fewer strays were not seen.
 
 The register did not say what becomes of the robot when RL3 misses. It stays, a choice made here and not registered: it looks the same, it is not
 drawn anew, and nothing read got worse by it that can be laid to it.
+
+Closed 2026-12-31 by the owner's word ("Close stray frames"). The stray frames are still there, three or four a minute; what makes them is known.
