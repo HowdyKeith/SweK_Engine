@@ -320,3 +320,29 @@ RL1 to RL5 and W1 to W3 stay as registered. One hard row more:
 | row | what is asked | hard |
 |---|---|---|
 | RL6 | At rest and with the brain on, what moves on the robot takes 10 to 20 new places a second and no more, on a page that asks for every frame. | yes |
+
+## 22. The score of sections 20 and 21, 2026-12-31: RL3 missed
+
+Read once on the GTX 1080 (job gate-strayframesrun-d24cc0fc-tqxfow, commit d24cc0fca4), old, new, new, old, 120 s each, 12 dwellers in each.
+
+| row | read | held |
+|---|---|---|
+| RL1 | 70 pictures, the furthest 0.13 in 100 (without a card) | yes |
+| RL2 | 0 drawings in 100 frames against 202 (without a card) | yes |
+| RL3 | 11 major collections (5 and 6) against 15 (8 and 7): 73 in 100, two thirds were asked | **no** |
+| RL4 | the browser's own objects 1.36 MB a second against 1.90 | reading |
+| RL5 | 15 strays (4 and 11) against 10 (4 and 6); the usual frame 14.3 and 14.6 ms against 14.8 and 15.1 | reading |
+| RL6 | 16 places a second (without a card) | yes |
+
+W1 missed: 72 in 100 of the browser's own objects are left, not 60. W2 missed: 73 in 100 of the collections. W3 missed: more strays, not fewer.
+
+Of the 15 strays with the new robot 4 are not memory: three waits for the card in getParameter (sky and clouds) and one in the reading back, all in
+the first 23 s of one page. The old robot's pages had one of that kind. That leaves 11 strays from clearing up against 9, so nothing gained there
+either. Two of the 11 are short clear-ups of young objects (17 ms each), not major ones.
+
+What it says: the robot was a real maker of objects, about a quarter of the browser's own on the card, where without a card it was half. Both pages of
+the new robot had fewer major collections than either of the old, but four pages are few, and each collection that is left still takes 25 to 35 ms.
+Fewer strays were not seen.
+
+The register did not say what becomes of the robot when RL3 misses. It stays, a choice made here and not registered: it looks the same, it is not
+drawn anew, and nothing read got worse by it that can be laid to it.
