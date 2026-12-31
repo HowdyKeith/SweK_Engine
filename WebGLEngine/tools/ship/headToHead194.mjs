@@ -145,8 +145,9 @@ export async function agreementOn(world, gpu, W, at = AGREE_AT, every = 20) {
 
 // ---------- grading ----------
 /** Every arm on the steps of the reference's own run, from the same start (H191's way). arms: ["NEDO-5", "OVER-10", ..]; counts: { "OVER-10": 7 }.
+ *  reference: H197 hands in a finished one; H194's own is the default.
  *  { steps, solves, converged, rescued, bodies, gaps: { ARM: [per graded step, null where the step has nothing to solve] }, finite: { ARM: bool } } */
-export async function sameProblems(world, net, W, arms, counts, { steps = STEPS, stride = STRIDE, log = null } = {}) {
+export async function sameProblems(world, net, W, arms, counts, { steps = STEPS, stride = STRIDE, log = null, reference = referenceOf } = {}) {
     const s = R.rigidState(world), memory = Object.fromEntries(arms.map((id) => [id, { past: null, logScale: null }]));
     const out = { steps: 0, solves: 0, converged: 0, rescued: 0, bodies: world.n, gaps: Object.fromEntries(arms.map((id) => [id, []])), finite: Object.fromEntries(arms.map((id) => [id, true])) };
     for (let k = 0; k < steps; k++) {
@@ -157,11 +158,11 @@ export async function sameProblems(world, net, W, arms, counts, { steps = STEPS,
             out.finite[id] &&= finite(answers[id]);
         }
         if (grade) {
-            const ref = referenceOf(world, p), room = E(p.target, ref.pose);
+            const ref = reference(world, p), room = E(p.target, ref.pose);
             out.solves++; out.converged += ref.converged ? 1 : 0; out.rescued += ref.rescued ? 1 : 0;
             for (const id of arms) out.gaps[id].push(X.gapOf({ above: E(answers[id], ref.pose), room }));
             R.rigidFinish(world, s, ref.pose);
-        } else R.rigidFinish(world, s, referenceOf(world, p).pose);
+        } else R.rigidFinish(world, s, reference(world, p).pose);
         out.steps++;
         if (log && k % 60 === 59) log(`step ${k + 1} of ${steps}: the reference finished ${out.converged} of ${out.solves} graded steps`);
     }
