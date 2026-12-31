@@ -6469,3 +6469,36 @@ The best is the smallest miss, the first of a tie in the order above. A best val
 **WHAT IT DOES NOT SAY.** Whether another compressive shape (a saturation, say) does better than a power; anything about the left population, LC4 or the spread between the fly's cells; and it is one mean trace of ten cells read at 0.13 s a pixel, which is what decides the word.
 
 **WHAT IS LEFT, in the backlog:** `fly-lplc2-calcium-apart-from-output`.
+
+## Part 157. THE CALCIUM APART FROM THE OUTPUT: DOES A RESPONSE TO THINGS THAT APPEAR FIT THE CELLS ONCE THE COMPRESSION SITS IN THE CALCIUM ALONE, REGISTERED (2026-12-31; backlog `fly-lplc2-calcium-apart-from-output`; before its code and before any run)
+
+Keith: "Let's do the next fly round".
+
+**WHY.** Part 156 brought the calcium of four growths to a miss of 4.78 with a nearly on/off exponent, and lost the slowest loom when the Giant Fiber heard the same exponent. The simplest reading is that the compression lies between the cell's output and its calcium. Part 151 fitted two forms of a response to things that appear, EDGE and AREA, to the held discs' circles through an UNCOMPRESSED calcium, and neither fitted: at 5 degrees both gave next to nothing where the fly gives 3.60 %. A compressed calcium lifts small answers beside large ones, which is the direction that miss needs. So Part 151's first question is asked again with the compression in the calcium and the output left as it is.
+
+**SEEN BEFORE THIS WAS WRITTEN:** Parts 151 to 156, and how long a walk takes (no value was printed). **One thing known in advance limits this round and is said now:** the Giant Fiber's shares on S3B's popped discs come from the output and not from the calcium, and Part 152 already searched every strength of both forms: the nearest either comes to the six shares is 0.90 and 0.79 mV off, against a bar of 0.5. So no result here can make S3B's shares. What the round can say is whether the cells' own circles can be fitted, and what share that fit then implies. **Not seen:** any compressed answer to a held disc, and any saturating calcium.
+
+**THE CELL.** Part 151's 83 counted right cells, geometry as it stands. The OUTPUT, which the Giant Fiber hears, stays the rectified sum squared. The CALCIUM is one of two compressions of it through one decay, no rise (Part 156 wanted none):
+- **POWER:** the rectified sum to the power 0.1, decay 1.6 s. Part 156's own constants, not fitted again.
+- **SATURATION:** out / (out + half), where the half is (f times that cell's largest sum to the growing disc with no appearance response) squared. Two constants, f in 10^(-j/4), j = 0 to 16 (1 down to 0.0001), and the decay on Part 155's 27 values, fitted to the same 100 readings of the four growths with the same score, bar (5.0) and pixel test. A best f or decay at the end of its grid is named AT THE EDGE.
+
+**THE RESPONSE TO THINGS THAT APPEAR:** Part 151's EDGE and AREA unchanged, each with one strength g, fitted to the four circles (3.60, 6.47, 3.02, 1.13 %) by least squares, the growing disc run with the same g. The calcium is no longer a power of g, so g is searched: 10^(k/2), k = -20 to 2, then three values between the best and each of its neighbours, evenly in the logarithm, and for the registered calcium once more. A best g at the end of the first grid is AT THE EDGE.
+
+**THE READINGS (fixed now), for each compression.**
+1. **DO THE CIRCLES FIT?** The root-mean-square miss over the four: **FITS** at 1.0 or less, else **DOES NOT FIT** (Part 151's bar; no response at all is 4.04). The better form is the smaller miss, EDGE on a tie; the readings below are its, the other's are printed. **THE BAND:** g fitted again with the decay at 1.323 and at 2.234 s, and with 1.13 % taken off every circle; if the better form's word is not the same on all four it is **NOT SETTLED**.
+2. **SILENCE**, Part 151's reading 2, through the compressed calcium with the fitted g.
+3. **ARE THE GROWTHS KEPT?** The 100 readings' miss with the fitted g: **KEPT** if at most 1.0 above the same calcium's miss without it, else **LOST**.
+4. **TIMING**, Part 151's reading 5, from the output with the fitted g: **KEPT** if at most 1.0 ms worse than without.
+5. **THE SHARE**, Part 151's reading 3: **TOO SMALL**, **THE FLY'S SIZE** or **TOO LARGE** over 20 to 90 degrees.
+
+**THE CHECKS (nothing is written unless all hold).** Part 156's best miss (4.78) comes back bit for bit through this round's code; with the square in place of the compression, Part 151's EDGE at its committed g gives its committed four circles bit for bit; the four looms with no response give Part 97's peak times; every cell answers the growing disc at every setting and every reading is finite.
+
+**THE VERDICT.** `CALCIUM: SATURATION f a, decay b s <FITS|DOES NOT FIT|NOT SETTLED> (miss x) AGAINST THE POWER'S 4.78; CIRCLES: SATURATION <form> g c <word> (miss y), POWER <form> g d <word> (miss z); SILENCE; GROWTHS; TIMING; SHARE`, each of the last four for saturation then power.
+
+**WHAT EACH OUTCOME WOULD MEAN.** Circles FIT with silence, growths and timing kept: Part 151's stated limit was the calcium's shape and not the response's, and the model has an appearance response measured in the cells. It becomes an option of the population; the default stays until Keith says otherwise, and the share it implies is recorded beside S3B's. Circles DO NOT FIT under either compression: the two forms are wrong and not only how they were read, and the limit stands on firmer ground. FIT with something else lost: it is named, and nothing is adopted.
+
+**EXPECTATIONS.** Saturation's miss on the growths is under the power's: 45 %. It FITS, settled: 25 %. The circles FIT under saturation: 25 %; under the power: 15 %. EDGE is the better form under saturation: 65 %. Under saturation SILENCE KEPT 55 %, GROWTHS KEPT 75 %, TIMING KEPT 35 %. The share TOO SMALL under both: 80 %.
+
+**What it would not say.** Where in the fly the compression is (the release, the indicator or the axon); whether the cells' answer to a disc off their centre is right (`fly-lplc2-onset-reach`); anything about LC4 or the left side.
+
+**The code, after this is committed:** `brain/lplc2Calcium.mjs`, `brain/lplc2Calcium-selfcheck.mjs`, and `tools/ship/takeLplc2Calcium.mjs [--write | --read]`, which writes `brain/lplc2CalciumRun.json` once.
