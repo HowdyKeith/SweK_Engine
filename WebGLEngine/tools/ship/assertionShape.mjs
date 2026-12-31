@@ -1213,7 +1213,7 @@ export const SHAPE_AT_V4480 = Object.freeze({
     // 2026-12-30 (the doorbell and the notice board). Read off the gate.
     // 2026-12-30 (the town's things and houses). Read off the gate.
     gates: 3515, usesOk: 3480, definesOk: 3320, importsOk: 0,
-    distinctDefinitions: 96, nameFirst: 3203, condFirst: 101, unknownSignature: 176,
+    distinctDefinitions: 97, nameFirst: 3203, condFirst: 101, unknownSignature: 176,
     suspects: 0,
     // Written three times in three rounds by this session, all caught by reading and none by running.
     writtenThisSession: Object.freeze([
