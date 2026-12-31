@@ -7433,6 +7433,13 @@ export const NEXT_ROUNDS = [
         why: "Keith (2026-12-30): \"yes, add tinydroid to v4955 and backlog the other two\".",
     },
     {
+        id: "slow-gates-under-the-line",
+        blocker: "OPEN -- free for any chat.",
+        what: "Make slow gates quicker, so that more of them run in the release check's quick sweep (under 3 s each): 1,176 of 3,518 (33.4%) stand outside it, and the ceiling went to 34% for v4955.",
+        how: "Begin with what the 80 gates at 3.0 to 4.2 s share (starting a browser, walking the tree, reading the big files), as one mend may move many; then the battleship, room and town gates of v4954. By doing the same work faster, never by fewer rows, and not by timing a gate again until it reads low. sweepCoverage-selfcheck.mjs counts it; put its ceiling back down when it holds.",
+        why: "Keith (2026-12-30): \"yes, raise the limit to 34% and publish v4955\", offered with this round.",
+    },
+    {
         id: "phone-cli-iphone-control",
         blocker: "OPEN -- needs an iPhone with iOS 27 or later, and on Windows a build from source until the author ships one.",
         what: "lusor-ai/phone-cli (MIT) lets an agent read and tap a real iPhone or Android phone, by command line or MCP. It gives SweK a hand on an iPhone; the iPhone still does not run SweK as a full peer.",
