@@ -16,6 +16,7 @@
 // one is why this is a gate and not just a fix: a stale download wastes an afternoon, a blind fork guard ships.
 //
 // THE RULE: one matcher, required by every site. Six copies of a regex are six chances to miss the next rename.
+import { bridgeText } from "./bridgeText.mjs";
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -56,7 +57,7 @@ const read = (rel) => fs.readFileSync(path.join(ENG, rel), "utf8");
 
 // ---- 3. NO CALL SITE KEEPS ITS OWN COPY ------------------------------------------------------------------------
 {
-    const server = read("ai-bridge/server.js");
+    const server = bridgeText();
     const legacyOnly = /\/\^EngineProject_v\\d\+\\\.zip\$\/i/;
     ok("!! server.js no longer carries an EngineProject-only zip regex", !legacyOnly.test(server),
        "four sites lived there: the download link, the self-update scan, the version parse and the housekeeping");
@@ -111,7 +112,7 @@ const read = (rel) => fs.readFileSync(path.join(ENG, rel), "utf8");
        "'no zip found' without saying what it looked for is how this went unnoticed for 143 versions. " +
        "'I wanted v4073 and Downloads holds v4070' is a diagnosis; 'no zip found' is a shrug.");
     ok("...and server.js no longer carries that message itself, so there is ONE place it can rot",
-       !/SweK_Engine_vNNNN\.zip[\s\S]{0,200}EngineProject/.test(read("ai-bridge/server.js")),
+       !/SweK_Engine_vNNNN\.zip[\s\S]{0,200}EngineProject/.test(bridgeText()),
        "the route delegates to packagerBridge; a second copy here is the second declaration this tree keeps " +
        "deleting, and it is what made this check read the wrong file for sixty-one versions");
 }

@@ -14,6 +14,7 @@
 //   over your head, only inside them, two boxes for one, never, at any height, not over a chunk's edge, only the nearest box of a crown, those of every tree near by; the eye taken to be your head, by the camera or by the engine; shadows without
 //   leaves. The switch: no trunks from the start, trunks that stay. At first four of the checks' own rows let a fault by (no refused tree in the two woods, one box of leaves looked at, no fall, no even floor), and one for the autopilot (it never stopped after a walk); they were widened.
 "use strict";
+import { mainText } from "../tools/ship/mainText.mjs";
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -114,7 +115,7 @@ console.log("\n4. *** THE LEAVES IN FRONT OF YOUR EYES ***");
   c.mode = "fp"; c.viewMode = "first"; c.update(); const first = is() && Math.hypot(c.viewEye.x - 3, c.viewEye.z + 7) < 1e-6; c.viewMode = "third"; for (let i = 0; i < 3; i++) c.update(); const third = is() && Math.hypot(c.viewEye.x - 3, c.viewEye.z + 7) > 1; ok("!! the eye that counts is where the picture is taken from, in third person too, behind you", first && third, `${Object.values(c.viewEye).map((v) => v.toFixed(2)).join(", ")} for somebody at 3, 40, -7`); }
 
 console.log("\n5. *** IN THE ENGINE ***");
-{ const main = read("main.js"), draw = read("render/voxelrenderer.js");
+{ const main = mainText(), draw = read("render/voxelrenderer.js");
   ok("!! the world has trunks while there are trees, from the start and when they are switched on or off", /trunkAt = \(on\) => \(on \? \(x, y, z\) => landTrees\.trunkAt\(x, y, z\) : null\);/.test(main) && /set:  \(on\) => \{[^\n]*world\.trunkAt = trunkAt\(on\);/.test(main) && /renderer\.trees = farGround\.trees = window\.landTrees\.isOn\(\) \? landTrees : null; world\.trunkAt = trunkAt\(window\.landTrees\.isOn\(\)\);/.test(main));
   ok("!! the picture leaves out leaves by its own eye, the shadows by none", (draw.match(/trees\??\.draw\(/g) ?? []).length === 2 && /this\.trees\.draw\(nearest, this\.meshes, this\.frustumCullEnabled \? this\.frustum : null, eye\)/.test(draw) && /const eye = camera\.viewEye \?\? cp,/.test(draw) && /this\.trees\?\.draw\(chunks, this\.meshes, lf\);/.test(draw)); }
 console.log(`\ntreeTrunks-selfcheck: ${fails ? fails + " FAILURE(S)" : "all checks pass"}`);

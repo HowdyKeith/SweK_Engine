@@ -2,6 +2,7 @@
 // *** THE ROUTE v3376 DECLINED TO SHIP UNEXERCISED, NOW DRIVEN. *** sysadminBridge is CommonJS and patchBase is
 // ESM, so patchScan crosses that boundary with a dynamic import -- and a bridge route that 500s on module
 // resolution is a failure Keith MEETS RATHER THAN READS ABOUT (v3049). So this drives it for real.
+import { bridgeText } from "./bridgeText.mjs";
 import fs from "node:fs";
 import path from "node:path";
 import { createRequire } from "node:module";
@@ -106,7 +107,7 @@ ok("!! ...and the scanner cannot APPLY anything",
     "signature check -- a scanner that could also install would be two capabilities wearing one route");
 
 // noComments, not codeOnly: "/sys/patchbase" is a STRING LITERAL and codeOnly would blank the route away.
-const ssrc = noComments(fs.readFileSync(path.join(ENG, "ai-bridge", "server.js"), "utf8"));
+const ssrc = noComments(bridgeText(path.join(ENG, "ai-bridge", "server.js")));
 ok("!! the route is registered and awaited",
     /"\/sys\/patchbase"/.test(ssrc) && /patchScan\(\)\.then\(sendJson\)/.test(ssrc) && /\.catch\(/.test(ssrc),
     "an unawaited async handler sends nothing and the page hangs; a missing catch turns a bad directory into " +

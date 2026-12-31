@@ -20,6 +20,7 @@
 // THE RIGHT RESPONSE TO A STALE ENTRY IS DELETION, NOT A LOOSENED CHECK -- an entry stops describing an orphan
 // because the module got ADOPTED, which is progress, and progress is recorded by ceasing to suppress.
 
+import { mainText } from "./mainText.mjs";
 import path from "node:path";
 import fsMod from "node:fs";
 import { fileURLToPath, pathToFileURL } from "node:url";
@@ -74,7 +75,7 @@ if (refusal) {
 
 // ---- 2. THE ONE THAT WAS NEVER AN ORPHAN --------------------------------------------------------------------------
 {
-    const mainJs = fsMod.readFileSync(path.join(ENG, "main.js"), "utf8");
+    const mainJs = mainText(path.join(ENG, "main.js"));
     const hits = (mainJs.match(/knownState/g) || []).length;
     ok("!! *** ui/knownState.js is reached by main.js, and was baselined anyway ***",
         hits >= 3 && !h.entries.includes("ui/knownState.js"),

@@ -1,0 +1,56 @@
+<!doctype html>
+<!-- tinydroid.html -- 2026-12-30 -- Android apps in a window of this computer, with TinyDroid (github.com/zhinea/tinydroid), a separate project that is fetched on request and never part of SweK.
+     The work is in ai-bridge/tinydroidBridge.js, the pinned files in ai-bridge/appInstallBridge.js, the gate is tools/ship/tinydroid-selfcheck.mjs. -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Android Apps on This Computer</title>
+<meta name="demo:desc" content="Runs an Android app in a window on this computer, without a phone. The first use fetches TinyDroid, checks it and opens the app you picked." />
+<style>
+  :root { --bg:#0a0e0c; --ink:#cfe9d8; --dim:#8fb59d; --line:#224a36; --go:#6fe39a; --warn:#ffd166; }
+  * { box-sizing: border-box; }
+  body { font: 15px/1.55 ui-monospace, Menlo, Consolas, monospace; background: var(--bg); color: var(--ink); margin: 0 auto; padding: 18px; max-width: 780px; }
+  h1 { font-size: 20px; margin: 0 0 4px; } h2 { font-size: 14px; color: var(--go); margin: 20px 0 8px; }
+  a { color: var(--go); } code { background: #0f1712; border: 1px solid var(--line); border-radius: 5px; padding: 1px 5px; overflow-wrap: anywhere; }
+  .dim { color: var(--dim); font-size: 13px; } .warn { color: var(--warn); }
+  .row { display: flex; gap: 12px; align-items: center; border: 1px solid var(--line); border-radius: 8px; padding: 10px 14px; margin: 8px 0; }
+  .row > div { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+  button { background: #17402a; color: var(--ink); border: 1px solid #2c6a45; border-radius: 6px; padding: 10px 16px; font: inherit; cursor: pointer; } button:disabled { opacity: .5; cursor: default; }
+  #now { border: 1px solid var(--line); border-radius: 8px; padding: 10px 14px; margin: 14px 0; } progress { width: 100%; accent-color: #6fe39a; }
+  li { margin: 4px 0; }
+</style>
+</head>
+<body>
+<h1>Android apps on this computer</h1>
+<div class="dim">In a window, without a phone, by <a href="https://github.com/zhinea/tinydroid" rel="noopener">TinyDroid</a>, a separate project.</div>
+<div id="now" role="status">Looking what is there...</div>
+<div id="pick" hidden>
+  <label><input type="checkbox" id="net" checked> Apps may use the network</label>
+  <h2>Pick an app</h2><div id="apps"></div>
+  <h2>Your own files</h2><div id="own"></div>
+  <div class="dim">Put <code>.apk</code> files into <code>ai-bridge/apks/</code> and load this page again.</div>
+</div>
+<h2>Good to know</h2>
+<ul class="dim">
+  <li>The first use fetches TinyDroid 0.11.5 from github.com, checks its size and SHA-256 against the ones written down here on 2026-12-30, and unpacks it into <code>.voxelbridge/tinydroid</code> in your home folder. The files were compared, not examined for safety.</li>
+  <li><b>It is not signed.</b> Its author writes that Windows Defender sometimes takes it for <code>Wacatac.B!ml</code>, and holds that for a false alarm. If that happens, SweK stops and says so. Do not switch Defender off for it; its author's <a href="https://github.com/zhinea/tinydroid/issues" rel="noopener">page of reports</a> is the place to look.</li>
+  <li><b>It is free for your own, noncommercial use.</b> A business, or a product that offers it to others, needs a licence from its author.</li>
+  <li>It would send statistics once a day. SweK starts it with <code>--no-stats</code>, so it does not. If you start it yourself, turn them off in its Settings.</li>
+  <li>There is no Google Play, camera or Bluetooth in it. It runs once on a computer, and its author writes that it may refuse a virtual machine.</li>
+  <li>For an Android TV or a phone, use the <a href="/shield-apps.html">App installer</a>.</li>
+</ul>
+<details class="dim"><summary>The files and their SHA-256</summary><ul>
+  <li>tinydroid-v0.11.5.zip, 49951229 bytes: <code>0910ddda1ae66799388774db561e46dbca3a2990ea157acf505d5259c171b941</code></li>
+  <li>tinydroid-v0.11.5-linux-x86_64.tar.xz, 37517232 bytes: <code>ea4dda0ab312f455ba64d6c276074c3736fa8a7643086c8d2b88c5ec30207730</code></li>
+  <li>Termux 0.118.3, 35106607 bytes: <code>72fdb596045116bf5ba1b5bdf5b26fddb9acc0bd074ad9f2da9eb0ae85e83a4e</code></li>
+  <li>Moonlight 12.2, 11137885 bytes: <code>a871f6190365386ef3ac5722a016d4da015ee1555631ec257f6e5dc3f4a45fe0</code></li>
+  <li>Home Assistant 2026.12.3, 78183933 bytes: <code>1a00a05bf8bb8c53c962bb23a92677eb70045aa71e93a382b640b8e1a7b3b5d2</code></li>
+  <li>Jellyfin 2.7.3, 8964986 bytes: <code>f9f4b3ab46cc9434df811194c2d4351417f4db83a4c1a0facd0a662d69533f7f</code></li>
+</ul></details>
+<script type="module">
+import { mountTinydroid } from "/ui/tinydroidPanel.mjs";
+mountTinydroid(document);
+</script>
+</body>
+</html>

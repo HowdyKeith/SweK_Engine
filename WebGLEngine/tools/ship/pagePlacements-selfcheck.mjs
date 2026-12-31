@@ -6,6 +6,7 @@
 // *** SECTION 1 IS THE SAFETY PROPERTY THE WHOLE DESIGN RESTS ON: DELETE page-placements.json AND THE TREE
 // BEHAVES EXACTLY AS IT DOES TODAY. *** Everything else is only shippable because that holds.
 "use strict";
+import { mainText } from "./mainText.mjs";
 import fs from "node:fs";
 import path from "node:path";
 import os from "node:os";
@@ -168,7 +169,7 @@ console.log("\n6. THE FOUR SURFACES READ THIS AND NOT EACH OTHER");
 {
     const srv = fs.readFileSync(path.join(ENG, "server.html"), "utf8");
     const idx = fs.readFileSync(path.join(ENG, "page-index.html"), "utf8");
-    const mn = fs.readFileSync(path.join(ENG, "main.js"), "utf8");
+    const mn = mainText(path.join(ENG, "main.js"));
 
     ok("!! server.html renamed the drawer to SweK Engine Topics and it TOGGLES the section",
         srv.includes("SweK Engine Topics") && srv.includes('id="topicsToggle"') && srv.includes('aria-controls="gaugeSections"'),

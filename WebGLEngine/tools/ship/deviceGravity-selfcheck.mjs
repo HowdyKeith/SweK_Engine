@@ -10,6 +10,7 @@
 // Euler angles to a gravity vector has an exact answer that can be checked against a rotation matrix built a
 // different way. Whether a particular handset reports what the spec says is a claim no gate here can settle,
 // and section 8 says so rather than dressing the arithmetic up as device coverage.
+import { mainText } from "./mainText.mjs";
 import {
     EARTH_G, ACCEL_SIGN, gravityFromOrientation, gravityFromMotion, accelerometerSign,
     toScreenFrame, gravityVector, GravityFilter, ShakeDetector, DeviceGravity,
@@ -211,7 +212,7 @@ console.log("\n7. a shake is a gesture, not a slider");
 // ---- 8. WIRED, AND WHAT IT IS NOT ---------------------------------------------------------------------------
 console.log("\n8. wired to the relay that was already there");
 {
-    const main = fs.readFileSync(path.join(ROOT, "main.js"), "utf8");
+    const main = mainText(path.join(ROOT, "main.js"));
     ok("!! main.js reads the SAME message as a direction, alongside the cursor it already drove",
         /_phoneGravity\.orientation\(/.test(codeOnly(main)) && /window\.phoneGravity = /.test(codeOnly(main)),
         "no new event, no new listener on the phone -- the pipe was already carrying it");

@@ -29,6 +29,7 @@
 // down was to make it inspectable.
 // ---------------------------------------------------------------------------------------------------------------
 "use strict";
+import { mainText } from "./mainText.mjs";
 import fs from "node:fs";
 import path from "node:path";
 import { execFileSync } from "node:child_process";
@@ -71,7 +72,7 @@ export const STEPS = [
     {
         id: "bump-version",
         what: "Bump ENGINE_VERSION in main.js and BRAIN_BUILD in brain/brain.js to the same new version.",
-        command: "(edit) main.js and brain/brain.js",
+        command: "node tools/ship/bumpVersion.mjs vNNNN --note <file>",
         why: "verify cross-checks BOTH against the --version you claim. They are two declarations ON PURPOSE -- a " +
              "deliberate cross-check is not the same thing as accidental duplication, and the difference is that " +
              "something reads them and refuses when they disagree.",
@@ -79,8 +80,8 @@ export const STEPS = [
     },
     {
         id: "changelog",
-        what: "Prepend the round's changelog block above the ENGINE_VERSION line in main.js.",
-        command: "(edit) main.js",
+        what: "Give the round's note on the ENGINE_VERSION line in main.js; the line before it goes to docs/version-notes-engine.md.",
+        command: "(done by bumpVersion.mjs, from the note)",
         why: "the changelog is the only place the REASONING survives. A round with a green gate and no changelog " +
              "is a round nobody can audit later.",
         verify: () => {
@@ -109,7 +110,7 @@ export const STEPS = [
         verify: () => {
             try {
                 const cat = JSON.parse(fs.readFileSync(path.join(ENG, "engine-catalog.json"), "utf8"));
-                const mainJs = read("main.js");
+                const mainJs = mainText();   // the list stands in main/demoModes.mjs
                 const marker = "const DEMO_MODES = [";
                 // a light liveness check (does main.js still have as many `id:` fields at this rough density as
                 // the catalog claims) -- the real, exact cross-check lives in buildEngineCatalog-selfcheck.mjs,

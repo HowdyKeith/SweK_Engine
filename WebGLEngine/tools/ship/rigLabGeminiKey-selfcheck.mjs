@@ -31,6 +31,7 @@
 // v4824 SABOTAGE, restored: main.js's tab relabelled "RIG LAX" (RED BY NAME: 'the page builds its RIG LAB tab', exit 1 --
 // where until v4824 a missing tab was an unhandled TypeError and no row at all).
 "use strict";
+import { mainText } from "./mainText.mjs";
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
@@ -43,7 +44,7 @@ console.log("rigLabGeminiKey-selfcheck -- the RIG LAB Gemini-creature key note, 
 
 console.log("0. *** SOURCE: the note exists, checks window.ai.keyStatus(), and links to the right category ***");
 {
-    const src = fs.readFileSync(path.join(ROOT, "main.js"), "utf8");
+    const src = mainText(path.join(ROOT, "main.js"));
     ok("!! refreshKeyNote() reads window.ai.keyStatus() and gates on gemini.set specifically",
         /const s = await window\.ai\?\.keyStatus\?\.\(\)/.test(src) && /s\.gemini && s\.gemini\.set/.test(src));
     ok("!! the settings link opens the \"discord\" category (where geminiKey actually lives)",

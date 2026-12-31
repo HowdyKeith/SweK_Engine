@@ -11,6 +11,7 @@
 // does to a device: it plants a KNOWN answer and demands the instrument recover it. A named function burns the
 // CPU for a known duration, and the profiler must come back with THAT NAME and roughly THAT TIME.
 "use strict";
+import { bridgeText } from "./bridgeText.mjs";
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -95,7 +96,7 @@ function theBlockerNobodyNamed(ms) { let x = 0; const t = Date.now(); while (Dat
         "a sampling profiler costs a few percent, which is a poor trade on a box already struggling. AND NULL " +
         "IS A STATE THE CALLER HANDLES: a server that refused to boot without its diagnostic would be worse " +
         "than one that stalls");
-    const srv = fs.readFileSync(path.join(ENG, "ai-bridge", "server.js"), "utf8");
+    const srv = bridgeText(path.join(ENG, "ai-bridge", "server.js"));
     ok("...and server.js guards every use of it",
         codeHas(srv, /_blame && _blame\.running && !_blamed/),
         "three separate conditions, because OFF, ALREADY-STOPPED and ALREADY-REPORTED are three different states");
@@ -133,7 +134,7 @@ function theBlockerNobodyNamed(ms) { let x = 0; const t = Date.now(); while (Dat
     ok("...and an explicit enabled:false still consumes it, leaving nothing armed",
         off === null && !fs.existsSync(FLAG_FILE),
         "an armed flag left behind would fire on some LATER boot nobody asked to profile");
-    const srv = fs.readFileSync(path.join(ENG, "ai-bridge", "server.js"), "utf8");
+    const srv = bridgeText(path.join(ENG, "ai-bridge", "server.js"));
     ok("!! the route ARMS and then DELEGATES to the existing restart",
         codeHas(srv, /armFlagFile\(\)/) && codeHas(srv, /sysadminBridge\.restart\(\)/),
         "the two halves are useless apart -- a flag nobody reboots into never fires, and a reboot without the " +
@@ -151,7 +152,7 @@ function theBlockerNobodyNamed(ms) { let x = 0; const t = Date.now(); while (Dat
 
 // ---- 5. TWO ARMING MODES, BECAUSE THERE ARE TWO FAILURES --------------------------------------------------
 {
-    const srv = fs.readFileSync(path.join(ENG, "ai-bridge", "server.js"), "utf8");
+    const srv = bridgeText(path.join(ENG, "ai-bridge", "server.js"));
     const html = noComments(fs.readFileSync(path.join(ENG, "server.html"), "utf8"));
     // *** KEITH'S CORRECTION: "if we are waiting for POST /sys/lagblame, we do not need to reboot." He is right
     // -- the inspector attaches to THE LIVE PROCESS -- and I had built the restart around a constraint that was

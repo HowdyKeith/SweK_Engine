@@ -10,6 +10,7 @@
 // below is compared against a number this file computes independently. That is physics/rebar.mjs's rule --
 // predict the ellipse, do not admire the picture -- applied to sound.
 "use strict";
+import { mainText } from "./mainText.mjs";
 import { execFileSync } from "node:child_process";
 import fs from "node:fs";
 import path from "node:path";
@@ -220,7 +221,7 @@ console.log("\n7. *** WIRED, NOT SHELVED -- WHICH THIS TREE HAS GOT WRONG AS REC
     // physics/render/roughDiffuse.mjs shipped at v4275 with a measured energy compensation and, five rounds
     // later, still has exactly two files reaching it: itself and its gate. A module whose only caller is the
     // thing that grades it is a module the engine does not have. So this section reads main.js.
-    const MAIN = fs.readFileSync(path.join(ENG, "main.js"), "utf8");
+    const MAIN = mainText(path.join(ENG, "main.js"));
     ok("*** main.js exposes window.songTerrain ***", /window\.songTerrain\s*=\s*\{/.test(MAIN));
     ok("  and it imports THIS module rather than reimplementing the transform",
         /await import\("\.\/world\/songHeightfield\.mjs"\)/.test(MAIN));

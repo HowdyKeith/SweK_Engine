@@ -8,6 +8,7 @@
 // only be checked against a live ollama would never be checked here at all, and the one thing this file must
 // prove is that A REPLY IS NOT ACCEPTED BECAUSE IT PARSED.
 "use strict";
+import { bridgeText } from "./bridgeText.mjs";
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -94,7 +95,7 @@ console.log("composePropose-selfcheck -- a reply is not accepted because it pars
     // My first version searched codeOnly for "/diorama/propose" -- WHICH codeOnly BLANKS, being a string -- so
     // the index was -1 and the check failed for a reason that had nothing to do with the route. codeOnly for an
     // IDIOM, raw for a STRING: the same distinction that has bitten this tree twenty times.
-    const rawSrv = fs.readFileSync(path.join(ENG, "ai-bridge", "server.js"), "utf8");
+    const rawSrv = bridgeText(path.join(ENG, "ai-bridge", "server.js"));
     const i = rawSrv.indexOf('"/diorama/propose"');
     const srv = codeOnly(rawSrv.slice(Math.max(0, i), i + 1400));
     ok("...and its route does not write either",

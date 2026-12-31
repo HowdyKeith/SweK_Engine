@@ -21,6 +21,7 @@
 //   THE GLOBAL EXISTING IS NOT THE FEATURE WORKING. `typeof Bun.WebView !== "undefined"` would be a weaker
 //   claim than the one that matters, which is whether it can open a page and answer about it.
 "use strict";
+import { bridgeText } from "./bridgeText.mjs";
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -33,7 +34,7 @@ const ok = (l, c, n = "") => { if (!c) fails++; console.log(`  ${c ? "PASS" : "F
 const report = (l) => console.log("  ----  " + l);
 
 const PROBE = fs.readFileSync(path.join(ENG, "tools", "ship", "bunNative.mjs"), "utf8");
-const SERVER = fs.readFileSync(path.join(ENG, "ai-bridge", "server.js"), "utf8");
+const SERVER = bridgeText(path.join(ENG, "ai-bridge", "server.js"));
 const PAGE = fs.readFileSync(path.join(ENG, "node-bun.html"), "utf8");
 
 console.log("bunNative-selfcheck -- does the probe report what is there, or what the release notes said?\n");

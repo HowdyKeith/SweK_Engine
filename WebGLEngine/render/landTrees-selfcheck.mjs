@@ -16,6 +16,7 @@
 // AND (2026-12-27, for trunks that go on inside the leaves and leaves that are left out for the eye; 10, every one red): the trunk ends under the leaves, goes on there far out too, or sticks out at the top; no leaves are left out, only the
 //   nearest box of a crown, or those a block and a half off; the renderer gives no eye, or the camera one that is elsewhere; no trunks from the start, and trunks that stay when the trees are switched off. The start went by at first.
 "use strict";
+import { mainText } from "../tools/ship/mainText.mjs";
 import fs from "node:fs";
 import path from "node:path";
 import http from "node:http";
@@ -147,7 +148,7 @@ else {
 }
 
 console.log("\n5. *** THE SWITCH ***");
-const main = fs.readFileSync(path.join(ENG, "main.js"), "utf8"), hub = fs.readFileSync(path.join(ENG, "ui/settingsHub.js"), "utf8"), share = fs.readFileSync(path.join(ENG, "ui/configShare.js"), "utf8");
+const main = mainText(path.join(ENG, "main.js")), hub = fs.readFileSync(path.join(ENG, "ui/settingsHub.js"), "utf8"), share = fs.readFileSync(path.join(ENG, "ui/configShare.js"), "utf8");
 ok("on until it is switched off, and it works both at once, near and far", /isOn: \(\) => \{ try \{ return localStorage\.getItem\("voxelengine\.landTrees"\) !== "0"; \} catch \{ return true; \} \}/.test(main) && /renderer\.trees = farGround\.trees = on \? landTrees : null; world\.trunkAt = trunkAt\(on\); if \(!on\) for \(const m of renderer\.meshes\.values\(\)\) renderer\._fell\(m\);/.test(main) && /renderer\.trees = farGround\.trees = window\.landTrees\.isOn\(\) \? landTrees : null; world\.trunkAt = trunkAt\(window\.landTrees\.isOn\(\)\);/.test(main));
 ok("...it stands in Settings, World, and is shared like the others", /id: "landTrees", label: "Trees"/.test(hub) && /set: \(v\) => window\.landTrees\?\.set\?\.\(v\)/.test(hub) && /"voxelengine\.landTrees"/.test(share));
 console.log(`\nlandTrees-selfcheck: ${fails ? fails + " FAILURE(S)" : "all checks pass"}`);

@@ -28,6 +28,7 @@
 // A beacon written on startup INTENT rather than on bind SUCCESS would name a port the engine failed to take,
 // which is worse than no beacon: it turns "nothing is listening" into "something is listening somewhere else".
 "use strict";
+import { bridgeText } from "./bridgeText.mjs";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
@@ -39,7 +40,7 @@ const ENG = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..", "..
 let fails = 0;
 const ok = (l, c, n = "") => { if (!c) fails++; console.log(`  ${c ? "PASS" : "FAIL"}  ${l}${n ? "   " + n : ""}`); };
 
-const SERVER = fs.readFileSync(path.join(ENG, "ai-bridge", "server.js"), "utf8");
+const SERVER = bridgeText(path.join(ENG, "ai-bridge", "server.js"));
 const BRAIN = fs.readFileSync(path.join(ENG, "brain", "brain.js"), "utf8");
 const BEACON = "swek_bridge_port.json";
 

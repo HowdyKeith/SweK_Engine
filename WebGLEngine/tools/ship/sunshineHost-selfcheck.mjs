@@ -11,6 +11,7 @@
 // sentence a person can act on. Those are exactly the paths a box with everything installed would never
 // exercise. What this canNOT check is a stream -- section 6 says so and does not pretend otherwise.
 "use strict";
+import { bridgeText } from "./bridgeText.mjs";
 import fs from "node:fs";
 import path from "node:path";
 import { createRequire } from "node:module";
@@ -146,7 +147,7 @@ console.log("sunshineHost-selfcheck -- the host half, and the one surface the cl
     // Written as a RULE over every mount rather than as a line about this one: tools/ship/shadowedHelper.mjs
     // hunts a const that SHADOWS a module-level function, which this is not, so nothing in the tree would have
     // caught it. Any future bridge that needs a body reader is covered the round it lands.
-    const srv = fs.readFileSync(path.join(ENG, "ai-bridge", "server.js"), "utf8");
+    const srv = bridgeText(path.join(ENG, "ai-bridge", "server.js"));
     const lines = srv.split("\n");
     const declAt = lines.findIndex((l) => /^\s*const readJson\s*=/.test(l));
     ok("readJson is a single const declaration in the handler", declAt > 0, "line " + (declAt + 1));

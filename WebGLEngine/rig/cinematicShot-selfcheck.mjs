@@ -17,6 +17,7 @@
 //      against world/planetSurface.js's surfaceRadiusAt(), the same formula es-box3d-fly3d.html displaces its
 //      mesh with. That check is the reason the formula was extracted rather than copied.
 "use strict";
+import { mainText } from "../tools/ship/mainText.mjs";
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
@@ -460,7 +461,7 @@ console.log("\n5c. *** THE SAME RIG FLIES A FLAT VOXEL WORLD -- A SPHERE WHOSE C
         "worst height error " + worstUp.toExponential(2) + " units over a 0..1.4 rad pitch sweep at distance 60, " +
         "worst orthonormality " + worstOrtho.toExponential(2) + " -- the engine descent reuses the planet's rig verbatim");
 
-    const MAIN = fs.readFileSync(path.join(ROOT, "main.js"), "utf8");
+    const MAIN = mainText(path.join(ROOT, "main.js"));
     ok("!! main.js's realTerrain ARRIVES on the fetched terrain instead of teleporting onto it",
         /async flyIn\(o = \{\}\)/.test(MAIN) && /await this\.flyIn\(\{ ground: summary\.centerSurface \|\| 24/.test(MAIN),
         "it used to snap the camera to (0, centerSurface+18, 0) and set a pitch -- a cut, at the one moment the " +

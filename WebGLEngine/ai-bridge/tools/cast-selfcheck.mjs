@@ -10,6 +10,7 @@
 // real HTTP servers pretending, and the assertions are about OUR arithmetic and OUR refusals, which is the
 // only part we wrote.
 
+import { bridgeText } from "../../tools/ship/bridgeText.mjs";
 import { createServer } from "http";
 import { prose } from "../../tools/ship/sourceScan.mjs";
 import { createRequire } from "module";
@@ -65,7 +66,7 @@ const ok = (n, c, extra) => c ? (pass++, console.log("  ok   " + n)) : (fail++, 
 
 // --- 3. the /cast route's own rules, as the server enforces them -------------------------------------------
 {
-    const src = require("fs").readFileSync(path.join(ENGINE, "ai-bridge", "server.js"), "utf8");
+    const src = bridgeText(path.join(ENGINE, "ai-bridge", "server.js"));
     ok("POST /cast exists", /req\.url === "\/cast"/.test(src));
     ok("...and is trusted-requests-only, because a cast opens a page on somebody else's screen", /a cast opens a page on somebody else's screen/.test(prose(src)));
     ok("...it resolves a go2rtc stream by NAME, and refuses a name go2rtc does not have", /go2rtc has no stream called/.test(src));

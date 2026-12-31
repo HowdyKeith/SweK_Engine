@@ -86,6 +86,7 @@
 // ffmpeg/ffprobe binary exists here, confirmed below); a box without a working decode path would have to
 // stop at the structural check alone.
 "use strict";
+import { bridgeText } from "./bridgeText.mjs";
 import { createRequire } from "node:module";
 import fs from "node:fs";
 import os from "node:os";

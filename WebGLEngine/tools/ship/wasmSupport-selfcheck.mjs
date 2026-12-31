@@ -164,18 +164,17 @@ console.log("1. *** THE ITEM SAID '82 FILES TOUCH WASM'. THAT WAS THE LOOSEST RE
     // 2026-12-29 (the rain garden's last commits joined to the combined version): 171 -> 172; 142 -> 143 in code, 29 -> 29 comment-only. Read off this gate.
     // 2026-12-30 (the voxel world's young flies, their challenge and their visits): 172 -> 175; 143 -> 146 in code, 29 -> 29 comment-only: flyYoung, flyChallenge and flyVisit-selfcheck, whose page servers send a content type for .wasm. Read off this gate.
     // 2026-12-30 (friends talk by voice in Avatar Town, joined with them): 175 -> 176; 146 -> 147 in code, 29 -> 29 comment-only. Read off this gate.
-    // 2026-12-30 (the doorbell and the notice board of Avatar Town): 176 -> 177; 147 -> 148 in code, 29 -> 29 comment-only: townDoor-selfcheck, whose page server sends a content type for .wasm. Read off this gate.
-    // 2026-12-31 (your own things in Avatar Town): 177 -> 178; 148 -> 149 in code, 29 -> 29 comment-only: townThings-selfcheck, whose page server sends a content type for .wasm. Read off this gate.
-    // 2026-12-31 (the GPU brain's statue in Avatar Town): 178 -> 179; 149 -> 150 in code, 29 -> 29 comment-only: townMind-selfcheck, for the same reason. Read off this gate.
-    // 2026-12-31 (the brain maps the town, the street follows the lamps, a New Vegas model, the town on a card): 179 -> 183; 150 -> 154 in code, 29 -> 29 comment-only: their four gates' page servers send a content type for .wasm. Read off this gate.
-    ok("!! 183 files mention .wasm or the WebAssembly API -- the item's number, and it is the loose one",
-        mentions === 183, `${mentions} mention it`);
+    // 2026-12-29 (the version notes out of main.js and brain.js, and the tool that keeps them out): 176 -> 174; 147 -> 147 in code, 29 -> 27 comment-only. Read off this gate.
+    // 2026-12-29 (the bridge taken apart: 106 parts of 51 families in ai-bridge/routes): 174 -> 175; 147 -> 148 in code, 27 -> 27 comment-only. Read off this gate.
+    // 2026-12-31 (the town's things, the brain's statue and its map, lamps, a New Vegas model, the town on a card; joined with v4955): 175 -> 182; 148 -> 155 in code, 27 -> 27 comment-only: their gates' page servers send a content type for .wasm. Read off this gate.
+    ok("!! 182 files mention .wasm or the WebAssembly API -- the item's number, and it is the loose one",
+        mentions === 182, `${mentions} mention it`);
     // *** AND THIS ROW'S TITLE CARRIED A NUMBER ITS ASSERTION DOES NOT CHECK. *** It said "24 of those are
     // comments" while asserting only `inCode === 94`, so when comment-only went to 25 the row kept passing and
     // kept saying 24 -- a title reporting a moving quantity as a fixed one, beside a detail line printing the
     // true value. Both halves are asserted now, so the title cannot drift away from the check underneath it.
-    ok("!! ...but 29 of those are comments and prose only; 154 mention it in live code",
-        inCode === 154 && mentions - inCode === 29, `${inCode} in code, ${mentions - inCode} comment-only`);
+    ok("!! ...but 27 of those are comments and prose only; 155 mention it in live code",
+        inCode === 155 && mentions - inCode === 27, `${inCode} in code, ${mentions - inCode} comment-only`);
     // *** AND MY OWN GREP GAVE 12, WHICH WAS WRONG, FOR THE FOURTH TIME IN THIS CLASS. *** A raw search for
     // /WebAssembly\./ matched wasm-demo.html, where the text is a SENTENCE -- "executed by the bridge's own
     // Node WebAssembly. No Docker" -- and the full stop matched the escaped dot. Same shape as the licence

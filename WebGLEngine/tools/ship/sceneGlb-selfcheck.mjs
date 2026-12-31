@@ -12,6 +12,7 @@
 //
 // Run: node tools/ship/sceneGlb-selfcheck.mjs   (exit 0 all-pass, 1 on any fail)
 
+import { mainText } from "./mainText.mjs";
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -207,7 +208,7 @@ const quad = (name = "q") => ({ name, positions: new Float32Array([0,0,0, 1,0,0,
     ok(/export\s+function\s+exportSceneGlb/.test(wge), "world/worldGlbExport.js exports exportSceneGlb");
     ok(/writeSceneGlb/.test(wge) && /lookRotation/.test(wge), "and uses the scene writer and the orientation helper rather than re-deriving either");
 
-    const mainCode = codeOnly(read("main.js"));
+    const mainCode = codeOnly(mainText());
     ok(/exportSceneGlb/.test(mainCode), "main.js reaches exportSceneGlb");
     ok(/swekExport/.test(mainCode) && /async\s+scene\s*\(/.test(mainCode), "and exposes it as swekExport.scene()");
     // the forward vector must be derived, not left out -- a scene with no camera is the thing this adds

@@ -11,6 +11,7 @@
 // the bytes are emitted directly, the export ROUND-TRIPS THROUGH THIS TREE'S OWN gpu/GLBParser.js in node, and
 // the container is checked field by field against the spec below.
 "use strict";
+import { mainText } from "./mainText.mjs";
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -163,7 +164,7 @@ const world = { chunkSize: S, chunks: new Map([["0,0", floorChunk(true)], ["1,0"
 // ---- 6. THE DOOR -----------------------------------------------------------------------------------------------
 {
     console.log("\n6. WIRED WHERE A PERSON CAN REACH IT");
-    const main = fs.readFileSync(path.join(ENG, "main.js"), "utf8");
+    const main = mainText(path.join(ENG, "main.js"));
     ok("!! window.swekExport exists with glb() and build()", /window\.swekExport\s*=/.test(main) &&
         /async glb\(/.test(main) && /async build\(/.test(main));
     ok("...and it imports the exporter rather than restating it", /world\/worldGlbExport\.js/.test(main));

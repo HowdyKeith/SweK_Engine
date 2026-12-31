@@ -12,6 +12,7 @@
 // leads nowhere. A dead launcher is worse than a missing one, because a missing feature is merely absent
 // while a dead button is a promise the page breaks in front of somebody.
 "use strict";
+import { mainText } from "./mainText.mjs";
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -40,7 +41,7 @@ console.log("1. *** THE TWO ADDED THIS ROUND, AND WHAT EACH ACTUALLY OPENS ***")
     ok("  and it deep-links the engine with ?terrain=1 rather than pretending to be a page",
         /_rt\.onclick[^;]*index\.html\?terrain=1/.test(SERVER));
     // *** THE DEEP LINK HAS TO BE CONSUMED, OR THE BUTTON OPENS THE ENGINE AND NOTHING HAPPENS. ***
-    const MAIN = fs.readFileSync(path.join(ROOT, "main.js"), "utf8");
+    const MAIN = mainText(path.join(ROOT, "main.js"));
     ok("  and main.js READS ?terrain= -- the half that makes the button do anything",
         /URLSearchParams\(location\.search\)\.get\("terrain"\)/.test(MAIN));
     ok("  and calls repoTerrain.load with it", /window\.repoTerrain\.load\(opts\)/.test(MAIN));

@@ -31,6 +31,7 @@
 // first version of the lensCorroborated assertion failed because the sentence it hunted was wrapped across two
 // comment lines.
 
+import { bridgeText } from "./bridgeText.mjs";
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -148,7 +149,7 @@ const codeOf = (src) => src.replace(/\/\*[\s\S]*?\*\//g, "").split("\n").filter(
        /is CORROBORATED/.test(lc) && /all four/.test(lc),
        "deferred as 'its own round with its own evidence' — the round happened, and the evidence is in that file");
 
-    const srv = read("ai-bridge/server.js");
+    const srv = bridgeText();
     ok("!! copypartyRegistry's deferral is SATISFIED: every chunk is now checked against the manifest",
        /EVERY chunk passes the manifest/.test(srv),
        "the note says the means existed since v3160 and had not been used; it is used now");

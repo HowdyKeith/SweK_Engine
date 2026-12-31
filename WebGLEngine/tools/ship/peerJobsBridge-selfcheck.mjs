@@ -26,6 +26,7 @@
 //   U7 preempt not a boolean 1 | U8 --preempt never passed 1 | U9 approve's preempt any value 1 | U10 approve drops preempt 1 | U11 the panel never sends preempt 1 | U12 the panel sends no verify 1 |
 //   U13 the verify's version dropped 1.
 "use strict";
+import { bridgeText } from "./bridgeText.mjs";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
@@ -43,7 +44,7 @@ const HERE = path.dirname(fileURLToPath(import.meta.url)), ENG = path.join(HERE,
 const require = createRequire(import.meta.url);
 const B = require(path.join(ENG, "ai-bridge", "peerJobsBridge.js"));
 const bsrc = fs.readFileSync(path.join(ENG, "ai-bridge", "peerJobsBridge.js"), "utf8"), bcode = bsrc.split("\n").filter((l) => !/^\s*(\/\/|\/\*\*| \*)/.test(l)).join("\n");
-const ssrc = fs.readFileSync(path.join(ENG, "ai-bridge", "server.js"), "utf8"), ui = fs.readFileSync(path.join(ENG, "server.html"), "utf8"), psrc = fs.readFileSync(path.join(HERE, "pageSections.mjs"), "utf8");
+const ssrc = bridgeText(path.join(ENG, "ai-bridge", "server.js")), ui = fs.readFileSync(path.join(ENG, "server.html"), "utf8"), psrc = fs.readFileSync(path.join(HERE, "pageSections.mjs"), "utf8");
 console.log("peerJobsBridge-selfcheck\n");
 const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "pjbridge-gate-"));
 process.on("exit", () => { try { fs.rmSync(tmp, { recursive: true, force: true }); } catch (e) {} });

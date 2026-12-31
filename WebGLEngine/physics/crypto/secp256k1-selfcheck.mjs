@@ -13,6 +13,7 @@
 // The ADDRESS vectors are external in a different way: 1BgGZ9tcN4rm9KBzDn7KprQz87SZ26SAMH is the published
 // address for private key 1 and has been for as long as Bitcoin has existed.
 "use strict";
+import { mainText } from "../../tools/ship/mainText.mjs";
 import crypto from "node:crypto";
 import * as S from "./secp256k1.mjs";
 import * as A from "./bitcoinAddress.mjs";
@@ -162,7 +163,7 @@ console.log("\n6. IT IS WIRED, AND IT DID NOT GROW A SECOND SHA-256");
     const fs2 = await import("node:fs"), path2 = await import("node:path"), url2 = await import("node:url");
     const ENG = path2.resolve(path2.dirname(url2.fileURLToPath(import.meta.url)), "..", "..");
     const { codeOnly } = await import("../../tools/ship/sourceScan.mjs");
-    const mainCode = codeOnly(fs2.readFileSync(path2.join(ENG, "main.js"), "utf8"));
+    const mainCode = codeOnly(mainText(path2.join(ENG, "main.js")));
     ok("!! main.js imports the curve AND calls it",
         /import\s*\*\s*as\s+SECP\s+from/.test(mainCode) && /SECP\.publicKey\s*\(/.test(mainCode),
         "codeOnly'd, so the changelog comment cannot satisfy it -- v4169's lesson, arriving wired this time");

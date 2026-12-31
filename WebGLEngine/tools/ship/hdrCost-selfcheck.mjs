@@ -23,6 +23,7 @@
 // goes red.
 "use strict";
 
+import { mainText } from "./mainText.mjs";
 import { gateReport } from "./gateReport.mjs";
 import fs from "node:fs";
 import path from "node:path";
@@ -246,7 +247,7 @@ const VOX = read("render", "voxelrenderer.js");
     // reader -- and a grep of raw source cannot tell the two apart. commentFalsePass's rule is not a habit that
     // can be remembered; it has to be applied every time an assertion about code meets a file that has prose in
     // it, which is every file in this tree.
-    const MAIN_RAW = read("main.js");
+    const MAIN_RAW = mainText();
     const MAIN = stripLineComments(MAIN_RAW);
     ok("!! ...and the getter has a REAL reader outside its own gate, in main.js CODE and not in its comments",
         /bloomPass\.hdrEnabled/.test(MAIN),

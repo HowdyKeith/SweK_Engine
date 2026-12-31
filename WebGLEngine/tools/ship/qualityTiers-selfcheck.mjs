@@ -3,6 +3,7 @@
 //
 // GRADES ai/qualityTiers.mjs: THE QUALITY TIERS ORDERED BY DERIVED COST, NOT BY A TYPED ARRAY.
 "use strict";
+import { mainText } from "./mainText.mjs";
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -38,7 +39,7 @@ console.log("\n2. WITHOUT A READER THE ORDER STAYS SANE, AND WITH ONE THE CONTRO
     ok("  and deriveTierOrder(readShader) installs the measured order", derived.join() === "fast,balanced,quality" && currentTierOrder().join() === derived.join());
     const heavy = { off: { bloom: false }, on: { bloom: true } };
     ok("CONTROL: a knob set with bloom on costs more than one without", tierCost(heavy.on, read).score > tierCost(heavy.off, read).score);
-    const main = read("main.js").replace(/\/\*[\s\S]*?\*\//g, " ").replace(/(^|[^:])\/\/[^\n]*/g, "$1 ");
+    const main = mainText().replace(/\/\*[\s\S]*?\*\//g, " ").replace(/(^|[^:])\/\/[^\n]*/g, "$1 ");
     ok("*** main.js fetches the knob shaders and calls deriveTierOrder with them ***", /deriveTierOrder\(\(rel\) => texts\[rel\]/.test(main) && /KNOB_SHADERS\).flat\(\)\.map/.test(main));
 }
 

@@ -23,13 +23,14 @@
 // possibly match the prefix guard it is nested inside. That is a contradiction a machine can find and a reader
 // cannot.
 
+import { bridgeText } from "./bridgeText.mjs";
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const ENG = path.join(HERE, "..", "..");
-const src = fs.readFileSync(path.join(ENG, "ai-bridge", "server.js"), "utf8");
+const src = bridgeText(path.join(ENG, "ai-bridge", "server.js"));
 // STRIP COMMENT LINES BEFORE MATCHING. My first version of this gate reported the fix as broken because it
 // matched the guard string quoted inside the very comment EXPLAINING the fix. That is the browser-safety regex
 // firing on the word "window" in a comment, all over again -- an instrument that reads prose as code. Blank the

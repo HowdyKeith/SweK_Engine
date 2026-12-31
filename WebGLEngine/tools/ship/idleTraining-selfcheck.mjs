@@ -14,6 +14,7 @@
 //   T6, T22, T30 and T33 were 0 red at first (no row held the second check, the number after a restart, its own share, or a closed page between two beats), and T2 and T19 stopped the gate instead of a row: those rows were added or sharpened.
 // NOT GRADED, said plainly: whether a real Ollama proposes anything useful (none is here; its answers are scripted), and whether a kept setting is better anywhere but in the runs that judged it.
 "use strict";
+import { bridgeText } from "./bridgeText.mjs";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
@@ -102,7 +103,7 @@ w = world(); await w.b.act("mode", { mode: "idle" }); await w.beat(400); await w
 ok("a process that does not go when told is waited for, then ended the hard way, and nothing starts beside it", still === "stopping the last try" && held === 1 && soft === "SIGTERM" && hard === "SIGKILL" && left !== still && w.kids.length === 2 || show([still, held, soft, hard, left, w.kids.length])); w.b.close();
 const call = (url, method, trusted) => new Promise((f) => { const q = new EventEmitter(); q.url = url; q.method = method; B.handle(q, {}, { isTrusted: () => trusted, sendJson: (o, c = 200) => f([c, o]) }); if (method === "POST") { q.emit("data", '{"mode":"none"}'); q.emit("end"); } });
 ok("every route is refused to a caller that is not trusted, and an unknown one is not owned", (await Promise.all([...B._routes].map((r) => call(r, r.endsWith("status") ? "GET" : "POST", false)))).every(([c, o]) => c === 403 && o.error === "trusted-only") && B._routes.size === 10 && !B.owns("/idle-training/run") && !B.owns("/idle-training") && B.owns("/idle-training/status?x"));
-const bridge = read("ai-bridge/idleTrainingBridge.js"), server = read("ai-bridge/server.js"), html = read("server.html");
+const bridge = read("ai-bridge/idleTrainingBridge.js"), server = bridgeText(), html = read("server.html");
 ok("server.js hands it the trust test; it starts only its own worker, with no arguments and no shell; the AI is Ollama on this computer", /idleTrainingBridge\.handle\(req, res, \{ sendJson, isTrusted: _isTrustedReq \}\)/.test(server) && (bridge.match(/cp\.\w+\(/g) || []).join() === "cp.fork(" && /cp\.fork\(path\.join\(__dirname, "idleTrainingWorker\.mjs"\), \[\]/.test(bridge) && !/shell/.test(bridge.replace(/\/\/.*/g, "")) && /ollamaChat\(q, o\)/.test(bridge) && !/https?:/.test(bridge));
 
 console.log(" 4 a real try in a real process");

@@ -32,6 +32,8 @@ import path from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { prose, codeOnly } from "./sourceScan.mjs";
 import { gateFiles } from "./staleness.mjs";
+import { mainText, MAIN } from "./mainText.mjs";
+import { bridgeText, SERVER } from "./bridgeText.mjs";
 
 const ENG = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..", "..");
 
@@ -95,6 +97,9 @@ function readTargets(src, gatePath) {
         if (!rel) continue;
         out.push({ variable: varName, at: m.index, path: path.isAbsolute(rel) ? rel : path.resolve(path.dirname(gatePath), rel) });
     }
+
+    // 2026-12-30: `const MAIN = mainText(...)` and `const server = bridgeText(...)` are a sixth: main.js and the bridge with the parts that were taken out of them.
+    for (const m of src.matchAll(/(?:const|let|var)\s+([A-Za-z_$][\w$]*)\s*=\s*(mainText|bridgeText)\(/g)) out.push({ variable: m[1], at: m.index, path: path.resolve(m[2] === "mainText" ? MAIN : SERVER), whole: true });
 
     // A LOCAL `read(rel)` HELPER IS A FIFTH SHAPE THE FOUR-WAY SWITCH ABOVE NEVER KNEW ABOUT: 51 gates define
     // `const read = (rel) => fs.readFileSync(path.join(ENG, rel), "utf8")` (some wrapped in try/catch) and then
@@ -213,7 +218,8 @@ function auditGate(gatePath) {
             row.why = "could not resolve which file this is scanned against — audited only for triviality";
             rows.push(row); continue;
         }
-        const tsrc = fs.readFileSync(targetPath, "utf8");
+        const whole = targets.some((t) => t.whole && t.variable === a.variable && t.path === targetPath);
+        const tsrc = !whole ? fs.readFileSync(targetPath, "utf8") : targetPath === path.resolve(MAIN) ? mainText() : bridgeText();
         // HTML IS NOT JAVASCRIPT AND prose() DOES NOT PRETEND IT IS. In a .html file the phrase a gate hunts is
         // usually visible page text or a data-attribute, not a // comment, so codeOnly() has nothing meaningful
         // to strip and the MISDIRECTED test would fire on every one of them. Graded as its own verdict rather

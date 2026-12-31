@@ -17,6 +17,7 @@
 //
 // Run: node tools/ship/cameraEffects-selfcheck.mjs   (exit 0 all-pass, 1 on any fail)
 
+import { mainText } from "./mainText.mjs";
 import { rgbToYCbCr, chromaticity, distRGB, distYCbCr, distChromaticity, METRICS,
          keyAlpha, keyAlphaBoth, despill, keyPixel, DEFAULTS as KEY_DEFAULTS } from "../../render/chromaKeyModel.mjs";
 import { cellOf, cellAverage, cellSeed, markCoverage, punch, closeGrid, MARKS,
@@ -244,7 +245,7 @@ const near = (a, b, e = 1e-9) => Math.abs(a - b) < e;
 
 // 10) THE ROUND TRIP: the engine makes the backdrop, and now it can key it.
 {
-    const main = read("main.js");
+    const main = mainText();
     ok(/_stageBackdrop/.test(noComments(main)), "main.js still has the backdrop hook the keyer pairs with");
     for (const [name, bd] of [["green", [0.05, 0.75, 0.15]], ["blue", [0.06, 0.20, 0.72]], ["magenta", [0.62, 0.08, 0.55]]]) {
         ok(keyAlpha(bd, bd) === 0, `a stage backdrop set to ${name} keys itself out completely`);

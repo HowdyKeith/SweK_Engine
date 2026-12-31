@@ -17,6 +17,7 @@
 //
 // Run: node tools/ship/domAnimation-selfcheck.mjs   (exit 0 all-pass, 1 on any fail)
 
+import { mainText } from "./mainText.mjs";
 import { KEYFRAMES, TIMING, NAMES, timingFor, isAnimating, isEndless, quietStateOf, nameOf,
          validateKeyframes, reducedTiming } from "../../ui/domAnimation.mjs";
 import { play } from "../../ui/domAnimate.js";
@@ -135,12 +136,12 @@ const read = (rel) => fs.readFileSync(path.join(ENG, rel), "utf8");
     ok(withKeyframes >= 20, `and they are spread across ${withKeyframes} files, not concentrated in one`);
 
     // and the call that sees all of them at once now exists
-    const main = codeOnly(read("main.js"));
+    const main = codeOnly(mainText());
     ok(/domAnimationProbe/.test(main), "*** main.js registers a DOM probe with frameDirty ***");
-    ok(/addSource\("domAnimation"/.test(noComments(read("main.js"))), "under a name the census can see");
+    ok(/addSource\("domAnimation"/.test(noComments(mainText())), "under a name the census can see");
     ok(/getAnimations/.test(codeOnly(read("ui/domAnimate.js"))),
         "*** and getAnimations() is called at last -- it appeared in ZERO files before this round ***");
-    ok(/covers: \["cssAnimation", "cssTransition", "webAnimations"\]/.test(noComments(read("main.js"))),
+    ok(/covers: \["cssAnimation", "cssTransition", "webAnimations"\]/.test(noComments(mainText())),
         "the source declares what it covers, so the census credits CSS animations, transitions and WAAPI to it");
     ok(/frameDirty\.domStatus/.test(main), "and the readable form is exposed, so a page that will not go quiet can be asked why");
 }

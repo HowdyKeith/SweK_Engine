@@ -25,6 +25,7 @@
 //      between float64 and float32 -- not a rounding difference, a different random number.
 //   3. bcs_vortex differs at 6 pixels of 1152, by exactly one texel, where a rotation lands on a texel
 //      boundary and the two precisions round across it. Benign, and now bounded rather than unknown.
+import { mainText } from "./mainText.mjs";
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -746,7 +747,7 @@ console.log("\n14. *** THE FILE MUST BE LOADABLE BY THE THING THAT IS SUPPOSED T
         "between them is about the shader rather than about two different sets of knobs");
 
     // AND THE WIRING ITSELF, because a runtime nobody calls is the state this round started in.
-    const mainSrc = fs.readFileSync(path.join(ENG, "main.js"), "utf8");
+    const mainSrc = mainText(path.join(ENG, "main.js"));
     // codeOnly blanks string BODIES but keeps the quotes, so a module specifier reads as "" -- match the
     // import by its BINDINGS rather than by its path, which is the part codeOnly preserves.
     const mainCode = codeOnly(mainSrc);

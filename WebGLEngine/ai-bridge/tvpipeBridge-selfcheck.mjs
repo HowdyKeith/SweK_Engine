@@ -15,6 +15,7 @@
 //
 // SABOTAGE LOG: see the bottom of this file.
 "use strict";
+import { bridgeText } from "../tools/ship/bridgeText.mjs";
 import fs from "node:fs";
 import path from "node:path";
 import { EventEmitter } from "node:events";
@@ -116,7 +117,7 @@ await section(async () => {
 
 console.log("4. THE ROUTES");
 await section(() => {
-    const srv = fs.readFileSync(path.join(HERE, "server.js"), "utf8"), i = srv.indexOf('startsWith("/tv/")'), block = srv.slice(i, srv.indexOf('startsWith("/tv/peer/")', i)) + srv.slice(srv.indexOf('if (p === "/tv/status"', i), srv.indexOf("\n    }\n", i));   // 2026-12-30: to the block's own end, without the other SweKs' routes, which stand between with a door of their own (tvPeers-selfcheck holds it)
+    const srv = bridgeText(path.join(HERE, "server.js")), i = srv.indexOf('startsWith("/tv/")'), block = srv.slice(i, srv.indexOf('startsWith("/tv/peer/")', i)) + srv.slice(srv.indexOf('if (p === "/tv/status"', i), srv.indexOf("\n    }\n", i));   // 2026-12-30: to the block's own end, without the other SweKs' routes, which stand between with a door of their own (tvPeers-selfcheck holds it)
     ok("!! the bridge loads it and serves every /tv/ route, trusted callers only, before anything else in the block", /require\("\.\/tvpipeBridge\.js"\)/.test(srv) && i > 0 && block.indexOf("_isTrustedReq(req)") > 0 && block.indexOf("_isTrustedReq(req)") < block.indexOf("/tv/status")
         && ["/tv/status", "/tv/devices", "/tv/share", "/tv/play", "/tv/pattern", "/tv/stop", "/tv/pin"].every((r) => block.includes(`"${r}"`)));
     // 2026-12-23 -- the route's own condition, run: it took tv/TVWall.js too, so main.js could not load and the engine page never started from the bridge

@@ -9,6 +9,7 @@
 //   S4 codeOf keeps 20 bits instead of 50                  -> section 1 "50 bits" red by name
 //   S5 open() drops setAuthTag                             -> section 2 "the key arrives and is saved" red by name (GCM refuses to finish without a tag, so nothing
 //      is accepted unchecked; the tamper row stays green because it throws either way)
+import { bridgeText } from "../tools/ship/bridgeText.mjs";
 import { createRequire } from "node:module";
 import crypto from "node:crypto";
 import { fileURLToPath } from "node:url";
@@ -120,7 +121,7 @@ console.log("\n4. the routes: who may call which");
 console.log("\n5. the page and the server");
 {
     const fs = require("node:fs"), path = require("node:path"), here = path.dirname(fileURLToPath(import.meta.url));
-    const S = fs.readFileSync(path.join(here, "server.js"), "utf8"), H = fs.readFileSync(path.join(here, "..", "server.html"), "utf8");
+    const S = bridgeText(path.join(here, "server.js")), H = fs.readFileSync(path.join(here, "..", "server.html"), "utf8");
     ok("the server hands the holder routes the socket check, not the LAN exemption", /peerKeyShare\.handle\(req, res, \{ sendJson, isLocal: _isLocalReq, isTrusted: _isTrustedReq \}\)/.test(S));
     ok("the requester may only ask this box's own peers", /peers: \(\) => _chatPeers\(\)/.test(S));
     ok("the page has the request button and the holder's approval box with a code field", H.includes('id="pkAsk"') && H.includes('id="pkReqs"') && H.includes("data-pkcode") && /post\("request",\{peer:p\}\)/.test(H));

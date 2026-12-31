@@ -14,6 +14,7 @@
 //
 // Run: node tools/ship/reachedLicences-selfcheck.mjs   (exit 0 all-pass, 1 on any fail)
 
+import { mainText } from "./mainText.mjs";
 import { REACHED_SOURCES, POSTURE, SEVERITY, SEVERITY_NAMES, CODROPS_2015, CODROPS_2018, LICENCE_TEXTS,
          validateEntry, validateQuotation, quotationOf, nonRedistributable, codropsDrift, severityOf,
          asBodies, describeSource } from "../../world/reachedLicences.mjs";
@@ -93,7 +94,7 @@ const read = (rel) => fs.readFileSync(path.join(ENG, rel), "utf8");
     // to name a source are the ones the register itself says took something from it -- because a module that
     // took an IDEA must credit its origin, and that credit is the discipline working rather than a leak.
     // Derived from the register, so a new taking cannot quietly widen the allowance.
-    const ALLOWED = new Set(["world/reachedLicences.mjs", "tools/ship/reachedLicences-selfcheck.mjs", "main.js",
+    const ALLOWED = new Set(["world/reachedLicences.mjs", "tools/ship/reachedLicences-selfcheck.mjs", "main.js", "main/worldTools.mjs",
                              ...REACHED_SOURCES.flatMap((e) => e.takenPaths || []),
                              ...REACHED_SOURCES.flatMap((e) => e.citedPaths || [])]);
     const EXT = /\.(js|mjs|glsl|html|css|json)$/;
@@ -410,8 +411,8 @@ const read = (rel) => fs.readFileSync(path.join(ENG, rel), "utf8");
     // NOT taken that only its own test can read is a record nobody consults at the moment they need it.
     // Quoted paths are matched against noComments (strings kept, comments stripped), code shapes against
     // codeOnly, which is the rule three wiring checks in six versions were caught ignoring.
-    const mainQ = noComments(read("main.js"));
-    const mainC = codeOnly(read("main.js"));
+    const mainQ = noComments(mainText());
+    const mainC = codeOnly(mainText());
     ok(/import\s*\{[^}]*REACHED_SOURCES[^}]*\}\s*from\s*["']\.\/world\/reachedLicences\.mjs["']/.test(mainQ),
         "main.js imports the register from world/reachedLicences.mjs");
     ok(/window\.licences\s*=/.test(mainC), "and hangs it off window.licences");

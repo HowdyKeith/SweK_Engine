@@ -17,6 +17,7 @@
 // and Node's own built-in EventTarget as the fake canvas -- it really implements addEventListener/
 // removeEventListener/dispatchEvent, so the class's real listener-wiring is exercised, not a mock of it).
 "use strict";
+import { mainText } from "../tools/ship/mainText.mjs";
 import path from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { reportThrows } from "../tools/ship/thrownRow.mjs";
@@ -114,7 +115,7 @@ console.log("\n2. *** THE SWAY IS A DAMPED SPRING TOWARD THE CURSOR, NOT A SNAP 
 
 console.log("\n3. *** THE HANG POINT IS pickerCore.js's OWN ndcToWorldRay -- NOT A SECOND, POSSIBLY-DISAGREEING PROJECTION ***");
 {
-    const mainSrc = (await import("node:fs")).readFileSync(path.join(ROOT, "main.js"), "utf8");
+    const mainSrc = mainText(path.join(ROOT, "main.js"));
     ok("!! main.js imports ndcToWorldRay from simulation/pickerCore.js -- the SAME function SandboxMode's own click-to-place raycast uses",
         /import\s*\{\s*ndcToWorldRay\s*\}\s*from\s*"\.\/simulation\/pickerCore\.js"/.test(mainSrc));
     ok("!! ...and passes it (not a re-derived copy) into CarrySpawn's constructor",

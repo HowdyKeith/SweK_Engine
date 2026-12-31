@@ -1,7 +1,7 @@
 {
  "built": "deterministic",
  "source": "importers of WebGLEngine/vendor/<name>/, with each one's last commit",
- "head": "e2062e3f7b07ee7e61848908f04df3d1ea080960",
+ "head": "a6244d5174277467778009647a85ae08bcbf2c1c",
  "bodies": {
   "abyssal-garden": [
    {
@@ -24,9 +24,14 @@
     "sha": "66db97c45b5286d98d1c018506effca552f05a23"
    },
    {
+    "path": "ai-bridge/routes/box3d.js",
+    "bytes": 21469,
+    "sha": "1025ac5b5388dba950e0c16a224cdcb9e2ca13f5"
+   },
+   {
     "path": "ai-bridge/server.js",
-    "bytes": 1514253,
-    "sha": "e2062e3f7b07ee7e61848908f04df3d1ea080960"
+    "bytes": 778905,
+    "sha": "5e8025f097a418ca4d4ff2ff31068bb4720a0fc7"
    },
    {
     "path": "physics/backendRouting-selfcheck.mjs",
@@ -197,8 +202,8 @@
    },
    {
     "path": "avatar-town.html",
-    "bytes": 98337,
-    "sha": "e2062e3f7b07ee7e61848908f04df3d1ea080960"
+    "bytes": 93298,
+    "sha": "04726c7f0d72b833f7e422758d0038fa3191dbd3"
    },
    {
     "path": "finger-layer.html",
@@ -572,8 +577,8 @@
   "grass": [
    {
     "path": "tools/ship/grassField-selfcheck.mjs",
-    "bytes": 17072,
-    "sha": "ab9c9cf7e8c571ae53ecefb56c35cdbcf0eca52b"
+    "bytes": 17100,
+    "sha": "a97609ff01021ea06c3b4a4dd198050ee27932e9"
    },
    {
     "path": "tools/ship/orrery-selfcheck.mjs",
@@ -779,19 +784,14 @@
     "sha": "66db97c45b5286d98d1c018506effca552f05a23"
    },
    {
-    "path": "ai-bridge/server.js",
-    "bytes": 1514253,
-    "sha": "e2062e3f7b07ee7e61848908f04df3d1ea080960"
-   },
-   {
     "path": "clients.html",
     "bytes": 8449,
     "sha": "2196d1d8a5bdd9bb6473c1289a4185d810cd43c1"
    },
    {
     "path": "server.html",
-    "bytes": 988949,
-    "sha": "beda10255acd482539843d0ff2ebe1952259f382"
+    "bytes": 989297,
+    "sha": "5e8025f097a418ca4d4ff2ff31068bb4720a0fc7"
    },
    {
     "path": "tools/ship/artifactWeight.mjs",
@@ -912,8 +912,8 @@
   "keyhunt": [
    {
     "path": "physics/crypto/secp256k1-selfcheck.mjs",
-    "bytes": 12879,
-    "sha": "90cbc92086faeb99ad07a5b79c05703971914075"
+    "bytes": 12921,
+    "sha": "a97609ff01021ea06c3b4a4dd198050ee27932e9"
    }
   ],
   "krbn": [
@@ -1655,8 +1655,8 @@
    },
    {
     "path": "tools/ship/smaaPass-selfcheck.mjs",
-    "bytes": 14818,
-    "sha": "2deff1d8f03324359a7abf7be45842106e9f1e95"
+    "bytes": 14846,
+    "sha": "a97609ff01021ea06c3b4a4dd198050ee27932e9"
    }
   ],
   "snowflow": [
@@ -1765,11 +1765,6 @@
     "sha": "85d58d9d4f8e0cb639a3434555c60264e5c1b63f"
    },
    {
-    "path": "ai-bridge/server.js",
-    "bytes": 1514253,
-    "sha": "e2062e3f7b07ee7e61848908f04df3d1ea080960"
-   },
-   {
     "path": "aquarelle.html",
     "bytes": 6971,
     "sha": "22dd961165d358d15814c8fe839236ef9ba047c2"
@@ -1801,8 +1796,8 @@
    },
    {
     "path": "avatar-town.html",
-    "bytes": 98337,
-    "sha": "e2062e3f7b07ee7e61848908f04df3d1ea080960"
+    "bytes": 93298,
+    "sha": "04726c7f0d72b833f7e422758d0038fa3191dbd3"
    },
    {
     "path": "avatarpreview.html",
@@ -2010,9 +2005,9 @@
     "sha": "2196d1d8a5bdd9bb6473c1289a4185d810cd43c1"
    },
    {
-    "path": "main.js",
-    "bytes": 3913808,
-    "sha": "3ddad5271f0b630a7baf929527ae9ae36e5f0b59"
+    "path": "main/playing.mjs",
+    "bytes": 142149,
+    "sha": "a97609ff01021ea06c3b4a4dd198050ee27932e9"
    },
    {
     "path": "make-avatar.html",
@@ -2206,8 +2201,8 @@
    },
    {
     "path": "server.html",
-    "bytes": 988949,
-    "sha": "beda10255acd482539843d0ff2ebe1952259f382"
+    "bytes": 989297,
+    "sha": "5e8025f097a418ca4d4ff2ff31068bb4720a0fc7"
    },
    {
     "path": "shipavatar.html",
@@ -2541,8 +2536,8 @@
    },
    {
     "path": "tools/ship/terrainBuild-selfcheck.mjs",
-    "bytes": 13645,
-    "sha": "4250ee8c2898e92f32bff47b72a74b7f8c25bfff"
+    "bytes": 13679,
+    "sha": "1025ac5b5388dba950e0c16a224cdcb9e2ca13f5"
    },
    {
     "path": "tools/ship/threeImportmap-selfcheck.mjs",
@@ -2566,8 +2561,8 @@
    },
    {
     "path": "tools/ship/townReact-selfcheck.mjs",
-    "bytes": 8819,
-    "sha": "04726c7f0d72b833f7e422758d0038fa3191dbd3"
+    "bytes": 9800,
+    "sha": "590ef3dc4d5768ab3b03bd932b4635ca794b4d13"
    },
    {
     "path": "tools/ship/townVisit-selfcheck.mjs",

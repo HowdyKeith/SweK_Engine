@@ -17,6 +17,7 @@
 // Valve's documentation and are NOT measurements. The page marks which is which per row, and the checks below
 // exist so that distinction cannot quietly erode into a page that sounds verified.
 "use strict";
+import { bridgeText } from "./bridgeText.mjs";
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -33,7 +34,7 @@ console.log("steamdeckPeer-selfcheck -- the peer that runs the engine itself, an
 
 const page = fs.readFileSync(path.join(ENG, "steamdeck-peer.html"), "utf8");
 const server = fs.readFileSync(path.join(ENG, "server.html"), "utf8");
-const bridge = fs.readFileSync(path.join(ENG, "ai-bridge", "server.js"), "utf8");
+const bridge = bridgeText(path.join(ENG, "ai-bridge", "server.js"));
 
 // ---- 1. THE BUTTON, AND THE ORDER THAT IS THE CLAIM ------------------------------------------------------
 {

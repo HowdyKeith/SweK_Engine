@@ -22,6 +22,7 @@
 //
 // Run: node tools/ship/transitionSpec-selfcheck.mjs
 
+import { mainText } from "./mainText.mjs";
 import { PROVIDED, PARAM_TYPES, UNDEFAULTABLE, ENTRY_POINT, LIMITS, stripComments, parseMetadata,
          parseParams, parseTransition, hasEntryPoint, validateTransition, assemble,
          evaluateEndpoints } from "../../render/transitionSpec.mjs";
@@ -254,8 +255,8 @@ const shipped = fs.readdirSync(TDIR).filter((f) => f.endsWith(".glsl")).sort();
     for (const name of CORPUS) ok(!tree.some((f) => f.includes(name)), `no shaders/transitions/${name}* -- the corpus was read, not taken`);
     ok(shipped.every((f) => f.startsWith("swek")), `all ${shipped.length} shipped transitions are this tree's own: ${shipped.join(", ")}`);
 
-    const mainQ = noComments(read("main.js"));
-    const mainC = codeOnly(read("main.js"));
+    const mainQ = noComments(mainText());
+    const mainC = codeOnly(mainText());
     ok(/import\s*\{[^}]*makeTransitionPass[^}]*\}\s*from\s*["']\.\/render\/transitionPass\.js["']/.test(mainQ),
         "main.js imports makeTransitionPass from render/transitionPass.js");
     ok(/window\.transitions\s*=/.test(mainC), "and exposes window.transitions");

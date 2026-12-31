@@ -11,6 +11,7 @@
 // checkable with no model and no key -- but the SIMULATION IT DRIVES IS REAL, which is the difference between
 // this and a UI demo.
 
+import { bridgeText } from "./bridgeText.mjs";
 import { createRequire } from "node:module";
 import fs from "node:fs";
 import path from "node:path";
@@ -148,7 +149,7 @@ async function runToEnd(body, maxMs = 30000) {
 
 // 10. registered in the server dispatch
 {
-    const srv = fs.readFileSync(path.join(ENG, "ai-bridge", "server.js"), "utf8");
+    const srv = bridgeText(path.join(ENG, "ai-bridge", "server.js"));
     ok("server.js: requires deviceBridge", /require\("\.\/deviceBridge\.js"\)/.test(srv));
     ok("server.js: dispatches deviceBridge.owns(req.url)", /deviceBridge\.owns\(req\.url\)/.test(srv));
 }

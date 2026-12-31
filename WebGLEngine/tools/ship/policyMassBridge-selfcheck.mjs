@@ -14,6 +14,7 @@
 // with none, and one of the three demos must be the BACKWARDS case -- a front door that could only ever show
 // "looks fine" is the decoration the tool exists to refute.
 
+import { bridgeText } from "./bridgeText.mjs";
 import { createRequire } from "node:module";
 import fs from "node:fs";
 import path from "node:path";
@@ -140,7 +141,7 @@ async function call(url, method = "GET", body = null) {
 
 // 11. THE BRIDGE IS ACTUALLY WIRED IN -- a bridge nobody dispatches is a file, not a front door
 {
-    const server = fs.readFileSync(path.join(ENG, "ai-bridge", "server.js"), "utf8");
+    const server = bridgeText(path.join(ENG, "ai-bridge", "server.js"));
     ok("server.js requires policyMassBridge", /require\(["']\.\/policyMassBridge\.js["']\)/.test(server));
     ok("server.js dispatches policyMassBridge.owns/handle", /policyMassBridge\.owns\(/.test(server) && /policyMassBridge\.handle\(/.test(server));
 }

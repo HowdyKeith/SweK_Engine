@@ -42,6 +42,7 @@
 //     the 'starting...' text shown at the instant of the press) -> four rows -> 47 RED, 1 CRASH, 0 survivors.
 // ---------------------------------------------------------------------------------------------------------------------------------
 "use strict";
+import { bridgeText } from "./bridgeText.mjs";
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -52,7 +53,7 @@ const HERE = path.dirname(fileURLToPath(import.meta.url)), ENG = path.resolve(HE
 const BRIDGE = createRequire(import.meta.url)(path.join(ENG, "ai-bridge", "gpuTaskManBridge.js"));
 const HTML = fs.readFileSync(path.join(ENG, "gputaskman.html"), "utf8");
 const CLIENT_SRC = fs.readFileSync(path.join(ENG, "ui", "gpuTaskManClient.mjs"), "utf8");
-const SERVER = fs.readFileSync(path.join(ENG, "ai-bridge", "server.js"), "utf8");
+const SERVER = bridgeText(path.join(ENG, "ai-bridge", "server.js"));
 const SERVER_HTML = fs.readFileSync(path.join(ENG, "server.html"), "utf8");
 const VISIBLE = HTML.replace(/<!--[\s\S]*?-->/g, "").replace(/<script[\s\S]*?<\/script>/g, "");   // what a reader sees: no comments, no script
 const STEPS = ((HTML.match(/<div class="card" id="steps">([\s\S]*?)<\/div>\s*\n\n/) || [, ""])[1]).replace(/<[^>]+>/g, " ").replace(/\s+/g, " ");

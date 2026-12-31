@@ -4,6 +4,7 @@
 // GATES render/skyStars.mjs and the starfield in render/skyRenderer.js, which main.js imports and which had
 // no reference of any kind. The subject is that module's header.
 "use strict";
+import { mainText } from "./mainText.mjs";
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -24,7 +25,7 @@ const f = Math.fround;
 // refuse. Nothing here changes a verdict; the terminal is still the primary surface.
 const skySrc = fs.readFileSync(path.join(ENG, "render/skyRenderer.js"), "utf8");
 /** The engine's own settings, read off main.js rather than typed here. */
-const DENSITIES = [...fs.readFileSync(path.join(ENG, "main.js"), "utf8")
+const DENSITIES = [...mainText(path.join(ENG, "main.js"))
     .matchAll(/setStars\(\{\s*density:\s*([0-9.]+)/g)].map((m) => Number(m[1])).filter((d) => d > 0);
 
 console.log("skyStars-selfcheck -- the engine's night sky, and the reference it never had\n");

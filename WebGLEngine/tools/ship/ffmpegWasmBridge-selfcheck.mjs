@@ -22,6 +22,7 @@
 // genuinely unreachable when THIS run happens, sections 5-7 SKIP with a specific, printed reason rather than
 // failing the whole gate over an unrelated network hiccup (and rather than skipping silently).
 "use strict";
+import { bridgeText } from "./bridgeText.mjs";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
@@ -43,7 +44,7 @@ const bridgeSrc = fs.readFileSync(path.join(ENG, "ai-bridge", "ffmpegWasmBridge.
 // than grepped against the whole file -- a header comment here also discusses MIT/GPL-2.0/COOP/COEP in prose,
 // and a whole-file regex would as happily match that prose as the real code.
 const bridgeCode = noComments(bridgeSrc);
-const serverSrc = fs.readFileSync(path.join(ENG, "ai-bridge", "server.js"), "utf8");
+const serverSrc = bridgeText(path.join(ENG, "ai-bridge", "server.js"));
 const exportSrc = fs.readFileSync(path.join(ENG, "render", "ffmpegWasmExport.mjs"), "utf8");
 
 // ---- 1. UPSTREAM FACTS: TWO LICENSES, NAMED SEPARATELY, PINNED EXACT VERSIONS ----------------------------------

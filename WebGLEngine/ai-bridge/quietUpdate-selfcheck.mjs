@@ -24,6 +24,7 @@
 // Because this reverses a deliberate earlier decision, the gate exists so that anyone re-reading v1599's comment
 // in a year and "fixing" it back gets a build failure and this explanation, rather than silently re-breaking a
 // machine in another house.
+import { bridgeText } from "../tools/ship/bridgeText.mjs";
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -39,7 +40,7 @@ const ok = (name, cond, detail) => {
 
 // ---- 1. the server's auto-open is gated on the relaunch flag -------------------------------------------------
 {
-    const src = fs.readFileSync(path.join(here, "server.js"), "utf8");
+    const src = bridgeText(path.join(here, "server.js"));
     ok("the auto-open is gated on _WAS_RELAUNCH again",
        /if \(_WAS_RELAUNCH && process\.env\.SWEK_OPEN_ON_UPDATE !== "1"\)/.test(src),
        "v1599 removed this gate on purpose; v2551 puts it back because the fleet now has an unwatched machine in it");

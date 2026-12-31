@@ -25,6 +25,11 @@ const io = { fs, git: (a, o = {}) => { const r = spawnSync("git", a, { cwd: o.cw
 const kids = new Set(), sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const start = (args, env) => { const ch = spawn(process.execPath, [CMD, ...args], { cwd: T, env }), x = { ch, out: "", code: null }; kids.add(ch); for (const s of [ch.stdout, ch.stderr]) s.on("data", (b) => { x.out += b; }); x.done = new Promise((r) => ch.on("close", (c) => { kids.delete(ch); x.code = c; r(x); })); x.ends = (ms = 25000) => { const t = setTimeout(() => ch.kill("SIGKILL"), ms); return x.done.finally(() => clearTimeout(t)); }; return x; };
 ok("!! only a branch under claude/ is one to push, said in full; and what a bundle says about itself is shown cut and without a character that could move the cursor or turn the line round", ["refs/heads/claude/work", "refs/heads/claude/a/b-1.2"].every((r) => B.BRANCH.test(r)) && ["refs/heads/main", "claude/work", "refs/heads/claude/", "refs/heads/claude/-x", "refs/tags/claude/x", "refs/heads/claude/a b", "refs/heads/claude/a\nb"].every((r) => !B.BRANCH.test(r)) && B.plain("a\u001b[2Jb\u202ec\n") === "a?[2Jb?c?" && B.plain("x".repeat(500)).length === 160 && B.plain(null) === "" && B.SHOWN === 20);
+// 2026-12-30 -- FOUR BREAKS THE ROW ABOVE LET THROUGH (in a worktree, beside an unbroken control): BRANCH without its ^, DEL let through,
+// U+2066-2069 let through, and look() printing git's words about a bundle that does not fit without plain(). Each is red by name here.
+// It found one already there: what the remote said when it could not be asked (`wait`) went to the console as it came.
+const SRC = fs.readFileSync(path.join(path.dirname(CMD), "peerJobsBundle.mjs"), "utf8");
+ok("!! the ref is matched from its first letter; DEL and the isolate marks are cut as well; and every word of git's that look() hands on goes through plain", ["xrefs/heads/claude/x", "refs/remotes/refs/heads/claude/x"].every((r) => !B.BRANCH.test(r)) && B.plain("a\u007fb\u2066c\u2069") === "a?b?c?" && (SRC.match(/\bsaid\(\w+\)/g) || []).length >= 3 && !/(?<!plain\()\bsaid\(\w+\)/.test(SRC));
 try {
     const origin = path.join(T, "origin.git"), chat = path.join(T, "chat"), eng = path.join(T, "eng"), down = path.join(T, "My Downloads"); fs.mkdirSync(down);
     g(T, "init", "-q", "--bare", origin); g(T, "init", "-q", "-b", "main", chat);

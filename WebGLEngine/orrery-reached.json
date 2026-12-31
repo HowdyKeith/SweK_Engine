@@ -1,7 +1,7 @@
 {
  "built": "deterministic",
  "source": "models named as whole string literals by non-gate files that import gpu/khronosSamples.mjs",
- "head": "e2062e3f7b07ee7e61848908f04df3d1ea080960",
+ "head": "590ef3dc4d5768ab3b03bd932b4635ca794b4d13",
  "catalogue": 150,
  "coverage": {
   "total": 150,
@@ -29,18 +29,18 @@
   },
   {
    "name": "Box",
-   "hits": 57
+   "hits": 54
   },
   {
    "name": "Triangle",
    "hits": 45
   },
   {
-   "name": "Fox",
-   "hits": 40
+   "name": "Cube",
+   "hits": 34
   },
   {
-   "name": "Cube",
+   "name": "Fox",
    "hits": 34
   },
   {
@@ -49,12 +49,12 @@
   },
   {
    "name": "ABeautifulGame",
-   "hits": 23
+   "hits": 21
   },
   {
    "name": "BrainStem",
    "hits": 18
   }
  ],
- "registerSources": 61
+ "registerSources": 62
 }

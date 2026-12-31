@@ -9,6 +9,7 @@
 // A range parser that round-trips against its own formatter proves nothing. The numbers below were worked
 // out from the spec and written down.
 
+import { bridgeText } from "../../tools/ship/bridgeText.mjs";
 import { createServer } from "http";
 import { shutdownServer, liveHandles } from "../../tools/ship/serverShutdown.mjs";
 import { createRequire } from "module";
@@ -170,7 +171,7 @@ const R = (h, size) => parseRange(h, size);
 
 // --- 5. and the engine's own static server uses it ---------------------------------------------------------
 {
-    const src = fs.readFileSync(path.join(ENGINE, "ai-bridge", "server.js"), "utf8");
+    const src = bridgeText(path.join(ENGINE, "ai-bridge", "server.js"));
     ok("serveStaticFile parses the Range header", /httpRange\.parseRange\(req\.headers/.test(src));
     ok("...answers 416 when it cannot be satisfied", /res\.writeHead\(416, httpRange\.unsatisfiableHeaders/.test(src));
     ok("...answers 206 with a sliced stream", /res\.writeHead\(206/.test(src) && /createReadStream\(abs, \{ start: range\.start, end: range\.end \}\)/.test(src));

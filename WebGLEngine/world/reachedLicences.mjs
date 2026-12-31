@@ -1397,8 +1397,20 @@ export const REACHED_SOURCES = Object.freeze([
         why: "The licence is permissive and the bytes are pinned; the register adds the plain statement of what was taken and which patches SweK applies (tools/ship/atlantisPatch-selfcheck.mjs checks the pins and the patches).",
     },
     // Meenic/firing-order (MIT): its LICENSE is vendored and what was recorded with the program is in vendor/firing-order. Listed here 2026-12-30, so that the
-    // header citation in tools/ship/engineBake.mjs (2026-12-27) is not owed. LootJunkieAzza/NVForever (GPL-3.0-or-later, ai-bridge/nvForeverSetup.js) is still
-    // owed: its licence file has not been opened by whoever writes this, and nobody has judged whether its publisher holds every right to it.
+    // header citation in tools/ship/engineBake.mjs (2026-12-27) is not owed.
+    // LootJunkieAzza/NVForever was owed until its licence was opened, the same day: the entry below. It has the shape of CliWaifuTamagotchi's: a GPL program
+    // that runs on its own, started from here, with no byte of it in the tree.
+    {
+        repo: "LootJunkieAzza/NVForever", sourceUrl: "https://github.com/LootJunkieAzza/NVForever",
+        grantorHoldsRights: true, licenceExists: true, publisher: "LootJunkieAzza and the NVForever contributors", year: 2026,
+        spdx: "GPL-3.0-or-later", licence: null,
+        licenceNote: "READ FIRST-HAND 2026-12-30 at commit 6482a2872fce0fafd3e3ed595364e1fdd54853fa: LICENSE is the FSF's GPL-3.0 text, 674 lines, sha256 3972dc9744f6499f0f9b2dbf76696f2ae7ad8af9b23dde66d6af86c9dfb36986; " +
+             "README and LEGAL.md say GPL-3.0-or-later. grantorHoldsRights RESTS ON THE PROJECT'S OWN WORD: LEGAL.md says it is a clean-room rebuild written from scratch, with no code of the " +
+             "original game, its editor or Gamebryo, and no game files. Nobody here has compared its code with anything.",
+        redistributable: true, posture: POSTURE.REACHED, taken: null, takenPaths: [], citedPaths: ["ai-bridge/nvForeverHost.js", "ai-bridge/nvForeverSetup.js"],
+        why: "RECIPROCAL, so no byte of it may enter this tree. SweK starts it as a separate program and, when asked, fetches its makers' own release from GitHub to the user's computer; " +
+             "it does not pass a copy on. Vendoring or bundling it would be a new question, and this entry does not answer it.",
+    },
     {
         repo: "Meenic/firing-order", sourceUrl: "https://github.com/Meenic/firing-order",
         grantorHoldsRights: true, licenceExists: true, publisher: "Meenic", year: 2026,

@@ -541,7 +541,7 @@ export const SECTIONS = [
       pages: ["android-invite.html", "remote-desktop.html", "lan.html", "sync-probe.html", "pairlane.html",
               // v4211 -- the two BitTorrent front doors, which belonged to no panel before this round.
               "torrents.html", "webtorrent.html",
-              "nectarlink.html", "duodesk.html"] },
+              "nectarlink.html", "duodesk.html", "tinydroid.html"] },
     // v3434 -- the one-page "Terrain WASM" panel is GONE and biome-map-demo.html joined Voxel & Render.
     // Procedural terrain generation is meshing and rendering; a panel holding ONE page was a heading, not a group.
 
@@ -806,8 +806,8 @@ export const SECTIONS = [
       // 2026-12-27: the seven sprite-stack pages left -- sprite-stack.html's week had run out (added 2026-12-19); they have a drawer of their own (Sprite Stacking, above).
       // 2026-12-27: tsnc-demo.html and catch-the-fly.html left for the drawers Keith was shown on 2026-12-25 (Denoiser, Fruit Fly Brain). openultron-orb.html and fly-avatar.html were to go to Avatars, which has filled up to its 15 since.
       // 2026-12-29: bomber-city.html, the bomber's fight over a real city (a test page, linked beside bomber.html); first committed today. Here for its week, then it waits in UNPLACED for the drawer Keith picks (beside bomber.html fits).
-      added: { "fly-avatar.html": "2026-12-23", "rainbow.html": "2026-12-23", "fly-real.html": "2026-12-24", "bomber-city.html": "2026-12-29", "my-town.html": "2026-12-30" },   // 2026-12-30: my-town.html, your own town and house from the open map
-      pages: ["fly-avatar.html", "rainbow.html", "fly-real.html", "bomber-city.html", "my-town.html"] },
+      added: { "fly-real.html": "2026-12-24", "bomber-city.html": "2026-12-29", "my-town.html": "2026-12-30" },   // 2026-12-30: my-town.html, your own town and house from the open map
+      pages: ["fly-real.html", "bomber-city.html", "my-town.html"] },
 ];
 
 /** Keith: "use the file's first commit date, one week." A page in the recentnew section stays while it is at most this many whole days old. */
@@ -839,6 +839,8 @@ export const MAX_PER_PANEL = 15;
  * look identical, and the second one gets placed by a guess.
  */
 export const UNPLACED = new Map([
+    ["fly-avatar.html", "its week in Recent New Pages ran out (added 2026-12-23, moved here 2026-12-30) with no drawer chosen; which drawer is Keith's call (Avatars fits, and is full at 15 of 15)."],
+    ["rainbow.html", "its week in Recent New Pages ran out (added 2026-12-23, moved here 2026-12-30) with no drawer chosen; which drawer is Keith's call (beside sky.html fits)."],
     ["room-scan.html", "the page a phone opens to send a video of a room to Avatar Town (2026-12-27); reached by a code on the town's page. Which drawer, if any, is Keith's call."],
     ["room-corners.html", "the page a phone opens to tap a room's corners into Avatar Town (linked 2026-12-30); reached by a code on the town's page. Which drawer, if any, is Keith's call."],
     ["room-headset.html", "the page a Meta Quest opens to send its room to Avatar Town (linked 2026-12-30); reached by an address on the town's page. Which drawer, if any, is Keith's call."],

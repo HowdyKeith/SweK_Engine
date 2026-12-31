@@ -16,6 +16,7 @@
 // bridge reports it up front, and where it genuinely cannot tell -- a non-Ubuntu Linux, whose kernel version says
 // nothing about the distro -- it returns NULL rather than guessing. An unknown reported as a pass is the whole
 // failure mode.
+import { bridgeText } from "./bridgeText.mjs";
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -25,7 +26,7 @@ const require = createRequire(import.meta.url);
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const ENG = path.join(HERE, "..", "..");
 const cd = require(path.join(ENG, "ai-bridge", "crossdeskBridge.js"));
-const server = fs.readFileSync(path.join(ENG, "ai-bridge", "server.js"), "utf8");
+const server = bridgeText(path.join(ENG, "ai-bridge", "server.js"));
 const html = fs.readFileSync(path.join(ENG, "server.html"), "utf8");
 
 let fails = 0;

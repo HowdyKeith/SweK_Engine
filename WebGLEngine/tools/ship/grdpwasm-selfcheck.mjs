@@ -14,6 +14,7 @@
 // the check that passes while the thing it describes is wrong -- this tree has paid for that shape repeatedly.
 // The live section starts a listener, reaches it on loopback, FAILS to reach it on this machine's own
 // non-loopback address, and only then believes the claim.
+import { bridgeText } from "./bridgeText.mjs";
 import fs from "node:fs";
 import net from "node:net";
 import os from "node:os";
@@ -157,7 +158,7 @@ console.log("\n4. LIVE -- THE LOOPBACK CLAIM, PROVEN ON A SOCKET");
 
 console.log("\n5. IT IS REACHABLE, WHICH IS WHAT MAKES IT A FEATURE");
 {
-    const server = fs.readFileSync(path.join(ENG, "ai-bridge", "server.js"), "utf8");
+    const server = bridgeText(path.join(ENG, "ai-bridge", "server.js"));
     for (const r of ["/grdpwasm/status", "/grdpwasm/install", "/grdpwasm/start", "/grdpwasm/stop"]) {
         ok("route " + r + " is dispatched", server.includes('"' + r + '"'));
     }

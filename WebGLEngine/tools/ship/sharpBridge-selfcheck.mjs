@@ -25,6 +25,7 @@
 // splat written where packagerBridge would copy it rides into the next release, and a release is a
 // REDISTRIBUTION. That is the check with a consequence outside the repository, so it gets driven both ways.
 "use strict";
+import { bridgeText } from "./bridgeText.mjs";
 import { createRequire } from "node:module";
 import fs from "node:fs";
 import os from "node:os";
@@ -390,7 +391,7 @@ console.log("sharpBridge-selfcheck -- where a research-licensed splat is allowed
 // ---- 6. IT IS REACHABLE ------------------------------------------------------------------------------------
 {
     console.log("\n6. THERE IS A DOOR");
-    const server = fs.readFileSync(path.join(ENG, "ai-bridge", "server.js"), "utf8");
+    const server = bridgeText(path.join(ENG, "ai-bridge", "server.js"));
     ok("!! all four routes are dispatched",
         /"\/sharp\/status"/.test(server) && /"\/sharp\/predict"/.test(server) && /"\/sharp\/config"/.test(server) &&
         /"\/sharp\/install"/.test(server) && /sharpBridge\.js/.test(server),

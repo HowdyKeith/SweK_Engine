@@ -14,6 +14,7 @@
 //
 // Run: node engine/frameDirty-selfcheck.mjs   (exit 0 all-pass, 1 on any fail)
 
+import { mainText } from "../tools/ship/mainText.mjs";
 import { FrameDirty } from "./frameDirty.js";
 import { readFileSync } from "node:fs";
 import { codeOnly, noComments } from "../tools/ship/sourceScan.mjs";
@@ -210,7 +211,7 @@ const ok = (c, m) => { if (c) pass++; else { fail++; console.error("  FAIL  " + 
 //     the two ways to hook THIS one up wrongly are both silent. Checked against code with comments and strings
 //     stripped, so a sentence in a comment can never satisfy a check about code shape.
 {
-    const raw = readFileSync(new URL("../main.js", import.meta.url), "utf8");
+    const raw = mainText();
     const code = codeOnly(raw);      // strings AND comments blanked -- for CODE SHAPES
     const nc   = noComments(raw);     // comments stripped, strings KEPT -- for anchors that ARE string literals
     // Which instrument to read with is not a style choice and this section got it wrong on the first run:

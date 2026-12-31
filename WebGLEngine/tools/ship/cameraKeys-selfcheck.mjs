@@ -23,6 +23,7 @@
 // -- that guard killed the whole pad in those modes; only the keys the camera actually reads are yielded now.
 // ---------------------------------------------------------------------------------------------------------------
 "use strict";
+import { mainText } from "./mainText.mjs";
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
@@ -30,7 +31,7 @@ import { codeOnly } from "./sourceScan.mjs";
 
 const ENG = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..", "..");
 const camSrc = fs.readFileSync(path.join(ENG, "camera", "camera.js"), "utf8");
-const mainSrc = fs.readFileSync(path.join(ENG, "main.js"), "utf8");
+const mainSrc = mainText(path.join(ENG, "main.js"));
 const { Camera } = await import(pathToFileURL(path.join(ENG, "camera", "camera.js")).href);
 
 let fails = 0;

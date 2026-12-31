@@ -60,6 +60,7 @@
 //     H. server.html's onDismiss handler wrote a DIFFERENT sessionStorage key than DISMISS_KEY reads ("...
 //        -dismissd" for "...-dismissed") -> 1 red, the exact typo class the assertion's own name warns about:
 //        the banner would have kept reappearing every load and nobody would have seen an error for it.
+import { bridgeText } from "../tools/ship/bridgeText.mjs";
 import { readFileSync, readdirSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -310,7 +311,7 @@ console.log("\n7. *** THE LAUNCHERS MUST NOT OPEN THE ONE ORIGIN WHERE WebGPU CA
         ok("..." + bat + " still follows a non-default port from /net/info", /\$i\.port/.test(open));
     }
     const srv = path.join(ROOT, "ai-bridge", "server.js");
-    let srvSrc = ""; try { srvSrc = readFileSync(srv, "utf8"); } catch {}
+    let srvSrc = ""; try { srvSrc = bridgeText(srv); } catch {}
     ok("!! /net/info names the local URL separately so the two questions cannot be confused again",
        /localUrl: `http:\/\/localhost:\$\{PORT\}\/`/.test(srvSrc));
 }

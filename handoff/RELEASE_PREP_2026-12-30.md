@@ -231,3 +231,105 @@ of the top amplifiers are artefacts of a four-figure record and the real finding
 is a knife-edge at Math.round, not chaos. Its disposition is a register entry at ship time.
 `v4953-left-red-checks` also names it, and postChain, as red on v4952 and run by no ship
 step.
+
+## 7. ADDED after GitHub came back: the shallow clone, and what it was hiding
+
+`git fetch --unshallow` succeeded (10,285 commits, no shallow boundary, .git 1.8 G). That removes the v4838
+cause for the three gates section 4 could only call NOT GRADED. All four git-reading gates were then graded
+properly, and the answer splits two ways:
+
+  orrery-selfcheck        exit 0, 0 reds  -- "firstSeen returns null" was the shallow clone, not a defect
+  traderGraph-selfcheck   exit 0, 0 reds  -- its red was the proxy answering 403 during the outage
+  orreryFleet-selfcheck   exit 1, 1 red   -- REAL: male-cns fleet 88, ejecta baseline 87
+  budgetExile-selfcheck   exit 1, 3 reds  -- REAL, and a meta-gate: it reports the three below live
+
+So two of the three were environment and two were genuine. Both genuine ones are now fixed, and the fix was a
+record rebuild, not a widening:
+
+  * world/orreryEjecta.mjs carried male-cns at 86 names with a DUPLICATE (lines 809 and 891). EJECTA_BASELINE
+    reads the array's LENGTH while dependantsOf() returns DISTINCT paths, so the duplicate made the count
+    right by accident and masked an arrival. Two dependants had really arrived and both are real:
+    rain-garden-flight.html names vendor/male-cns/giant-fiber-visual-retinotopy.json, and tools/flyTasteLoop.mjs
+    names vendor/male-cns/taste-circuit.json. Record now 88 distinct, no duplicate.
+  * registerResidue then named rain-garden-flight.html as linked but unplaced; it is placed in the fruit fly
+    brain section of tools/ship/pageSections.mjs, and the three room-*.html pages pageReach found invisible are
+    linked from server.html and declared UNPLACED with reasons. budgetExile went green with them.
+
+Measured at v4953 in a worktree: orreryFleet exit 0 and orreryEjecta exit 0, male-cns fleet 83. Both are
+therefore REGRESSIONS carried in by the merge, which moves them out of section 6's "not gradable" row.
+
+## 8. definitionGates -- A CORRECTION, and the real cause
+
+Section 4 said definitionGates' three reds were about ai-bridge/chunkVerify.mjs and ai-bridge/deviceWorker.mjs.
+THAT WAS WRONG, and the mistake was mine: the gate prints `.slice(0, 6)` of each census and ends the line with
+" ...", so the names it shows are THE HEAD OF THE WHOLE CENSUS, sorted -- not the arrivals. Line 264 of the gate
+says so in as many words. I read a truncated listing as a delta.
+
+The counts are what matters: 391 against a frozen 389, 855 against 851, 541 against 538. To name the actual
+arrivals the gate was copied into two scratch worktrees -- one at v4953, one at HEAD -- patched to dump each
+census, run in both, and the sets diffed. The arrivals are four, and nothing left:
+
+  tools/ship/peerJobs.mjs:queueTrouble          (tree-wide, all-shapes)
+  tools/ship/peerJobsBundle.mjs:plain           (tree-wide, all-shapes, owned)
+  tools/ship/peerJobsBundle.mjs:BRANCH          (all-shapes, owned)
+  tools/ship/peerJobsBundle.mjs:SHOWN           (all-shapes, owned)
+
+Both modules came in on the Avatar Town line (6da30ea4b and 226284eaf, 2026-12-28, the rig runner's bundle
+work); neither is in my own ccr branch, so section 4's conclusion that the reds are not this branch's doing
+still holds -- it was right about the branch and wrong about the files.
+
+FIXED by giving the four exports real gate coverage, with no baseline touched. They are not incidental
+spellings: BRANCH is the whole of what stops a bundle pushing anywhere but claude/*, plain is what keeps a
+hostile bundle's branch names and git's own words from carrying terminal escapes or bidi overrides into the
+rig's console, and queueTrouble decides whether a failed git command is the peer's own trouble or the world's.
+peerJobsBundle-selfcheck gained five rows and peerJobs-selfcheck five; definitionGates then read 0 reds.
+
+## 9. Running total on this branch
+
+Cleared: buildEngineCatalog, launchIndex, farGround, orreryEjecta, orreryFleet, registerResidue, budgetExile,
+pageReach, pageIndex, frontDoor, reportFresh, gateReport, headToHead168, definitionGates (14 fixed), plus
+orrery and traderGraph which needed no fix once the clone was deep.
+
+Still open, each its own piece of work: graveyard (tools/flyTasteLoop.mjs exports functions whose only caller
+is its own gate, and the census discounts gate callers by design -- wiring or deleting it is the Avatar Town
+chat's call, and the ritual's own "commit the runner before its run" leaves exactly this state); citedSources
+(debt 53 against 51, five (A)GPL reciprocal entries each needing a judgement); runtimeGap and
+constantRows (see section 10); wasmDoors; winPathGuard; songButton; tvpipeBridge; flyRainLife; claimTrace; and the four red at
+v4953 as well (flyCourseLift, flyRide, flyGlide, libmSensitivity).
+
+## 10. inputSets -- CLEARED by re-recording; runtimeGap -- a claim, not a stale number
+
+inputSets was a stale probe record, not an outgrown number. `node tools/ship/recordInputs.mjs --workers 4 --write`
+re-probed 2301 gates in 614 s. Skippable went 1034 -> 1402 and would-run 1110 -> 901, so the gate passes with no
+bound touched. The eight other gates run against the new record (baselineHygiene, exactHash, importClosure, poolWatch,
+recordProvenance, recordShape, recordReach, sweepCoverage) pass, and recordDrift exits 0.
+Six paths moved during the pass (gates' own scratch files, host-timings.local.json, install-history.json). The 10
+gates that read one are refused, so they always run; that is the safe direction.
+
+runtimeGap asserts closures / threads > 100 ("two orders of magnitude") and the tree reads 8108 / 86 = 94. The claim
+itself no longer holds. Changing the bound or the wording is a decision about backlog item #129 and was not made here.
+
+## 11. After v4954 reached main: most of the list above is settled there
+
+Main (826e72c15) already holds this branch up to a2a9c9785 and its own fixes for most of what sections 7 to 10 list as
+open. Run against main in a worktree, green: runtimeGap (its limit is 50 there), constantRows, graveyard, wasmDoors,
+winPathGuard, songButton, tvpipeBridge, flyCourseLift, flyGlide, definitionGates, headToHead168, inputSets, pageReach,
+registerResidue, orreryEjecta, gateReport, and flyRainLife (alone; it timed out beside three others).
+Where both lines had fixed the same thing, main's version was taken. What this branch still adds to main:
+
+  * peerJobsBundle.mjs: what GitHub said when it could not be asked was printed on the rig's console as it came, escape
+    codes and all. It goes through plain() now. One row was added; five breaks, four of which main's own row let
+    through and one of which was this fault, are each red by name.
+  * citedSources: NVForever has a register entry (GPL-3.0-or-later, licence opened, nothing taken; that its makers hold
+    the rights rests on their own LEGAL.md). The debt is 51 again. The (A)GPL row counts sources with no entry.
+  * orrery-fleet.json and orrery-reached.json scanned again. The fleet record was stale on main (flyRide's test).
+
+Red on main and not mendable here: reportFresh, for gate-reports/engineCardRun-selfcheck.json. That gate only runs on a
+real graphics card, in a rig job that asks for it.
+
+claimTrace was red on main as well, for chemicalPotentialBind: its header's own RUNNING TIME (~0.84 s, restated
+2026-12-26) was read as a physics number to be traced, because it has two decimals. It says ~0.8 s now; claimTrace and
+statedRuntime both pass.
+
+gateReach was red on main too: simulation/botSight.mjs had come in without the module count being recorded (621 to 622).
+Recorded, with the reason. libmSensitivity ended red after about 40 minutes, on the row v4953 was red on: its prediction 2.

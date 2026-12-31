@@ -22,6 +22,7 @@
 // What is NOT held here: that Quick Look shows it. Pixar's checker (usdchecker --arkit) is not in this sandbox; docs/RIG_RUNS_2026-11-27.md has the rig's command.
 // SABOTAGE LOG: see the bottom of this file.
 "use strict";
+import { mainText } from "./mainText.mjs";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
@@ -135,7 +136,7 @@ section(() => {
     const meshes = worldMeshes({ chunkSize: S, chunks: new Map([["0,0", chunk(true)], ["1,0", chunk(false)]]) }), r = U.meshesToUsdz(meshes, { name: "SweK_world" }), back = U.readUsda(r.usda);
     const tri = meshes.reduce((s, m) => s + m.positions.length / 9, 0), z = unzip(r.bytes);
     ok("!! A VOXEL WORLD (worldMeshes, as swekExport.usdz() exports it): every chunk a mesh, every triangle written, the palette as materials, a valid archive", back.length === meshes.length && r.stats.triangles === tri && back.every((m) => m.faceVertexCounts.length * 3 === m.faceVertexIndices.length) && r.stats.materials >= 2 && z.local[0].dataOffset % 64 === 0, `${meshes.length} meshes, ${tri} triangles, ${r.stats.materials} materials, ${r.bytes.length} bytes`);
-    const main = fs.readFileSync(path.join(ENG, "main.js"), "utf8");
+    const main = mainText(path.join(ENG, "main.js"));
     ok("!! main.js's swekExport.usdz() exports those meshes through meshesToUsdz", /async usdz\(o = \{\}\)[\s\S]{0,600}worldMeshes\(world, o\)[\s\S]{0,200}meshesToUsdz\(meshes/.test(main));
 });
 
@@ -148,7 +149,7 @@ section(() => {
     const chunkTris = worldMeshes({ chunkSize: S, chunks: new Map([["0,0", chunk()]]) }).reduce((a, m) => a + m.positions.length / 9, 0);
     const u = U.glbToUsdz(r.bytes, { name: "SweK_scene" }), ms = U.readUsda(u.usda), crates = ms.filter((m) => /crate/.test(m.name));
     ok("!! THE SCENE'S GLB BECOMES A USDZ: every chunk triangle and each prop placement once, the prop where its placement puts it (moved; turned a quarter about y), the camera left out and said so", u.stats.triangles === chunkTris + 2 && crates.length === 2 && close(crates[0].points, [5, 2, 5, 6, 2, 5, 5, 3, 5], 1e-5) && close(crates[1].points, [8, 2, 3, 8, 2, 2, 8, 3, 3], 1e-5) && u.skipped.length === 1 && /camera/.test(u.skipped[0]), `${u.stats.triangles} triangles (${chunkTris} + 2); ${crates.map((c) => c.points.map((v) => +v.toFixed(3)).join(",")).join(" | ")}; ${JSON.stringify(u.skipped)}`);
-    const main = fs.readFileSync(path.join(ENG, "main.js"), "utf8");
+    const main = mainText(path.join(ENG, "main.js"));
     ok("!! main.js's swekExport.scene({ usdz: true }) sends that scene's GLB through glbToUsdz", /if \(o\.usdz\) \{[\s\S]{0,200}glbToUsdz\(r\.bytes/.test(main));
 });
 

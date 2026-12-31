@@ -18,6 +18,7 @@
 //     schem  -> voxels -> schem   IS NOT, because mcNameToVoxel is many-to-one by construction.
 // Section 4 counts the collapse instead of glossing it.
 "use strict";
+import { mainText } from "./mainText.mjs";
 import * as W from "../../world/schematicWriter.js";
 import { parseSchematic, mcNameToVoxel } from "../../world/schematicLoader.js";
 import { VOXEL } from "../../world/voxelFormat.js";
@@ -274,7 +275,7 @@ console.log("\n6. *** THE BYTES ARE RIGHT FOR READERS THAT ARE NOT THIS ONE ***"
 // =============================================================================================================
 console.log("\n7. *** THE ENGINE ACTUALLY CALLS IT -- the loader had a front door and the writer needs one ***");
 {
-    const src = (await import("node:fs")).readFileSync(new URL("../../main.js", import.meta.url), "utf8");
+    const src = mainText();
     ok("main.js imports the writer", /from\s+"\.\/world\/schematicWriter\.js"/.test(src));
     ok("window.schematic has a save() and a build()", /\basync\s+save\s*\(/.test(src) && /\basync\s+build\s*\(/.test(src));
     ok("the export reads the world with the same accessor CityGen and biomePainter use",

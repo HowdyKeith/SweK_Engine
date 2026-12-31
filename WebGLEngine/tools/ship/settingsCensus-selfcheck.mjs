@@ -19,6 +19,7 @@
 // ALL 42 HAVE BOTH get AND set. The schema's own stated failure -- a listed control that cannot be read or
 // written -- does not occur.
 
+import { mainText } from "./mainText.mjs";
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
@@ -83,7 +84,7 @@ const k = censusConsumers(ROOT);
 
 // ---- 3. THE PHONE PATH EXISTS, AND v3262 SAID IT DID NOT (v3268) ---------------------------------------------------------
 {
-    const main = fs.readFileSync(path.join(ROOT, "main.js"), "utf8");
+    const main = mainText(path.join(ROOT, "main.js"));
     const phone = fs.readFileSync(path.join(ROOT, "phone.html"), "utf8");
 
     ok("!! *** the phone can read the schema and set a value, over the WS channel ***",

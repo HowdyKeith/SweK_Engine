@@ -18,6 +18,7 @@
 //   * the "avoid" filter in plan() emptied                         -> section 1 "PDF Extracted inside the source is not scanned" red;
 //   * the trusted check removed from the server routes              -> section 5 red by name.
 "use strict";
+import { bridgeText } from "../tools/ship/bridgeText.mjs";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
@@ -116,7 +117,7 @@ const items = () => B.plan([SRC], cfg).items;
 
 // ---- 5. THE ROUTES ARE LOCAL ONLY ----------------------------------------------------------------------------------
 {
-    const s = fs.readFileSync(path.join(HERE, "server.js"), "utf8");
+    const s = bridgeText(path.join(HERE, "server.js"));
     const at = s.indexOf('startsWith("/pdf-extract/")');
     const block = at < 0 ? "" : s.slice(at, at + 2500);
     const guard = block.indexOf("if (!_isTrustedReq(req))"), first = block.indexOf("pdfExtractBridge.");

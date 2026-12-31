@@ -9,6 +9,7 @@
 // Every verdict below is DRIVEN against an injected environment rather than read out of source, because the
 // machines that matter -- an Intel Mac on macOS 12, an M-series on macOS 26 -- are not this one, and a refusal
 // nobody has watched fire might not fire.
+import { bridgeText } from "./bridgeText.mjs";
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -25,7 +26,7 @@ const ok = (label, cond, note) => { console.log("  " + (cond ? "PASS" : "FAIL") 
 
 const PR = require_(path.join(ENG, "ai-bridge", "platformRequires.js"));
 const cat = JSON.parse(fs.readFileSync(path.join(ENG, "ai-bridge", "install_catalog.json"), "utf8"));
-const srv = fs.readFileSync(path.join(ENG, "ai-bridge", "server.js"), "utf8");
+const srv = bridgeText(path.join(ENG, "ai-bridge", "server.js"));
 
 const MACHINES = {
     stellarAtlas: { platform: "darwin", arch: "x64", macosVersion: "12.7" },   // the real Intel Mac

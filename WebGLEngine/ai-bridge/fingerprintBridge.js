@@ -585,7 +585,7 @@ function handle(req, res) {
                 const mod = inst.gate.replace(/-selfcheck\.mjs$/, ".mjs");
                 const abs = path.join(__dirname, "..", mod);
                 if (!fs.existsSync(abs)) return sendJson({ ok: false, error: "module missing: " + mod }, 404);
-                const M = await import(pathToFileURL(abs).href);
+                const M = await import(require("url").pathToFileURL(abs).href);
                 if (typeof M.reportLines !== "function")
                     // NAMED, NOT BLANK: a module without the split is a different situation from one that ran
                     // and printed nothing, and a page showing an empty box cannot tell you which.

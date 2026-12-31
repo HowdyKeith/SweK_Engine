@@ -15,6 +15,7 @@
 //
 // Run: node tools/ship/fireworkShell-selfcheck.mjs
 
+import { mainText } from "./mainText.mjs";
 import { randomDirection, ringDirections, PATTERNS, PATTERN_NAMES, burst, stepStars, launch,
          centroid, spreadRadius } from "../../world/fireworkShell.mjs";
 import { FUSE, GRAVITY } from "../../physics/ballistics.mjs";
@@ -205,7 +206,7 @@ function binDirections(dirs, ZB = 10, AB = 12) {
     ok(!/function stepShell|function flyShell/.test(src), "and declares no integrator of its own");
     ok(/gestureVfx/.test(prose(read("world/fireworkShell.mjs"))),
         "and says how it differs from ui/gestureVfx.js's spawnBurst, which is the obvious thing a reader will ask");
-    const mainQ = noComments(read("main.js")), mainC = codeOnly(read("main.js"));
+    const mainQ = noComments(mainText()), mainC = codeOnly(mainText());
     ok(/import \{[^}]*launch[^}]*\} from ["']\.\/world\/fireworkShell\.mjs["']/.test(mainQ), "main.js imports it");
     ok(/window\.fireworks\s*=/.test(mainC), "and exposes window.fireworks");
     ok(/PATTERN_NAMES|patterns/.test(mainC), "with the pattern list reachable");

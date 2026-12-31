@@ -6,6 +6,7 @@
 // engine's own terrain generation, on both terrain kinds. This is the gate for render/mossField.js, the shared
 // placement generator, and for its two consumers: render/mossPatches.js (voxel) and es-box3d-fly3d.html (planet).
 "use strict";
+import { mainText } from "../tools/ship/mainText.mjs";
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
@@ -338,7 +339,7 @@ console.log("\n7. *** THE VOXEL CONSUMER: STONE/DIRT ONLY, SLOPE-DERATED, AND DE
 
 console.log("\n8. *** WIRING: ONE GENERATOR, TWO CONSUMERS, NEITHER CARRYING A SECOND COPY ***");
 {
-    const mainJs = fs.readFileSync(path.join(ROOT, "main.js"), "utf8");
+    const mainJs = mainText(path.join(ROOT, "main.js"));
     ok("!! main.js imports the voxel consumer rather than a third placement scheme",
         /import \{ MossPatches \}\s*from "\.\/render\/mossPatches\.js"/.test(mainJs));
     ok("!! ...and wires a real window.moss control surface, the same shape as window.vegetation",

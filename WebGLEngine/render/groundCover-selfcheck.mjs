@@ -10,6 +10,7 @@
 // the old order, no question asked, the wrong chunk), 3 in VoxelRenderer.hasGround, 7 in who counts as planted, 2 in ChunkStreamer.tick, 14 in main.js. Two got past the first version of this file: a tuft's colour
 // left in the old order (now held against the same moss planted on one huge chunk) and a thrown tree (the sabotage itself changed nothing).
 "use strict";
+import { mainText } from "../tools/ship/mainText.mjs";
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -24,7 +25,7 @@ import { BiomeDecorPool } from "../world/biomeDecorPool.js";
 import { ChunkStreamer } from "../world/ChunkStreamer.js";
 import { makeKitScatter } from "../simulation/KitScatter.js";
 
-const ENG = path.resolve(path.dirname(fileURLToPath(import.meta.url)), ".."), MAIN = fs.readFileSync(path.join(ENG, "main.js"), "utf8");
+const ENG = path.resolve(path.dirname(fileURLToPath(import.meta.url)), ".."), MAIN = mainText(path.join(ENG, "main.js"));
 let fails = 0;
 const ok = (n, c, d = "") => { console.log((c ? "  PASS  " : "  FAIL  ") + n + (d ? "   " + d : "")); if (!c) fails++; };
 const quiet = async (fn) => { const { log, warn } = console; console.log = console.warn = () => {}; try { return await fn(); } finally { console.log = log; console.warn = warn; } };

@@ -10,6 +10,7 @@
 //
 // Run: node tools/ship/pageWrites-selfcheck.mjs
 "use strict";
+import { mainText } from "./mainText.mjs";
 import fs from "node:fs";
 import path from "node:path";
 import { createRequire } from "node:module";
@@ -22,7 +23,7 @@ const ok = (label, cond, detail) => { if (cond) passes++; else fails++; console.
 const end = () => { console.log(`\n${fails ? fails + " FAIL" : "all checks pass"}   (${passes} passed)`); process.exit(fails ? 1 : 0); };
 
 console.log("\n1. READ IN main.js");
-const main = fs.readFileSync(path.join(ENG, "main.js"), "utf8"), at = main.indexOf("\nfunction resize() {"), body = main.slice(at, main.indexOf("\n}", at));
+const main = mainText(path.join(ENG, "main.js")), at = main.indexOf("\nfunction resize() {"), body = main.slice(at, main.indexOf("\n}", at));
 ok("!! the loop's resize() writes the canvas's size only when it is another one", /if \(canvas\.width !== pxW\) canvas\.width = pxW;/.test(body) && /if \(canvas\.height !== pxH\) canvas\.height = pxH;/.test(body) && (body.match(/canvas\.(width|height)\s*= /g) || []).length === 2);
 ok("!! the graphics panel's counters are written when 200 ms are over, and not whenever the millisecond is another one", /\n\s*if \(\(t - _lastPerfWrite\) > 200\) \{/.test(main) && !/\(t \| 0\) !== \(_lastPerfWrite \| 0\)/.test(main));
 ok("World Settings' tab is cleared of its place when it comes and not at every look", /if \(show\) \{ if \(!_terrainTabShown\) _placeTerrainTab\(\); \}/.test(main));

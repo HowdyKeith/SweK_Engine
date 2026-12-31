@@ -10,6 +10,7 @@
 // first real bug this file caught, live, on "ARCHITECTURE — system diagram").
 // ---------------------------------------------------------------------------------------------------------------
 "use strict";
+import { mainText } from "./mainText.mjs";
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -72,7 +73,7 @@ console.log("\n2. MISSING MARKER IS REPORTED AS \"COULD NOT PARSE\", NEVER AS ZE
 
 console.log("\n3. AGAINST THE REAL main.js, RIGHT NOW");
 {
-    const mainJs = fs.readFileSync(path.join(ENG, "main.js"), "utf8");
+    const mainJs = mainText(path.join(ENG, "main.js"));
     const demos = parseDemoModes(mainJs);
     ok("!! the real file parses to a non-null, plausible list", Array.isArray(demos) && demos.length > 10 && demos.length < 200,
        demos ? demos.length + " entries" : "PARSE FAILED");
