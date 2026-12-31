@@ -7370,6 +7370,27 @@ export const NEXT_ROUNDS = [
         why: "Suggested on 2026-12-26 by the chat that built Avatar Town; Keith, that day: \"Backlog the items so another chat can see the items\".",
     },
     {
+        id: "town-gpu-brain-statue",
+        blocker: "DONE -- 2026-12-31 (claude/focused-allen-haxlqm): world/townMind.mjs, world/townMindScene.mjs, ai-bridge/townMind.js (GET /town/mind), ui/townMind.mjs; tools/ship/townMind-selfcheck.mjs. Seen with maps from the brain's own processor solver; never with the brain itself on a graphics card.",
+        what: "A glass brain on a pedestal in Avatar Town with the GPU brain's live map in it: walls, danger, goals and which way it sends everybody. It lights at each new map.",
+        how: "The map is the one the brain publishes for its game (POST /ai/brain/flowfield), made at most 40 by 40 by the bridge. Friends in the town see it, without the names of the computer or the card.",
+        why: "Keith, 2026-12-31: \"like the fly model statue in the avatar plaza, can we also make one for a gpu brain, that shows activity and what the gpu brain is mapping out?\"",
+    },
+    {
+        id: "fly-walks-in-quadverse",
+        blocker: "DONE -- 2026-12-31 (claude/focused-allen-haxlqm): ui/flyWalk.mjs knows it by its program. From its public source only: never tried in the game itself.",
+        what: "The fly walks about in Quadverse (github.com/klotzbrocken/Quadverse) on the town's big screen, as in Skyrim and Fallout.",
+        how: "Its game runs as quake3e.x64.exe with a view 100 degrees wide. The fly presses W and the space bar and turns the mouse; it does not aim or shoot. Shot, it gets up again by itself after about 20 seconds (g_forcerespawn). For one's own matches against the computer's players.",
+        why: "Keith, 2026-12-31: \"would we be able to have the fly go in https://github.com/klotzbrocken/Quadverse/releases ?\"",
+    },
+    {
+        id: "town-new-vegas-model",
+        blocker: "OPEN -- needs a few model files from the owner's own copy of the game to test with.",
+        what: "A model from the owner's own Fallout: New Vegas on a pedestal in Avatar Town.",
+        how: "A reader for the game's own files (NIF models, DDS pictures, BSA archives), things that do not move first. It stays on that computer and is shown to its owner only; friends, Town TV and broadcasts see an empty pedestal, because the game's art is not ours to pass on.",
+        why: "Keith, 2026-12-31: \"would we be able to have a fallout new vegas model import and show in the avatar plaza?\"",
+    },
+    {
         id: "town-news-on-tv",
         blocker: "DONE 2026-12-30 on claude/next-rounds: ui/townNews.mjs. Never seen on a real TV.",
         what: "Ada and Bo read the news on Town TV: the latest release, the last test run and the weather.",

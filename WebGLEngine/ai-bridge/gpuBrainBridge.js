@@ -2046,4 +2046,6 @@ registry.get("/ai/brain/routed", {
     },
 });
 
-module.exports = { owns, handle, gpuBrain, fleetSpeeds, routedLedger };
+/** Whether a brain, or its heartbeat, was heard in the last minute: 2026-12-31, for the statue in Avatar Town (townMind.js). */
+const alive = (now = Date.now()) => [...fleet.values()].some((e) => now - (e.lastSeen || 0) <= 60000) || (!!gpuBrain.engineLastSeen && now - gpuBrain.engineLastSeen <= 60000);
+module.exports = { owns, handle, gpuBrain, fleetSpeeds, routedLedger, alive };
