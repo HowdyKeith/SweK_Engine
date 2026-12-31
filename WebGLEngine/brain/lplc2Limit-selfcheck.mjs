@@ -54,9 +54,9 @@ ok("6 scan159 is every registered exponent at every decay, no rise, Part 155's m
     && [rows[3], rows[70], rows[130]].every((x) => { const c = { kind: "power", expo: x.expo, tau: x.tau }; return D.miss155(C.traces157(parts, C.grow157(grow, c, tops), c, tops), fly.traces).miss === x.miss; }), rows[130].miss.toFixed(3));
 
 // 6b. a response that silences a cell (the amendment)
-const c2 = { kind: "power", expo: 2, tau: 1.6 }, dead = { ...grow, s: [grow.s[0], new Float64Array(grow.n).fill(-1)] };
-ok("6b circles159 is circles157 when every cell answers the growing disc, and without end when one does not, so that strength is never the best", same(L.circles159(parts, grow, c2), C.circles157(parts, C.grow157(grow, c2, tops), c2, tops)) && L.circles159(parts, grow, c2).every(Number.isFinite) && same(L.circles159(parts, dead, c2), [Infinity, Infinity, Infinity, Infinity])
-    && O.readFit151(L.circles159(parts, dead, c2), figure.staticPct).miss === Infinity && C.best157([{ g: 1, miss: Infinity }, { g: 2, miss: 9 }]).g === 2);
+const c2 = { kind: "power", expo: 2, tau: 1.6 }, dead = { ...grow, s: [grow.s[0], new Float64Array(grow.n).fill(-1)] }; let gone = null; try { gone = L.circles159(parts, dead, c2); } catch { gone = []; }   // a refusal is a red here, not a crash
+ok("6b circles159 is circles157 when every cell answers the growing disc, and without end when one does not, so that strength is never the best", same(L.circles159(parts, grow, c2), C.circles157(parts, C.grow157(grow, c2, tops), c2, tops)) && L.circles159(parts, grow, c2).every(Number.isFinite) && same(gone, [Infinity, Infinity, Infinity, Infinity])
+    && gone.length === 4 && O.readFit151(gone, figure.staticPct).miss === Infinity && C.best157([{ g: 1, miss: Infinity }, { g: 2, miss: 9 }]).g === 2);
 // 7. the arms, the finer limits, the edges
 const R = (k, expo, tau, miss) => ({ k, expo, tau, miss }), list = [R(1, 2, 1, 9), R(10, 2, 1.1, 9), R(100, 2, 1, 12), R(1, 0.5, 1, 7), R(10, 1, 1, 7), R(100, 1, 1, 8)], best = L.arms159(list);
 ok("7 ONE LIMIT is the best with the output its square, the other the best of all, a tie going to the larger limit", best.limit.k === 10 && best.limit.expo === 2 && best.exponent.k === 10 && best.exponent.expo === 1);
@@ -95,3 +95,4 @@ process.exit(fails ? 1 : 0);
 //   the share: the hold, the zeros or the frames after the motion counted, one map only, the negative signals left out, at the limit counted as above (5); half as a switch (5b)
 //   the fit: a rise let in, the rows without their limit (6); ONE LIMIT given any exponent, a tie to the smaller limit (7); the finer limits round the wrong one (7b); the exponent's edge not named, 2 named as one (7c)
 //   the words: the switch not named, the arms swapped, the looms read without the response (8); no verdict line (8b)
+//   the amendment, 4 more ways: a silent cell let through, any answering cell enough, a silenced strength given zeros (6b); the silenced strengths not said (8b)
