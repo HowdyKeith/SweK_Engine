@@ -7391,8 +7391,15 @@ export const NEXT_ROUNDS = [
         why: "Suggested to Keith on 2026-12-30.",
     },
     {
+        id: "own-town-real-time-and-weather",
+        blocker: "DONE 2026-12-30 -- my-town.html follows the hour and the weather there: ui/townSky.mjs, world/townNight.mjs. Gate: tools/ship/townSky-selfcheck.mjs; its speed on a card: tools/ship/townCardRun-selfcheck.mjs, section 4.",
+        what: "The owner's own town has the real sun, dusk, lit windows, street lamps, headlights, rain, snow, fog and storms, or the hour and the sky one picks.",
+        how: "The weather is asked for by a place rounded to a kilometre. The street lamps are guessed along the streets where there are houses: the map seldom has them.",
+        why: "Keith, 2026-12-30: \"yes, start on the real time and weather in my own town.  1 and 2 first, then 3, and 4\".",
+    },
+    {
         id: "town-guest-car-ice-and-fire",
-        blocker: "OPEN -- nobody has it.",
+        blocker: "DONE 2026-12-30 -- each page of the town tells the room what its street is like in a word (streetWord and streetFrom in world/townFire.mjs, `street` in a step of ai-bridge/routes/town.js); brain/townDriver.mjs drives slower on ice, round what burns, and hits nobody. Gate: tools/ship/townCar-selfcheck.mjs.",
         what: "The car that a friend's computer sends into Avatar Town knows ice and fire, as the owner's and the brain's cars do.",
         how: "world/townRace.mjs takes { ice, fires }; the guest's car is driven elsewhere (ui/townBrains.mjs, brain/townDriver.mjs).",
         why: "Left over from the weather round of 2026-12-30.",
@@ -7504,7 +7511,7 @@ export const NEXT_ROUNDS = [
     },
     {
         id: "fly-on-a-wall-sees-nobody-come",
-        blocker: "OPEN -- free for any chat.",
+        blocker: "DONE 2026-12-30 -- the lenses were right; who came at a slant to a fly some two blocks up a wall went from one of its views into the next and grew enough in neither. Eight more views look half way up (VIEWS in world/voxelFly.mjs): on a grid of 24 ways up to a wall the 2 misses that could have touched it are gone (the 6 others pass 3 blocks under it), for about a tenth more time a look. Gate: tools/ship/voxelFly-selfcheck.mjs.",
         what: "In the voxel world a fly that sits on the side of a block does not jump when somebody walks up to it. Seen 2026-12-30 in 2 of 14 traced runs of voxelFly-selfcheck: in both the fly had climbed (its place 9 fly lengths up) and let itself be touched at under a block; in the 12 others it sat on flat ground and jumped at 2.4 to 3.2 blocks. v4954 has it too.",
         how: "world/voxelFly.mjs turns the eyes with the body (still() ? body() : eyes), and ui/flyReact.mjs reads one picture taken that way. Put a fly on a wall by hand, walk at it from the front, the side and above, and see which part of the picture holds the walker and whether the looming cells answer: the lenses may point at the sky, or the wall may fill half of them. A real fly on a wall does flee, so the measure is the distance at which it jumps, wall against floor.",
         why: "Found by the chat on claude/busy-wozniak-3g5zgb while it looked for why one test failed now and then.",

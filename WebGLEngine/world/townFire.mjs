@@ -31,3 +31,7 @@ export function createBlaze(pieces, { rand = Math.random } = {}) {
         },
     };
 }
+/** What the street is like in this page's weather, in a word, for the car a friend's computer sends: how icy, in hundredths, and where it burns, x and z in metres. "0" is a dry street. */
+export const streetWord = (ice, fires) => [Math.round(100 * Math.max(0, Math.min(1, ice || 0))), ...fires.slice(0, 6).flatMap((f) => [+f.x.toFixed(1), +f.z.toFixed(1)])].join();
+/** The street a car is on, from what the others tell: that of whoever has been in the town longest and tells of one. { ice, fires } as world/townRace.mjs has it. */
+export function streetFrom(folk) { let w = "", n = Infinity; for (const p of folk) if (p.street && p.n < n) { n = p.n; w = p.street; } const v = w.split(",").map(Number); return { ice: (v[0] || 0) / 100, fires: Array.from({ length: Math.floor((v.length - 1) / 2) }, (_, i) => ({ x: v[1 + 2 * i], z: v[2 + 2 * i], r: PIT })) }; }

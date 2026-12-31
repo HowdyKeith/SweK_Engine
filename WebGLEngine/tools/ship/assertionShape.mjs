@@ -1218,8 +1218,9 @@ export const SHAPE_AT_V4480 = Object.freeze({
     // 2026-12-31 (the town's things, the brain's statue and its map, lamps, a New Vegas model, joined with v4955): gates 3518 -> 3525, usesOk 3483 -> 3490, definesOk 3323 -> 3328, distinctDefinitions 98 -> 101, nameFirst 3206 -> 3211, unknownSignature 176 -> 178. Read off the gate.
     // 2026-12-30 (the robots of Avatar Town put out fires). Read off the gate.
     // 2026-12-30 (the gate to your own town). Read off the gate.
-    gates: 3527, usesOk: 3492, definesOk: 3330, importsOk: 0,
-    distinctDefinitions: 102, nameFirst: 3213, condFirst: 101, unknownSignature: 178,
+    // 2026-12-30 (the real time and weather in the owner's own town). Read off the gate.
+    gates: 3528, usesOk: 3493, definesOk: 3331, importsOk: 0,
+    distinctDefinitions: 103, nameFirst: 3214, condFirst: 101, unknownSignature: 178,
     suspects: 0,
     // Written three times in three rounds by this session, all caught by reading and none by running.
     writtenThisSession: Object.freeze([

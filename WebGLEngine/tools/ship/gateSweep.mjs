@@ -18469,6 +18469,15 @@ export const SWEEP_SINCE_V4297 = Object.freeze({
         widened: Object.freeze([]),
         verdict: "the owner's gate in Avatar Town to their real town: on open ground, on the owner's page only, gone from the very picture that goes out, on foot in one's own street, and no AI, friend or link is told where",
     }),
+    since767: Object.freeze({
+        at: "2026-12-30", swept: 1, green: 1, red: 0,
+        added: Object.freeze([
+            "tools/ship/townSky-selfcheck.mjs",
+        ]),
+        redOnArrival: Object.freeze([]),
+        widened: Object.freeze([]),
+        verdict: "the sun, lamps, windows, headlights, rain, snow, fog and storms are where and when they should be; 14 faults planted, 14 caught",
+    }),
     since727: Object.freeze({
         at: "The checks that were red before the fly families, 2026-12-30 (claude/focused-allen-haxlqm)", swept: 1, green: 1, red: 0,
         added: Object.freeze([

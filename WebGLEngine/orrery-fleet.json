@@ -1,7 +1,7 @@
 {
  "built": "deterministic",
  "source": "importers of WebGLEngine/vendor/<name>/, with each one's last commit",
- "head": "6f7013610a1853d25e972286dec2e88683745bc4",
+ "head": "7c0814b06e236b1d310b4e5d59f5aaa3b1316eb4",
  "bodies": {
   "abyssal-garden": [
    {
@@ -202,8 +202,8 @@
    },
    {
     "path": "avatar-town.html",
-    "bytes": 101400,
-    "sha": "aac5b29c8c01f2bfb1165ffee95360606ac88432"
+    "bytes": 102020,
+    "sha": "7c0814b06e236b1d310b4e5d59f5aaa3b1316eb4"
    },
    {
     "path": "finger-layer.html",
@@ -878,7 +878,7 @@
    },
    {
     "path": "tools/ship/townCar-selfcheck.mjs",
-    "bytes": 19690,
+    "bytes": 23236,
     "sha": "ec1c2322f0912bd7c0997d3167c2c332aaf3b64d"
    },
    {
@@ -1796,8 +1796,8 @@
    },
    {
     "path": "avatar-town.html",
-    "bytes": 101400,
-    "sha": "aac5b29c8c01f2bfb1165ffee95360606ac88432"
+    "bytes": 102020,
+    "sha": "7c0814b06e236b1d310b4e5d59f5aaa3b1316eb4"
    },
    {
     "path": "avatarpreview.html",
@@ -2021,8 +2021,8 @@
    },
    {
     "path": "my-town.html",
-    "bytes": 16112,
-    "sha": "f55d1e3135e056ba55e6235184487d1b37ca33e2"
+    "bytes": 18044,
+    "sha": "7c0814b06e236b1d310b4e5d59f5aaa3b1316eb4"
    },
    {
     "path": "paint-model.html",
@@ -2565,8 +2565,13 @@
     "sha": "590ef3dc4d5768ab3b03bd932b4635ca794b4d13"
    },
    {
+    "path": "tools/ship/townSky-selfcheck.mjs",
+    "bytes": 17503,
+    "sha": null
+   },
+   {
     "path": "tools/ship/townVisit-selfcheck.mjs",
-    "bytes": 23787,
+    "bytes": 23987,
     "sha": "f55d1e3135e056ba55e6235184487d1b37ca33e2"
    },
    {
@@ -3275,7 +3280,7 @@
    },
    {
     "path": "ui/townBrains.mjs",
-    "bytes": 26591,
+    "bytes": 26729,
     "sha": "01928822446213c80a3ac04b119853969d0af8d6"
    }
   ],

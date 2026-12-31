@@ -13,9 +13,9 @@
 "use strict";
 import * as C from "../physics/raceCar.mjs";
 import * as D from "../brain/drivePolicy.mjs";
-import { inTheWay } from "../brain/townDriver.mjs";
+import { inTheWay, roundFires, ICE } from "../brain/townDriver.mjs";
 import { MAP, TILE, ASPHALT } from "./avatarTown.mjs";
-import { SCALE, LANE, townLine, townSurface, bulge } from "./townStreets.mjs";
+import { SCALE, LANE, townLine, townSurface } from "./townStreets.mjs";
 
 export const PARK = Object.freeze({ x: 1.95, z: 23, head: Math.PI }), LAPS = 2, TOP = 9, BACK = 3, LEVELS = Object.freeze([4.9, 5.7, 6.6, 7.2]), PACED = 4.4, COUNT = 3.2;   // metres; laps; metres a second forward and backward; how fast the brain goes, by how good it is, and at what speed it learned, in the car's units (SCALE metres each); seconds before "Go"
 export const SIZE = Object.freeze({ wide: C.CAR.half[0] * SCALE, long: C.CAR.half[2] * SCALE });
@@ -31,7 +31,7 @@ export function kerbs() {
     } return out;
 }
 /** The fastest a car at `pose` may go toward where it is going, for whoever stands or walks there: metres of room to none, by the brakes it has. Units are the car's. */
-export const ICE = 0.18, brakes = (ice) => 7 - 5.2 * ice;   // how well tyres hold on ice, of what they do on a dry road; and the braking that can be relied on, in the car's units
+export const brakes = (ice) => 7 - 5.2 * ice;   // the braking that can be relied on, in the car's units
 export function mayGo(pose, dir, folk, ice = 0) {
     const [vx, , vz] = pose.vel || [0, 0, 0], v = Math.hypot(vx, vz), slides = ice > 0 && v > 0.8, s = slides ? vx / v : Math.sin(pose.yaw) * dir, c = slides ? vz / v : Math.cos(pose.yaw) * dir, askew = slides ? 0.6 * Math.min(1, v / 3) : 0; let most = Infinity;   // a car that slides goes where it slides, not where it points
     for (const p of folk) { if (p.y > 1.2) continue; const x = p.x / SCALE - pose.pos[0], z = p.z / SCALE - pose.pos[2], r = (p.wide === undefined ? 0.35 : p.wide) / SCALE, on = x * s + z * c, off = Math.abs(x * c - z * s); if (on < 0 || off > C.CAR.half[0] + r + 0.25 + askew + 0.04 * on + 0.08 * ice * Math.min(on, 5) * Math.min(1, v / 3)) continue; most = Math.min(most, Math.sqrt(2 * brakes(ice) * Math.max(0, on - C.CAR.half[2] - r - 0.5 - 0.6 * ice))); } return most;
@@ -48,7 +48,7 @@ export function createDrive({ world, weights = null, at = PARK, level = 1 }) {
     const lane = townLine(), surface = townSurface(lane), dry = surface.at(0, 16 / SCALE), road9 = { ...dry }, burnt = { ...dry, rolling: 0.9 }, flat = { ...surface, at: (x, z) => (fires.some((f) => Math.hypot(x - f.x, z - f.z) < f.r) ? burnt : road9) }, n = lane.length, round = lane.reduce((q, a, i) => q + Math.hypot(lane[(i + 1) % n][0] - a[0], lane[(i + 1) % n][1] - a[1]), 0), put = (car, x, z, yaw) => { world.setTransform(car.body, [x, C.rideHeight(), z], C.yawQuat(yaw)); world.setVelocity(car.body, [0, 0, 0]); car.prevQ = C.yawQuat(yaw); car.steps = 0; };
     const mine = C.createCar(world, { x: at.x / SCALE, z: at.z / SCALE, yaw: at.head, groundY: 0 }), line0 = Math.round(surface.along(-9 / SCALE, (16 + LANE) / SCALE).s) % n, h0 = D.pathAhead(surface, line0, 0.5).heading; let other = null, left = 0, state = "free", clock = 0, runs = null, pose = C.carPose(world, mine), theirs = null, held = false, wrong = 0, sees = null, ice = 0, fires = [], path = surface, bent = "", jam = 0, tries = 0;
     /** The brain's line, round what burns on it: on the side that is nearer, within the asphalt. */
-    function around() { const key = fires.map((f) => f.x.toFixed(2) + "," + f.z.toFixed(2)).join(); if (key === bent) return; bent = key; let l = lane; for (const f of fires) { const s = Math.round(surface.along(f.x, f.z).s) % n, h = D.pathAhead(surface, s, 0.5).heading, a = lane[s], left = (f.x - a[0]) * Math.cos(h) - (f.z - a[1]) * Math.sin(h), need = f.r + C.CAR.half[0] + 0.3; if (Math.abs(left) >= need || Math.hypot(f.x - a[0], f.z - a[1]) > 5) continue; const by = left > 0.35 ? Math.max(-0.45, left - need) : Math.min(2 * LANE / SCALE + 0.2, left + need); l = bulge(l, (s - 3 + n) % n, (s + 3) % n, by, 9); } path = l === lane ? surface : townSurface(l); }
+    function around() { const key = fires.map((f) => f.x.toFixed(2) + "," + f.z.toFixed(2)).join(); if (key === bent) return; bent = key; const l = roundFires(lane, surface, fires); path = l === lane ? surface : townSurface(l); }
     const lap = (r) => clamp(1 + Math.floor(Math.max(0, r.gone) / round), 1, LAPS), follow = (r, p) => { const s = surface.along(p.pos[0], p.pos[2]).s; const d = D.metresBetween(surface, r.s, s); r.gone += d; r.s = s; return d; };
     function brain(folk) {
         const p = theirs, v = p.speed; sees = D.features(path, runs && !runs.other.time ? { ...p, speed: v * PACED / LEVELS[level] } : p, "asphalt"); const [steer, pedal] = D.forward(weights, sees), way = inTheWay(path, p, folk); if (state === "count") { jam = 0; return { steer: 0, throttle: 0, brake: 1 }; }
