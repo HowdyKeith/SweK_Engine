@@ -15,5 +15,6 @@
  "commit": "76f901ae9e1379184078161a994e87de25a850d6",
  "by": "vm",
  "timeoutS": 900,
- "note": "Lifelike fly: where the 5.75 ms a picture and the 4.23 s to the first picture go. About 2 minutes, opens browsers."
+ "note": "Lifelike fly: where the 5.75 ms a picture and the 4.23 s to the first picture go. About 2 minutes, opens browsers.",
+ "sig": "dc4bb0eb03814ca3e0463a35e1680b53c1db9b7e4c88451f2224d31dd63e0f2d"
 }
