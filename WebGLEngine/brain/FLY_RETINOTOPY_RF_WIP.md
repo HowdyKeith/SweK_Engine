@@ -7542,3 +7542,30 @@ The other five that leaned are the same three detectors without a stage or with 
 **EXPECTATIONS GRADED: 8 of 11 on the likely side** (one more was set at 50 %: the best refit's joint under 10, yes, 8.72). Right: not SERVED (2); all LEANED (80); THREE BEND over 7 (70; 7.02, barely); the best exponent over 0.3 (70); its stage not PLAIN (60); no setting with the appearance under a joint of 12 (75; there is none at all); SHARP's growths lose less (60; 0.01); none walked whole (75). **Wrong:** the best refit a THREE (65); some setting has the appearance (60); the price of being no worse than none is 10 or more (65; 8.72).
 
 **WHAT FOLLOWS.** Three arms is the arrangement Arenz's authors favoured for T5, so its answer to a disc that only appears is either real in T5 and taken away before LPLC2, or false. T5's answers to flashes are published. The next round looks one detector at a time (backlog `fly-lplc2-flash`), before any further fit.
+
+## Part 191. IS THE THREE-ARMED DETECTOR'S FLASH T5's OWN? REGISTERED (2026-12-31, before any code; backlog `fly-lplc2-flash`)
+
+**THE QUESTION.** Part 190: every three-armed detector answers a disc that only appears by 20 to 60 % of the growing disc, the fly's LPLC2 by 1 to 6 %. Is that answer already too large in one detector beside one T5 cell, or does T5 give it too and something later take it away?
+
+**THE FLY'S SIDE.** Gruntman, Romani and Reiser 2019 (eLife 8:e50706), the recordings behind their Figure 4 (FigShare 10.25378/janelia.11328086.v1, CC BY-NC 4.0; kept outside the tree, the 17 files the same bytes as December's): membrane voltage of 17 T5 cells to a dark bar flashed at one place and stepping across. Wienecke, Leong and Clandinin 2018 (Neuron, PMC6107374) saw the same shape by voltage imaging. In both, a dark bar depolarizes on the side motion in the preferred direction comes from and hyperpolarizes on the other. **Neither gives calcium to a flash, so this round compares voltage.**
+
+**SEEN BEFORE THIS WAS WRITTEN:** December's ratios of peaks for every cell and condition (`brain/gruntman2019T5.json`: 0.934 at 9 degrees and 160 ms, cells 0.84 to 1.29; 0.80 at 40 ms, cells 0.31 to 0.96); the stimulus lists and sampling times of the files; both papers' words. **Not seen:** any area, any trace, any detector on a flashed bar but December's SHARP, which gives 0 because its two halves cancel. So the PEAK reading's fly side is known and the other two are not.
+
+**THE STIMULI, both sides:** a dark bar 9 by 20.25 degrees on mid-grey, shown 160 ms (the reading) and 40 ms (reported) at one place, or in steps of 2.25 degrees at the same time a step in the preferred direction (the model's: 13 steps). The model's T5 is one pixel of the map at the middle row, preferring +x, the dark path only, its positive part; one flash's row of pixels is every position of the bar. 1 ms steps, half a second of grey first.
+
+**THREE NUMBERS, the same rule on both sides.** Of an answer only what lies above a tenth of the moving bar's own peak counts, from the bar's appearance to 300 ms after it is gone.
+1. **PEAK:** the flash's largest peak over positions, over the moving bar's peak.
+2. **AREA:** the area under the flash's answer at that same position, over the moving bar's.
+3. **POOL:** the areas of the flash's answers added over all positions, times the 2.25 degrees between them, over the moving bar's area: how many degrees' worth of T5 cells answer the flash as they answer a bar passing. This is what a cell that adds up many T5s has to deal with. Only cells with ten or more positions a pixel apart; fewer than 8 of them: the reading is not given.
+
+**THE DETECTORS:** ten of Part 189's eleven, with its constants. EYE is left out: it does not keep its dark path apart from its bright one, and it gave no appearance in Part 190.
+
+**THE VERDICT, for each detector, at 160 ms:** a number is AS T5 inside the smallest and largest of the cells', else TOO LARGE or TOO SMALL. **T5'S OWN** if all three are AS T5; **TOO LARGE** if any is; else **TOO SMALL**. SIDE is said beside it: whether the flash's positive answers lie, by their centre, on the side motion comes from. For the round, over the five THREEs: **THE FLASH IS T5'S** if one or more is T5'S OWN; **THE DETECTOR'S FAULT** if all five are TOO LARGE; else **MIXED**.
+
+**REPORTED:** each at 40 ms; POOL with every answer squared and cubed first, on both sides (T5's calcium is more selective than its voltage, so its output rises faster than its voltage; a power is the simplest guess at that); the three-armed ones with the Tm9 division taken off, and with the Tm2 gate taken off.
+
+**WHAT EACH WOULD MEAN.** T5'S: keep the three arms, and look for what LPLC2 does with T5's flash. THE DETECTOR'S FAULT: the arrangement or its constant is wrong for a flash, the THREEs are put down, and the work goes back to SHARP and its speeds. MIXED: the ones that are not too large go on.
+
+**CHECKS:** December's ten ratios of peaks at 9 degrees come back to 0.0001 from the new reader; a mirrored bar gives the mirrored map; SHARP's flash is 0.
+
+**EXPECTATIONS:** at least one THREE is T5'S OWN 25 %; all five TOO LARGE 45 %; every THREE's SIDE is where motion comes from 85 %; PEAK over 1.29 for THREE MIXED 0.0001 65 %; the fly's POOL median is between 5 and 20 degrees 65 %; the TM9s are TOO SMALL or T5'S OWN, not TOO LARGE 55 %; TM1 TOO SMALL 80 %; taking the division off brings POOL down for every THREE 60 %; squaring lowers the fly's POOL by less than half 70 %.
