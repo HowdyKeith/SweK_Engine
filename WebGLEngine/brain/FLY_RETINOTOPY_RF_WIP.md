@@ -7239,3 +7239,36 @@ The checks held. **One number was seen before the run:** the gate, trying its re
 **WHAT IS OUT:** a store that empties (TIRE has the worst miss and the worst of both held-out readings, and takes the least emptying it was offered). **WHAT IS NOT SAID:** what makes g rise; anything about the Giant Fiber or the ignored patterns, which this round had no way to ask.
 
 **WHAT FOLLOWS.** `fly-lplc2-both-experiments`: the same f and g fitted to the speed curves and the partial growths together, one decay for both, and the whole growth's trace and the fast peaks kept back. If that stands, f and g are LPLC2's output for a growing disc as measured, and the model's own output by size and speed can be laid beside it to see which of the two is wrong.
+
+## Part 181. BOTH EXPERIMENTS AT ONCE, AND THE MODEL'S OWN SIZE AND SPEED CURVES LAID BESIDE THE FLY'S, REGISTERED (2026-12-31; backlog `fly-lplc2-both-experiments`; before its code and before any fit or walk)
+
+Keith: "yes, start in 35 minutes" (to the round that fits both experiments together).
+
+**WHY.** Part 180: the fly's curves at 2.5, 5 and 10 degrees/s are one curve of size times one number a speed, R = f(d) g(v). The four partial growths were not foretold, and the fits had taken a shorter decay than those show. Nobody has asked for both at once.
+
+**QUESTION 1: IS THERE ONE f, ONE g AND ONE DECAY FOR BOTH?** The data in the fit: the 51 readings of the speed curves and the 100 of the partial growths (every 0.25 s for 6 s; per cent of the peak to a growth from 5 to 60 at 10 degrees/s). Part 179's f (17 numbers, none below 0), g (free at 2.5 and 5) and its grids of decay, rise and K. The two sets count alike whatever their size: the joint miss is the root of the mean of the two misses squared.
+**FOUR ARMS**, in this order: **LEAK**; **BEND**; **LEAK HELD**; **BEND HELD**. HELD: a growth that begins at 20, 40 or 60 degrees (its disc has stood there 2 s) puts out f times a number of its own, a(20), a(40), a(60), 0 or more; a growth that begins at 5 has 1. It is the plainest way to say that the past matters, and it is there because the fly's growth from 60 to 80 gives 1 % where its long growths are still putting out.
+**THE CHOSEN ARM** is the first in that order whose joint miss is within 0.5 of the least of the four: an extra has to earn its place.
+
+**THE READINGS.**
+1. **SPEEDS** and **PARTIALS**, each HOLDS at 5.0 or less. Read again with the partial growths' figure a pixel earlier and later (f, g and a fitted afresh at the same setting): **NOT SETTLED** if that changes a word.
+2. **HELD OUT:** the **WHOLE** growth's trace (Extended Data Figure 4 a, 25 readings; FORETOLD at 7.5) and the **FAST PEAKS** at 50, 100 and 200 degrees/s with g carried on along its line (FORETOLD at 10).
+3. The arm **STANDS** if both hold and are settled and both held-out readings are foretold.
+
+**QUESTION 2: WHICH OF THE TWO DOES THE MODEL GET WRONG?** The 83 centred cells walked at six speeds (2.5 to 200 degrees/s, Part 171's growth from 5 to 90) under five detectors: SHARP (the model as it stands) and Part 177's TM9 RAW, TM9 MIXED, THREE RAW and THREE MIXED at that run's constants. A cell's output is its rectified sum to a power p, on Part 155's 12 exponents, in units of its own total at 10 degrees/s; then the mean over cells.
+- **ITS OWN f:** the mean output in each 5 degrees, the average over the three slow speeds after each is divided by its mean over size; in per cent of its largest. **SIZE** is the rms between it and the target f in per cent of its largest, over the 17: **RIGHT** at 10 or less, else **WRONG**.
+- **ITS OWN g:** everything it puts out from the start of the growth to half a second after its end, over the growth's length, against that at 10. **SPEED** is the largest over the smallest ratio of it to the target g over the six speeds: **RIGHT** at 1.5 or less, else **WRONG**.
+- **Do its own come apart?** The rms between its outputs at the three slow speeds and f times g, in per cent of the largest: printed.
+**THE TARGET** is the chosen arm's f and g (at 50 to 200, the g each fast peak needs). Each detector is read at the power where SIZE is least and at the power where SPEED is least. **ONE POWER DOES BOTH** if some power has both RIGHT.
+
+**THE CHECKS (nothing is written unless all hold).** The chosen setting run forward afresh gives its misses back; fitted to its own output it gives g back within 2 %; LEAK fitted here to the speed curves alone gives Part 179's miss; SHARP's drives at the six speeds are Part 174's bit for bit; every cell answers; every number is finite. A peak a g cannot reach leaves that speed out of SPEED, and is named.
+
+**THE VERDICT.** `BOTH: <each arm: joint, speeds, partials>; CHOSEN <arm> (decay; g at 2.5, 5; a if held) SPEEDS a <word>, PARTIALS b <word>, WHOLE c <word>, FAST d <word> <STANDS | DOES NOT STAND>; MODEL <each detector: SIZE e <word> at p, SPEED f <word> there; SPEED g <word> at p, SIZE h <word> there>; ONE POWER DOES BOTH <list | none>`.
+
+**SEEN BEFORE THIS WAS WRITTEN:** all of Part 180, and after its run: at a decay of 2 s the product fitted to the speeds alone misses them by 4.16 and the partial growths by 8.95 (8.11 with a slight bend); the whole growth's trace, many times; the model's drives and their slopes by speed (Part 174). **Not seen:** any joint fit; the model's output by size at any speed but 10.
+
+**WHAT EACH OUTCOME WOULD MEAN.** STANDS without HELD: f and g are LPLC2's output to a growing disc, and the model has a target with no free stage. STANDS only with HELD: the standing disc before the growth changes the cell, and every fit to the partial growths so far (Parts 153 to 178) left that out. Neither: the two experiments do not agree under anything this simple, and the partial growths should not be fitted together with the speeds again. SIZE RIGHT and SPEED WRONG: the way the cell sums is sound and the fault is in time; the other way about: it is in the sub-fields.
+
+**EXPECTATIONS.** Joint miss under 5: LEAK 45 %, BEND 60 %, LEAK HELD 80 %, BEND HELD 88 %. The chosen arm is a HELD 60 %; its decay is 1.5 s or more 70 %. In it SPEEDS HOLD 88 %, PARTIALS HOLD 75 %, WHOLE FORETOLD 55 %, FAST FORETOLD 40 %, STANDS 20 %. In a HELD arm a(60) under 0.3: 75 %. The model: SHARP's SIZE RIGHT at some power 25 %, its SPEED RIGHT at some power 25 %; some detector's SIZE RIGHT 40 %, some SPEED RIGHT 35 %; ONE POWER DOES BOTH for any 4 %.
+
+**The code, after this is committed:** `brain/lplc2Both.mjs`, `brain/lplc2Both-selfcheck.mjs`, and `tools/ship/takeLplc2Both.mjs [--write | --read]`, which writes `brain/lplc2BothRun.json` once.
