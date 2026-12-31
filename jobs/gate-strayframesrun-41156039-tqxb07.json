@@ -15,5 +15,6 @@
  "commit": "41156039ccad034ebb3b4be98767dd2399833f1a",
  "by": "vm",
  "timeoutS": 1800,
- "note": "The stray frames, the page repair: the old page against v4955, 12 dwellers, 4 x 120 s (docs/stray-slow-frames.md sections 13, 14), about 10 minutes"
+ "note": "The stray frames, the page repair: the old page against v4955, 12 dwellers, 4 x 120 s (docs/stray-slow-frames.md sections 13, 14), about 10 minutes",
+ "sig": "aaafc24b8a20a9b2a25d761c7cadff312dce02c7a89af106e440556164b8a9a1"
 }
