@@ -9566,3 +9566,60 @@ Brier score 0.022, where saying 0.5 to everything gives 0.250. That is a low sco
 - Between 20 and 45 cells fire in an hour of the 166,700, so what this day moves is the clock and its nearest neighbours and nothing else: the clock's output never leaves the clock at this weight.
 - The oscillator dies above vd 4 and at vd 0.05, and at vd 0.1 it keeps a 37.6 h period with a swing of 0.0097, which is a dying wobble rather than a rhythm. Goldbeter's claim of two critical values is upheld on the high side and only half upheld on the low.
 - The wiring sums the run recorded, with signs, repeat 46.2's: the E cells onto the DN1p cells +368 synapses, the DN1p cells back onto them -1,696, and the M cells onto the DN1p cells +2. So in him the loop Guo et al. describe is driven by the E cells, not the M cells.
+
+## 47. STAGE 20b REGISTRATION: the day's shape (2026-12-31, written after the practice of 47.2 and before any of its code is committed; Keith chose it from the two rounds offered after 46.5: "Fix the day's shape")
+
+**What 46.5 left.** Stage 20's day had a shape but not a rest, and the read named three faults of the registration itself, not of the run. This section fixes those three and asks the question again.
+
+1. **Nothing in it was random.** A steady current has no Poisson draw and every trial starts from rest, so ten seeded days were one day ten times, and every "8 of 10 days" row was a one-day row wearing ten coats.
+2. **The band's floor was under the firing threshold.** 46.3 ran 6.0 to 9.0 mV; a group below about 7 mV is simply off, so the day was a square wave of groups switched on and off, not a graded one.
+3. **Three groups were given a phase nothing had measured.** 46.3 put the DN1a, l-LNv and LPN cells at the M cells' dawn phase, which loaded four of the six groups into the morning and left the evening to the E cells alone. The morning high and the missing evening peak follow from that choice.
+
+**The question.** With those three mended -- a random part, a band the cells fire graded across, and a phase only where a paper gives one -- does his day rest at midday, and is the rest the DN1 cells' doing?
+
+### 47.1 What is carried over
+
+Sections 46.1 and 46.2 in full: the five papers, the oscillator and where its parameters came from, the 52 cells in ten types, the wiring sums, and 46.5's own result. Two things from 46.5 matter most here: at the registered weight the model is calm (the busiest of 480 hours was 1,086 spikes) and **the DN1p inhibition does hold the E cells back** (1.65 times the E firing with those cells silenced). The weight ladder is **dropped**: 46.5 found its first rung, ×2, already a runaway at 1,028,090 spikes in an hour, so there is no heavier weight to test with.
+
+### 47.2 The practice (2026-12-31, in scratch, try-out seeds 9300 to 9313 only, no registered seed used, nothing of it committed)
+
+1. **The firing floor is between 7.00 and 7.25 mV, not 8.0.** 46.2 tried whole millivolts only and read the floor as 8. Sweeping 7.00 to 10.00 in steps of 0.25, one second each: 7.00 is silent, 7.25 gives 14 Hz a cell, and the rate climbs smoothly to 38 Hz at 10.00. **So a band of 7.25 to 9.75 is graded over its whole range**, and that is the band below.
+2. **Under 8.75 mV the groups all fire at exactly the same rate**, to the spike -- at 8.50 every group is 27 Hz -- and above it the E cells fall behind (21.4 Hz against the M cells' 29.0 at 8.75, 22.1 against 31.0 at 9.00). The inhibition they take shows only once the firing is fast enough to matter. Not a row: it is already seen.
+3. **A seeded jitter makes days differ.** Each cell's own draw from the counter hash, ±0.4 mV about 8.2: three seeds gave 1,118, 1,136 and 1,125 spikes and E rates of 12.4, 12.4 and 13.4 Hz, where the same three seeds without it gave 1,248 spikes and 24 Hz three times over.
+4. **Nothing of the day's shape has been run** -- no 24-hour day under this band, these phases or this jitter, in practice or otherwise.
+
+### 47.3 Fixed choices (46.3's, with the three mends and no others)
+
+- **The cells, the graph, the model, the weight and the oscillator** are 46.3's exactly, including the 52 cells of `vendor/male-cns/clock-circuit.json` and the 18 parameters of `OSC`.
+- **The band is 7.25 to 9.75 mV** (46.3's was 6.0 to 9.0).
+- **The jitter:** a cell's depolarisation at hour h is its group's V(h) plus `0.4 * (2 * hash3(seed, 777, i) / 2^32 - 1)` mV, with `seed` the hour's own registered seed and `i` the cell's place in the graph. The 0.4 mV, the 777 and the hash are ours; the hash is the library's own (`brain/lifShiuWgsl.hash3`).
+- **The phases, only where a paper gives one:** M at ZT 0 and DN1A at ZT 0 (Liang et al. group the DN1 calcium rhythm with the M cells), DN1P at ZT 7, E at ZT 10. **The l-LNv and LPN cells are held flat at the band's midpoint, 8.5 mV, all day**, because nothing read in 46.1 names their phase -- Liang et al. say in so many words that what sets the l-LNv's phase "remains to be determined".
+- **The arms**, 24 hours each, a day's hour h at seed `s * 24 + h` as before:
+  - **WHOLE**, ten days (seeds 0 to 9).
+  - **CUT**, ten days, the DN1P cells silenced -- they fire, they send nothing.
+  - **FLAT**, ten days, every group held at 8.5 mV all day with the same jitter: the control that asks whether a shape comes from the clock at all or from the wiring and the jitter alone.
+- **Reported, never a row** (two days each): 46.3's old phases under this band and jitter; the band at 7.0 to 10.0.
+- **The bars** are 46.3's: 5 Hz fires, 77,453 spikes is runaway, a siesta is a middle (ZT 5 to 9) at most 0.75 of the lower of the morning (ZT 0 to 4) and evening (ZT 10 to 14) peaks, and a row that counts days needs 8 of 10.
+
+### 47.4 Rows and forecasts
+
+| row | the question | it comes when | forecast |
+|---|---|---|---|
+| **CELLS** (integrity) | the cells, parameters, bands, phases and seeds as above? | all of it, every hour of all 30 days present; else nothing is weighed | 0.96 |
+| **DIFFER** | is the day random at last? | at least 8 of WHOLE's 10 days differ from day 0 in total spikes | 0.95 |
+| **GRADED** | does the band keep every group firing? | no group is silent in any hour of any WHOLE day | 0.80 |
+| **CALM** | out of runaway? | no trial of any arm is over the bar | 0.92 |
+| **TWO PEAKS** | a morning and an evening peak? | in at least 8 of 10 days WHOLE has a peak hour in ZT 0 to 4 and another in ZT 10 to 14 | 0.70 |
+| **EVENING** | is the evening above midday at last? | in at least 8 of 10 days WHOLE's evening window beats its middle window | 0.55 |
+| **SIESTA** | does it rest at midday? | in at least 8 of 10 days the middle is at most 0.75 of the lower peak | 0.40 |
+| **CLOCKED** | is the shape the clock's and not the wiring's? | FLAT has a peak hour in both windows on at most 2 of its 10 days | 0.80 |
+| **HOLDS** | is the rest the DN1 cells' doing? | CUT's middle-to-peak ratio is higher than WHOLE's in at least 8 of 10 days. NOT WEIGHED if SIESTA misses | 0.55 |
+| **E-HELD** | do the DN1 cells still hold the E cells back? | in at least 8 of 10 days CUT's E firing over the day is at least 1.25 times WHOLE's | 0.80 |
+
+**The claim: "THE MENDED DAY RESTS AT MIDDAY"**, forecast **0.35**. **SUPPORTED** if CELLS, DIFFER, CALM, TWO PEAKS, SIESTA and CLOCKED all come. **REFUTED** if CELLS, DIFFER and CALM come and TWO PEAKS or SIESTA misses. **UNDECIDED** otherwise.
+
+**Why these numbers.** DIFFER and E-HELD are high because 47.2 and 46.5 have each already seen the thing they ask about, on other seeds and another band; they are kept as rows so that a build which loses them is caught, and they are cheap points I am not proud of. SIESTA is at 0.40 and not higher because the mend is a guess at the cause: taking three groups out of the morning should lower the morning, but what fills the middle is the E cells climbing from ZT 2, and nothing in the model makes them stop. EVENING is lower still, at 0.55, because the evening window ends at ZT 14 while the E cells' own current peaks at ZT 10 and the 4 h lag Liang et al. measured is not modelled -- the registration keeps the windows of 46.3 on purpose, so that the two reads can be put side by side.
+
+**What it cannot say.** Everything 46.4 listed still holds: the oscillator is a 1995 model of per in one cell with parameters from a secondary source, the phases are hand-set and not fitted, there is no DN2 or DN3 group, no light enters, a steady current is not a sodium leak, and the activity is the clock cells' own firing and not behaviour -- 46.2 found the clock reaches DNa02 in no two steps. **And the jitter is not noise in a fly**: it is a stand-in for everything else going on in a brain, chosen at 0.4 mV because 47.2 showed that much changes a day. A day that rests because of the jitter is not a day that rests because of the clock, which is what FLAT and CLOCKED are there to catch.
+
+**The order:** this section, then the code, then the run (committed unread), then the read, once. Files: `brain/flyClockShape.mjs` (the band, the jitter, the phases, the arms, the rows), `tools/flyClockShapeRun.mjs` (runs and reads), `tools/ship/flyClockShape-selfcheck.mjs`, `brain/flyDay-stage20b.run.json`. Section 46's own code is not touched: its run stands as read.
