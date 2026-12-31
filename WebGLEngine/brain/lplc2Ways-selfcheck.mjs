@@ -2,6 +2,8 @@
 //
 // It holds: the registered ways and bars; the surround's mean by plain summing, and that a full field leaves nothing; the voltages by hand and as maps195's; each way by hand, reading after reading; the walk with a maker; the detectors;
 // the repeat of Part 199's arms; the readings, the verdict and the report; the committed run; every export.
+//
+// SABOTAGED in scratch worktrees (2026-12-31): 52 breaks (49 of the library, 3 of the walk's maker) beside four UNBROKEN controls: all 52 red by name, the controls green.
 "use strict";
 import fs from "node:fs";
 import * as N from "./lplc2Inputs.mjs";
