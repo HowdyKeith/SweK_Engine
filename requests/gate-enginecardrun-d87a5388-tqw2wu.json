@@ -1,0 +1,18 @@
+{
+ "version": 1,
+ "id": "gate-enginecardrun-d87a5388-tqw2wu",
+ "kind": "gate",
+ "gate": "tools/ship/engineCardRun-selfcheck.mjs",
+ "target": {
+  "gpu": "any",
+  "peers": [
+   "Greener"
+  ],
+  "platform": "win32"
+ },
+ "created": "2026-12-31T02:58:06Z",
+ "commit": "d87a53887a7cb27f24c4a11fa8bd0ecb7a5e565d",
+ "by": "claude-busy-wozniak",
+ "timeoutS": 2400,
+ "note": "v4955: remake the graphics card report; the verify follows it"
+}
