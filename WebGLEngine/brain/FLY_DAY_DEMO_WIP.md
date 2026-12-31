@@ -9532,3 +9532,37 @@ Brier score 0.022, where saying 0.5 to everything gives 0.250. That is a low sco
 - **The weight ladder is not evidence about the fly.** If ×8 makes the inhibition show, that says what this model needs, not what his synapses do.
 
 **The order:** this section, then the code, then the runs (committed unread), then the read, once. Files: `brain/flyClock.mjs` (the oscillator, the groups, the day, the rows), `tools/flyClockCells.py` (the cells, into `vendor/male-cns/clock-circuit.json`), `tools/flyClockRun.mjs` (runs and reads), `tools/ship/flyClock-selfcheck.mjs`, `brain/flyDay-stage20.run.json`. No page act is registered: it waits for the read.
+
+### 46.5 RESULT (one run, 2026-12-31, `brain/flyDay-stage20.run.json`, sha256 `e19891398ae41e2b…`, committed unread at d344055fc; 864 hours, 5,661 s on three workers)
+
+**HIS CLOCK CELLS MAKE A DAY WITH A MIDDAY REST: UNDECIDED** by the rule set before the run -- CALM missed, and so did SIESTA. Brier **0.1704** over nine weighed rows and the claim.
+
+| row | result | what came out | forecast |
+|---|---|---|---|
+| **CELLS** | **CAME** | 36 days of 24 hours, the counts and the 18 parameters as registered | 0.96 |
+| **PERIOD** | **CAME** | 23.66 h over 10 peaks | 0.93 |
+| **DIES** | **CAME** | of the low vd 1 of 3 stops (0.05), of the high 3 of 3 (4, 8, 16) | 0.55 |
+| **ROBUST** | **CAME** | 36 of 36 nudges keep a period of 20 to 28 h | 0.60 |
+| **CALM** | **MISSED** | the most 5,107,197 spikes an hour -- **in the ladder only** | 0.75 |
+| **FIRES** | **CAME** | 24 of 24 hours at 5 Hz or more a cell, the most 20.9 | 0.70 |
+| **TWO PEAKS** | **CAME** | 10 of 10 days have a peak hour in both windows | 0.45 |
+| **SIESTA** | **MISSED** | 0 of 10 days: the middle is 1.25 times the lower peak, not 0.75 of it | 0.30 |
+| **HOLDS** | **NOT WEIGHED** | SIESTA missed. The cut's ratio is higher on 10 of 10 days | 0.15 |
+| **LADDER** | **CAME** | ×2 lifts the cut's E firing 1.59 times; ×4, ×8 and ×16 only 1.03 to 1.05 | 0.50 |
+| **E-QUIET** | **NOT WEIGHED** | no rung stayed calm | 0.55 |
+
+**What it says**
+
+- **The registered weight is calm and the whole ladder is not.** At ×1 the busiest hour of 480 is 1,086 spikes and the quietest 301; at ×2 it is 1,028,090. So CALM missed on arms whose only purpose was to find a weight at which the inhibition shows, and the answer is that there is no such weight: the first rung is already a runaway. **The bar covered every arm, which is how it was written, so the miss stands.**
+- **The ten days are one day.** Nothing in this stage is random: a steady current has no Poisson draw, and the trials start from rest, so the ten seeds gave ten identical days, to the spike, and the same for the cut. **Every "8 of 10 days" row was therefore a one-day row wearing ten coats.** That is a fault in the registration, not in the run, and it cost nothing here only because the rows all fell the same way.
+- **The day has a shape, and it is not a siesta.** The clock cells fire hardest in the early morning (20.9 Hz a cell at ZT 3), fall to about 10 Hz from ZT 6 and stay near there until evening, with the lowest hour at ZT 15 (5.8). TWO PEAKS came on the letter of its rule -- there is a peak hour in both windows -- but the evening one is lower than midday, so the ratio is above 1 and SIESTA could not come.
+- **The inhibition does hold the E cells back, and 46.2 was wrong to say it does not.** With the DN1p cells silenced at the registered weight, the E cells fire **1.65 times** as much over the day (220.7 against 364.4 Hz a cell summed over the 24 hours), and the clock's midday firing rises from 10.1 to 16.5 Hz at ZT 6. The practice had held the E cells at a fixed 9 mV, where a cell sits above threshold and nothing arriving at it can be read off its firing. **Here their current moves, and where it is near threshold the 1,696 synapses matter.** The practice's reading was of its own arm, not of the wiring.
+- **The groups go quiet in turn, and the M, DN1A, LLNV and LPN groups move together** because 46.3 gave them one phase. The E cells fire from ZT 2 to ZT 16 and the DN1p cells from ZT 23 to ZT 15, each silent the rest of the day: the +6 mV floor of the band is under the +8 mV at which these cells fire at all, so a group below it is simply off.
+
+**What it cannot say** is 46.4's list, and all of it stands. Two of those matter most here. The day's shape is mostly the phases we chose from two papers' figures, so TWO PEAKS is weak evidence about his wiring; and nothing here walks or sleeps -- "rest" is the clock cells firing less.
+
+**Seen after the read (not registered, scores nothing)**
+
+- Between 20 and 45 cells fire in an hour of the 166,700, so what this day moves is the clock and its nearest neighbours and nothing else: the clock's output never leaves the clock at this weight.
+- The oscillator dies above vd 4 and at vd 0.05, and at vd 0.1 it keeps a 37.6 h period with a swing of 0.0097, which is a dying wobble rather than a rhythm. Goldbeter's claim of two critical values is upheld on the high side and only half upheld on the low.
+- The wiring sums the run recorded, with signs, repeat 46.2's: the E cells onto the DN1p cells +368 synapses, the DN1p cells back onto them -1,696, and the M cells onto the DN1p cells +2. So in him the loop Guo et al. describe is driven by the E cells, not the M cells.
