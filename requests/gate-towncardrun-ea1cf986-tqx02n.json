@@ -1,0 +1,18 @@
+{
+ "version": 1,
+ "id": "gate-towncardrun-ea1cf986-tqx02n",
+ "kind": "gate",
+ "gate": "tools/ship/townCardRun-selfcheck.mjs",
+ "target": {
+  "gpu": "any",
+  "peers": [
+   "Greener"
+  ],
+  "platform": "win32"
+ },
+ "created": "2026-12-31T14:54:23Z",
+ "commit": "ea1cf986bd451072c70b161d38b622e77a438831",
+ "by": "vm",
+ "timeoutS": 2400,
+ "note": "Your own front door on the GTX 1080: a large made-up scan, the lamp and the fly, on the screen and in the pretend headset; and both towns again"
+}
