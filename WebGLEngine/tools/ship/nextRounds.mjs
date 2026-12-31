@@ -7455,7 +7455,7 @@ export const NEXT_ROUNDS = [
     },
     {
         id: "fly-on-a-wall-sees-nobody-come",
-        blocker: "OPEN -- TAKEN 2026-12-31 by claude/sweet-lovelace-8leivh.",
+        blocker: "CLOSED -- 2026-12-31 by claude/sweet-lovelace-8leivh. It was the direction and not the wall: somebody who comes from 45 degrees up fell on the seam between two of its views, and on a wall every walker at a slant comes that way. Four more views, half way up, close it: 128 comings on the ground and 42 on a wall, none touches it, the nearest jump at 4.1 blocks. docs/fly-on-a-wall.md.",
         what: "In the voxel world a fly that sits on the side of a block does not jump when somebody walks up to it. Seen 2026-12-30 in 2 of 14 traced runs of voxelFly-selfcheck: in both the fly had climbed (its place 9 fly lengths up) and let itself be touched at under a block; in the 12 others it sat on flat ground and jumped at 2.4 to 3.2 blocks. v4954 has it too.",
         how: "world/voxelFly.mjs turns the eyes with the body (still() ? body() : eyes), and ui/flyReact.mjs reads one picture taken that way. Put a fly on a wall by hand, walk at it from the front, the side and above, and see which part of the picture holds the walker and whether the looming cells answer: the lenses may point at the sky, or the wall may fill half of them. A real fly on a wall does flee, so the measure is the distance at which it jumps, wall against floor.",
         why: "Found by the chat on claude/busy-wozniak-3g5zgb while it looked for why one test failed now and then.",

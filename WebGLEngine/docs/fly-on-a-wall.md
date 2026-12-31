@@ -33,3 +33,18 @@ Scored by new rows in `tools/ship/voxelFly-selfcheck.mjs`, from directions, heig
 **What will be done with it, said now.** The four views stay if W1, W3 and W5 hold. If W6 misses, the views stay but the number is told. If W1 or W3 misses, what came through is told and the entry stays open.
 
 **What it will not say.** Whether a fly's eyes have such seams: they do not; this one's are square pictures laid side by side. And nothing of the flies in the other games, which have their own views.
+
+## 4. RESULT (one run, 2026-12-31, on the cloud machine)
+
+5 of 6 held.
+
+| id | result | what came out |
+|---|---|---|
+| W1 | **HELD** | it jumps from all 128, the nearest at 4.2 blocks |
+| W2 | **MISSED** | today's nine views: 8 of 128 touched it, all from 47 and 55 degrees up, not 15 |
+| W3 | **HELD** | it jumps from all 42 walkers, the nearest at 4.1 blocks; without the four views 5 of them touch it |
+| W4 | **HELD** | it goes off away from who comes in 90 of 96 |
+| W5 | **HELD** | passing by: 9 jumps in 60, 7 before |
+| W6 | **HELD** | a look with somebody near: 1.87 ms, 1.59 before |
+
+By section 2's rule the four views stay. W2 was forecast from comings at 3 blocks a second, where the seam lets most through; at 4 and 6.5 it is narrower. The standing gate, `tools/ship/voxelFlyWall-selfcheck.mjs`, holds W1 and W3 to W6 and flies the old eyes from the two heights where they fail, to show that it can tell.
