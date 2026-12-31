@@ -26,7 +26,8 @@ const rd = Math.PI / 180, dir = (az, el) => { const a = az * rd, e = el * rd; re
 const counts = [[1, 1, 0, 5], [1, -1, 0, 5], [2, 0, 1, 7], [3, 0, -1, 7], [4, 0, 0, 40]], sites = V.sites161(counts, dirOf);
 ok("2 a site 8 degrees above the centre lies 8 north, one to the right lies east, each with its count and layer", near(sites[1][0].n, 8, 0.02) && Math.abs(sites[1][0].e) < 1e-9 && near(sites[1][1].n, -8, 0.02) && near(sites[2][0].e, 6, 0.02) && near(sites[3][0].e, -6, 0.02) && sites[2][0].count === 7 && sites[4].length === 1 && Math.hypot(sites[4][0].e, sites[4][0].n) < 0.1 && refuses(() => V.sites161([], dirOf), /no sites/), `${sites[1][0].n.toFixed(3)} north, ${sites[2][0].e.toFixed(3)} east`);
 const two = V.sites161([[1, 0, 1, 1], [1, 0, -1, 1]], dirOf)[1], gap = Math.acos(dir(...places["0,1"]).reduce((s, v, i) => s + v * dir(...places["0,-1"])[i], 0)) / rd;
-ok("2b the distances are angles, not chords", near(two[0].e - two[1].e, gap, 1e-9) && near(Math.hypot(two[0].e, two[0].n), gap / 2, 1e-9));
+const heavy = V.sites161([[1, 0, 1, 3], [1, 0, -1, 1]], dirOf)[1];
+ok("2b the distances are angles, not chords, from the centre by COUNT", near(-heavy[1].e / heavy[0].e, 3, 0.02) && near(two[0].e - two[1].e, gap, 1e-9) && near(Math.hypot(two[0].e, two[0].n), gap / 2, 1e-9));
 
 // 3. weights
 const one = V.measured161([{ e: 10, n: -5, count: 3 }], 700), both = V.measured161([{ e: 10, n: -5, count: 3 }, { e: -20, n: 0, count: 1 }], 700), at = (w, x, y) => w[(Math.round(y + W2 - 0.5) + 0) * N + Math.round(x + W2 - 0.5)];
@@ -52,13 +53,13 @@ ok("4c a frame is drawn only when the size changes, and a weight on the middle m
 
 // 5. the scan, on courses built by hand
 const made = (s, f) => { const has = new Uint8Array(s.n).fill(1); has[0] = 0; const m = s.last - s.hold[1] + 1; return { n: s.n, has, hold: s.hold, last: s.last, s: [0, 1].map((i) => Float64Array.from({ length: s.n }, (_, t) => f(t - s.hold[1] + 1, i, m))) }; };
-const grow = made(O.stimulus151("grow"), (j, i, m) => (j > 0 && j <= m ? 2 + i + Math.sin(j / 300) : -1)), parts = O.STEPS151.map((s, g) => made(D.stimulus155(s), (j, i, m) => (j > 0 && j <= m ? 1 + g + i : -0.5))), few = { ...r, taus: [0.8, 1.87, 3] }, rows = V.scan161(grow, parts, fly.traces, 7, few), dead = V.scan161({ ...grow, s: [grow.s[0], new Float64Array(grow.n).fill(-1)] }, parts, fly.traces, 7, few);
+const grow = made(O.stimulus151("grow"), (j, i, m) => (j > 0 && j <= m ? 2 + i + Math.sin(j / 300) : -1)), parts = O.STEPS151.map((s, g) => made(D.stimulus155(s), (j, i, m) => (j > 0 && j <= m ? 1 + g + i : -0.5))), few = { ...r, taus: [0.8, 1.87, 3] }, rows = V.scan161(grow, parts, fly.traces, 7, few), mute = { ...grow, s: [grow.s[0], new Float64Array(grow.n).fill(-1)] }; let dead = []; try { dead = V.scan161(mute, parts, fly.traces, 7, few); } catch { /* a refusal is a red here, not a crash */ }
 ok("5 scan161 is Part 155's miss at every exponent and decay, no rise, with its distance; a weight that silences a cell has no miss", rows.length === 15 && rows.every((x) => x.d === 7 && !("rise" in x)) && r.expos.every((e) => D.scan155(grow, parts, fly.traces, e).filter((x) => x.rise === 0 && few.taus.includes(x.tau)).every((x) => rows.find((q) => q.expo === e && q.tau === x.tau).miss === x.miss)) && dead.length === 15 && dead.every((x) => x.miss === null && x.d === 7) && new Set(dead.map((x) => `${x.expo}/${x.tau}`)).size === 15);
 
 // 6. the arms, the finer distances, the edges
 const R = (d, expo, tau, miss) => ({ d, expo, tau, miss }), list = [R(null, 2, 1, 8), R(null, 0.5, 1, 2), R(40, 2, 1, 9), R(80, 2, 1.1, 9), R(20, 2, 1, 12), R(20, 0.5, 1, null), R(40, 1, 1, 7), R(80, 0.5, 1, 7.5)], best = V.arms161(list);
 ok("6 MEASURED is the synapses' best at the square, ONE WEIGHT the distances', the last any exponent of a distance; a tie to the larger distance, a silenced setting never", best.measured.miss === 8 && best.weight.d === 80 && best.exponent.miss === 7 && best.exponent.d === 40);
-ok("6b the finer distances lie three to a side, the synapses' row left out", V.next161(list, best.exponent).length === 6 && V.next161(list, best.weight).length === 3 && V.next161(list, best.weight).every((d) => d > 40 && d < 80) && near(V.next161(list, best.exponent)[1], Math.sqrt(800)));
+ok("6b the finer distances lie three to a side, the synapses' row left out", V.next161(list, best.exponent).length === 6 && V.next161(list, best.weight).length === 3 && V.next161(list, best.weight).every((d) => d > 40 && d < 80) && V.next161(list, { d: 20 }).length === 3 && near(V.next161(list, best.exponent)[1], Math.sqrt(800)));
 ok("6c the edges are named, and MEASURED has no distance to be at one", same(V.edges161(R(80, 0.5, 0.5)), ["d", "exponent", "decay"]) && same(V.edges161(R(r.ds[10], 2, 1)), ["d"]) && same(V.edges161(R(null, 2, 3)), ["decay"]) && same(V.edges161(R(40, 1, 1)), []));
 
 // 7. the shares
@@ -86,3 +87,14 @@ ok("10 every export of brain/lplc2Weight.mjs is named here", same(Object.keys(V)
 
 console.log(fails ? `lplc2Weight-selfcheck: ${fails} FAILED` : "lplc2Weight-selfcheck: all checks pass");
 process.exit(fails ? 1 : 0);
+
+// SABOTAGED 2026-12-31 in scratch worktrees beside UNBROKEN controls (green), before the round was run: 44 ways, 44 red BY NAME. Three got through the first draft: a silenced cell crashed the gate where it now goes red (5), the
+// test's sites lay evenly about their centre, so a centre that ignored the counts passed (2b has uneven ones), and no row asked for the distances beside the smallest, where the synapses' row could slip in (6b).
+//   the registration: the kernel, the distances, the synapses' share allowed (1)
+//   the sites: left and right or north and east swapped, the counts lost (2); chords for angles, the centre not by count (2b)
+//   the weights: the total not kept, an empty sub-field, upside down, sites counted once, the spread halved (3); the arms' bits out of order (3b); a distance of 0, rising outward, by the square (3c); unused layers measured, every
+//   arm from one layer (3d)
+//   the sums: the inhibitions' bits lost, the drive's old bits kept, an arm not weighted, two arms' weights swapped, the response not weighted, either inhibition left out (4b); the response not handed on (4); a frame drawn each time (4c)
+//   the fit: a silenced cell's miss kept, a rise let in (5); silenced settings in the running, MEASURED or ONE WEIGHT given any exponent, a tie to the smaller distance (6); the synapses among the distances (6b); MEASURED at an edge (6c)
+//   the shares: the middle twice as wide, not of the cell's own total, not averaged (7); at 1.5 times named (7b)
+//   the words: the synapses' limit not named, the arms in another order, the looms read without the response (8); no verdict line (8b)
