@@ -2119,3 +2119,7 @@ If the calm fly has as few false alarms as the best number of cells that loses n
 ### 24.6 What it will not say
 
 Which number real flies use: here a cell is on or off and all 57 weigh the same. Nothing about moving branches (from there no number does, 4.6) or a fly that walks.
+
+### 24.7 Between the registration and the run
+
+* The table of 24.3 adds up to **155** flights. The line above it says 165; that was a slip in adding, found by the gate before any registered flight was flown. The table is what is flown.
