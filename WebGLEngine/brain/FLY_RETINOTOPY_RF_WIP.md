@@ -7598,3 +7598,32 @@ The other five that leaned are the same three detectors without a stage or with 
 **EXPECTATIONS GRADED: 7 of 9 on the likely side.** Right: none T5'S OWN (25); not all five TOO LARGE (45); every THREE on the leading side (85); THREE MIXED 0.0001's peak over 1.29 (65); the TM9s not TOO LARGE (55); TM1 TOO SMALL (80); squaring takes less than half off the fly's pool (70; 3.6 to 3.0). **Wrong:** the fly's pool between 5 and 20 degrees (65; 3.6); the division's removal bringing the pool down (60; it goes up).
 
 **WHAT FOLLOWS.** By the registration the THREEs that are not too large go on, and that is THREE RAW alone, which fitted worst in Part 190. The better road is the one these recordings open: they hold bars of three widths at up to four step times, both ways. The detector can be settled on T5's own recordings, with no LPLC2 in it (backlog `fly-t5-own-detector`).
+
+## Part 193. A DETECTOR SETTLED ON T5's OWN RECORDINGS, REGISTERED (2026-12-31, before any code; backlog `fly-t5-own-detector`)
+
+**THE QUESTION.** Part 192: no detector the project has answers a flash as T5 does. Does any arrangement of the measured input cells give T5's own answers to bars that flash and pass, with no LPLC2 in the fit?
+
+**THE FLY'S NUMBERS.** The recordings of Part 191 (Gruntman et al. 2019; the 14 cells that have the 9 degree bar passing at 160 ms a step). Each number is a cell's largest voltage in one condition over its largest to that 9 degree bar in the preferred direction (the REFERENCE); then the middle cell, and the spread (standard deviation over the cells). AREA and POOL are Part 191's.
+- **THE FIT, fifteen numbers:** passing in the preferred direction, 2.25 degrees at 40 and 160 ms, 9 degrees at 40; in the null direction, both widths at both times; flashed, both widths at both times (the best place); AREA and POOL of the 9 degree flash at both times.
+- **HELD OUT, twelve numbers:** everything 4.5 degrees wide (both directions at 40, 80 and 160 ms; flashed at 40 and 160), and 2.25 and 9 degrees at 80 ms in both directions.
+
+**SEEN BEFORE THIS WAS WRITTEN:** the flash over the passing bar at the same width and time for every cell (December), so two parts of several numbers but not their size beside the REFERENCE; AREA and POOL; which cells have which stimuli. **Not seen:** any answer in the null direction, anything at 80 ms, how the answers change with width or speed.
+
+**THE DETECTOR, one form.** T5's voltage is close to a sum and saturates (both papers), where every detector so far multiplies. So: an excitation from the side motion comes from and one from the middle, an inhibition from the far side, on one membrane:
+`V = (a X(-5) + m Y(0) - r i Z(+5)) / (1 + a X(-5) + m Y(0) + i Z(+5))`,
+the distances in degrees as in Part 175's detectors, X, Y and Z the dark path of measured input cells (Arenz et al. 2017), every weight 0 or more. X is Tm1 or Tm9; Y is Tm1, Tm2 or Tm4; Z is Tm1 or Tm9; the filters are control, raw, or raw for Tm9 alone (mixed): **36 arrangements**, four free numbers each. No other time constant, and no opposite detector taken off: that comes after T5.
+
+**THE SEARCH.** a, m and i each over 0, 0.1, 0.3, 1, 3, 10, 30, r over 0, 0.1, 0.25, 0.5, 1; then from each arrangement's best, one number at a time by a factor of 1.25 (r by 0.05) until nothing gets better. The score is the root mean square of (model less middle cell) over the spread.
+
+**THE WORDS.**
+- **FITS:** the score on the fifteen is 1.0 or less. **PREDICTS:** ten or more of the twelve held-out numbers lie between the smallest and the largest cell.
+- **EDGES:** Arenz's own moving edges, 3 to 300 degrees/s, on the winner's positive part through the indicator's 0.35 s: AS MEASURED at a miss of 10 or less (Part 175's bar); with the output squared, reported.
+- **T5'S OWN DETECTOR** if all three hold; **T5'S VOLTAGE ONLY** if the first two do; else **NOT T5'S**, naming what failed. Arrangements within a tenth of the winner's score are named beside it: if they differ in X, Y or Z the cells are **NOT SETTLED**, whatever the word.
+
+**REPORTED:** the ten detectors of Part 191 and the THREEs without their gate, scored on the same numbers as they stand; the winner with each of its three parts taken off; how far the winner's score rises with each number moved by its step.
+
+**WHAT EACH WOULD MEAN.** T5'S OWN: it goes under LPLC2 next. VOLTAGE ONLY: the step from T5's voltage to its output is what is missing, and Arenz's edges are there to settle it. NOT T5'S: the measured filters or the three places are not enough, and the held-out conditions say where.
+
+**CHECKS:** the flash's numbers over the same passing bar's come back to December's; a detector scored through this round's reader gives Part 191's AREA and POOL to 1 % (the sampling is 5 ms here, as in the recordings, where it was 1); no weight ends on the edge of what the search can reach without being named.
+
+**EXPECTATIONS:** FITS 65 %; PREDICTS, given that it fits, 60 %; EDGES as measured 25 %; T5'S OWN 12 %; the inhibition is needed (the score without it at least a quarter higher) 75 %; the winner's X is Tm9 60 %; its filters are not the control ones 55 %; the cells NOT SETTLED 70 %; the best of the old detectors scores over 3 70 %.
