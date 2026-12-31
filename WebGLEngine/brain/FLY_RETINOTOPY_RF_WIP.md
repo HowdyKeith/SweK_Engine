@@ -7449,4 +7449,16 @@ Keith: "yes" (to the cell-layout round).
 
 **EXPECTATIONS.** The best of all has a radius over 1: 75 %; is BETTER 65 %; is RULED OUT 65 %; its SPEEDS FIT (7.5) 30 %. The best ALLOWED is not as it stands 80 %; is BETTER 35 %. MEASURED is under AS IT STANDS 60 %. A subtraction moves the joint by more than 0.25 either way 35 %. Any layout STANDS 2 %; keeps SILENCE 10 %; keeps TIMING 10 %.
 
+**AMENDED AFTER A STOPPED RUN (2026-12-31).** The screen was walked and stopped at its check: AS IT STANDS was up to 1.67 off Part 178's joint miss, where 0.25 was allowed. Nothing was written; no other layout's number has been seen. AS IT STANDS was then walked whole in scratch and read each way:
+- **The thinning is not to blame** (0.04). The screen had set the 2 s before each growth, when the disc has appeared and stands still, to nought. The whole walks keep it, and there the disc's APPEARANCE leaves calcium that is still falling when the growth begins.
+- **Part 178's best fit leans on that.** THREE MIXED 0.0001 PLAIN: growths **4.89 with the wait, 8.91 without**; the speeds hardly change (9.56, 9.62).
+- **And it is false.** At that fit the appearance of a disc of 5, 20, 40 or 60 degrees gives 8.0, 27.5, 31.2 and 2.5 % of the growing disc's peak; the fly's figure gives 3.6, 6.5, 3.0 and 1.1. Parts 151 to 164 asked this (the CIRCLES); Part 173's list of tests dropped it, and Parts 174 to 186 did not look. **So the GROWTHS words of those Parts, first of all Parts 176, 178 and 186, stand on an answer the fly does not give, by an amount measured here for THREE MIXED 0.0001 only.**
+
+**WHAT CHANGES.**
+- The screen reads the wait too, as thinly as the rest, and its check against Part 178 stands as registered.
+- **The choice is made WITHOUT the appearance:** the joint miss with the wait set to nought (AS IT STANDS: about 9.27), so that no layout is picked for a false answer. The joint miss with it is given beside.
+- **A seventh test, APPEARANCE:** the peaks in the wait, in per cent of the growing disc's, against the fly's four; FITS at an rms of 1.13 or less (Part 153's bar for the circles). It is needed to STAND.
+- **BETTER** is now, without the appearance, at least 0.25 under AS IT STANDS in the same screen.
+- The verdict carries both joint misses, and APPEARANCE among the words. The expectations stand as written; APPEARANCE FITS for any layout: 3 %.
+
 **The code, after this is committed:** `brain/lplc2Layout.mjs`, `brain/lplc2Layout-selfcheck.mjs`, `tools/ship/takeLplc2Layout.mjs [--write --eyemap <json outside this repository> | --read]`, which writes `brain/lplc2LayoutRun.json` once.
