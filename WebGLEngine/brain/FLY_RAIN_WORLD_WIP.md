@@ -2064,3 +2064,58 @@ U1 and U2 held: the backlog's entry is closed. U1 missed: the profile and the ca
 ### 23.5 What it will not say
 
 Nothing about another card or a slower processor, and the speed cannot come out above 1. That the numbers stay the same is not a forecast: it is a condition, held by a gate before anything is timed.
+
+## 24. More than one cell (registered 2026-12-31, before its code and its run)
+
+Keith, 2026-12-31, from a list of rounds: "1 through 4, and 6"; this is the third. The Giant Fiber of the paper's model fires when one of 57 looming cells is active for one frame, and in the rain garden nearly every false alarm is that. Sections 1.10, 3.6 and 4.6 saw afterwards, in flights already read, that asking for more cells at once would have removed many of them. That was a guess; here it is asked beforehand, with rain nobody has flown in. And section 5's calm fly, which the page now uses (22), may have made the question needless: it is read on the same flights.
+
+### 24.1 What is built
+
+`brain/flyMany.mjs`: every flight is read five ways. By the paper's cells, asking for **1** (the model as it is), **2**, **4** or **6** at once, a frame with fewer counting as none; and by the page's **calm** fly (LASTS, nothing counting in its first 25 frames). The ground, the rain, the lightning and the lenses are those of sections 1 to 3. New are predators of other sizes and speeds, and rings drawn in three ways:
+
+* **spread**: as they are;
+* **shrink**: the same pictures the other way round, each ring running inwards;
+* **still**: each ring stays as wide as at one moment of its life, a moment of its own, for as long as it would have lived. It comes at once and goes at once, so it flickers and does not move.
+
+### 24.2 Seen before this was written (practice, seeds 21 to 30)
+
+False alarms, in ten flights each, asking for 1 / 2 / 4 / 6 / calm: nobody there 0 all; passing by 2 / 0 / 0 / 0 / 0; leaving 10 / 0 / 0 / 0 / 0; vanishing 10 / 9 / 0 / 0 / 0; spreading rings 8 / 1 / 0 / 0 / 0, still ones 0, shrinking ones 1 / 0; lightning at dusk 10 / 4 / 0 / 0 / 0. Every coming predator was seen by every rule in rain; the more cells, the later: the usual one at 50, 50, 62, 81 and (calm) 56 degrees, a small or a fast one at 50, 62, 81, 81 and 62. So small and fast ones light too few cells until it is too late for 4. Of eight that came just after a flash, 4 cells had six in time, 6 cells four, the calm fly eight; with 1 and 2 cells the flash itself set it off first.
+
+### 24.3 The runs
+
+165 flights, seeds 1401 to 1410 (rain) and 1411 to 1420 (storm), none used before. Rain 50 mm/h unless said.
+
+| set | flights | what |
+|---|---|---|
+| ALONE, PASS, RECEDE, VANISH | 40 | as in section 1, in ten rains each |
+| RECEDE LIGHT | 10 | the leaving one in 10 mm/h |
+| RINGS | 30 | three ways, 1.5 s, the same ten rains |
+| LOOM | 50 | five predators in ten rains: usual (1.5 cm in radius, 30 cm/s), small (0.75, 30), fast (1.5, 60), slow (1.5, 15), slower and larger (3, 15) |
+| DRY | 5 | the same five without rain |
+| DUSK, DUSK LOOM | 20 | section 3's lightning at dusk, alone and with the usual predator coming |
+
+"False" is any spike where nobody comes (90 flights: the first four rows but LOOM, and DUSK). "In time": a spike while the predator is 20 to 70 degrees wide. (Earlier sections said 10, and the first spike; with lightning that would call the flash's false alarm at 14 degrees an escape in time. For predators in rain alone it makes no difference.)
+
+### 24.4 Forecasts
+
+| id | forecast | chance |
+|---|---|---|
+| M1 | leaving, 50 mm/h: 1 cell is false in 8 of 10 or more, 2 cells in 1 or none | 0.9 |
+| M2 | vanishing: 2 cells are still false in 7 of 10 or more, 4 cells in 1 or none | 0.85 |
+| M3 | 4 cells: at most 2 of the 90 quiet flights are false | 0.85 |
+| M4 | and the price: of the 20 small and fast ones 4 cells see at most 2 in time | 0.85 |
+| M5 | 1 and 2 cells each see 48 of the 50 coming predators in time or more | 0.9 |
+| M6 | the calm fly is false in at most 2 of the 90 and sees 48 of the 50 in time or more | 0.88 |
+| M7 | rings, 1 cell: spreading ones set it off in 5 of 10 or more, still ones in 1 or none, shrinking ones in 3 or fewer | 0.75 |
+| M8 | spreading rings, 2 cells: at most 2 of 10 | 0.8 |
+| M9 | lightning, nobody there: 1 cell false in 9 of 10 or more, 2 cells in 2 or more, 4 cells in 1 or none | 0.7 |
+| M10 | lightning with a predator: the calm fly has 9 of 10 in time or more, and 4 cells have fewer than the calm fly | 0.6 |
+| M11 | rain does not delay the calm fly: for each of the five predators the median width at its first spike in rain is within 6 degrees of the dry flight's | 0.8 |
+
+### 24.5 What will be done with it
+
+If the calm fly has as few false alarms as the best number of cells that loses no more escapes than it does, or fewer, the page keeps it, no number is built in, and the backlog's entry is closed. If some number beats it (fewer false among the 90, and no fewer in time among the 60 that come), that number is worth a round of its own on the calm fly's cells. M7 held says what the rings do to it: they are motion outwards, small comings, and not flicker.
+
+### 24.6 What it will not say
+
+Which number real flies use: here a cell is on or off and all 57 weigh the same. Nothing about moving branches (from there no number does, 4.6) or a fly that walks.
