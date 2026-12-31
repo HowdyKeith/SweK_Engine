@@ -18487,6 +18487,24 @@ export const SWEEP_SINCE_V4297 = Object.freeze({
         widened: Object.freeze([]),
         verdict: "cars keep to their side, take turns and stop for you, people and each other; people keep out of houses, have umbrellas and go home at night; 19 faults planted, 19 caught",
     }),
+    since769: Object.freeze({
+        at: "2026-12-31", swept: 1, green: 1, red: 0,
+        added: Object.freeze([
+            "tools/ship/townStreets-selfcheck.mjs",
+        ]),
+        redOnArrival: Object.freeze([]),
+        widened: Object.freeze([]),
+        verdict: "the owner's own town has traffic lights, one-way streets, parked cars and bicycles",
+    }),
+    since770: Object.freeze({
+        at: "2026-12-31", swept: 1, green: 1, red: 0,
+        added: Object.freeze([
+            "tools/ship/myTownHeadset-selfcheck.mjs",
+        ]),
+        redOnArrival: Object.freeze([]),
+        widened: Object.freeze([]),
+        verdict: "the owner's own town can be walked in a headset",
+    }),
     since727: Object.freeze({
         at: "The checks that were red before the fly families, 2026-12-30 (claude/focused-allen-haxlqm)", swept: 1, green: 1, red: 0,
         added: Object.freeze([

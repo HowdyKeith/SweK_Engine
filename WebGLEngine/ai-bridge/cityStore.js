@@ -10,7 +10,7 @@
 "use strict";
 const fs = require("node:fs"), path = require("node:path"), os = require("node:os"), crypto = require("node:crypto");
 const HOSTS = Object.freeze(["opencities.dev", "maps.opencities.dev"]), OVERPASS = Object.freeze(["https://overpass-api.de/api/interpreter", "https://overpass.kumi.systems/api/interpreter", "https://overpass.private.coffee/api/interpreter"]);
-const FRESH = 14 * 86400e3, BIGGEST = 150e6, HALVES = Object.freeze([600, 1000, 1500]), UA = "SweKEngine", M_LAT = 111320;
+const ASKED = 2, FRESH = 14 * 86400e3, BIGGEST = 150e6, HALVES = Object.freeze([600, 1000, 1500]), UA = "SweKEngine", M_LAT = 111320;
 
 /** Whether an address is one of OpenCities' files. */
 function mayFetch(url) { let u; try { u = new URL(url); } catch (e) { return false; } return u.protocol === "https:" && !u.port && !u.username && !u.password && HOSTS.includes(u.hostname) && (u.hostname === "maps.opencities.dev" || /^\/places\/[\w./-]+$/.test(u.pathname)) && !u.pathname.includes(".."); }
@@ -22,15 +22,15 @@ function townAsk(lat, lon, half) {
     const la = Math.round(lat * 1000) / 1000, lo = Math.round(lon * 1000) / 1000, dy = half / M_LAT, dx = half / (M_LAT * Math.cos(la * Math.PI / 180)), f = (x) => Number(x.toFixed(5));
     return { at: [la, lo], half, box: [f(la - dy), f(lo - dx), f(la + dy), f(lo + dx)] };
 }
-function townQuery(box) { const b = `(${box.join(",")})`; return `[out:json][timeout:60];(way["building"]${b};relation["building"]["type"="multipolygon"]${b};way["highway"]${b};way["natural"~"^(water|wood|beach|coastline)$"]${b};relation["natural"="water"]${b};node["natural"="tree"]${b};way["waterway"~"^(river|stream|canal)$"]${b};way["landuse"~"^(forest|grass|recreation_ground|cemetery|meadow)$"]${b};way["leisure"~"^(park|pitch|golf_course|garden)$"]${b};);out geom;`; }
+function townQuery(box) { const b = `(${box.join(",")})`; return `[out:json][timeout:60];(way["building"]${b};relation["building"]["type"="multipolygon"]${b};way["highway"]${b};way["natural"~"^(water|wood|beach|coastline)$"]${b};relation["natural"="water"]${b};node["natural"="tree"]${b};node["highway"="traffic_signals"]${b};way["waterway"~"^(river|stream|canal)$"]${b};way["landuse"~"^(forest|grass|recreation_ground|cemetery|meadow)$"]${b};way["leisure"~"^(park|pitch|golf_course|garden)$"]${b};);out geom;`; }
 
 function createCityStore({ env = process.env, dir = env.SWEK_CITIES || path.join(os.homedir(), ".swek", "cities"), get = (...a) => fetch(...a), now = Date.now, wait = (ms) => new Promise((f) => setTimeout(f, ms)) } = {}) {
     const going = new Map(), nameOf = (key) => path.join(dir, crypto.createHash("sha256").update(key).digest("hex").slice(0, 40));
     const kept = (key) => { const at = nameOf(key); try { const age = now() - fs.statSync(at + ".bin").mtimeMs, about = JSON.parse(fs.readFileSync(at + ".json", "utf8")); return { body: fs.readFileSync(at + ".bin"), type: about.type, age }; } catch (e) { return null; } };
     const keep = (key, body, type, what) => { const at = nameOf(key), t = at + "." + process.pid + ".new"; try { fs.mkdirSync(dir, { recursive: true, mode: 0o700 }); fs.writeFileSync(at + ".json", JSON.stringify({ type, what, bytes: body.length, at: now() }), { mode: 0o600 }); fs.writeFileSync(t, body, { mode: 0o600 }); fs.renameSync(t, at + ".bin"); fs.utimesSync(at + ".bin", now() / 1000, now() / 1000); return true; } catch (e) { return false; } };
     /** What is kept, or else what bring() brings. Two who ask at once get one answer. */
-    function have(key, what, bring) {
-        const k = kept(key); if (k && k.age < FRESH) return Promise.resolve({ ok: true, ...k, from: "kept" }); if (going.has(key)) return going.get(key);
+    function have(key, what, bring, good = () => true) {
+        const k = kept(key); if (k && k.age < FRESH && good(k.body)) return Promise.resolve({ ok: true, ...k, from: "kept" }); if (going.has(key)) return going.get(key);
         const p = bring().then((r) => { if (r.ok) keep(key, r.body, r.type, what); return r.ok ? { ...r, from: "new" } : k ? { ok: true, ...k, from: "kept" } : r; }, (e) => (k ? { ok: true, ...k, from: "kept" } : { ok: false, code: 502, error: String((e && e.message) || e).slice(0, 200) })).finally(() => going.delete(key));
         going.set(key, p); return p;
     }
@@ -51,10 +51,10 @@ function createCityStore({ env = process.env, dir = env.SWEK_CITIES || path.join
                 const r = await get(o, { method: "POST", headers: { "User-Agent": UA, "Content-Type": "application/x-www-form-urlencoded" }, body: "data=" + encodeURIComponent(townQuery(a.box)), signal: AbortSignal.timeout(75000) });
                 if (!r.ok) { why = `${new URL(o).hostname} answered ${r.status}`; continue; } const d = JSON.parse((await body(r)).toString("utf8"));
                 if (!Array.isArray(d.elements) || /runtime error|timed out/i.test(d.remark || "")) { why = `${new URL(o).hostname} did not finish`; continue; }
-                return { ok: true, type: "application/json", body: Buffer.from(JSON.stringify({ at: a.at, half: a.half, box: a.box, elements: d.elements })) };
+                return { ok: true, type: "application/json", body: Buffer.from(JSON.stringify({ v: ASKED, at: a.at, half: a.half, box: a.box, elements: d.elements })) };
             } catch (e) { why = `${new URL(o).hostname}: ${String((e && e.message) || e).slice(0, 100)}`; } }
             return { ok: false, code: 503, error: "OpenStreetMap's servers are busy (" + why + ")" };
-        });
+        }, (b) => b.subarray(0, 40).toString().startsWith(`{"v":${ASKED},`));   // a town kept before the traffic lights were asked for is asked for again; it still serves when the map does not answer
     }
     function height(z, x, y) {
         const url = heightTile(z, x, y); if (!url) return Promise.resolve({ ok: false, code: 400, error: "not a square of heights" });

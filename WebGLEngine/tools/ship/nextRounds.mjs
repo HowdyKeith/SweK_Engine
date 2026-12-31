@@ -7398,10 +7398,24 @@ export const NEXT_ROUNDS = [
         why: "Suggested on 2026-12-30 after the owner's own town got its hours and weather; the guesses are seldom right for one's own house.",
     },
     {
+        id: "own-town-headset",
+        blocker: "DONE 2026-12-31 -- ui/myTownHeadset.mjs, the button Enter VR in my-town.html. Gate: tools/ship/myTownHeadset-selfcheck.mjs, with a pretend headset; faults planted: turned the wrong way, turned on and on, let go into a house, a step where the headset lost its place, shadows kept when slow, the page's own loop not given back, somebody sitting left low, through walls, through parked cars; all caught. NOT TRIED WITH A HEADSET: a real town is about 1.3 million triangles, which may be heavy for one that has no computer behind it.",
+        what: "Stand on your own street in a headset: walk by stick, by the ring or by your own steps, among the town's people and traffic, by the hour and weather there.",
+        how: "The hands' sums, ring, veil and hints are Avatar Town's (world/townTouch.mjs, world/townHeadsetScene.mjs). A headset lets a page in only over a secure link, so open My Town through the tunnel.",
+        why: "Keith, 2026-12-31: \"yes, start on the more realistic streets, and item 2\".",
+    },
+    {
+        id: "own-town-realistic-streets",
+        blocker: "DONE 2026-12-31 -- world/townRules.mjs (one-way, lights, parking), world/townLife.mjs, ui/townCrowd.mjs. Gate: tools/ship/townStreets-selfcheck.mjs; faults planted: red lights passed, the tour down a one-way street, cars parked into bends and streets, an old kept map not asked for again; all caught. Known: in seven runs of 90 s on the map of Hanover, New Hampshire, two had cars brushing one another for about half a second where streets meet at odd angles, one had a bicycle pass a red light, and now and then somebody walks through the corner of a parked car.",
+        what: "The owner's own town has the map's one-way streets and traffic lights, with cars parked along the kerb and on drives, and nine bicycles.",
+        how: "Where the map has lights they stand in the map's place; the timing is made up. The map seldom says where one may park, so parked cars are mostly guessed. A map kept from before is asked for once more, for the lights.",
+        why: "Keith, 2026-12-31: \"yes, start on the more realistic streets, and item 2\".",
+    },
+    {
         id: "own-town-people-and-traffic",
         blocker: "DONE 2026-12-31 -- world/townLife.mjs (who goes where) and ui/townCrowd.mjs (ten draws). Gate: tools/ship/townLife-selfcheck.mjs; faults planted: the wrong side of the street, cars that do not see you, no turns at a crossing, people through walls, no umbrellas, nobody goes home, people out of nothing, no care on ice, a car one can stand in, a tour that does not wait or keeps to the middle, a car that will not back up for the tour; all caught. Its speed on a card: tools/ship/townCardRun-selfcheck.mjs, section 4.",
         what: "Cars drive the real streets of the owner's own town and people walk beside them; all are made up.",
-        how: "26 cars and 44 people live within 260 m of you and come back out of your sight. Not in it: traffic lights, one-way streets, parked cars, bicycles.",
+        how: "26 cars and 44 people live within 260 m of you and come back out of your sight. Traffic lights, one-way streets, parked cars and bicycles came after: own-town-realistic-streets.",
         why: "Keith, 2026-12-31: \"yes, start on people and traffic in my own town\".",
     },
     {

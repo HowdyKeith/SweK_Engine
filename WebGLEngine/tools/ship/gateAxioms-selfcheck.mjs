@@ -263,7 +263,7 @@ console.log(`\n  ${pure} gates assume NOTHING outside their own arithmetic.\n`);
         // UNNUMBERED (2026-12-30): the notice board of Avatar Town. avatar-town.html is opened twice in headless Chromium, and the 2D canvases the notes are written on are read back, to hold that Town TV sees not one word; --pure needs no browser.
         "tools/ship/townLamps-selfcheck.mjs", "tools/ship/vegasModel-selfcheck.mjs", "tools/ship/townCardRun-selfcheck.mjs", "tools/ship/townDoor-selfcheck.mjs", "tools/ship/townThings-selfcheck.mjs",
         // UNNUMBERED (2026-12-31): the owner's own town. my-town.html is opened in headless Chromium and its picture read back: lit windows, snow on the roofs, people and cars; --pure needs no browser.
-        "tools/ship/townSky-selfcheck.mjs", "tools/ship/townLife-selfcheck.mjs",
+        "tools/ship/townSky-selfcheck.mjs", "tools/ship/townLife-selfcheck.mjs", "tools/ship/townStreets-selfcheck.mjs", "tools/ship/myTownHeadset-selfcheck.mjs",
     ]);
     const gpuNow = [...byGate.entries()].filter(([, h]) => h.includes("gpu")).map(([f]) => f).sort();
     const arrived = gpuNow.filter((g) => !GPU_GATES.includes(g));

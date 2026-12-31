@@ -1,7 +1,7 @@
 {
  "host": "linux-x64-4c-16gb-ca2972",
  "note": "THIS BOX'S OWN gate runtimes, written by tools/ship/boxTimings.mjs. The shared sweep-timings.json is host-claimed and a foreign box cannot write it (v4647, and that refusal is right); this is how a box records what IT measured without overwriting another machine's numbers. `kinds` says which quantity each ms is, as in the shared record: `alone` is an uncontended serial reading, `capped` is a FLOOR and not a runtime. Read for COVERAGE -- has this gate ever been timed -- and NOT for the ship-time budget, which still reads the shared file. See task #87. `serialRing` holds the last three alone readings; recordReach's margin row reads it on a box that does not own the shared record, because that row asks what a gate costs HERE and nothing here can refresh another box's ring.",
- "captured": "2026-12-31T05:16:09.110Z",
+ "captured": "2026-12-31T06:06:54.927Z",
  "timings": {
   "tools/ship/townHands-selfcheck.mjs": 466,
   "tools/ship/screenLink-selfcheck.mjs": 157,
@@ -18,7 +18,9 @@
   "tools/ship/townBrigade-selfcheck.mjs": 24735,
   "tools/ship/townSky-selfcheck.mjs": 5068,
   "tools/ship/townOwnGate-selfcheck.mjs": 18029,
-  "tools/ship/townLife-selfcheck.mjs": 19563
+  "tools/ship/townLife-selfcheck.mjs": 19563,
+  "tools/ship/townStreets-selfcheck.mjs": 24449,
+  "tools/ship/myTownHeadset-selfcheck.mjs": 54845
  },
  "at": {
   "tools/ship/townHands-selfcheck.mjs": "2026-12-25T07:19:40.148Z",
@@ -36,7 +38,9 @@
   "tools/ship/townBrigade-selfcheck.mjs": "2026-12-31T03:42:08.772Z",
   "tools/ship/townSky-selfcheck.mjs": "2026-12-31T04:47:57.958Z",
   "tools/ship/townOwnGate-selfcheck.mjs": "2026-12-31T04:48:38.544Z",
-  "tools/ship/townLife-selfcheck.mjs": "2026-12-31T05:16:09.110Z"
+  "tools/ship/townLife-selfcheck.mjs": "2026-12-31T05:16:09.110Z",
+  "tools/ship/townStreets-selfcheck.mjs": "2026-12-31T06:06:23.084Z",
+  "tools/ship/myTownHeadset-selfcheck.mjs": "2026-12-31T06:06:54.927Z"
  },
  "kinds": {
   "tools/ship/townHands-selfcheck.mjs": "alone",
@@ -54,7 +58,9 @@
   "tools/ship/townBrigade-selfcheck.mjs": "alone",
   "tools/ship/townSky-selfcheck.mjs": "alone",
   "tools/ship/townOwnGate-selfcheck.mjs": "alone",
-  "tools/ship/townLife-selfcheck.mjs": "alone"
+  "tools/ship/townLife-selfcheck.mjs": "alone",
+  "tools/ship/townStreets-selfcheck.mjs": "alone",
+  "tools/ship/myTownHeadset-selfcheck.mjs": "alone"
  },
  "codes": {
   "tools/ship/townHands-selfcheck.mjs": 0,
@@ -72,7 +78,9 @@
   "tools/ship/townBrigade-selfcheck.mjs": 0,
   "tools/ship/townSky-selfcheck.mjs": 0,
   "tools/ship/townOwnGate-selfcheck.mjs": 0,
-  "tools/ship/townLife-selfcheck.mjs": 0
+  "tools/ship/townLife-selfcheck.mjs": 0,
+  "tools/ship/townStreets-selfcheck.mjs": 0,
+  "tools/ship/myTownHeadset-selfcheck.mjs": 0
  },
  "serialRing": {
   "tools/ship/townHands-selfcheck.mjs": [
@@ -154,6 +162,13 @@
    19627,
    20071,
    19563
+  ],
+  "tools/ship/townStreets-selfcheck.mjs": [
+   26154,
+   24449
+  ],
+  "tools/ship/myTownHeadset-selfcheck.mjs": [
+   54845
   ]
  }
 }
