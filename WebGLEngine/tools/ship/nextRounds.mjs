@@ -4854,12 +4854,12 @@ export const NEXT_ROUNDS = [
         why: "Every per cent Klapoetke gives is of that growing disc, so nothing can be fitted to them properly while the cells answer it differently from the fly's.",
     },
     {
-        id: "fly-lplc2-eye-resolution",
-        blocker: "OPEN -- FREE FOR ANY CHAT, nothing registered and nothing built for it. Part 162 (brain/FLY_RETINOTOPY_RF_WIP.md; closed fly-lplc2-weight-by-distance): the cells' own synapses do "
-            + "not favour the middle of the field (32.6 % within 10 degrees against the discs' 31.5), and a fitted weight trades the first growth for the third (12.35 against a bar of 5).",
-        what: "Does the model's LPLC2 cell answer Klapoetke's growths in the wrong shape because its motion detectors see too finely? They compare points one degree apart in a sharp image; the fly's eye samples about every five degrees (Part 49's median column spacing is 4.8) through lenses that blur by about as much. Parts 81 and 84 offset the one-degree lattice, and its spacing was never varied.",
-        how: "Here, on the CPU. Nothing to fit but the calcium's decay: blur the stimulus by the eye's acceptance angle and set the detector arms one column apart, both from published numbers looked up and written down first, and score the four growths' hundred readings (to beat: 14.19 with the decay free; 12.75 with Part 161's measured fields, worth its own arm). Layer 1's detectors join neighbouring pixels, so a wider arm needs a new path that gives the present maps bit for bit at one pixel, and the ON and OFF thresholds must be looked at, since a blur lowers every contrast step. Held out: the five silent stimuli, the looms and the held discs' circles. The Giant Fiber's constants were fitted to the present cell: register beforehand whether they are fitted again.",
-        why: "It is the one stage of the model with a measured value that the model ignores, and every other stage of the cell has now been varied without a fit.",
+        id: "fly-lplc2-output-by-size",
+        blocker: "OPEN -- FREE FOR ANY CHAT, nothing registered and nothing built for it. Part 164 (brain/FLY_RETINOTOPY_RF_WIP.md; closed fly-lplc2-eye-resolution): the eye's own blur and column spacing make the "
+            + "fit worse (18.23 against 14.19), and the fly's three partial growths add up to the whole one (100.8 %) if the calcium only decays, with 1.7 s.",
+        what: "What must an LPLC2 cell put out at each size of a growing disc? Klapoetke's four growth traces are a quarter of a second apart; if the calcium is a plain leak, the output at every moment is the trace's slope plus the trace over the decay, and no model of the cell is needed to read it.",
+        how: "Here, in seconds, no walk of the population to begin with. (1) Read the output against size from the first three traces, over the decays the fly's own tails allow (1.32 to 2.23 s) and the figure's pixel error, and test the premise: the three run on end to end through one leak must give 100 % at the whole growth's end. (2) Lay the model's own output against size beside it (Part 155's walks) and name where they part. (3) Only then pick the stage. GCaMP6s rises slowly and that is not in a plain leak: say how much it could move the answer. Written down first: how good the premise must be to go on.",
+        why: "Ten parts have changed one stage at a time and compared the outcome. The recordings may already say what shape the output has, which would rule stages out without running them.",
     },
     {
         id: "fly-lplc2-first-growth-weakness",

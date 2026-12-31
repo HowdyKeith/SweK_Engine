@@ -6699,3 +6699,35 @@ Keith: "Yes, merge main and start the eye-resolution round".
 **What it would not say.** Anything about light adaptation, which narrows the lenses' angle by an amount not looked up; the hexagonal lattice and its three axes (the arms stay along x and y); how acceptance and spacing vary over the eye; the eye's sampling (Parts 81 and 84); LC4 or the left side.
 
 **The code, after this is committed:** `brain/lplc2Eye.mjs`, `brain/lplc2Eye-selfcheck.mjs`, and `tools/ship/takeLplc2Eye.mjs [--write --eyemap <json outside this repository> | --read]`, which writes `brain/lplc2EyeRun.json` once.
+
+## Part 164. THE EYE'S OWN RESOLUTION, RESULT OF PART 163 (2026-12-31; `brain/lplc2EyeRun.json`, run once in 2,482 s, committed unread at `1f19b6d4b`, read once)
+
+**VERDICT: `EYE: THE EYE decay 3 s DOES NOT FIT (miss 18.23), AT THE EDGE: decay; WITH MEASURED FIELDS decay 3 s DOES NOT FIT (miss 17.79), AT THE EDGE: decay; WITH AN EXPONENT p 0.5, decay 3 s DOES NOT FIT (miss 13.37), AT THE EDGE: exponent and decay; SILENCE KEPT | KEPT | KEPT; TIMING LOST | LOST | LOST; CIRCLES EDGE g 0.0178 DOES NOT FIT (miss 3.45) | EDGE g 0.0221 DOES NOT FIT (miss 2.75) | EDGE g 0.00205 DOES NOT FIT (miss 2.56); WITH THE RESPONSE: SILENCE KEPT | KEPT | KEPT; GROWTHS KEPT | KEPT | KEPT; TIMING LOST | LOST | LOST; SHARE TOO SMALL | TOO SMALL | TOO SMALL`.** **Nothing is adopted: the eye's own numbers make every reading worse.**
+
+**THE CHECKS HELD:** with no blur and arms a pixel apart, 135 misses are Part 155's and the four peak times Part 97's, bit for bit.
+
+| | Miss, output squared (bar 5) | Miss, any exponent | Ends of the four growths, % |
+|---|---|---|---|
+| The fly | | | 40.4, 82.7, 42.5, 2.0 |
+| The sharp one-degree image | 14.19 | 10.27 | |
+| **THE EYE (5.7 degrees, arms 5 apart)** | **18.23** | **13.37** | 3.1, 48.8, 8.7, 0.0 |
+| WITH MEASURED FIELDS | 17.79 | 12.59 | 8.8, 46.0, 5.6, 0.0 |
+| The blur alone | 17.47 | 13.26 | |
+| The arms alone | 18.44 | 15.49 | |
+| 8.23 degrees | 18.88 | 14.04 | |
+| Arms 3 apart | 17.71 | 13.33 | |
+| Arms 7 apart | 18.99 | 14.18 | |
+
+- **Coarser is worse, both ways and at every value read.** The blur alone and the arms alone each cost 3 to 4, and wider blur or wider arms cost more. The small growth suffers most: the 5-to-20 one ends at 3.1 % where the sharp image gave Part 160's 6 and the fly 40.4. A likely reason, not tested: a disc not much larger than the blur is seen as a fainter one, and the detectors take the square of the contrast.
+- **The Giant Fiber's peaks come late with THE EYE** (2.7, -14.6, -51.2, -127.4 ms; miss 14.11 against 4.26), where Part 161's measured fields made them early. The two errors partly cancel: with both, the miss is 7.02. That is two wrongs meeting, still LOST, and not a finding.
+- **So the model's sharp one-degree image is not an innocent simplification.** It flatters the fit by 4 and the Giant Fiber's timing depends on it. That belongs beside any claim made with it.
+
+**WHAT IT MEANS.** By the registration: the front end is not where the small growth's answer is lost.
+
+**A READING OF THE FLY'S OWN NUMBERS, made after the run and not registered.** The first three growths are the one long growth cut in three, and their ends add up to 165.6 % of its peak. That could have meant a cell that tires over a long growth. It need not: if the calcium only decays, the whole should end at 40.4 e^(-2/tau) + 82.7 e^(-1/tau) + 42.5, which is 95.6 at 1.5 s, **100.8 at 1.7 s** and 104.8 at 1.87 s, and the fly's own traces decay with 1.32 to 2.23. **The recordings are consistent with an output that depends on the disc's size and motion at each moment, added up by a plain leak:** no tiring, and no compression of the calcium (Part 157's idea), is called for. Three numbers and one free constant cannot prove it; they can say where to look.
+
+**WHAT FOLLOWS.** If that holds, the cell's output at every size can be taken straight from the published traces, with no model of the cell at all. Ten parts have guessed at stages and compared the ends; the shape a stage must have can be read first. That is `fly-lplc2-output-by-size` in the backlog.
+
+**PREDICTIONS, GRADED.** THE EYE FITS 7 %: no. Under 14.19 50 %: no. WITH MEASURED FIELDS under 12.75 50 %: no. WITH AN EXPONENT FITS 12 %: no; under 9.19 45 %: no. The arms alone move the miss further than the blur alone 60 %: yes (4.25 against 3.28). SILENCE KEPT 65 %: yes. TIMING KEPT 40 %: no. The CIRCLES FIT 12 %: no. The SHARE TOO SMALL 70 %: yes.
+
+**WHAT IT DOES NOT SAY.** Anything about a hexagonal lattice, light adaptation, contrast gain in the fly's own lamina and medulla (which could undo what the blur does to a small disc, and is not in the model), LC4 or the left side.

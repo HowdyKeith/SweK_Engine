@@ -86,7 +86,7 @@ console.log(fails ? `lplc2Eye-selfcheck: ${fails} FAILED` : "lplc2Eye-selfcheck:
 process.exit(fails ? 1 : 0);
 
 // SABOTAGED 2026-12-31 in scratch worktrees beside UNBROKEN controls (green), before the round was run: 49 ways, 49 red BY NAME. The first list's "detectors off the top" was no break (it asked for the same thing in other
-// words) and stayed green; asked properly, with no lower bound at all, it goes red (3, 4).
+// words) and stayed green; asked properly, with no lower bound at all, it goes red (4).
 //   the registration: the width, the arms, those read beside them (1)
 //   the blur: a standard deviation for the width, cut short, a width below 0 (2); not adding up to 1, grey or the wrong edge beyond the frame, one axis only (2b)
 //   the detectors: no grey levels, the high-pass late, the OFF cutoff, either path or the OFF delay lost, left for right, half a detector, OFF signals crossed, the delay updated first (3, 3b); not centred, either arm a pixel apart,
