@@ -3,7 +3,13 @@
 // It holds: the registered constants; the closed forms against a slow stepped calcium; the least squares against made-up answers and against tries nearby; each arm finding its own made-up outputs, constant and whole
 // growth; the grids' ties; the raw sum, the shape, the words and the model's bins; the verdict and the report; the committed run against itself; and that no export is unnamed.
 //
-// SABOTAGED in a scratch worktree: the log is at the foot of this file.
+// SABOTAGED in scratch worktrees (2026-12-31, 50 breaks of the library beside an UNBROKEN control that stayed green): 49 red by name, 1 equivalent.
+//   constants (3): another bar for the miss, another for the whole, the bins 4-3-4 -> 1, 6c, 6, 6f. The closed forms (9): the rise ignored, equal to the leak, swapped with it, the afterglow's sign, its equal lag, a rise
+//   kept beside it, after every bin, a bin early, bins that never end -> 2, 2b, 2c, 5. Least squares and the bent scale (9): negatives, the full set, weights, the handful, twins, the 100, no bend, no Newton step, its slope
+//   -> 3, 3b, 4, 4b, 5b. The arms (12): an unknown one let in, AFTERGLOW as LINEAR, the whole from one growth, K or the store tied to 110, the store not shared, or carried over, the drive without its log, ties to the last,
+//   the shift ignored -> 5 to 5g. The words and the model (17): -> 6 to 7b.
+//   THROUGH THE FIRST DRAFT, 2: "twins crash" (dividing by a pivot of nothing; exact twins gave NaN, which the sign test drops anyway) -- 3b now has multiples, whose pivots are rounding; red. "Decay before lag" in the grid's
+//   loops is EQUIVALENT on anything this gate can make: it differs only where two pairs tie exactly and an earlier pair does not, and all-zero traces tie every pair.
 "use strict";
 import fs from "node:fs";
 import * as U from "./lplc2Output.mjs";
@@ -28,7 +34,7 @@ ok("2c a growth's bins follow each other for a quarter of a second each, then no
 let seed = 5; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647, B = Array.from({ length: 25 }, () => [rnd(), rnd(), rnd(), rnd()]), mul = (M, u) => M.map((row) => sum(row.map((x, j) => x * u[j]))), miss = (M, u, y, w = null) => sum(mul(M, u).map((x, i) => (x * (w ? w[i] : 1) - y[i]) ** 2));
 const noisy = B.map(() => 10 * (rnd() - 0.35)), w = B.map(() => 0.2 + rnd()), best = U.nnls165(B, noisy), bestW = U.nnls165(B, noisy, w), stands = (u, wt) => u.every((x) => x >= 0) && Array.from({ length: 400 }, () => u.map((x) => Math.max(0, x + (rnd() - 0.5) * 0.4))).every((v) => miss(B, v, noisy, wt) >= miss(B, u, noisy, wt) - 1e-9);
 ok("3 the least squares find a made-up answer, never go below 0, are beaten by nothing nearby, with weights or without, and give 0 when only a negative would do", all(U.nnls165(B, mul(B, [3, 0, 7, 1])), [3, 0, 7, 1], 1e-8) && stands(best, null) && stands(bestW, w) && !all(best, bestW, 1e-3) && best.some((x) => x === 0) && same(U.nnls165(B, B.map(() => -1)), [0, 0, 0, 0]) && refuses(() => U.nnls165([[1, 1, 1, 1, 1, 1, 1]], [1]), /a handful/), best.map((x) => x.toFixed(2)).join(" "));
-ok("3b two bins no reading can tell apart do not break it", (() => { const u = tried(() => U.nnls165(B.map(([a]) => [a, a]), B.map(([a]) => 4 * a))); return u !== null && near(u[0] + u[1], 4, 1e-6); })());
+ok("3b two bins no reading can tell apart do not break it", (() => { const u = tried(() => U.nnls165(B.map(([a]) => [a, a]), B.map(([a]) => 4 * a))); return u !== null && near(u[0] + u[1], 4, 1e-6); })() && [3, 7, 0.1, 0.7, 1.3].every((k) => { const M = B.map(([x, z]) => [x, k * x, z]), y = B.map(([x, z]) => 4 * x + z), u = U.nnls165(M, y); return u.every(Number.isFinite) && miss(M, u, y) < 1e-12; }));
 ok("4 the bent scale keeps 0 and 100, lifts what lies between, and is no bend without end", U.bend165(0, 50) === 0 && near(U.bend165(100, 50), 100) && near(U.bend165(50, 50), 75) && U.bend165(37, Infinity) === 37);
 const uB = [40, 0, 90, 30], yB = mul(B, uB).map((c) => U.bend165(c, 60)), nB = yB.map((y) => y + 6 * (rnd() - 0.5)), gB = U.bent165(B, nB, 60), cB = (u) => sum(mul(B, u).map((c, i) => (U.bend165(c, 60) - nB[i]) ** 2));
 ok("4b outputs under a bent scale are found again, and with noise nothing nearby does better", all(U.bent165(B, yB, 60), uB, 1e-5) && Array.from({ length: 400 }, () => gB.map((x) => Math.max(0, x + (rnd() - 0.5) * 2))).every((v) => cB(v) >= cB(gB) - 1e-7));
