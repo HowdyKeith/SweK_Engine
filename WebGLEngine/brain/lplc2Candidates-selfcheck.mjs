@@ -3,7 +3,9 @@
 // It holds: the registered candidates, stages and bars, and that the powers are the ones Part 184's committed run gives; whether a fitted power agrees; a candidate's better stage; the verdict and the report; the committed run
 // against itself; and that no export is unnamed. The walks are course183's (brain/lplc2Beside-selfcheck.mjs), the fits and the readings Part 173's (brain/lplc2Speeds-selfcheck.mjs).
 //
-// SABOTAGED in scratch worktrees: see below.
+// SABOTAGED in scratch worktrees (2026-12-31): 24 breaks of the library, all red by name, the UNBROKEN controls green.
+//   settings (6) -> 1, 1b; the power's word (4) -> 2; the better stage (2) -> 3; the verdict (8) -> 4, 4b; the report (4) -> 4c, 4d.
+//   Beside them, 4 breaks of course183's timed walk (brain/lplc2Beside.mjs: the wait's frames dropped, a size drawn every frame, once only, or not at all), all red at brain/lplc2Beside-selfcheck.mjs's 2c.
 "use strict";
 import fs from "node:fs";
 import * as C from "./lplc2Candidates.mjs";
