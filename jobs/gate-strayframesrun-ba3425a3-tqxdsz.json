@@ -15,5 +15,6 @@
  "commit": "ba3425a3e01923fbe5bd0fbb8b81ca6a63fc106a",
  "by": "vm",
  "timeoutS": 2400,
- "note": "Stray frames: reads why each long memory clear-up starts (about 14 min)"
+ "note": "Stray frames: reads why each long memory clear-up starts (about 14 min)",
+ "sig": "02215690e56feb7c0abc77d07d10d5e02394f1debda2ac29a633996b614c5ab5"
 }
