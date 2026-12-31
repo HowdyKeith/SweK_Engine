@@ -4854,13 +4854,12 @@ export const NEXT_ROUNDS = [
         why: "Every per cent Klapoetke gives is of that growing disc, so nothing can be fitted to them properly while the cells answer it differently from the fly's.",
     },
     {
-        id: "fly-lplc2-local-motion-limit",
-        blocker: "OPEN -- FREE FOR ANY CHAT, nothing registered and nothing built for it. Parts 156 and 158 (brain/FLY_RETINOTOPY_RF_WIP.md; closed fly-lplc2-calcium-apart-from-output): "
-            + "a power of 0.1 and a saturation both run to a calcium that is nearly a switch, the power gives the held discs' circles their shape (miss 0.83, not settled) and loses the "
-            + "silent stimuli, and the saturation misses the growths (6.34) and the circles (2.67).",
-        what: "Is the model's LPLC2 drive too steep because each local motion signal is unlimited? Every one is a product of two contrasts, and the cell squares their sum. One limit on the local signals, before the cell adds them up, would flatten the drive over a growth with no switch in the calcium.",
-        how: "Here, on the CPU. A saturating limit on layer 1's motion maps, m / (1 + |m| / k), one constant k, with an uncompressed calcium of one decay, fitted to the four growths' hundred readings (brain/klapoetke2017FigED4g.json; numbers to beat: 14.97 as it stands, 4.78 with the power). Each k needs its own walk, about 60 s on 4 cores. Held out: the five silent stimuli, the looms' four times (the output changes, so this can fail), and the held discs' circles with Part 151's two forms, whose strength then has to be found again. Check first what the literature gives for T4 and T5's contrast saturation, so that k can be compared with a measured one.",
-        why: "It is the one place left before the output where a single constant could mend the growths, and unlike a compressed calcium the Giant Fiber hears it, so the looms can refute it.",
+        id: "fly-lplc2-weight-by-distance",
+        blocker: "OPEN -- FREE FOR ANY CHAT, nothing registered and nothing built for it. Part 160 (brain/FLY_RETINOTOPY_RF_WIP.md; closed fly-lplc2-local-motion-limit) refuted a limit on the local "
+            + "motion signals: it takes 0.01 off a miss of 14.19 with the output its square, and at most 1.09 with an exponent.",
+        what: "Does the model's LPLC2 cell answer small growths too weakly because it gives every local motion signal the same weight wherever it lies in its field? A 5-to-20-degree growth leaves it at 6 % of its peak where the fly's is at 40, and a small disc has as strong local signals as a large one, only fewer. Part 153 moved the sub-fields' reach and overlap, never the weight inside them.",
+        how: "Here, on the CPU. First look for a weight nobody has to fit: how T4 and T5 synapses on LPLC2 are spread by distance from the cell's centre (the connectome behind brain/lplc2PopulationGeometryRun.json, or a paper), and run that profile as its own arm. Beside it one constant, a weight falling with the distance from the centre, fitted with one calcium decay to the four growths' hundred readings (brain/klapoetke2017FigED4g.json; to beat: 14.19 with the decay free, 4.78 with Part 156's exponent). Held out: the five silent stimuli, the looms' four times, and the held discs' circles with Part 151's two forms. brain/lplc2Onset.mjs's compiled cells hold one bit a pixel, so the sums need a weighted path that gives the present ones bit for bit at a flat weight.",
+        why: "It is the one part of the cell that turns a disc's size into its answer and has never been varied, and the Giant Fiber hears it, so the looms can refute it.",
     },
     {
         id: "fly-lplc2-first-growth-weakness",

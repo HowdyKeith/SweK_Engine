@@ -6572,3 +6572,30 @@ k is 10^(4 - j/2), j = 0 to 16 (10,000 down to 0.0001), then three values evenly
 The first run stopped at its own check, "every cell answers the growing disc at every setting": the opening checks held, the 26 limits were walked with every cell answering, and then, in ONE LIMIT's search for a response to things that appear, one cell of 83 gave nothing to the growing disc at some strength. A percentage of nothing is not a number, so the reading was rightly refused; stopping the whole round for it was the mistake. The registration wrote the check for the fits and did not think of a response strong enough to silence a cell.
 
 **THE AMENDMENT, one rule:** a STRENGTH of a response at which any counted cell does not answer the growing disc is not admissible. Its miss on the circles is without end, so it cannot be a best, and the run carries how many there were for each form. Without a response the check stays as registered and stops the round. If no strength of a form is admissible, the round stops. Everything else stands: the arms, the grids, the bars, the switch rule, the held-out readings and the expectations. **What had been seen when this was written:** only the lines above and the times each stage took. The whole round is run again from the start.
+
+## Part 160. A LIMIT ON EACH LOCAL MOTION SIGNAL, RESULT OF PART 159 (2026-12-31; `brain/lplc2LimitRun.json`, run once to its end in 1,678 s after the stopped run the amendment describes, committed unread at `3e4870e2f`, read once)
+
+**VERDICT: `LIMIT: ONE LIMIT k 10000, decay 3 s DOES NOT FIT (miss 14.18), AT THE EDGE: k and decay; WITH AN EXPONENT k 133, p 0.5, decay 2.7 s DOES NOT FIT (miss 9.18), AT THE EDGE: exponent; SILENCE KEPT | KEPT; TIMING KEPT | LOST; CIRCLES EDGE g 0.294 DOES NOT FIT (miss 3.13) | EDGE g 0.00221 DOES NOT FIT (miss 2.21); WITH THE RESPONSE: SILENCE KEPT | KEPT; GROWTHS KEPT | KEPT; TIMING KEPT | LOST; SHARE TOO SMALL | TOO SMALL`.** **Nothing is adopted, and the idea is refuted.**
+
+**THE CHECKS HELD:** with no limit, 135 misses are Part 155's and the four peak times Part 97's, bit for bit. Three strengths of EDGE under the exponent and one under ONE LIMIT left a cell with no answer and were set aside by the amendment's rule; none of AREA's did.
+
+| Best miss on the four growths | No limit (Part 155's rows) | With a limit | k |
+|---|---|---|---|
+| The output its square | 14.19 | 14.18 | 10,000 |
+| Exponent 1.5 | 13.40 | 13.33 | 1,000 |
+| Exponent 1 | 12.22 | 11.86 | 316 |
+| Exponent 0.75 | 11.39 | 10.73 | 237 |
+| Exponent 0.5 | 10.27 | 9.18 | 133 |
+
+- **With the output its square the limit buys 0.01.** The best is the weakest limit on the grid, above every local signal there is, and tightening it makes the fit worse at nearly every step, to 19.15 at 0.0001. The 14.97 this round was set against had the decay fixed at 1.87 s; freeing the decay alone gives 14.19, so all of the apparent gain is the decay's.
+- **With an exponent it buys at most 1.09**, and the exponent goes to the end of its grid, as every fit to these growths has asked for. That arm also makes the slowest loom peak 180 ms before contact and is LOST on the looms (9.01 ms against 4.26).
+- **The first growth is where it fails.** ONE LIMIT leaves the 5-to-20 growth at 6.0 % where the fly's is at 40.4, and the miss on that trace alone is 23.9. A limit cannot help there: a small disc has as strong local signals as a large one, only fewer of them.
+- **The held discs that appear** are no better matched than before the round (3.13 against Part 152's 3.14), and the Giant Fiber's share is at most 0.03 mV.
+
+**WHAT IT MEANS.** By the registration, the steepness is not in the size of the local signals. What grows with the disc is HOW MANY signals the cell adds up, and it gives each the same weight wherever it lies: its sub-fields are all or nothing. A cell that weighed the middle of its field more would answer a small growth more strongly, without a switch and without touching the local signals. Part 153 moved the sub-fields' reach and overlap and never their weight inside. That is the next question in the backlog: `fly-lplc2-weight-by-distance`.
+
+**READ AFTER THE DATA, NOT GRADED.** At k 10,000 the looms' miss is 2.80 ms against 4.26 with no limit. No arm was chosen for that and it was not asked, so it is noted and not used.
+
+**PREDICTIONS, GRADED.** ONE LIMIT FITS 15 %: no. Its miss under 10 55 %: no. The exponent takes off more than 1.0 beyond it 60 %: yes (5.0). NEARLY A SWITCH 35 %: no (0.0 and 21.4 % of the signals are above k). SILENCE KEPT 75 %: yes. TIMING KEPT 40 %: yes. The CIRCLES FIT 15 %: no. The SHARE TOO SMALL 75 %: yes. Six of eight on the likelier side.
+
+**WHAT IT DOES NOT SAY.** That T4 and T5 have no saturation: no measurement of it was found, and one may exist that these growths cannot see. Anything about a gain set by the surround (Drews et al. 2020, not read), LC4 or the left side.
