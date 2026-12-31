@@ -38,7 +38,7 @@ const JOBS = {
     walk: ({ name, long }) => go(long ? D.stimulus155(name) : O.stimulus151(name), "centred"),
     speed: ({ v }) => go(X.stimulus171(v), "centred"),
     loom: ({ rv }) => { const tl = P.loomTimeline(rv); return go(tl, "there", { W: P.POP.frame, frameOf: (k) => P.discFrame(tl.theta(k), P.POP.frame) }); },
-    parts: ({ v, course }) => E.parts183(course, v, 1),
+    parts: ({ v, course }) => ({ whole: E.parts183(course, v, 1), thin: E.parts183(E.thin183(course, E.BESIDE183.every[v]), v, E.BESIDE183.every[v]) }),
     keep: (all) => { kept = all; return true; },
     scan: ({ layer, stage, expo }) => S.scan173(kept.layers[layer], kept.fly, layer, stage, expo),
 };
@@ -62,7 +62,7 @@ async function write() {
         lap("every stimulus walked");
         const walked = Object.fromEntries(NAMES.map((k) => [k, { speeds: Object.fromEntries(ALL.map((v, i) => [v, sp[i][k]])), looms: looms.map((q) => q[k]), grow: grow[k], growths: growths.map((q) => q[k]), silent: silent.map((q) => q[k]) }]));
         for (const k of NAMES) if (!G.peaks153(walked[k].grow, 1, { tau: 1, rise: 0 }).move.every((t) => t > 0)) stop(`${k}: a cell has no answer to the growing disc`);
-        const beside = read(IN.beside).own, owns = await all(Q.layers.map((k) => all(ALL.map((v) => p.run("parts", { v, course: walked[k].speeds[v] }))).then((ps) => E.owns183(Object.fromEntries(ALL.map((v, i) => [v, ps[i]])))))), near = Q.layers.map((k, i) => E.same183(owns[i], beside[k])); near.forEach((q, i) => { if (!q.same) stop(`${Q.layers[i]}'s own f and g are ${q.f.toFixed(2)} points and ${(100 * q.g).toFixed(2)} % off Part 184's`); });
+        const beside = read(IN.beside).own, owns = await all(Q.layers.map((k) => all(ALL.map((v) => p.run("parts", { v, course: walked[k].speeds[v] }))).then((ps) => ({ whole: E.owns183(Object.fromEntries(ALL.map((v, i) => [v, ps[i].whole]))), thin: E.owns183(Object.fromEntries(ALL.map((v, i) => [v, ps[i].thin]))) })))), near = Q.layers.map((k, i) => E.same183(owns[i].whole, beside[k])); Q.layers.forEach((k, i) => { if (JSON.stringify(owns[i].thin) !== JSON.stringify(beside[k])) stop(`${k}'s walks, read on Part 184's frames, do not give Part 184's f and g`); });
         await p.each("keep", { fly: { growths: fly.traces, curves: speeds.curves }, layers: Object.fromEntries(NAMES.map((k) => [k, { grow: walked[k].grow, growths: walked[k].growths, speeds: Object.fromEntries(R.curves.map((v) => [v, walked[k].speeds[v]])) }])) });
         const scans = (await all(Q.stages.slice().reverse().flatMap((stage) => NAMES.flatMap((layer) => R.expos.map((expo) => p.run("scan", { layer, stage, expo })))))).flat(), known = (k) => k.startsWith(`${Q.known} `), rows = scans.filter((r) => !known(r.arm)), strip = (r) => { const { arm, ...q } = r; return JSON.stringify(q); };
         for (const stage of Q.stages) { const now = scans.filter((r) => r.arm === S.arm173(Q.known, stage)).map(strip), was = read(IN.slow).rows.filter((r) => r.arm === S.arm173(Q.knownAs, stage)).map(strip); if (!was.length || now.length !== was.length || now.some((x, i) => x !== was[i])) stop(`${Q.known} ${stage}'s fits are not Part 178's`); }
@@ -75,7 +75,7 @@ async function write() {
             const tops = G.peaks153(g, 1, b).move, sil = Object.fromEntries(O.SILENT151.map((name, i) => [name, B.peaksIn169(G.peaks153(by(w.silent[i]), 1, b).move, tops, as.K)])), times = O.times151(w.looms.map((c) => G.trace153(by(c), 1)), K);
             return [k, { row, alone: { growths: best.growths, speeds: best.speeds }, misses: misses.map((q) => q.miss), each: misses[0].each, traces: at(gs, 0), curves, peaks, fast: S.fast173(peaks, speeds), whole: shifts.map((s) => L.rms167(at([g], s)[0], whole.pct)), silent: sil, silence: O.readSilence151(sil, onset.without.silent, read(IN.cells)).word.replace("SILENCE ", ""), timing: { times, ...O.readTiming151(times, without, flyTimes) } }];
         })));
-        fs.writeFileSync(OUT, JSON.stringify({ schema: 1, registered: "brain/FLY_RETINOTOPY_RF_WIP.md Part 185", from: Object.values(IN).map((f) => `brain/${f}`), counted: ids.length, checked: `${Q.known}'s fits are Part 178's bit for bit; ${Q.layers.map((k, i) => `${k}'s own curves within ${near[i].f.toFixed(2)} points and ${(100 * near[i].g).toFixed(2)} % of Part 184's`).join("; ")}`, arms, rows, seconds: Math.round((Date.now() - t0) / 1000) }) + "\n");
+        fs.writeFileSync(OUT, JSON.stringify({ schema: 1, registered: "brain/FLY_RETINOTOPY_RF_WIP.md Part 185", from: Object.values(IN).map((f) => `brain/${f}`), counted: ids.length, checked: `${Q.known}'s fits are Part 178's bit for bit; ${Q.layers.map((k, i) => `${k}'s own curves are Part 184's bit for bit on its frames (read whole they move by up to ${near[i].f.toFixed(2)} points and ${(100 * near[i].g).toFixed(2)} %)`).join("; ")}`, arms, rows, seconds: Math.round((Date.now() - t0) / 1000) }) + "\n");
         lap("wrote brain/lplc2CandidatesRun.json -- commit it before reading it (--read)");
     } catch (e) { console.error(`${SAY} ${e.message}`); process.exitCode = 1; } finally { await p.end(); }
 }

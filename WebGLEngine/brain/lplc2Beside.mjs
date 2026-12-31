@@ -30,6 +30,8 @@ export function course183(stim, cells, { W: w = P.POP.window, filters, every, de
     }
     return out;
 }
+/** A course walked whole, as if read every `every` frames: its `has` is course183's own at that thinning. */
+export const thin183 = (course, every) => { const from = course.hold[1] - 1; return { ...course, has: course.has.map((h, t) => (h && (every === 1 || (t > from && (t - from) % every === 0)) ? 1 : 0)) }; };
 /** Part 181's numbers of one speed at every power from a course read every `every` frames: each reading stands for as many. */
 export const parts183 = (course, v, every, expos = Y.BOTH181.expos) => expos.map((e) => { const q = Y.speed181(course, v, e); return { bins: q.bins, totals: q.totals.map((t) => t * every) }; });
 /** A detector's own f and g at every power. byV: { speed: parts183 }. */
