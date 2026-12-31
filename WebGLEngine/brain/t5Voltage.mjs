@@ -28,11 +28,11 @@ export function signals193(walk, filters, r = VOLT193) {
     return out;
 }
 /** Every walk under both sets of filters: { control: { walk: signals }, raw }. */
-export const walks193 = (table, r = VOLT193) => Object.fromEntries(["control", "raw"].map((s) => [s, Object.fromEntries(WALKS193.map((w) => [w, signals193(w, table[s], r)]))]));
+export const walks193 = (table, r = VOLT193) => Object.fromEntries(["control", "raw"].map((s) => [s, Object.fromEntries((r.walks ?? WALKS193).map((w) => [w, signals193(w, table[s], r)]))]));
 /** One arrangement's three inputs laid out flat: for a pass the middle cell's (and, read the other way round, a null pass), for a flash every place's. */
 export function laid193(walks, { X, Y, Z, state }, r = VOLT193) {
     const W = r.W, mid = (W - 1) / 2, d = r.apart, of = (cell, walk) => walks[state === "raw" || (state === "mixed" && cell === "Tm9") ? "raw" : "control"][walk][cell], out = {};
-    for (const walk of WALKS193) {
+    for (const walk of r.walks ?? WALKS193) {
         const x = of(X, walk), y = of(Y, walk), z = of(Z, walk), n = x.length, col = (rows, i) => Float64Array.from(rows, (q) => q[i]);
         if (walk.startsWith("PASS")) { out[walk.replace("PASS", "PD")] = { n, places: 1, x: col(x, mid - d), y: col(y, mid), z: col(z, mid + d) }; out[walk.replace("PASS", "ND")] = { n, places: 1, x: col(x, mid + d), y: col(y, mid), z: col(z, mid - d) }; }
         else { const places = W - 2 * d, a = new Float64Array(n * places), b = new Float64Array(n * places), c = new Float64Array(n * places); for (let j = 0; j < places; j++) for (let k = 0; k < n; k++) { a[j * n + k] = x[k][j]; b[j * n + k] = y[k][j + d]; c[j * n + k] = z[k][j + 2 * d]; } out[walk] = { n, places, x: a, y: b, z: c }; }
@@ -47,6 +47,7 @@ export function numbers193(volts, names, r = VOLT193) {
     const got = new Map(), of = (c) => { if (!got.has(c)) got.set(c, volts(c)); return got.get(c); }, ref = top(of(r.ref)); if (!(ref > 0)) return null; const out = [];
     for (const c of names) {
         const { kind, w, ms } = key(c); if (kind === "PD" || kind === "ND" || kind === "FLASH") { out.push(top(of(c)) / ref); continue; }
+        if (kind === "HOLD") { const q = of(`FLASH ${w} ${ms}`); let t = 0, at = 0; for (let j = 0; j < q.places; j++) { const x = top(q, j * q.n, (j + 1) * q.n); if (x > t) { t = x; at = j; } } if (!(t > 0)) return null; let s = 0; const last = ms / r.every, m = 20 / r.every; for (let k = last - m + 1; k <= last; k++) s += q.v[at * q.n + k]; out.push(s / m / t); continue; }   // Part 197's, over the last 20 ms
         const pass = of(`PD ${w} ${ms}`), f = of(`FLASH ${w} ${ms}`), peak = top(pass), floor = L.FLASH191.floor * peak, whole = under(pass, 0, pass.n, floor); if (!(peak > 0)) return null;
         let best = 0, most = -1, sum = 0; for (let j = 0; j < f.places; j++) { const t = top(f, j * f.n, (j + 1) * f.n); if (t > most) { most = t; best = j; } sum += under(f, j * f.n, (j + 1) * f.n, floor); }
         out.push(kind === "AREA" ? under(f, best * f.n, (best + 1) * f.n, floor) / whole : sum / whole);

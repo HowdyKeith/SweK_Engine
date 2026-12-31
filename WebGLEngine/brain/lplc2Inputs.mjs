@@ -30,7 +30,7 @@ export function spread175(data, w, h, k) {
 }
 /** The input cells on a w x h frame: step(frame) gives null first (the filters settled on that frame), then { Tm1, Tm2, Tm9 }, each { off, on }: the filtered contrast of the field (1 a full dark step), split by its sign. */
 export function inputs175({ w, h = w, filters, r = INPUTS175, step = P.POP.step } = {}) {
-    const n = w * h, cells = r.cells.map((name) => { const f = filters[name]; if (!f) throw new Error(`lplc2Inputs.inputs175: no filter for ${name}`); return { name, f, cen: kernel175(f.cen), wide: kernel175(f.wide), sur: f.sur * (f.wide / f.cen) ** 2, aHP: f.hp === null ? null : f.hp / (f.hp + step), aLP: step / (f.lp + step), x: null, hp: new Float64Array(n), lp: new Float64Array(n), off: new Float64Array(n), on: new Float64Array(n) }; }); let seen = null, started = false;
+    const n = w * h, cells = r.cells.map((name) => { const f = filters[name]; if (!f) throw new Error(`lplc2Inputs.inputs175: no filter for ${name}`); return { name, f, cen: kernel175(f.cen), wide: kernel175(f.wide), sur: f.sur * (f.wide / f.cen) ** 2, aHP: f.hp === null ? null : f.hp / (f.hp + step), aLP: step / (f.lp + step), K: f.K ?? null, x: null, hp: new Float64Array(n), lp: new Float64Array(n), off: new Float64Array(n), on: new Float64Array(n) }; }); let seen = null, started = false;
     return {
         step(frame) {
             if (frame.w !== w || frame.h !== h) throw new Error(`lplc2Inputs.inputs175: the frame is ${frame.w} x ${frame.h}, the inputs ${w} x ${h}`);
@@ -40,6 +40,7 @@ export function inputs175({ w, h = w, filters, r = INPUTS175, step = P.POP.step 
                 if (!started) { if (c.aHP === null) c.lp.set(c.x); continue; }
                 const { x, hp, lp, off, on, aHP, aLP } = c;
                 for (let i = 0; i < n; i++) { let u = x[i]; if (aHP !== null) { u = aHP * (hp[i] + x[i] - was[i]); hp[i] = u; } const v = lp[i] + aLP * (u - lp[i]); lp[i] = v; off[i] = v > 0 ? v : 0; on[i] = v < 0 ? -v : 0; }
+                if (c.K !== null) for (const s of [off, on]) for (let i = 0; i < n; i++) s[i] *= (1 + c.K) / (c.K + s[i]);   // a ceiling (Part 199), 1 staying 1
             }
             if (!started) { started = true; return null; } return Object.fromEntries(cells.map((c) => [c.name, { off: c.off, on: c.on }]));
         },
