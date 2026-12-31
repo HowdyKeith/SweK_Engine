@@ -3,7 +3,10 @@
 // It holds: the registered constants; the figure's file; what each of Part 165's arms says of the whole growth, against a slow stepped calcium; the lingering output against its definition; that a lingering course read at
 // the exponent 1 is the output, the calcium and the score of Parts 153 and 155; the scan against the slow way; the arms, edges, words, verdict and report; the committed run against itself; and that no export is unnamed.
 //
-// SABOTAGED in scratch worktrees: the log is at the foot of this header.
+// SABOTAGED in scratch worktrees (2026-12-31): 41 breaks of the library, 41 red by name on the first draft, four UNBROKEN controls green.
+//   constants (4) -> 1; the figure's file and the miss (5) -> 2b, 2c; the arms on the whole growth: AFTERGLOW as LINEAR, TIRING not emptied, COMPRESSED not bent, another decay -> 3; words and the lead (4) -> 6c, 7;
+//   the lingering: a negative lag, no lag copied, adding instead of taking over, never following, decaying in empty frames, the lag's unit -> 4; the course and the scan: exponent, lag, either side not lingering, the exponent
+//   twice, rises searched -> 4b, 4c, 5; ties, arms, edges, help (7) -> 6, 6b, 6c; the model's shift and decay -> 5b; the verdict's and report's words swapped (3) -> 7, 7b.
 "use strict";
 import fs from "node:fs";
 import * as L from "./lplc2Linger.mjs";
