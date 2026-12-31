@@ -433,6 +433,7 @@ export const REACH_ARRIVALS_SINCE_V4407 = Object.freeze([
     Object.freeze({ module: "simulation/botSight.mjs", why: "2026-12-30, UNNUMBERED until the ship -- reached from main.js through simulation/BotManager.js: what a bot can see and how well it shoots." }),
     Object.freeze({ module: "render/waterTiles.mjs", why: "2026-12-27, UNNUMBERED until the ship -- reached from main.js through render/WaterRenderer.js: where the water is, looked for again only where the ground changed." }),
     Object.freeze({ module: "world/tileKey.mjs", why: "2026-12-27, UNNUMBERED until the ship -- reached from main.js through world/world.js and world/erosion.js: the text a tile of land is kept under, built once." }),
+    Object.freeze({ module: "render/tileList.mjs", why: "2026-12-31, UNNUMBERED until the ship -- reached from main.js through render/voxelrenderer.js: the list of the land's tiles, brought up to date and never emptied." }),
     Object.freeze({ module: "ui/boxDoor.js", why: "2026-12-27, UNNUMBERED until the ship -- reached from main.js: another SweK box is asked through this page's own bridge." }),
     Object.freeze({ module: "ui/askedFile.mjs", why: "2026-12-27, UNNUMBERED until the ship -- reached from main.js, a lazy import where a link names a song: it may name a file, not a door of the bridge." }),
     Object.freeze({ module: "ui/voxelFlyHere.mjs", why: "2026-12-29, UNNUMBERED until the ship -- reached from main.js: the fly in the voxel world, its panel and its TV button." }),

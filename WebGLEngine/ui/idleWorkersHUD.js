@@ -85,6 +85,7 @@ export function createIdleWorkersHUD(scheduler, opts = {}) {
     badge.addEventListener("click", () => {
         expanded = !expanded;
         panel.style.display = expanded ? "block" : "none";
+        if (expanded) refresh(scheduler.stats());
     });
 
     // ---- Update render
@@ -93,7 +94,9 @@ export function createIdleWorkersHUD(scheduler, opts = {}) {
         // Badge text: count of NON-DONE, NON-PAUSED tasks
         const active = arr.filter(t => !t.paused && !t.done).length;
         const total  = arr.length;
-        badge.textContent = `🧠 Workers: ${active}/${total}`;
+        const says = `🧠 Workers: ${active}/${total}`;
+        if (badge.textContent !== says) badge.textContent = says;
+        if (!expanded) return;   // nobody sees the list: it is made when the box is opened
 
         // Rebuild list — short enough that re-rendering each tick is fine
         list.innerHTML = "";
@@ -149,8 +152,10 @@ export function createIdleWorkersHUD(scheduler, opts = {}) {
         }
     }
 
-    // Live-update from scheduler events
-    scheduler.addListener(refresh);
+    // The scheduler speaks up after every piece of idle work, in most frames. The box is written at most 4 times a second, and always once
+    // after the last word (docs/stray-slow-frames.md section 16).
+    let due = 0;
+    scheduler.addListener(() => { if (!due) due = setTimeout(() => { due = 0; refresh(scheduler.stats()); }, 250); });
     refresh(scheduler.stats());
 
     return { element: root };

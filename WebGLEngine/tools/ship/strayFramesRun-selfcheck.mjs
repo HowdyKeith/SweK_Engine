@@ -10,14 +10,16 @@
 // the page writing down the parts of each frame itself, and the rest after 5 minutes switched off.
 //
 // THAT TOO WAS READ ONCE, ON 2026-12-27 (section 8; its steps are in git at a72daa488), and section 9, 50 dwellers on the old code of the land and on the new (section 11; its steps are in git at 8cf1efc46).
-// What the page is opened for now is section 13: the page with the seven files that wrote to it in every frame as they were and the page with the new ones, old, new, new, old, 12 dwellers in each, 120 s of frames each,
-// no trace, and after each 10 s in which the browser is asked how much memory its own objects take.
+// Section 13, the seven files that wrote to the page in every frame, was read once on 2026-12-31 (section 15; its steps are in git at 41156039c).
+// What the page is opened for now is section 16: the page with the renderer's list of tiles and the idle workers' box as they were and the page with the new ones, old, new, new, old, 12 dwellers in each,
+// 120 s of frames each under a light record of the browser, from which the major collections of the page's own engine are counted.
 //
 // IT STAYS OUT OF AN ORDINARY SWEEP, as tools/ship/frameHitchRun-selfcheck.mjs does: it opens the page in a peer job that asks for it by name, or with SWEK_HITCH_RUN=1. SWEK_HITCH_SOFT=1 rehearses it, short,
 // on a software renderer, where the readings mean nothing.
 //
 // FAULTS PLANTED IN THE READER BY HAND ON 2026-12-27 (reds, all in section 2): a wait for the card counts 1; a wrapping counts 1; one frame off 1; a wait of the page is its cause 1; in the placing of a frame: the machine is asked last 1; the call is asked after the code 1; what the code usually takes is not taken off 1; the outermost work is named, and
 // what a piece of work usually takes is not taken off: 0 AND 0 AT FIRST, the trace made by hand was mended for them: 1 and 1.
+// AND ON 2026-12-31 IN THE COUNT OF THE MAJOR COLLECTIONS: a worker's count 1; those outside the marks count 1.
 //
 //   node tools/ship/peerJobsCmd.mjs request --gate tools/ship/strayFramesRun-selfcheck.mjs --platform win32 --peers Greener,greener --timeout-s 1800
 "use strict";
@@ -48,6 +50,8 @@ const nine = doc.slice(doc.indexOf("\n## 9.")), cut10 = nine.indexOf("\n## 10.")
 ok("and so is the register of the repair", crypto.createHash("sha256").update(cut10 < 0 ? nine : nine.slice(0, cut10)).digest("hex") === "37cd6ed083f54f8e0df69f37dd940bc28eda03335270e6ec7fd3b31780417daf");
 const page13 = doc.slice(doc.indexOf("\n## 13.")), cut14 = page13.indexOf("\n## 14.");
 ok("and so is the register of what fills the page's memory", crypto.createHash("sha256").update(cut14 < 0 ? page13 : page13.slice(0, cut14)).digest("hex") === "1bb6f423639b40a9019b419f0cb6866e4e7dc9e4f9dd93bdeaa5f620e0782415");
+const tiles16 = doc.slice(doc.indexOf("\n## 16.")), cut17 = tiles16.indexOf("\n## 17.");
+ok("and so is the register of the list of tiles", crypto.createHash("sha256").update(cut17 < 0 ? tiles16 : tiles16.slice(0, cut17)).digest("hex") === "f07beb5dba5025caeccb0b66cca3f2abba85c89a5d06b8b51c18d4802c6281c1");
 const asked = (dir, env) => env.SWEK_HITCH_RUN === "1" || /(^|[\\/])swek-peerjob-gate-strayframesrun-/i.test(dir);
 ok("it opens the page in a job that asks for it by name and nowhere else", asked("C:\\T\\swek-peerjob-gate-strayframesrun-0c998467-x\\WebGLEngine", {}) && !asked("C:\\T\\swek-peerjob-verify-0c998467-x\\WebGLEngine", {}) && !asked("/home/u/SweK_Engine/WebGLEngine", {}) && asked("/x", { SWEK_HITCH_RUN: "1" }));
 
@@ -67,6 +71,12 @@ const causeOf = (page, work) => (page.name && !waits(page.name) ? page.name : wo
     const U = { ms: 16, loop: 8, read: 6 }, F = (o) => placeOf({ ms: 76, loop: 8, read: 6, calls: [], scripts: [], still: 0, ...o }, U), g = { name: "getParameter", ms: 55, by: "render sky.js:1" };
     const p = [F({ loop: 65, calls: [g] }), F({ loop: 68 }), F({ read: 60 }), F({ scripts: [{ name: "timer x.js", ms: 50 }] }), F({ loop: 65, calls: [g], still: 58 }), F({ loop: 30, read: 28 }), F({ loop: 40, calls: [{ ...g, ms: 20 }] })].map((x) => x.place);
     ok("!! a frame's extra time is placed: in the graphics call before the code that made it, in the code, the reading back, a script beside it, the machine before all; and nowhere when it is spread", p.join("|") === "getParameter in render sky.js:1|the engine's frame code|the reading back|a script beside the frame: timer x.js|the machine: the idle clock stood still too||", p.join("|"));
+}
+/** Major collections of the engine that runs the page: on the thread that sets the frames' marks, between the first mark and the last. The page's workers have engines and collections of their own. */
+const majorsOf = (events) => { const m = events.filter((e) => e.name === MARK), id = (e) => `${e.pid}/${e.tid}`, on = m.length ? id(m[0]) : "", from = m.reduce((q, e) => Math.min(q, e.ts), Infinity), to = m.reduce((q, e) => Math.max(q, e.ts), 0); return { n: events.filter((e) => e.name === "MajorGC" && (e.ph === "X" || e.ph === "B") && id(e) === on && e.ts >= from && e.ts <= to).length, marks: m.length }; };
+{
+    const g = (ts, tid, o = {}) => ({ name: "MajorGC", ph: "X", pid: 1, tid, ts, ...o }), k = (ts) => ({ name: MARK, ph: "R", pid: 1, tid: 1, ts }), r = majorsOf([g(50, 1), k(100), g(200, 1), g(210, 7), g(220, 1, { pid: 3 }), g(300, 1, { ph: "B" }), g(310, 1, { ph: "E" }), g(320, 1, { name: "MinorGC" }), k(400), g(500, 1)]), z = majorsOf([g(1, 1)]);
+    ok("!! major collections are counted on the page's own thread and between the marks: not a worker's, another process's, a small one, or one before or after; none without marks", r.n === 2 && r.marks === 2 && z.n === 0 && z.marks === 0, `${r.n} and ${z.n}`);
 }
 if (!asked(ENG, process.env)) { say("THE PAGE IS NOT OPENED: this is not a job that asks for it (SWEK_HITCH_RUN=1 runs it here, about 8 minutes)"); end(); }
 
@@ -91,11 +101,9 @@ const frames = ([ms, mark]) => new Promise((done) => {
     const f = () => { const a = performance.now(); R.mine = true; gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, px); R.mine = false; const t = performance.now(), h = performance.memory?.usedJSHeapSize || 0; performance.mark(mark); if (last) out.push({ from: last, at: last - t0, ms: t - last, loop: R.loop, read: t - a, heap: (h - heap) / 1e6 }); R.loop = 0; last = t; heap = h; if (t - t0 < ms) R.raf(f); else setTimeout(() => done({ out, calls: R.calls, loafs: R.loafs, origin: performance.timeOrigin, no: R.noLoaf ? "no long-frame report" : "" }), 500); };
     R.raf(f);
 });
-head("4. THE ENGINE PAGE AS IT WROTE TO ITSELF IN EVERY FRAME, AND THE NEW ONE");
-const mid = (a) => a.slice().sort((x, y) => x - y)[a.length >> 1], OLD = "1b2cab47c632da267c1dbec7ec4a62c254935276", routes = {}, all = [], errors = [], sum = { old: { slow: 0, loop: [], usual: [], ms: 0, bots: [], made: [], falls: 0 }, new: { slow: 0, loop: [], usual: [], ms: 0, bots: [], made: [], falls: 0 } }, FILES = ["main.js", "tv/TVOverlay.js", "simulation/DayNightCycle.js", "ui/cameraPanel.js", "ui/hud.js", "ui/minitabLayout.js", "ui/peerRadar.js"];
+head("4. THE ENGINE PAGE THAT FILLED ITS LIST OF TILES IN EVERY FRAME, AND THE NEW ONE");
+const mid = (a) => a.slice().sort((x, y) => x - y)[a.length >> 1], OLD = "ce35ae046db5c22e25a0b72818580c7aa667cb91", routes = {}, all = [], errors = [], sum = { old: { slow: 0, loop: [], usual: [], ms: 0, bots: [], made: [], falls: 0, majors: [], marks: [] }, new: { slow: 0, loop: [], usual: [], ms: 0, bots: [], made: [], falls: 0, majors: [], marks: [] } }, FILES = ["render/voxelrenderer.js", "ui/idleWorkersHUD.js"];
 for (const file of FILES) { const c = codeBefore(ENG, OLD, file); ok(`the code before is in this checkout, and another one: ${file}`, c.text.length > 1000 && c.text !== fs.readFileSync(path.join(ENG, file), "utf8").replace(/\r\n/g, "\n"), c.why); routes[`/${file}`] = c.text; }
-/* The page asks which version is served and loads itself again when that is newer than its own: the old main.js would, every 20 s, since v4954 (docs/stray-slow-frames.md section 14). Only that is taken out. */
-const stay = routes["/main.js"].split("} catch {} location.reload(); }"); ok("the old page's loading itself again for a newer version is found once, and taken out", stay.length === 2, `${stay.length - 1} found`); routes["/main.js"] = stay.join("} catch {} }");
 /** What the browser's own objects take, asked every 100 ms: everything that came, in MB a second. */
 const madeOf = async (page, ms) => { const c = await page.context().newCDPSession(page), h = [], t = Date.now(); while (Date.now() - t < ms) { h.push((await c.send("Runtime.getHeapUsage")).embedderHeapUsedSize || 0); await page.waitForTimeout(100); } return h.slice(1).reduce((a, x, i) => a + Math.max(0, x - h[i]), 0) / 1e3 / (Date.now() - t); };
 /** Dwellers put in at once, then no more: both pages carry the same number. */
@@ -104,16 +112,19 @@ for (const kind of soft ? ["old", "new"] : ["old", "new", "new", "old"]) {
     const o = await openLand(b, bridge.base, { width: soft ? 320 : 1920, height: soft ? 180 : 1080, routes: kind === "old" ? routes : {} }), page = o.page, R = sum[kind]; await page.evaluate(instrument); await page.evaluate(() => { window.visibility.setIdleAfter(1e9); });
     if (kind === "old" && Object.keys(o.served).length !== FILES.length) errors.push("the page was not handed the code before: " + JSON.stringify(o.served));
     R.bots.push(await page.evaluate(fill, 12)); await page.waitForTimeout(5000);
-    const r = await page.evaluate(frames, [LONG, MARK]), s = slowOf(r.out), usual = { ms: s.half, loop: mid(r.out.map((f) => f.loop)), read: mid(r.out.map((f) => f.read)) }; r.still = []; R.usual.push(usual.ms); R.loop.push(usual.loop); R.ms += LONG; R.slow += s.slow.length; errors.push(...o.errors);
-    say(`${kind}: ${R.bots.at(-1)} dwellers, ${LONG / 1000} s, ${r.out.length} frames, the usual one ${f1(usual.ms)} ms (frame code ${f1(usual.loop)}, reading back ${f1(usual.read)}), ${s.slow.length} slow; the heap fell by more than 5 MB in ${r.out.filter((f) => f.heap < -5).length} frames, together ${r.out.reduce((q, f) => q + Math.max(0, -f.heap), 0).toFixed(0)} MB`);
+    await b.startTracing(page, { categories: ["v8", "blink.user_timing"] });
+    const r = await page.evaluate(frames, [LONG, MARK]), g = majorsOf(JSON.parse(await b.stopTracing()).traceEvents), s = slowOf(r.out), usual = { ms: s.half, loop: mid(r.out.map((f) => f.loop)), read: mid(r.out.map((f) => f.read)) }; r.still = []; R.usual.push(usual.ms); R.loop.push(usual.loop); R.ms += LONG; R.slow += s.slow.length; R.majors.push(g.n); R.marks.push(g.marks / r.out.length); errors.push(...o.errors);
+    say(`${kind}: ${R.bots.at(-1)} dwellers, ${LONG / 1000} s, ${r.out.length} frames, the usual one ${f1(usual.ms)} ms (frame code ${f1(usual.loop)}, reading back ${f1(usual.read)}), ${s.slow.length} slow, ${g.n} major collections; the heap fell by more than 5 MB in ${r.out.filter((f) => f.heap < -5).length} frames, together ${r.out.reduce((q, f) => q + Math.max(0, -f.heap), 0).toFixed(0)} MB`);
     for (const k of s.slow) { const f = r.out[k], end = f.from + f.ms, x = { ...f, calls: r.calls.filter((c) => c.at < end && c.at + c.ms > f.from), scripts: [], still: 0 }; x.place = placeOf(x, usual); all.push(x); if (all.length <= 60) say(`   ${(f.at / 1000).toFixed(1)} s, ${f1(f.ms)} ms: ${x.place.place || "(not placed)"}; heap ${f1(f.heap)} MB`); }
     R.falls += r.out.filter((f) => f.heap < -5).length; R.made.push(await madeOf(page, soft ? 4000 : 10000)); await page.context().close();
 }
-head("5. THE ROWS OF SECTION 13");
-const held = soft ? " (a rehearsal: not held)" : "", rate = (k) => sum[k].slow / (sum[k].ms / 60000);
+head("5. THE ROWS OF SECTION 16");
+const held = soft ? " (a rehearsal: not held)" : "", rate = (k, n) => n / (sum[k].ms / 60000), add = (a) => a.reduce((q, x) => q + x, 0), was = rate("old", add(sum.old.majors)), is = rate("new", add(sum.new.majors)), marks = [...sum.old.marks, ...sum.new.marks];
 ok("no page raised an error, the old one was handed the code before, and each had its 12 dwellers", !errors.length && [...sum.old.bots, ...sum.new.bots].every((n) => n >= 12 && n <= 13), `${errors.slice(0, 2).join(" | ")} ${[...sum.old.bots, ...sum.new.bots].join(" ")}`);
-ok(`!! SE1: strays a minute with the new code are at most half of those with the old${held}`, soft || (sum.old.slow > 0 && rate("new") <= rate("old") / 2), `${rate("new").toFixed(1)} against ${rate("old").toFixed(1)}`);
-say(`SE2 READING: browser objects made in a second, ${sum.old.made.map(f1).join(" and ")} MB before, ${sum.new.made.map(f1).join(" and ")} after; frames in which the heap fell by more than 5 MB, ${sum.old.falls} before and ${sum.new.falls} after`);
-say(`SE3 READING: the frame code of the usual frame ${sum.old.loop.map(f1).join(" and ")} ms before, ${sum.new.loop.map(f1).join(" and ")} ms after; the whole frame ${sum.old.usual.map(f1).join(" and ")} against ${sum.new.usual.map(f1).join(" and ")}`);
+ok("the browser's record holds the mark of nearly every frame, so its collections too", marks.every((m) => m > 0.98 && m < 1.02), marks.map((m) => m.toFixed(3)).join(" "));
+ok(`!! SF3: major collections a minute with the new code are at most two thirds of those with the old${held}`, soft || (was > 0 && is <= was * 2 / 3), `${f1(is)} (${sum.new.majors.join(" and ")}) against ${f1(was)} (${sum.old.majors.join(" and ")})`);
+say(`SF4 READING: strays a minute ${f1(rate("old", sum.old.slow))} before, ${f1(rate("new", sum.new.slow))} after`);
+say(`SF5 READING: the usual frame ${sum.old.usual.map(f1).join(" and ")} ms before, ${sum.new.usual.map(f1).join(" and ")} after; its frame code ${sum.old.loop.map(f1).join(" and ")}, then ${sum.new.loop.map(f1).join(" and ")}`);
+say(`browser objects made in a second, ${sum.old.made.map(f1).join(" and ")} MB before, ${sum.new.made.map(f1).join(" and ")} after; frames in which the heap fell by more than 5 MB, ${sum.old.falls} before and ${sum.new.falls} after`);
 await Promise.race([b.close(), new Promise((r) => setTimeout(r, 5000))]); try { await bridge.stop(); } catch { /* it is going */ }
 end();

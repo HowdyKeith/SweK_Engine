@@ -18547,6 +18547,15 @@ export const SWEEP_SINCE_V4297 = Object.freeze({
         widened: Object.freeze([]),
         verdict: "each reads the record of its own registered fights again and comes to the same answer: nine attackers are fair for the two pairs a ship alone lacked, and twelve of twelve pairs are fair with two escorts.",
     }),
+    since790: Object.freeze({
+        at: "The list of the land's tiles, 2026-12-31 (docs/stray-slow-frames.md section 16; claude/sweet-lovelace-8leivh)", swept: 1, green: 1, red: 0,
+        added: Object.freeze([
+            "tools/ship/tileList-selfcheck.mjs",
+        ]),
+        redOnArrival: Object.freeze([]),
+        widened: Object.freeze([]),
+        verdict: "the renderer's list of the land's tiles, brought up to date and no longer emptied in every frame, against one made anew; and the idle workers' box, written seldom and always right in the end (6 rows, twelve faults planted, two 0 red first and the rows mended).",
+    }),
     since757: Object.freeze({
         at: "2026-12-30 (the large files taken apart: the version notes, and the bridge)", swept: 5, green: 5, red: 0,
         added: Object.freeze([
