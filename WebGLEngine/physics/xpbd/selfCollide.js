@@ -11,7 +11,6 @@
 // bonded neighbour (adj), dedupes as i<j, and returns them sorted. Pure arithmetic (floor, compare) -- deterministic.
 
 const cellOf = (v, cellSize) => Math.floor(v / cellSize);
-const keyOf = (cx, cy, cz) => cx + "," + cy + "," + cz;
 
 // visitOrder lets the gate deliberately walk the particles in a scrambled order; the SORTED output must not change.
 // v3607 -- A CENSUS COUNTER, AND IT IS HERE BECAUSE TWO ROUNDS FOUND THE SAME DEFECT BY ACCIDENT. v3604 found
@@ -26,32 +25,37 @@ const keyOf = (cx, cy, cz) => cx + "," + cy + "," + cz;
 export const STATS = { calls: 0, empty: 0, pairs: 0, maxPairs: 0 };
 export function resetStats() { STATS.calls = 0; STATS.empty = 0; STATS.pairs = 0; STATS.maxPairs = 0; }
 
+// SPEED, NOT A CHANGE OF RESULT (2027-01-01): the cells are numbers in a table of chains, and not words in a Map. A chain can hold more than one cell, so a particle is asked for its own; a pair is met from its lower particle only.
+// tools/ship/sameSolvers-selfcheck.mjs holds it to the Map's way. A cell that is not a number (a cell size of 0) is the same cell as another such, as its word was.
+const sameCell = (p, q) => p === q || (p !== p && q !== q);
+const chainOf = (cx, cy, cz, mask) => (Math.imul(cx | 0, 73856093) ^ Math.imul(cy | 0, 19349663) ^ Math.imul(cz | 0, 83492791)) & mask;
+
 export function findCollisionPairs(pos, N, cellSize, thresh, adj, visitOrder) {
-    const order = visitOrder || Array.from({ length: N }, (_, i) => i);
-    const buckets = new Map();
-    for (const a of order) {
-        const k = keyOf(cellOf(pos[3 * a], cellSize), cellOf(pos[3 * a + 1], cellSize), cellOf(pos[3 * a + 2], cellSize));
-        (buckets.get(k) || buckets.set(k, []).get(k)).push(a);
+    let size = 16; while (size < 2 * N) size *= 2;
+    const mask = size - 1, head = new Int32Array(size).fill(-1), next = new Int32Array(N).fill(-2), cell = new Float64Array(3 * N);   // next: -1 the chain's end, -2 a particle nobody visits
+    const count = visitOrder ? visitOrder.length : N;
+    for (let q = 0; q < count; q++) {
+        const a = visitOrder ? visitOrder[q] : q; if (next[a] !== -2) continue;
+        for (let d = 0; d < 3; d++) cell[3 * a + d] = cellOf(pos[3 * a + d], cellSize);
+        const k = chainOf(cell[3 * a], cell[3 * a + 1], cell[3 * a + 2], mask); next[a] = head[k]; head[k] = a;
     }
-    const t2 = thresh * thresh;
-    const seen = new Set();
-    for (const a of order) {
-        const cx = cellOf(pos[3 * a], cellSize), cy = cellOf(pos[3 * a + 1], cellSize), cz = cellOf(pos[3 * a + 2], cellSize);
+    const t2 = thresh * thresh, found = [];
+    for (let a = 0; a < N; a++) {
+        if (next[a] === -2) continue;
+        const x = pos[3 * a], y = pos[3 * a + 1], z = pos[3 * a + 2];
         for (let dx = -1; dx <= 1; dx++) for (let dy = -1; dy <= 1; dy++) for (let dz = -1; dz <= 1; dz++) {
-            const b = buckets.get(keyOf(cx + dx, cy + dy, cz + dz));
-            if (!b) continue;
-            for (const j of b) {
-                if (j === a) continue;
-                const lo = a < j ? a : j, hi = a < j ? j : a, id = lo + "_" + hi;
-                if (adj.has(id) || seen.has(id)) continue;
-                const ex = pos[3 * lo] - pos[3 * hi], ey = pos[3 * lo + 1] - pos[3 * hi + 1], ez = pos[3 * lo + 2] - pos[3 * hi + 2];
-                if (ex * ex + ey * ey + ez * ez < t2) seen.add(id);
+            const cx = cell[3 * a] + dx, cy = cell[3 * a + 1] + dy, cz = cell[3 * a + 2] + dz;
+            for (let j = head[chainOf(cx, cy, cz, mask)]; j >= 0; j = next[j]) {
+                if (j <= a || !sameCell(cell[3 * j], cx) || !sameCell(cell[3 * j + 1], cy) || !sameCell(cell[3 * j + 2], cz)) continue;
+                const ex = x - pos[3 * j], ey = y - pos[3 * j + 1], ez = z - pos[3 * j + 2];
+                if (ex * ex + ey * ey + ez * ez < t2 && !adj.has(a + "_" + j)) found.push(a * N + j);
             }
         }
     }
     // SORT -> the result is a pure function of positions, not of bucket-walk order. (Removing this sort is the sabotage.)
-    STATS.calls++; if (seen.size === 0) STATS.empty++; STATS.pairs += seen.size;
-    if (seen.size > STATS.maxPairs) STATS.maxPairs = seen.size;
-    return [...seen].map((s) => { const p = s.indexOf("_"); return [Number(s.slice(0, p)), Number(s.slice(p + 1))]; })
-        .sort((p, q) => (p[0] - q[0]) || (p[1] - q[1]));
+    found.sort((p, q) => p - q);
+    const out = []; for (let q = 0; q < found.length; q++) if (q === 0 || found[q] !== found[q - 1]) out.push([Math.floor(found[q] / N), found[q] % N]);   // (a cell size of 0 meets a pair in many cells at once)
+    STATS.calls++; if (out.length === 0) STATS.empty++; STATS.pairs += out.length;
+    if (out.length > STATS.maxPairs) STATS.maxPairs = out.length;
+    return out;
 }

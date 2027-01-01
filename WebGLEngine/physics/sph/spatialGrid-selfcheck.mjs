@@ -48,7 +48,7 @@ const OPTS = { h: 0.35, mass: 1000 * 0.13 ** 3, restDensity: 1000, gravity: [0, 
 // ---- 2. THE ONE THAT MATTERS: the grid computes the SAME PHYSICS -------------------------------------------
 {
     for (const n of [80, 300]) {
-        const brute = createSphWorld({ ...OPTS, useGrid: false });
+        const brute = createSphWorld({ ...OPTS, useGrid: false, plainWalk: true });
         const fast = createSphWorld({ ...OPTS, useGrid: true });
         cloud(brute, n); cloud(fast, n);
         brute.computeDensity(); fast.computeDensity();
@@ -70,7 +70,7 @@ const OPTS = { h: 0.35, mass: 1000 * 0.13 ** 3, restDensity: 1000, gravity: [0, 
 // naive port visits each pair TWICE and doubles every force -- which still looks like a plausible simulation,
 // just stiffer. That is the worst kind of bug: it does not crash, it lies.
 {
-    const brute = createSphWorld({ ...OPTS, useGrid: false });
+    const brute = createSphWorld({ ...OPTS, useGrid: false, plainWalk: true });
     const fast = createSphWorld({ ...OPTS, useGrid: true });
     cloud(brute, 120); cloud(fast, 120);
     brute.computeDensity(); fast.computeDensity();
@@ -87,7 +87,7 @@ const OPTS = { h: 0.35, mass: 1000 * 0.13 ** 3, restDensity: 1000, gravity: [0, 
 // ---- 4. stepping stays identical over time -----------------------------------------------------------------
 // Agreement on one frame is cheap. A tiny bias compounds.
 {
-    const brute = createSphWorld({ ...OPTS, useGrid: false });
+    const brute = createSphWorld({ ...OPTS, useGrid: false, plainWalk: true });
     const fast = createSphWorld({ ...OPTS, useGrid: true });
     cloud(brute, 150); cloud(fast, 150);
     for (let i = 0; i < 60; i++) { brute.step(1 / 120); fast.step(1 / 120); }
@@ -137,7 +137,7 @@ const OPTS = { h: 0.35, mass: 1000 * 0.13 ** 3, restDensity: 1000, gravity: [0, 
 // because 27 Map lookups and a closure per neighbour cost more than the pairs they save. Asserting what I wanted
 // would have turned this gate into a rubber stamp. What is true is narrower and more useful.
 {
-    const mk = (useGrid, n, box) => { const w = createSphWorld({ ...OPTS, useGrid }); cloudBox(w, n, box); return w; };
+    const mk = (useGrid, n, box) => { const w = createSphWorld({ ...OPTS, useGrid, plainWalk: true }); cloudBox(w, n, box); return w; };
     const time = (w) => {
         for (let i = 0; i < 12; i++) w.step(1 / 120);          // warm the JIT. Measured cold, this lies -- and it
         const ts = [];                                          // has lied three times this session already.

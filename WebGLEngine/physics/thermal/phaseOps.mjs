@@ -86,24 +86,24 @@ export function meltEnthalpy(L, { n = 800, len = 4, tEnd = 1, cfl = 0.25, Tw = 1
     const Tof = (h) => (h < 0 ? h : (h <= L ? 0 : h - L));
     // THE NEGATIVE CONTROL: temperature as the state, flipped to liquid on crossing Tm. It absorbs no latent
     // heat at all, which is exactly the defect the enthalpy method exists to avoid.
-    const T2 = new Float64Array(n);
+    // Two arrays for the whole run and none a step: a step reads only the temperatures it began with, so the enthalpy can change where it stands (2027-01-01; held to the plain way, to the bit, by tools/ship/sameSolvers-selfcheck.mjs).
+    let T2 = new Float64Array(n), nT = new Float64Array(n);
+    const T = new Float64Array(n), dx2 = dx * dx;
     let wallFlux = 0;
     for (let s = 0; s < steps; s++) {
         if (naive) {
-            const nT = Float64Array.from(T2);
             for (let i = 0; i < n; i++) {
                 const Tl = i === 0 ? Tw : T2[i - 1], Tr = i === n - 1 ? T2[i] : T2[i + 1];
-                nT[i] += dt * (Tl - 2 * T2[i] + Tr) / (dx * dx);
+                nT[i] = T2[i] + dt * (Tl - 2 * T2[i] + Tr) / dx2;
             }
-            T2.set(nT);
+            const was = T2; T2 = nT; nT = was;
         } else {
-            const T = Array.from(H, Tof), nH = Float64Array.from(H);
+            for (let i = 0; i < n; i++) T[i] = Tof(H[i]);
             for (let i = 0; i < n; i++) {
                 const Tl = i === 0 ? Tw : T[i - 1], Tr = i === n - 1 ? T[i] : T[i + 1];
-                nH[i] += dt * (Tl - 2 * T[i] + Tr) / (dx * dx);
+                H[i] += dt * (Tl - 2 * T[i] + Tr) / dx2;
             }
             wallFlux += dt * (Tw - T[0]) / dx;
-            H.set(nH);
         }
     }
     const field = naive ? T2 : H;
@@ -187,15 +187,17 @@ export function twoPhase({ solid, liquid, L, Tm, dT, freeze, n = 400, len, tEnd,
     const Tw = Tm + (freeze ? -dT : dT);
     const dt = cfl * dx * dx / Math.max(alpha(solid), alpha(liquid));
     const steps = Math.round(tEnd / dt);
+    // as in meltEnthalpy; and a face's conductivity is one number, worked out for the cell before it and kept for the cell after
+    const T = new Float64Array(n), K = new Float64Array(n), dx2 = dx * dx;
     for (let s = 0; s < steps; s++) {
-        const T = Array.from(H, Tof), K = Array.from(H, kOf), nH = Float64Array.from(H);
+        for (let i = 0; i < n; i++) { T[i] = Tof(H[i]); K[i] = kOf(H[i]); }
+        let kL = K[0];
         for (let i = 0; i < n; i++) {
-            const kL = i === 0 ? K[0] : 2 * K[i] * K[i - 1] / (K[i] + K[i - 1]);
             const kR = i === n - 1 ? K[i] : 2 * K[i] * K[i + 1] / (K[i] + K[i + 1]);
             const TL = i === 0 ? Tw : T[i - 1], TR = i === n - 1 ? T[i] : T[i + 1];
-            nH[i] += dt * (kL * (TL - T[i]) + kR * (TR - T[i])) / (dx * dx);
+            H[i] += dt * (kL * (TL - T[i]) + kR * (TR - T[i])) / dx2;
+            kL = kR;
         }
-        H.set(nH);
     }
     let idx = 0;
     if (freeze) { while (idx < n && H[idx] < 0) idx++; } else { while (idx < n && H[idx] > rhoL) idx++; }

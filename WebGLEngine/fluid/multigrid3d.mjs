@@ -45,20 +45,32 @@ class PoissonMG3D {
 
     _idx(L, i, j, k) { return i + L.nx * (j + L.ny * k); }
 
-    // trilinear prolongation weights: fine cell (fi,fj,fk) from the surrounding fluid coarse cells (normalized)
-    _pcols(C, fi, fj, fk, out) {
-        out.length = 0;
-        const gx = (fi + 0.5) * 0.5 - 0.5, gy = (fj + 0.5) * 0.5 - 0.5, gz = (fk + 0.5) * 0.5 - 0.5;
-        const i0 = Math.floor(gx), j0 = Math.floor(gy), k0 = Math.floor(gz), fx = gx - i0, fy = gy - j0, fz = gz - k0;
-        let wsum = 0;
-        for (let dk = 0; dk < 2; dk++) for (let dj = 0; dj < 2; dj++) for (let di = 0; di < 2; di++) {
-            const ci = Math.max(0, Math.min(C.nx - 1, i0 + di)), cj = Math.max(0, Math.min(C.ny - 1, j0 + dj)), ck = Math.max(0, Math.min(C.nz - 1, k0 + dk));
-            const cc = ci + C.nx * (cj + C.ny * ck); if (C.type[cc] !== FLUID) continue;
-            const w = (di ? fx : 1 - fx) * (dj ? fy : 1 - fy) * (dk ? fz : 1 - fz); if (w <= 0) continue;
-            out.push([cc, ci, cj, ck, w]); wsum += w;
+    // trilinear prolongation weights: every fine cell from the surrounding fluid coarse cells (normalized), worked out once a solve, when the cells' types are known. C.from[f] to C.from[f + 1] - 1 are fine cell f's entries:
+    // the coarse cell, where it is, and its weight. A cell at the edge can have the same coarse cell twice.
+    _pcols(F, C) {
+        const nf = F.nx * F.ny * F.nz, { nx, ny, nz } = C, T = C.type;
+        if (!C.from) { C.from = new Int32Array(nf + 1); C.cell = new Int32Array(8 * nf); C.cx = new Int32Array(8 * nf); C.cy = new Int32Array(8 * nf); C.cz = new Int32Array(8 * nf); C.wt = new Float64Array(8 * nf); }
+        const { from, cell, cx, cy, cz, wt } = C;
+        const axis = (n, c) => Array.from({ length: n }, (_, f) => { const g = (f + 0.5) * 0.5 - 0.5, o = Math.floor(g), t = g - o; return [0, 1].map((d) => [Math.max(0, Math.min(c - 1, o + d)), d ? t : 1 - t]); });
+        const ax = axis(F.nx, nx), ay = axis(F.ny, ny), az = axis(F.nz, nz); let at = 0, f = 0;
+        for (let fk = 0; fk < F.nz; fk++) for (let fj = 0; fj < F.ny; fj++) for (let fi = 0; fi < F.nx; fi++, f++) {
+            const first = from[f] = at; let wsum = 0;
+            for (let dk = 0; dk < 2; dk++) for (let dj = 0; dj < 2; dj++) for (let di = 0; di < 2; di++) {
+                const a = ax[fi][di], b = ay[fj][dj], c = az[fk][dk], cc = a[0] + nx * (b[0] + ny * c[0]); if (T[cc] !== FLUID) continue;
+                const w = a[1] * b[1] * c[1]; if (w <= 0) continue;
+                cell[at] = cc; cx[at] = a[0]; cy[at] = b[0]; cz[at] = c[0]; wt[at++] = w; wsum += w;
+            }
+            for (let e = first; e < at; e++) wt[e] /= wsum;
         }
-        if (wsum > 0) for (const e of out) e[4] /= wsum;
-        return out;
+        from[nf] = at;
+    }
+
+    /** Which of the stencil's places anything in this level uses, in the stencil's order, and how far off each is: the finest level uses 7 of its 27. */
+    _slots(L) {
+        const { op, nx, ny } = L, SS = this.SS, SW = this.SW, SR = this.SR, used = new Uint8Array(SS);
+        for (let c = 0, kk = 0; c < op.length; c++) { if (op[c] !== 0) used[kk] = 1; if (++kk === SS) kk = 0; }
+        const all = Array.from({ length: SS }, (_, kk) => kk).filter((kk) => used[kk]), x = all.map((kk) => (kk % SW) - SR), y = all.map((kk) => (((kk / SW) | 0) % SW) - SR), z = all.map((kk) => ((kk / (SW * SW)) | 0) - SR);
+        L.slots = { kk: Int32Array.from(all), x: Int32Array.from(x), y: Int32Array.from(y), z: Int32Array.from(z), off: Int32Array.from(all, (_, q) => x[q] + nx * (y[q] + ny * z[q])) };
     }
 
     // fine operator from types -> flat stencil. A p[c] = (denom*p - sum_fluidnbr p)/h^2  (7-point)
@@ -75,55 +87,52 @@ class PoissonMG3D {
             }
             op[base + D] = denom * inv;
         }
+        this._slots(L);
     }
 
     // Galerkin A_c = P^T A_f P into a flat coarse stencil (scatter)
     _galerkin(F, C) {
-        C.op.fill(0); const opC = C.op, opF = F.op, SS = this.SS, SW = this.SW, SR = this.SR;
-        const pf = [], pfp = [];
+        C.op.fill(0); this._pcols(F, C); const opC = C.op, opF = F.op, SS = this.SS, SW = this.SW, SR = this.SR, { from, cell, cx, cy, cz, wt } = C, S = F.slots, some = S.kk.length;
         for (let fk = 0; fk < F.nz; fk++) for (let fj = 0; fj < F.ny; fj++) for (let fi = 0; fi < F.nx; fi++) {
             const f = fi + F.nx * (fj + F.ny * fk); if (F.type[f] !== FLUID) continue;
-            const fbase = f * SS; this._pcols(C, fi, fj, fk, pf); if (pf.length === 0) continue;
-            for (let kk = 0; kk < SS; kk++) {
-                const a = opF[fbase + kk]; if (a === 0) continue;
-                const fdx = (kk % SW) - SR, fdy = (((kk / SW) | 0) % SW) - SR, fdz = ((kk / (SW * SW)) | 0) - SR;
-                const pfi = fi + fdx, pfj = fj + fdy, pfk = fk + fdz;
+            const fbase = f * SS, e0 = from[f], e1 = from[f + 1]; if (e0 === e1) continue;
+            for (let q = 0; q < some; q++) {
+                const a = opF[fbase + S.kk[q]]; if (a === 0) continue;
+                const pfi = fi + S.x[q], pfj = fj + S.y[q], pfk = fk + S.z[q];
                 if (pfi < 0 || pfj < 0 || pfk < 0 || pfi >= F.nx || pfj >= F.ny || pfk >= F.nz) continue;
-                this._pcols(C, pfi, pfj, pfk, pfp); if (pfp.length === 0) continue;
-                for (const e of pf) { const cc = e[0], ci = e[1], cj = e[2], ck = e[3], wc = e[4];
-                    for (const g of pfp) { const cdx = g[1] - ci, cdy = g[2] - cj, cdz = g[3] - ck;
+                const o = f + S.off[q], g0 = from[o], g1 = from[o + 1];
+                for (let e = e0; e < e1; e++) { const ci = cx[e], cj = cy[e], ck = cz[e], wa = wt[e] * a, row = cell[e] * SS + this.SDIAG;
+                    for (let g = g0; g < g1; g++) { const cdx = cx[g] - ci, cdy = cy[g] - cj, cdz = cz[g] - ck;
                         if (cdx < -SR || cdx > SR || cdy < -SR || cdy > SR || cdz < -SR || cdz > SR) continue;
-                        opC[cc * SS + this.SDIAG + cdz * SW * SW + cdy * SW + cdx] += wc * a * g[4]; } }
+                        opC[row + cdz * SW * SW + cdy * SW + cdx] += wa * wt[g]; } }
             }
         }
+        this._slots(C);
     }
 
-    _applyOp(L, p, i, j, k, c) {
-        const { nx, ny, nz } = L, op = L.op, SS = this.SS, SW = this.SW, SR = this.SR, base = c * SS; let s = 0;
-        for (let kk = 0; kk < SS; kk++) { const a = op[base + kk]; if (a === 0) continue;
-            const dx = (kk % SW) - SR, dy = (((kk / SW) | 0) % SW) - SR, dz = ((kk / (SW * SW)) | 0) - SR, ni = i + dx, nj = j + dy, nk = k + dz;
-            if (ni < 0 || nj < 0 || nk < 0 || ni >= nx || nj >= ny || nk >= nz) continue; s += a * p[ni + nx * (nj + ny * nk)]; }
+    _applyOp(L, p, c) {
+        const op = L.op, base = c * this.SS, { kk, off } = L.slots; let s = 0;   // no place is asked whether it is in the box: an operator is only ever written between two cells that are
+        for (let q = 0; q < kk.length; q++) { const a = op[base + kk[q]]; if (a !== 0) s += a * p[c + off[q]]; }
         return s;
     }
 
     _smooth(L, sweeps) {
-        const { nx, ny, nz } = L, T = L.type, p = L.p, b = L.b, op = L.op, om = this.omega, SS = this.SS, SW = this.SW, SR = this.SR, D = this.SDIAG;
+        const { nx, ny, nz } = L, T = L.type, p = L.p, b = L.b, op = L.op, om = this.omega, SS = this.SS, D = this.SDIAG, { kk, off } = L.slots, some = kk.length;
         for (let s = 0; s < sweeps; s++) for (let color = 0; color < 2; color++)
             for (let k = 1; k < nz - 1; k++) for (let j = 1; j < ny - 1; j++) for (let i = 1; i < nx - 1; i++) {
                 if (((i + j + k) & 1) !== color) continue;
                 const c = i + nx * (j + ny * k); if (T[c] !== FLUID) { p[c] = 0; continue; }
                 const base = c * SS, diag = op[base + D]; if (diag === 0) continue;
                 let offv = 0;
-                for (let kk = 0; kk < SS; kk++) { if (kk === D) continue; const a = op[base + kk]; if (a === 0) continue;
-                    const dx = (kk % SW) - SR, dy = (((kk / SW) | 0) % SW) - SR, dz = ((kk / (SW * SW)) | 0) - SR, ni = i + dx, nj = j + dy, nk = k + dz;
-                    if (ni < 0 || nj < 0 || nk < 0 || ni >= nx || nj >= ny || nk >= nz) continue; offv += a * p[ni + nx * (nj + ny * nk)]; }
+                for (let q = 0; q < some; q++) { const at = kk[q]; if (at === D) continue; const a = op[base + at]; if (a === 0) continue;
+                    offv += a * p[c + off[q]]; }
                 const gs = (b[c] - offv) / diag; p[c] += om * (gs - p[c]);
             }
     }
 
     _residual(L) {
         const { nx, ny, nz } = L, T = L.type, r = L.r, p = L.p, b = L.b;
-        for (let k = 0; k < nz; k++) for (let j = 0; j < ny; j++) for (let i = 0; i < nx; i++) { const c = i + nx * (j + ny * k); r[c] = (T[c] === FLUID) ? (b[c] - this._applyOp(L, p, i, j, k, c)) : 0; }
+        for (let k = 0; k < nz; k++) for (let j = 0; j < ny; j++) for (let i = 0; i < nx; i++) { const c = i + nx * (j + ny * k); r[c] = (T[c] === FLUID) ? (b[c] - this._applyOp(L, p, c)) : 0; }
     }
 
     _coarsenType(F, C) {
@@ -136,19 +145,18 @@ class PoissonMG3D {
     }
 
     _restrict(F, C) {
-        C.b.fill(0); const pf = [];
-        for (let fk = 0; fk < F.nz; fk++) for (let fj = 0; fj < F.ny; fj++) for (let fi = 0; fi < F.nx; fi++) {
-            const f = fi + F.nx * (fj + F.ny * fk); if (F.type[f] !== FLUID) continue;
-            this._pcols(C, fi, fj, fk, pf); const rf = F.r[f];
-            for (const e of pf) if (C.type[e[0]] === FLUID) C.b[e[0]] += e[4] * rf;
+        const b = C.b.fill(0), { from, cell, wt } = C, n = F.type.length;
+        for (let f = 0; f < n; f++) {
+            if (F.type[f] !== FLUID) continue;
+            const rf = F.r[f]; for (let e = from[f]; e < from[f + 1]; e++) b[cell[e]] += wt[e] * rf;
         }
     }
 
     _prolongAdd(C, F) {
-        const pf = [];
-        for (let fk = 0; fk < F.nz; fk++) for (let fj = 0; fj < F.ny; fj++) for (let fi = 0; fi < F.nx; fi++) {
-            const f = fi + F.nx * (fj + F.ny * fk); if (F.type[f] !== FLUID) continue;
-            this._pcols(C, fi, fj, fk, pf); let val = 0; for (const e of pf) val += e[4] * C.p[e[0]]; F.p[f] += val;
+        const { from, cell, wt, p } = C, n = F.type.length;
+        for (let f = 0; f < n; f++) {
+            if (F.type[f] !== FLUID) continue;
+            let val = 0; for (let e = from[f]; e < from[f + 1]; e++) val += wt[e] * p[cell[e]]; F.p[f] += val;
         }
     }
 
@@ -165,7 +173,7 @@ class PoissonMG3D {
         this._smooth(L, this.post);
     }
 
-    _applyFineA(x, out) { const F = this.levels[0], T = F.type, { nx, ny, nz } = F; for (let k = 0; k < nz; k++) for (let j = 0; j < ny; j++) for (let i = 0; i < nx; i++) { const c = i + nx * (j + ny * k); out[c] = (T[c] === FLUID) ? this._applyOp(F, x, i, j, k, c) : 0; } }
+    _applyFineA(x, out) { const F = this.levels[0], T = F.type, { nx, ny, nz } = F; for (let k = 0; k < nz; k++) for (let j = 0; j < ny; j++) for (let i = 0; i < nx; i++) { const c = i + nx * (j + ny * k); out[c] = (T[c] === FLUID) ? this._applyOp(F, x, c) : 0; } }
     /**
      * *** v3784 -- `cycles || 1` WAS THE FALSY-ZERO DEFAULT AND IT MADE pcCycles 0 A LIE. solveCG reads
      * `pc = opts.pcCycles ?? 1` correctly and its own comment one line below says "pcCycles 0 means plain CG.

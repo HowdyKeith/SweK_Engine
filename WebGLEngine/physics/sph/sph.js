@@ -169,6 +169,7 @@ function createSphWorld(opts = {}) {
     // OPT-IN, AND THE BRUTE FORCE STAYS. `useGrid: false` restores the old path exactly -- not as a courtesy, but
     // because spatialGrid-selfcheck.mjs asserts the two AGREE, and a fast path with no slow path to check it
     // against is a fast path nobody can trust. Deleting the brute force would delete the oracle.
+    // (2027-01-01) `useGrid: false` now asks a kept list of near pairs and gives the same sums in the same order; `plainWalk: true` beside it asks every pair, and is the oracle.
     const grid = new SpatialGrid(o.h);
     // v2536 measured, and the numbers were right about the IMPLEMENTATION rather than about grids:
     //     200 -> brute 0.60ms / grid 1.50ms = 0.4x   THE GRID LOSES
@@ -213,6 +214,47 @@ function createSphWorld(opts = {}) {
         [X, Y, Z, VX, VY, VZ, RHO, PR, AX, AY, AZ] = Array.from({ length: 11 }, () => new Float64Array(room)); from = new Int32Array(room + 1);
     }
     function widen() { const a = new Int32Array(2 * pairs.length), b = new Float64Array(2 * pairs.length); a.set(pairs); b.set(dist2); pairs = a; dist2 = b; }
+    /**
+     * THE PAIRS WORTH ASKING ABOUT, for the walk over every pair (2027-01-01): those that were within `reach`, a little more than h, when the list was made, in the walk's own order. Until some particle has gone more than half of that
+     * little from where it was then, no other pair can have come within h; so the list is asked, and the walk gives the same pairs, the same distances and the same order. Whatever is at no place sends the walk back to every pair.
+     */
+    const MORE = 0.3;
+    let near = new Int32Array(1024), nearFrom = new Int32Array(1), nearN = -1, nearH = NaN, wasX, wasY, wasZ;
+    let metI = new Int32Array(1024), metJ = new Int32Array(1024), cellHead = new Int32Array(0), cellNext = new Int32Array(0);
+    function nearPairs(n, h) {
+        const far = 0.49 * MORE * h, far2 = far * far;   // 0.49 and not 0.5: what the roundings could add
+        if (!(far2 > 0)) return false;
+        let keep = nearN === n && nearH === h;
+        for (let i = 0; i < n; i++) {
+            const x = X[i], y = Y[i], z = Z[i]; if (!(x - x === 0 && y - y === 0 && z - z === 0)) { nearN = -1; return false; }
+            if (keep) { const dx = x - wasX[i], dy = y - wasY[i], dz = z - wasZ[i]; if (!(dx*dx + dy*dy + dz*dz <= far2)) keep = false; }
+        }
+        if (keep) return true;
+        const reach = h * (1 + MORE), reach2 = reach * reach; let at = 0;
+        if (nearFrom.length < n + 1) nearFrom = new Int32Array(room + 1);
+        // Cells a hair wider than the reach, so that partners are in touching cells; each particle j, in order, is told its partners i < j, and is put at the end of each one's: so every i has its j in order, as the walk does.
+        let x0 = Infinity, y0 = Infinity, z0 = Infinity, x1 = -Infinity, y1 = -Infinity, z1 = -Infinity;
+        for (let i = 0; i < n; i++) { const x = X[i], y = Y[i], z = Z[i]; if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; if (z < z0) z0 = z; if (z > z1) z1 = z; }
+        const wide = reach * (1 + 1e-6), nx = Math.floor((x1 - x0) / wide) + 1, ny = Math.floor((y1 - y0) / wide) + 1, nz = Math.floor((z1 - z0) / wide) + 1, cells = nx * ny * nz;
+        if (!(cells <= 8 * n + 4096)) { nearN = -1; return false; }   // flung far apart: the walk over every pair
+        if (cellHead.length < cells) cellHead = new Int32Array(2 * cells); if (cellNext.length < n) cellNext = new Int32Array(room); cellHead.fill(-1, 0, cells); nearFrom.fill(0, 0, n + 1);
+        for (let j = 0; j < n; j++) {
+            const x = X[j], y = Y[j], z = Z[j], cx = Math.floor((x - x0) / wide), cy = Math.floor((y - y0) / wide), cz = Math.floor((z - z0) / wide), ax = cx > 0 ? cx - 1 : 0, bx = cx + 1 < nx ? cx + 1 : cx;
+            for (let gz = cz > 0 ? cz - 1 : 0; gz <= cz + 1 && gz < nz; gz++) for (let gy = cy > 0 ? cy - 1 : 0; gy <= cy + 1 && gy < ny; gy++) for (let g = ax + nx * (gy + ny * gz), last = g + bx - ax; g <= last; g++)
+                for (let i = cellHead[g]; i >= 0; i = cellNext[i]) {
+                    const dx = X[i] - x, dy = Y[i] - y, dz = Z[i] - z; if (dx*dx + dy*dy + dz*dz > reach2) continue;
+                    if (at === metI.length) { const a = new Int32Array(2 * at), b = new Int32Array(2 * at); a.set(metI); b.set(metJ); metI = a; metJ = b; }
+                    metI[at] = i; metJ[at++] = j; nearFrom[i + 1]++;
+                }
+            const own = cx + nx * (cy + ny * cz); cellNext[j] = cellHead[own]; cellHead[own] = j;
+        }
+        if (near.length < at) near = new Int32Array(metI.length);
+        for (let i = 0; i < n; i++) nearFrom[i + 1] += nearFrom[i];
+        for (let q = 0; q < at; q++) near[nearFrom[metI[q]]++] = metJ[q];
+        for (let i = n; i > 0; i--) nearFrom[i] = nearFrom[i - 1]; nearFrom[0] = 0;
+        nearN = n; nearH = h; wasX = X.slice(0, n); wasY = Y.slice(0, n); wasZ = Z.slice(0, n);
+        return true;
+    }
     function readPlaces() { const n = P.length; makeRoom(n); for (let i = 0; i < n; i++) { const a = P[i]; X[i] = a.x; Y[i] = a.y; Z[i] = a.z; } }
 
     /**
@@ -238,6 +280,18 @@ function createSphWorld(opts = {}) {
                 }
                 if (density) RHO[i] = rho;
             }
+        } else if (!o.plainWalk && nearPairs(n, h)) for (let i = 0; i < n; i++) {   // the walk below over the list: every place is a number, so a pair is either within h or not
+            from[i] = at;
+            const x = X[i], y = Y[i], z = Z[i], end = nearFrom[i + 1];
+            let rho = RHO[i] + m * (c * h2 * h2 * h2);
+            for (let q = nearFrom[i]; q < end; q++) {
+                const j = near[q], dx = x - X[j], dy = y - Y[j], dz = z - Z[j], r2 = dx*dx + dy*dy + dz*dz;
+                if (r2 >= h2) continue;
+                const d = h2 - r2, w = m * (c * d * d * d); rho += w; RHO[j] += w;
+                if (at === pairs.length) widen();
+                pairs[at] = j; dist2[at++] = r2;
+            }
+            RHO[i] = rho;
         } else for (let i = 0; i < n; i++) {
             // Each pair once. Particle j's density still grows in the order 0, 1, 2 ...: the partners before it when they are i, itself, then the partners after it.
             from[i] = at;
