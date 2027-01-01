@@ -15,6 +15,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { createHash } from "node:crypto";
 import { fileURLToPath } from "node:url";
+import { MAX_STEPS } from "../../brain/flyEscapeJump.mjs";
 import * as C from "./flyEscapePounce.mjs";
 import { flightOf } from "./flyEscapeModelJump.mjs";
 import { mixedLives } from "../../brain/rl/mixedLives.mjs";
@@ -38,7 +39,7 @@ section(() => {
     ok("!! *** HOW MANY LOOKS A DASH GIVES ***: none from 1.6, one from each of MIDDLE, two from each of WIDE, three from 4.4, by the scene's own catch", looks(AT[C.CLOSE]) === 0 && C.MIDDLE.every((i) => looks(AT[i]) === 1) && C.WIDE.every((i) => looks(AT[i]) === 2) && looks(4.4) === 3 && near(CATCH + C.DASH, 1.9), J(AT.slice(1).map(looks)));
     const all = new Set(C.KS.flatMap((k) => [...C.livesOf(k)])), old = C.KS.flatMap((k) => [0, 1, 2, 3].flatMap((i) => [...SP.livesOf(k, i)]));
     ok("!! each draw has 250 lives of its own, mixed, base 2,000,000,000 + 10,000 k, none of them one of round 39's", J([...C.livesOf(5)]) === J([...mixedLives(2000050000, 250)]) && J([...C.livesOf(7)]) === J([...mixedLives(C.LIVES_BASE + C.LIVES_STEP * 7, C.LIVES)]) && C.LIVES_BASE === 2e9 && C.LIVES_STEP === 10000 && all.size === 16000 && old.every((x) => !all.has(x)) && C.KS === SP.KS && C.WAYS === SP.WAYS && C.KS.length === 64 && C.WAYS.length === 8);
-    ok("a life is the rounds' 160 ticks", C.MAX === 160 && /maxSteps: 160\b|= 160\b/.test(src("tools/ship/flyEscapeSpeeds.mjs")));
+    ok("a life is the rounds' 160 ticks", C.MAX === 160 && C.MAX === MAX_STEPS);
     ok("!! six questions, each a way at some strikes against a way at some strikes", J(C.ASKED) === J({ Q1: ["OPEN2", [2, 3, 4], "MODELOPEN", [2, 3, 4]], Q2: ["SHOWN", [2, 3, 4], "OPEN2", [2, 3, 4]], Q3: ["OPEN2", [1], "OPEN1", [1]], Q4: ["HELD2", [1], "OPEN2", [1]], Q5: ["OPEN2", [2, 3, 4], "OPEN2", [0]], Q6: ["OPEN2", [4], "OPEN2", [9]] }) && C.ALPHA === 0.01);
     const reg = src("brain/FLY_ESCAPE_POUNCE_WIP.md").split("## 8. ")[0].replace(/\s+/g, " "), said = (x) => reg.includes(x), W = Object.values(C.WORDS).flat();
     const order = Object.entries(C.WORDS).every(([q, w]) => { const t = reg.slice(reg.indexOf(`**${q}, `), reg.indexOf(q === "Q6" ? "* Six tests" : `**Q${+q[1] + 1}, `)), at = w.map((x) => t.indexOf("`" + x + "`")); return at.every((i) => i >= 0) && at[0] < at[1] && at[1] < at[2] && /FEWER/.test(w[0]) && /MORE/.test(w[1]) && /CANNOT/.test(w[2]); });
