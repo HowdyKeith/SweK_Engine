@@ -17,6 +17,7 @@
 import * as T from "../vendor/three/three.module.js";
 import { NOISE } from "./flyRealMesh.mjs";
 import { THIN, dotOf } from "./flyRealThin.mjs";
+import { ROOM } from "./flyRealRoom.mjs";
 
 const SOFTWARE = /swiftshader|llvmpipe|softpipe|software|basic render|warp/i;
 /** What this browser draws with. A software renderer would take a tenth of a second and more for each picture, so the page asks first. */
@@ -122,11 +123,10 @@ vec3 flyUp = inverseTransformDirection(normal, viewMatrix);`)
 
 const NOISE_2D = "vec4 groundNoise(vec3 p) { return texture(noiseBlock, p * " + (1 / NOISE.cells).toFixed(6) + ") * 2.007874 - 1.007874; }";
 
-const ROOM_HIGH = 1024;   // how high PMREMGenerator.fromScene's picture is: the programs are made for it
 const blank = () => ({ position: new Float32Array(12), normal: new Int8Array(16), paint: new Uint8Array(16), shine: new Uint8Array(16), meta: new Uint8Array(16), round: new Int8Array(16), index: new Uint16Array(6), split: 1 });   // a fly of two triangles without a size
 
-/** parts: what the worker made (loadParts), or nothing yet: then `rehearse` can make the card ready meanwhile, and `fill` hands the parts over when they are there. */
-export function createLook({ canvas, parts = null, bodies, wingBodies, mist: misty = true }) {
+/** parts: what the worker made (loadParts), or nothing yet: then `rehearse` can make the card ready meanwhile, and `fill` hands the parts over when they are there. room: loadRoom's promise (render/flyRealRoom.mjs), which `rehearse` waits for; nothing, or a promise of nothing: the room is drawn here. */
+export function createLook({ canvas, parts = null, room: given = null, bodies, wingBodies, mist: misty = true }) {
     const rd = new T.WebGLRenderer({ canvas, antialias: false, alpha: false, powerPreference: "default", preserveDrawingBuffer: false });
     rd.toneMapping = T.NoToneMapping; rd.outputColorSpace = T.LinearSRGBColorSpace; rd.shadowMap.enabled = true; rd.shadowMap.type = T.BasicShadowMap; rd.setPixelRatio(1); rd.autoClear = true; rd.setClearColor(0x000000, 1);
     const scene = new T.Scene(), fly = new T.Group(), camera = new T.PerspectiveCamera(12, 1, 1, 80), BEATS = 32, MIST_FROM = 0.9e6; scene.add(fly); scene.background = new T.Color(...NIGHT); camera.up.set(0, 0, 1);
@@ -174,8 +174,10 @@ export function createLook({ canvas, parts = null, bodies, wingBodies, mist: mis
     function shine() {
         const room = new T.Scene(); room.background = new T.Color(0.012, 0.015, 0.022); const box = (x, y, z, w, h, c, k) => { const b = new T.Mesh(new T.PlaneGeometry(w, h), new T.MeshBasicMaterial({ color: new T.Color(c).multiplyScalar(k), side: T.DoubleSide })); b.position.set(x, y, z); b.up.set(0, 0, 1); b.lookAt(0, 0, 0); room.add(b); };
         box(3.2, 4.2, 6.0, 5.0, 3.6, "#fff2dc", 9); box(-6.5, -3.0, 3.8, 4.6, 3.4, "#cfe0ff", 8); box(5.5, -5.0, 1.8, 1.2, 4.2, "#ffffff", 4);
-        const pm = new T.PMREMGenerator(rd); scene.environment = pm.fromScene(room, 0.02, 0.1, 50).texture; scene.environmentIntensity = 0.55; pm.dispose();
+        const pm = new T.PMREMGenerator(rd), made = pm.fromScene(room, 0.02, 0.1, 50); scene.environment = made.texture; scene.environmentIntensity = 0.55; pm.dispose(); return made;
     }
+    /** The same from the file (render/flyRealRoom.mjs). */
+    function shineFrom(numbers) { const t = new T.DataTexture(numbers, ROOM.width, ROOM.height, T.RGBAFormat, T.HalfFloatType, T.CubeUVReflectionMapping, T.ClampToEdgeWrapping, T.ClampToEdgeWrapping, T.LinearFilter, T.LinearFilter); t.needsUpdate = true; t.onUpdate = () => { t.image.data = null; }; scene.environment = t; scene.environmentIntensity = 0.55; }
 
     // ---- the three lamps
     const lamp = (c) => { const l = new T.DirectionalLight(c, 1); l.castShadow = true; l.shadow.mapSize.set(MAP, MAP); l.shadow.camera.near = 1; l.shadow.camera.far = 1 + DEEP; l.shadow.autoUpdate = false; scene.add(l, l.target); return l; };
@@ -285,12 +287,14 @@ void main() {
     const mark = (what) => { try { performance.mark("fly:" + what); } catch { /* only a clock */ } };
     /** Makes the card ready before the fly is there: asks for the programs, draws the room that shines back while the driver works on them, and then draws one picture of nothing, in which the lamps' and the last pass's programs are made too. */
     async function rehearse(view) {
-        const hold = new T.Texture({ width: 768, height: ROOM_HIGH }); hold.mapping = T.CubeUVReflectionMapping; scene.environment = hold; const programs = ready(view); mark("asked"); shine(); mark("room"); await programs; mark("programs"); live(view); show(0, 0); if (mist) { live({ ...view, beats: BEATS, open: 1, fan: 1, wingRows: new Float32Array(BEATS * 24) }); show(0, 0); } mark("rehearsed");
+        const hold = new T.Texture({ width: ROOM.width, height: ROOM.height }); hold.mapping = T.CubeUVReflectionMapping; scene.environment = hold; const programs = ready(view); mark("asked"); const numbers = await given; if (numbers) shineFrom(numbers); else shine(); roomFrom = numbers ? "file" : "card"; mark("room"); await programs; mark("programs"); live(view); show(0, 0); if (mist) { live({ ...view, beats: BEATS, open: 1, fan: 1, wingRows: new Float32Array(BEATS * 24) }); show(0, 0); } mark("rehearsed");
     }
-    if (parts) { fill(parts); shine(); }
+    let roomFrom = "card"; if (parts) { fill(parts); shine(); }
+    /** The room drawn here and read back, for the file's maker and its gate. */
+    const roomHere = () => { const m = shine(), a = new Uint16Array(ROOM.width * ROOM.height * 4); if (m.width !== ROOM.width || m.height !== ROOM.height) throw new Error(`the room is ${m.width} x ${m.height}`); rd.readRenderTargetPixels(m, 0, 0, m.width, m.height, a); return a; };
 
     return {
-        renderer: rd, scene, camera, resize, live, settle, show, cover, ready, rehearse, fill, get thin() { return thin; }, get layered() { return layered; }, get lit() { return !!scene.environment; }, restart() { count = 0; }, get samples() { return count; }, get drawn() { return drawn; }, get size() { return [W, H, fine ? fine.width : 0, fine ? fine.height : 0]; },
+        renderer: rd, scene, camera, resize, live, settle, show, cover, ready, rehearse, fill, roomHere, get roomFrom() { return roomFrom; }, get thin() { return thin; }, get layered() { return layered; }, get lit() { return !!scene.environment; }, restart() { count = 0; }, get samples() { return count; }, get drawn() { return drawn; }, get size() { return [W, H, fine ? fine.width : 0, fine ? fine.height : 0]; },
         bristles(on) { small = on; hair.visible = hairs && on; }, get info() { return { calls: rd.info.render.calls, triangles: rd.info.render.triangles, programs: rd.info.programs ? rd.info.programs.length : 0 }; },
         dispose() { for (const t of [fine, laid, mist, one, sum, spare]) if (t) t.dispose(); boneTex.dispose(); U.noiseBlock.value.dispose(); rd.dispose(); rd.forceContextLoss(); },   // a page that changes flies would otherwise keep a context for each
     };

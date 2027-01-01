@@ -27,3 +27,16 @@ Keith, 2027-01-01: "do the first picture, garden fly misses, and faster release 
 | FP7 | On the rig: every state's picture within a tenth of the last reading (rest 5.96, groom 5.94, walk 5.98, feed 6.17, freeze 6.09, sing 9.53, takeoff 10.06, flight 10.08, caught 5.82 ms) | 85 |
 
 **What the outcomes mean, written now.** FP1 or FP4 missed: not shipped until mended. FP3 missed here: the file is not used. FP3 missed on the rig alone: looked at, and told to Keith, who decides. FP5 held: the backlog's entry is closed. FP5 missed: what is left is named from the marks; the bound is not moved.
+
+## What came here (2027-01-01, before the rig was asked)
+
+| id | what came | |
+|---|---|---|
+| FP1 | hers and his, every array byte for byte | held |
+| FP2 | 246 ms against 537, the middle of five first rounds each, taken in turn: 0.46 | held |
+| FP3 | here: not one number of any picture differs, at rest, walking, in the air and settled, at 420 x 230 and 1280 x 720 (the file was made by the same program that draws here, so the rig's reading is the one that says something) | held here |
+| FP4 | half the file, none, a smaller one, another: the fly is there, lit on the card | held |
+
+* `Math.hypot` of three numbers was most of what was left after the small arrays were gone. It is written out now as V8 works it out (`length3`), and gives the same bits on 5 million random threes.
+* The page's fly needs four programs fewer than before: those that blurred the room.
+* Two gates told of the older start and were changed: `flyRealHaze-selfcheck` held that the page's wait for the worker brings the model half a second sooner (RB1, read and held in the last round). With the file, a worker can begin while the page waits for that, so the row now holds the order by the worker's own clock: it begins at 0.1 s, before the card is asked for, and without the page's wait at 2.1 s. `flyRealThin-selfcheck` counted as many programs put together with the early start as without; now they are fewer, and it holds that none is made twice.

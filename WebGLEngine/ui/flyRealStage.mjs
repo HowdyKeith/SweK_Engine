@@ -3,7 +3,7 @@
 // THE STAGE OF fly-real.html: skeleton, poses and picture put together, and the loop that runs only while there is something to draw (registered first: docs/fly-real.md).
 //
 //   loadParts({ base, bristles, fly, limit }) the finished arrays, built in a worker (render/flyRealWorker.mjs), of the female or, with fly "male", of him; throws if the model is not there, or not within `limit` ms
-//   lookAhead({ canvas, view })               the card's side made ready while the model loads (docs/fly-real-light.md); createStage takes it as `look`
+//   lookAhead({ canvas, view, room })         the card's side made ready while the model loads (docs/fly-real-light.md); createStage takes it as `look`. `room`: loadRoom's promise, asked for here if it is not given
 //   createStage({ canvas, parts, look, soft, view, stateAt, onTick })
 //      .wake()                         something may have changed: look at once
 //      .setView(view)                  another camera
@@ -19,6 +19,7 @@
 import { makeRig } from "../render/flyRealRig.mjs";
 import { makePoser, createMover } from "../render/flyRealPose.mjs";
 import { createLook } from "../render/flyRealLook.mjs";
+import { loadRoom } from "../render/flyRealRoom.mjs";
 import { createPace, createStretch, finenessOf, canvasOf, cameraOf, VIEWS } from "./flyRealPace.mjs";
 
 export const POLL_MS = 120, LOAD_MS = 30000, SOFT_BEATS = 8;
@@ -34,8 +35,8 @@ export function loadParts({ base = "/vendor/flybody/", bristles = {}, begun = ()
 // what the picture has to know of the model before the model is there: how many bodies it has, and which of them are the wings
 const BODIES = 67, WINGS = { left: 8, right: 9 };
 /** The card's side of a fly that is still loading: hand it to createStage as `look`. `made` is there when the card is ready. */
-export function lookAhead({ canvas, view = VIEWS.panel }) {
-    const r = canvas.getBoundingClientRect(), c = canvasOf(r.width || 420, r.height || 230, globalThis.devicePixelRatio || 1), f = finenessOf(c.w, c.h, 0), look = createLook({ canvas, bodies: BODIES, wingBodies: WINGS }); look.resize(c.w, c.h, f.scale); performance.mark("fly:context");
+export function lookAhead({ canvas, view = VIEWS.panel, room = loadRoom() }) {
+    const r = canvas.getBoundingClientRect(), c = canvasOf(r.width || 420, r.height || 230, globalThis.devicePixelRatio || 1), f = finenessOf(c.w, c.h, 0), look = createLook({ canvas, room, bodies: BODIES, wingBodies: WINGS }); look.resize(c.w, c.h, f.scale); performance.mark("fly:context");
     const none = { rows: new Float32Array(BODIES * 12), wingRows: new Float32Array(24), beats: 1, open: 0, fan: 0, turn: 0, balls: Array.from({ length: 6 }, () => [0, 0, -1, 0.1]), middle: [0, 0, 1], ground: [0, 0], spread: 3.4, sharp: 0 };
     look.made = look.rehearse({ ...none, ...cameraOf(view, c.w / c.h) }); look.made.catch(() => {}); return look;
 }

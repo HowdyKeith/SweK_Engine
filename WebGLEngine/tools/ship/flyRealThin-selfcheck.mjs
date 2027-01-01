@@ -122,7 +122,8 @@ const early = () => part("4. THE CARD MADE READY FIRST", async (row) => {
     row("the rehearsal leaves the canvas as dark as the page", dark <= 13 && dark > 0, `brightest ${dark}`);
     row("with the fly's parts in it the look draws, to the last bit, what one made in one go draws, walking and in the air; without the noise of skin and ground it would be another picture", Object.values(r.same).every(([n, lit, other]) => n === 0 && lit > 3000 && other > 20000), JSON.stringify(r.same));
     row("the clear part of the wings and their veins are drawn each once", JSON.stringify(r.ranges) === JSON.stringify([[0, r.split], [r.split, -1]]), JSON.stringify(r.ranges));
-    row("the first picture has no program left to make: they were all made while there was no fly, and none twice", r.more === 0 && r.was >= 6 && r.links[0] === r.links[1], `${r.was} programs before, ${r.more} after, ${r.once} in a look made in one go; put together ${r.links.join(" and ")} times`);
+    row("the first picture has no program left to make: they were all made while there was no fly, and none twice", r.more === 0 && r.was >= 6 && r.links[0] === r.was && r.links[0] < r.links[1],   // the other look draws the room that shines back itself, which takes programs of its own; this one reads it from the file (docs/fly-real-first-picture.md)
+        `${r.was} programs before, ${r.more} after, ${r.once} in a look made in one go; put together ${r.links.join(" and ")} times`);
     row("the page and its card had nothing to complain of", wrong.length === 0, wrong.join()); await ctx.close();
 });
 
