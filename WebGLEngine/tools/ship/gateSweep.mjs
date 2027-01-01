@@ -18787,6 +18787,15 @@ export const SWEEP_SINCE_V4297 = Object.freeze({
         widened: Object.freeze([]),
         verdict: "forged plants stand in the rain garden as its own parts where the roaming fly's flowers were, off unless asked for, and the fly minds them no more than the flowers; five old pages had buttons whose functions a module kept to itself.",
     }),
+    since807: Object.freeze({
+        at: "2027-01-01 (the rain garden's fly holds its head steady)", swept: 1, green: 1, red: 0,
+        added: Object.freeze([
+            "tools/ship/flyGaze-selfcheck.mjs",
+        ]),
+        redOnArrival: Object.freeze([]),
+        widened: Object.freeze([]),
+        verdict: "on its branch the fly turns its head against the branch's turning: 63 of 72 from below in time against 56, and no more false startles in 180 s of sitting; on the page, with the words that a real sitting fly may not do it.",
+    }),
     since757: Object.freeze({
         at: "2026-12-30 (the large files taken apart: the version notes, and the bridge)", swept: 5, green: 5, red: 0,
         added: Object.freeze([

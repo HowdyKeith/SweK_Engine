@@ -1,7 +1,7 @@
 {
  "built": "deterministic",
  "source": "importers of WebGLEngine/vendor/<name>/, with each one's last commit",
- "head": "b7b0629442810c2b80d62448a77fbb7dbe21b2bf",
+ "head": "1b41c3fc23f90d525faeb24933223144312178ae",
  "bodies": {
   "abyssal-garden": [
    {
@@ -1163,8 +1163,8 @@
    },
    {
     "path": "rain-garden.html",
-    "bytes": 34276,
-    "sha": "0b3fddde8f97a6028a323866b6216a8ae6823945"
+    "bytes": 35030,
+    "sha": "1d46c3662210eb14dc4b774cc267c59cc75bcd12"
    },
    {
     "path": "tools/bakeCompassRingTopology.mjs",
@@ -1503,8 +1503,8 @@
    },
    {
     "path": "tools/ship/flyRoamRun.mjs",
-    "bytes": 8457,
-    "sha": "404c04778110fc22753d5222f06edc52724894b1"
+    "bytes": 9065,
+    "sha": "1d46c3662210eb14dc4b774cc267c59cc75bcd12"
    },
    {
     "path": "tools/ship/flySing-selfcheck.mjs",
