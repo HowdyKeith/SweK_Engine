@@ -1,0 +1,22 @@
+1. where they stand
+  PASS  !! *** the reef is the same every time, all of it in the tank, and of kinds that grow ***
+  PASS  !! *** none reaches up to where the subs swim ***
+  PASS  !! *** in the voxel world a place always has the same plant, from wherever you come ***
+  PASS  the nearest first, no more than the card can take
+  PASS  everywhere, not only where it begins
+  PASS  every kind is somewhere, and there is room between them
+  PASS  !! *** on land, and not in water, on a slope, where you dug or where you built ***
+  PASS  bright by day, glowing by night, and no jump between
+  PASS  !! whatever the tank and the seed, every plant is inside it
+2. on the two pages
+  PASS  !! *** ticked, the reef stands on the tank's floor ***
+  PASS  !! in the picture too, none is as high as a sub swims
+  PASS  nothing stands where a ridge rises, and it is back when the floor is flat
+  PASS  and unticked it is gone
+  PASS  !! *** the demo has them standing on the land about you ***
+  PASS  !! *** the card's settings are left as they were, with no error ***
+  PASS  stopped they are gone, and started again they are back
+  PASS  !! *** ticked before the page's own code has come, the reef still comes ***
+  PASS  no page had an error
+plantsElsewhere-selfcheck: all checks pass
+[peerjobs] CARD QUIET; before 0% in use, 1773 of 8192 MiB, 139 MHz P8; after 0% in use, 1769 of 8192 MiB, 139 MHz P8
