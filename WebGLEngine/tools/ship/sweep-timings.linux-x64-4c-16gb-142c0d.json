@@ -1,7 +1,7 @@
 {
  "host": "linux-x64-4c-16gb-142c0d",
  "note": "THIS BOX'S OWN gate runtimes, written by tools/ship/boxTimings.mjs. The shared sweep-timings.json is host-claimed and a foreign box cannot write it (v4647, and that refusal is right); this is how a box records what IT measured without overwriting another machine's numbers. `kinds` says which quantity each ms is, as in the shared record: `alone` is an uncontended serial reading, `capped` is a FLOOR and not a runtime. Read for COVERAGE -- has this gate ever been timed -- and NOT for the ship-time budget, which still reads the shared file. See task #87. `serialRing` holds the last three alone readings; recordReach's margin row reads it on a box that does not own the shared record, because that row asks what a gate costs HERE and nothing here can refresh another box's ring.",
- "captured": "2027-01-01T00:47:11.404Z",
+ "captured": "2027-01-01T01:36:31.226Z",
  "timings": {
   "render/denoiseDevice-selfcheck.mjs": 5461,
   "render/denoiseTiming-selfcheck.mjs": 8195,
@@ -581,7 +581,8 @@
   "brain/t5Standing-selfcheck.mjs": 1095,
   "brain/lplc2SideBySide-selfcheck.mjs": 135,
   "brain/lplc2Drives-selfcheck.mjs": 41,
-  "brain/lplc2Li17-selfcheck.mjs": 85
+  "brain/lplc2Li17-selfcheck.mjs": 85,
+  "tools/ship/flyEscapePounce-selfcheck.mjs": 3687
  },
  "at": {
   "render/denoiseDevice-selfcheck.mjs": "2026-10-09T21:00:45.655Z",
@@ -1162,7 +1163,8 @@
   "brain/t5Standing-selfcheck.mjs": "2026-12-31T23:53:37.657Z",
   "brain/lplc2SideBySide-selfcheck.mjs": "2027-01-01T00:11:08.056Z",
   "brain/lplc2Drives-selfcheck.mjs": "2027-01-01T00:19:05.599Z",
-  "brain/lplc2Li17-selfcheck.mjs": "2027-01-01T00:47:11.404Z"
+  "brain/lplc2Li17-selfcheck.mjs": "2027-01-01T00:47:11.404Z",
+  "tools/ship/flyEscapePounce-selfcheck.mjs": "2027-01-01T01:36:31.226Z"
  },
  "kinds": {
   "render/denoiseDevice-selfcheck.mjs": "alone",
@@ -1743,7 +1745,8 @@
   "brain/t5Standing-selfcheck.mjs": "alone",
   "brain/lplc2SideBySide-selfcheck.mjs": "alone",
   "brain/lplc2Drives-selfcheck.mjs": "alone",
-  "brain/lplc2Li17-selfcheck.mjs": "alone"
+  "brain/lplc2Li17-selfcheck.mjs": "alone",
+  "tools/ship/flyEscapePounce-selfcheck.mjs": "alone"
  },
  "codes": {
   "render/denoiseDevice-selfcheck.mjs": 0,
@@ -2324,7 +2327,8 @@
   "brain/t5Standing-selfcheck.mjs": 0,
   "brain/lplc2SideBySide-selfcheck.mjs": 0,
   "brain/lplc2Drives-selfcheck.mjs": 0,
-  "brain/lplc2Li17-selfcheck.mjs": 0
+  "brain/lplc2Li17-selfcheck.mjs": 0,
+  "tools/ship/flyEscapePounce-selfcheck.mjs": 0
  },
  "serialRing": {
   "render/denoiseDevice-selfcheck.mjs": [
@@ -4761,6 +4765,11 @@
    74,
    86,
    85
+  ],
+  "tools/ship/flyEscapePounce-selfcheck.mjs": [
+   3716,
+   3738,
+   3687
   ]
  }
 }

@@ -4711,10 +4711,17 @@ export const NEXT_ROUNDS = [
     },
     {
         id: "fly-escape-pounce",
-        blocker: "OPEN -- TAKEN 2027-01-01 by ccr-ca830954-770ho4 (registered in brain/FLY_ESCAPE_POUNCE_WIP.md). Only the scene's option is written (`pounce: { at, wait, dash }` in brain/rl/escapeEnv.mjs, commit 59247d992: a strike comes at its own speed until it is `at` cells off, stands `wait` ticks, and goes the rest at `dash`); it was tried by hand and has no gate row yet. No library, registration or run. After fly-escape-every-speed if its flies are to be in it; alone it needs only the committed ones.",
+        blocker: "CLOSED 2027-01-01 by ccr-ca830954-770ho4 (brain/FLY_ESCAPE_POUNCE_WIP.md section 8). From 1.6 cells, where the dash lands before the fly looks again, a pounce catches the trained circuit 98.28 % of the time and the one shown the jump 70.07 %; the model never, for it jumps while the strike stands. With one look or more on the way the trained circuit loses nothing. The trained flies with the held eye lost no life to any of the ten strikes.",
         what: "Escape round 41. On catch-the-fly.html creeping close and then pouncing beat all three flies in a scripted trial (300, 300 and 279 of 300). Measured properly in the scene, which flies get away from a strike that stops and pounces, and from how far?",
         how: "Register first; nothing is trained. Follow tools/ship/flyEscapeSpeeds.mjs and its gate (round 39): the same 64 draws, lives of their own, exact sign tests. Fly round 38's eight ways and round 40's flies if they are there, for example creeping at 0.3, standing 10 ticks at 1.8, 2.4 or 3.0 cells and going at 1.2. The scene looks once a tick and catches at 0.7, so from under 1.9 cells a dash of 1.2 lands before the fly looks again: only a fly that has jumped by then is safe, and that distance is arithmetic and not a finding. The gate must hold that without the option nothing changes to the bit.",
         why: "Every strike so far came straight in at one speed. A hunter that waits is the case the page showed the flies have no answer to.",
+    },
+    {
+        id: "fly-escape-held-eye-on-the-page",
+        blocker: "OPEN -- FREE FOR ANY CHAT; nothing built. A small page round, in the sandbox.",
+        what: "A harder opponent for catch-the-fly.html from flies there already are: round 38's trained fly with the eye that stops at 29 degrees (HELD2). In escape rounds 39 and 41 it lost no life to any strike, slow, fast or pouncing.",
+        how: "brain/flyCatchGame.mjs offers the open-eyed set only and its _look() tells a hand's size and growth unheld; HELD2 must be told them held to 1, as the scene without `open` does. Add it as a fourth fly of draw 36 from round 36's committed weights, fly the game's scripted hands at it (slow, fast, creep then dash with and without a stand, from 1.2 to 2.8 cells), and write its hint from what is read; it jumps at 1.77 cells from a creep of 0.15, so a dash from just outside that may be its weak side. Look too at the tip on the three others: round 41 found that standing first saves the model.",
+        why: "fly-escape-speeds-page waits for a five-hour training. This fly is trained, and needs none.",
     },
     {
         id: "fly-escape-speeds-page",

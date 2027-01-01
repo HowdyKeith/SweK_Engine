@@ -71,3 +71,51 @@ stop, or in its dash), or came while the fly was away, or was given up, and the 
 `node tools/ship/takeFlyEscapePounce.mjs run [--jobs N]` writes `brain/flyEscapePounceRound.jsonl`: 64 draws, each flown eight ways at ten strikes on its 250 lives, and
 draw 1 a second time. It prints no score and no count. The file is committed whole before it is read. Then `... read`. A resumed run is said in the result. The verdict will
 be section 8, "The result".
+
+## 8. The result (read once, 2027-01-01, from `brain/flyEscapePounceRound.jsonl` as committed unread at ae56ebaee; sha256 919dadc309b2...)
+The checks held: rounds 35's, 36's and 38's files as committed; 64 draws, each flown eight ways at ten strikes on its own 250 lives; every strike accounted for; draw 1 done twice the
+same. The run went through in one piece, in 2.6 minutes.
+
+* **Q1, one look, OPEN2 against MODELOPEN**: fewer on 64, more on 0; exact two-sided p 1.1e-19.
+  `AT A POUNCE WITH ONE LOOK THE TRAINED CIRCUIT LOSES FEWER LIVES THAN THE MODEL`
+* **Q2, one look, SHOWN against OPEN2**: fewer on 0, more on 27, equal on 37; p 1.5e-8.
+  `AT A POUNCE WITH ONE LOOK THE CIRCUIT SHOWN THE JUMP LOSES MORE LIVES THAN THE TRAINED ONE`
+* **Q3, no look, OPEN2 against OPEN1**: fewer on 1, more on 52, equal on 11; p 1.2e-14.
+  `AT A POUNCE WITH NO LOOK THE TRAINED CIRCUIT LOSES MORE LIVES THAN BEFORE ITS FINER STEPS`
+* **Q4, no look, HELD2 against OPEN2**: fewer on 64, more on 0; p 1.1e-19.
+  `AT A POUNCE WITH NO LOOK THE CIRCUIT WITH THE HELD EYE LOSES FEWER LIVES THAN THE ONE WITH THE OPEN EYE`
+* **Q5, OPEN2, one look against creeping on**: fewer on 25, more on 0, equal on 39; p 6.0e-8.
+  `THE TRAINED CIRCUIT LOSES FEWER LIVES TO A POUNCE WITH ONE LOOK THAN TO A CREEP`
+* **Q6, OPEN2 from 2.8, with the stand against without**: no life lost on any draw either way; 64 ties.
+  `THE TRAINED CIRCUIT CANNOT BE TOLD APART WITH THE STAND AND WITHOUT IT`
+
+**Described, not tested**: the share of the strikes met that caught it.
+
+| | creeps on | 1.6 | 2.0 | 2.4 | 2.8 | 3.2 | 3.6 | 4.0 | 4.4 | 2.8, no stand |
+|---|---|---|---|---|---|---|---|---|---|---|
+| MODEL | 0 | 0 | 0 | 0 | 100% | 100% | 100% | 100% | 100% | 100% |
+| HELD1, HELD2 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
+| MODELOPEN | 0 | 0 | 0 | 100% | 100% | 0 | 100% | 100% | 0 | 100% |
+| OPEN1 | 0.40% | 13.18% | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
+| OPEN2 | 1.62% | 98.28% | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
+| SHOWN | 0 | 70.07% | 0 | 0 | 26.13% | 0 | 0 | 26.37% | 0 | 24.69% |
+| RULE | 0 | 100% | 0 | 0 | 100% | 0 | 0 | 100% | 0 | 100% |
+
+**Against the expectations**, all twelve: Q1 FEWER (88): **came**. Q2 MORE (80): **came**. Q3 MORE (93): **came**. Q4 FEWER (95): **came**. Q5 MORE (45): **did not come**, it was FEWER.
+Q6 CANNOT (60): **came**. At CLOSE more than 90 percent of OPEN2's strikes catch it (85): **came**. MODELOPEN the same (70): **did not come**, none did. HELD2 under 1 in 10 there (75): **came**.
+At MIDDLE OPEN2 under 1 in 10 and MODELOPEN more than half (75 and 70, one line): **came**. At WIDE no trained way over 1 in 20 (70): **did not come** for SHOWN, 8.2 percent; the four ways that only
+practised lost none. Fewer than 1 in 20 of OPEN2's jumps at the stand (80): **came**.
+
+**What it says, and what it does not.**
+* **A pounce beats the trained circuit from close by and from nowhere else.** It goes by how fast a strike grows. A creeping one hardly grows, so it lets it come to 1.6 cells, and from
+  there the dash lands before it looks again. With a single look on the way it is off every time: what it then sees grows many times faster than anything it learned on.
+* **Standing still helps the fly and not the hunter, where it does anything.** The model lets a strike creep to 1.6 cells, and then jumps while it stands there: its sum of what it sees goes on
+  growing under a big thing that stays, which is how its formula works and was not taken apart here. SHOWN does so now and then. For the trained circuit the stand changes nothing.
+* **The flies that go by size are caught from some stops and not from others in between** (MODELOPEN from 2.4 and 2.8 but not from 2.0 or 3.2). That is the scene's ticks: whether
+  the one look in the dash falls just before or just after the size they wait for. It is no distance of the fly's.
+* **The trained flies with the eye that stops at 29 degrees lost no life to any of the ten**, as at every speed of round 39: they are off while the strike is still creeping, or at their first look in
+  the dash. That is the early jump round 38 found, and it costs them a little feeding: at the stop at 2.0 HELD2 scores 0.97313 where OPEN2 scores 0.97545; from 2.8 out the two score the same.
+* No fly was trained on a strike that stops. None of this is of the animal.
+
+**Read after seeing the scores, and not tested:** catch-the-fly.html says that creeping to about 1.8 cells and going flat out works on all three of its flies (OPEN2, SHOWN and MODELOPEN). This round
+did not fly that: it stood ten ticks first, and a stand is what saves the model. Whoever plays should not wait.

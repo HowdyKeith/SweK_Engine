@@ -112,5 +112,17 @@ section(() => {
     ok("!! the results are kept where the command and the registration say", C.RESULTS === "brain/flyEscapePounceRound.jsonl" && src("brain/FLY_ESCAPE_POUNCE_WIP.md").includes("`" + C.RESULTS + "`"));
 });
 
+// === THE VERDICT (brain/FLY_ESCAPE_POUNCE_WIP.md section 8): the only reads of the round's records are below this line
+console.log("\n6. THE VERDICT (the whole results file was committed at ae56ebaee before it was read, and is read here from the file)");
+section(() => {
+    const bytes = fs.readFileSync(path.join(ENG, C.RESULTS)), lines = bytes.toString("utf8").split("\n").filter(Boolean).map((l) => JSON.parse(l)), R = C.reading(lines, files), sha = (b) => createHash("sha256").update(b).digest("hex"), w = (way, i) => R.ways[way][i], note = src("brain/FLY_ESCAPE_POUNCE_WIP.md").split("## 8. ")[1] || "";
+    ok("!! the results file is the one the run wrote: 65 records, sha256 919dadc309b2...", lines.length === 65 && sha(bytes) === "919dadc309b2aa46af21e6c0ac56fe8e89a0b7a39742e93201821b9ec0ec9aa9");
+    ok("!! THE CHECKS HOLD, and the reading prints as it did when read once", R.checks.length === 0 && sha(C.readingLines(R).join("\n")) === "6ecb7bc1b840d3f5df08f183437cf76da8dc4f8cc938674d41cf1e3ddb4fcdfb");
+    ok("!! the six words: FEWER, MORE, MORE, FEWER, FEWER, CANNOT, and the note says each", Object.values(R.tests).map((t) => t.i).join("") === "011002" && Object.values(R.tests).every((t) => note.includes("`" + t.word + "`")));
+    ok("!! *** FROM CLOSE BY THE POUNCE TAKES THE TRAINED CIRCUIT, AND NOT THE MODEL, WHICH JUMPS WHILE IT STANDS ***", w("OPEN2", 1).share > 0.98 && w("MODELOPEN", 1).lost === 0 && w("MODELOPEN", 1).ends.stood === 14904, J([w("OPEN2", 1).share, w("MODELOPEN", 1).ends]));
+    ok("!! *** NO STRIKE OF THE TEN TAKES A LIFE FROM THE TRAINED FLIES WITH THE HELD EYE ***", ["HELD1", "HELD2"].every((x) => R.ways[x].every((f) => f.lost === 0 && f.met > 16000)));
+    const r = lines.find((x) => x.kind === "draw" && x.k === 9), X = SP.fliesOf(9, files); ok("... and draw 9's trained circuit, flown again from close by, is the one in the file", J(C.flown(X.acts.OPEN2(), C.livesOf(9), C.sceneOf("OPEN2", C.STRIKES[1]))) === J(r.flights.OPEN2[1]));
+});
+
 console.log(fails ? `\nflyEscapePounce-selfcheck: ${fails} FAILED` : "\nflyEscapePounce-selfcheck: all checks pass");
 process.exit(fails ? 1 : 0);
