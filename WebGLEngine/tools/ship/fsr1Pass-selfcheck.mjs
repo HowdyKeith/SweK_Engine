@@ -144,7 +144,7 @@ console.log("\n2. THE ENGINE, RUNNING IT");
     else {
         const R = r.result, J = JSON.stringify, line = (x) => x.chain.map((c) => `${c.name} ${c.w}x${c.h}${c.W ? " -> " + c.W + "x" + c.H : ""} -> ${c.to}`).join(", "), names = (x) => x.chain.map((c) => c.name + ">" + c.to).join(" "), off = (a, b) => a.shots.map((v, i) => Math.abs(v - b.shots[i])).sort((p, q) => p - q), mean = (d) => d.reduce((p, v) => p + v, 0) / d.length;
         ok("   the engine is up with a land built and no page error", !r.errors.length && R.left === 0 && R.chunks > 8, `${R.chunks} chunks, ${R.left} unbuilt ${r.errors.slice(0, 2).join("; ")}`);
-        ok("!! the switch on the engine's page offers native, bilinear and FSR 1", R.list.filter((m) => m[1]).map((m) => m[0]).join() === "native,bilinear,fsr1", J(R.list));
+        ok("!! the switch on the engine's page offers native, bilinear, FSR 1 and FSR 2", R.list.filter((m) => m[1]).map((m) => m[0]).join() === "native,bilinear,fsr1,fsr2", J(R.list));
         ok("!! *** UNDER FSR 1 THE CANVAS KEEPS ITS 1200 x 800, THE SCENE AND BLOOM ARE 800 x 533, AND THE PASS TAKES ONE TO THE OTHER ***", J(R.fsr1.canvas) === "[1200,800]" && names(R.fsr1) === "bloom>fsr1 fsr1>screen" && R.fsr1.chain.every((c) => c.w === 800 && c.h === 533 && J(c.size) === "[800,533]") && R.fsr1.chain[1].W === 1200 && R.fsr1.chain[1].H === 800, line(R.fsr1));
         ok("   native is one pass at 1200 x 800 and bilinear one at 800 x 533, the canvas with it, as they were", J(R.native.canvas) === "[1200,800]" && names(R.native) === "bloom>screen" && R.native.chain[0].w === 1200 && !R.native.chain[0].size && J(R.bilinear.canvas) === "[800,533]" && names(R.bilinear) === "bloom>screen" && R.bilinear.chain[0].w === 800 && !R.bilinear.chain[0].size, line(R.native) + "; " + line(R.bilinear));
         // held against the browser stretch, which draws the scene at the same 800 x 533 on a canvas of that size: native's own one-pixel outlines are finer, so both are some 5 off it
@@ -165,10 +165,10 @@ console.log("\n2. THE ENGINE, RUNNING IT");
 console.log("\n3. THE SOURCE");
 {
     const m = mainText(path.join(ENG, "main.js")), rd = (p) => fs.readFileSync(path.join(ENG, p), "utf8");
-    ok("!! a headset draws into its own layer: FSR 1 is off while a session runs", /_fsrOn = _fsr1 && !!fsr1Pass && fsr1Pass\.ok && !tvWall\?\.isActive\(\) && !xr\.session;/.test(m));
+    ok("!! a headset draws into its own layer: FSR 1 is off while a session runs", /_upPass = up && up\.ok && !tvWall\?\.isActive\(\) && !xr\.session \? up : null;/.test(m));
     ok("!! every reader of the drawing buffer's size that main.js draws the scene with asks for the scene's first", ["render/voxelrenderer.js", "render/WaterRenderer.js", "render/particleSystem.js", "engine/SplatRenderer.js"].every((p) => { const l = rd(p).split("\n").filter((x) => /gl\.drawingBuffer(Width|Height)|gl\.viewport\(0, 0, this\.canvas/.test(x)); return l.length > 0 && l.every((x) => x.includes("gl.swekSceneSize")); }) && /const z = gl\.swekSceneSize \|\| \[this\.canvas\.width, this\.canvas\.height\];/.test(rd("render/voxelrenderer.js")));
     ok("!! RCAS's upper limit never divides by 0: over pure white 4 mn - 4 is 0, and 0 / 0 is whatever the card makes of it (this software renderer hides it, mutant K5)", RCAS_FRAG_GLSL.includes("min(4.0 * mn - 4.0, vec3(-1e-6))"));
-    ok("   where the shaders do not compile the switch goes to the browser stretch and the stored choice stays", /if \(!fsr1Pass\.ok && window\.__swekEngineUpscaler\?\.get\(\) === "fsr1"\) window\.__swekEngineUpscaler\.set\("bilinear", \{ from: "no-fsr1", persist: false \}\);/.test(m));
+    ok("   where the shaders do not compile the switch goes to the browser stretch and the stored choice stays", /if \(\(!fsr1Pass\.ok && window\.__swekEngineUpscaler\?\.get\(\) === "fsr1"\) \|\| \([^\n]*\)\) window\.__swekEngineUpscaler\.set\("bilinear", \{ from: "no-fsr1", persist: false \}\);/.test(m));
 }
 
 console.log(`\n${fails ? "FAIL -- " + fails + " check(s)" : "ALL GREEN"} (${Date.now() - t0} ms)`);

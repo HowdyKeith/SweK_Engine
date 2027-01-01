@@ -3611,15 +3611,15 @@ export const NEXT_ROUNDS = [
     {
         id: "engine-fsr1-rig",
         blocker: "HARDWARE",
-        what: "FSR 1 IN THE MAIN ENGINE HAS NO FRAME TIME FROM A REAL CARD, and nobody has judged its looks on one. Wanted from Keith, on the GTX 1080 and the Intel: native, bilinear and fsr1 side by side, for frame rate and looks.",
-        how: "index.html?upscaler=fsr1, or the Upscaler button. In the container, on two terrain views, fsr1 measured about 1 dB further from native than the browser stretch, both hurt by the one-pixel outlines. Afterwards decide with Keith whether the FAST preset moves from bilinear to fsr1, and whether the outlines should be drawn after the upscale.",
+        what: "FSR 1 AND FSR 2 IN THE MAIN ENGINE HAVE NO FRAME TIME FROM A REAL CARD, and nobody has judged their looks on one. Wanted from Keith, on the GTX 1080 and the Intel: native, bilinear, fsr1 and fsr2 side by side, for frame rate and looks, fsr2 in motion too.",
+        how: "index.html?upscaler=fsr1 (or fsr2), or the Upscaler button. In the container, on two terrain views, fsr1 measured about 1 dB further from native than the browser stretch, both hurt by the one-pixel outlines. Afterwards decide with Keith whether the FAST preset moves from bilinear to fsr1, and whether the outlines should be drawn after the upscale.",
         why: "Built at fe9151af4 (render/fsr1Pass.js, gate tools/ship/fsr1Pass-selfcheck.mjs); the container has only a software renderer.",
     },
     {
         id: "engine-fsr2",
         blocker: "OPEN",
-        what: "FSR 2 IN THE MAIN ENGINE, the next big upscaling job. It needs a motion vector for every pixel the scene draws, a jittered camera and a history, and the engine makes none of them today.",
-        how: "Start with the motion vectors: the camera's own from depth, then the voxels, water, particles, splats and creatures that move by themselves. The scene already draws at a size of its own (gl.swekSceneSize, main.js resize()) and the chain is one line of passes, so FSR 2 takes the place of the anti-aliasing slot and FSR 1. The fsr pages have a three.js version to compare with. Split it in rounds, and price it on both GPUs before any default.",
+        what: "FSR 2 IN THE MAIN ENGINE KNOWS ONLY THE CAMERA'S MOTION. Its first step is in (2027-01-01, render/fsr2Pass.js, ?upscaler=fsr2, off by default): a jittered camera, its motion from depth, a history at display size, RCAS. Missing: motion vectors for what moves by itself, and locks for lines thinner than a scene pixel.",
+        how: "In this order. (1) Keith's reading of it as it is (engine-fsr1-rig). (2) The movers: creatures, debris, cubes and turrets have a place a frame ago, so a second colour target of the scene's buffer can take their motion; water, particles, clouds, splats and grass in wind have none, so a mask that makes the history count less (render/reactive.mjs). (3) Locks (render/temporalLock.mjs): with no box at all a still picture measured 1.5 dB better, which is what they are for. The gate's own scene has a mover in it (32.5 dB against native's 29.2, without a vector) to measure (2) by. Price it on both GPUs before any default.",
         why: "Keith agreed it comes after FSR 1. Frame generation stays out of the live engine for now, because it adds input delay.",
     },
     {
