@@ -18565,6 +18565,15 @@ export const SWEEP_SINCE_V4297 = Object.freeze({
         widened: Object.freeze([]),
         verdict: "one frame of the pass is its CPU twins; over a small land of triangles, standing, turning, walking and past pillars, four ninths of the pixels come 1.8 to 6.5 dB nearer to 64 samples a pixel than native does; and the running engine draws its scene, and only its scene, from a jittered camera. What moves by itself has no motion vector yet, and what it costs on a real card is not measured.",
     }),
+    since745: Object.freeze({
+        at: "2027-01-01 (the roundhouse's three dearest solvers)", swept: 1, green: 1, red: 0,
+        added: Object.freeze([
+            "tools/ship/sameSolvers-selfcheck.mjs",
+        ]),
+        redOnArrival: Object.freeze([]),
+        widened: Object.freeze([]),
+        verdict: "the lattice in WebAssembly, the SPH pairs found once and the 3D water's solve give the plain ones' numbers to the bit, over sizes from one cell, runs that blow up and the smallest and largest numbers; on 35 planted faults it is red.",
+    }),
     since757: Object.freeze({
         at: "2026-12-30 (the large files taken apart: the version notes, and the bridge)", swept: 5, green: 5, red: 0,
         added: Object.freeze([

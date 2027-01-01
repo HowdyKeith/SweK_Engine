@@ -1217,8 +1217,9 @@ export const SHAPE_AT_V4480 = Object.freeze({
     // 2026-12-29 (dory's town rounds and Nedo's repairs joined with the split files and TinyDroid, 2026-12-30): gates 3514 -> 3518, usesOk 3479 -> 3483, definesOk 3319 -> 3323, distinctDefinitions 95 -> 98, nameFirst 3202 -> 3206. Read off the gate.
     // 2027-01-01 (FSR 1 in the main engine): gates 3518 -> 3519, usesOk 3483 -> 3484, definesOk 3323 -> 3324, nameFirst 3206 -> 3207. Read off the gate.
     // 2027-01-01 (FSR 2 in the main engine): one more of each of the four, tools/ship/fsr2Pass-selfcheck.mjs. Read off the gate.
-    gates: 3520, usesOk: 3485, definesOk: 3325, importsOk: 0,
-    distinctDefinitions: 98, nameFirst: 3208, condFirst: 101, unknownSignature: 176,
+    // 2027-01-01 (the roundhouse's three dearest solvers): one more of each of the four, tools/ship/sameSolvers-selfcheck.mjs. Read off the gate.
+    gates: 3521, usesOk: 3486, definesOk: 3326, importsOk: 0,
+    distinctDefinitions: 98, nameFirst: 3209, condFirst: 101, unknownSignature: 176,
     suspects: 0,
     // Written three times in three rounds by this session, all caught by reading and none by running.
     writtenThisSession: Object.freeze([

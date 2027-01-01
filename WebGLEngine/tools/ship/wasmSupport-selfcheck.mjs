@@ -166,14 +166,15 @@ console.log("1. *** THE ITEM SAID '82 FILES TOUCH WASM'. THAT WAS THE LOOSEST RE
     // 2026-12-30 (friends talk by voice in Avatar Town, joined with them): 175 -> 176; 146 -> 147 in code, 29 -> 29 comment-only. Read off this gate.
     // 2026-12-29 (the version notes out of main.js and brain.js, and the tool that keeps them out): 176 -> 174; 147 -> 147 in code, 29 -> 27 comment-only. Read off this gate.
     // 2026-12-29 (the bridge taken apart: 106 parts of 51 families in ai-bridge/routes): 174 -> 175; 147 -> 148 in code, 27 -> 27 comment-only. Read off this gate.
-    ok("!! 175 files mention .wasm or the WebAssembly API -- the item's number, and it is the loose one",
-        mentions === 175, `${mentions} mention it`);
+    // 2027-01-01 (the roundhouse's three dearest solvers): 175 -> 177; 148 -> 150 in code, calls 22 -> 23: simulation/lbm/lbmStep.mjs, which steps the lattice as WebAssembly, and tools/build-lbmstep.mjs. Read off this gate.
+    ok("!! 177 files mention .wasm or the WebAssembly API -- the item's number, and it is the loose one",
+        mentions === 177, `${mentions} mention it`);
     // *** AND THIS ROW'S TITLE CARRIED A NUMBER ITS ASSERTION DOES NOT CHECK. *** It said "24 of those are
     // comments" while asserting only `inCode === 94`, so when comment-only went to 25 the row kept passing and
     // kept saying 24 -- a title reporting a moving quantity as a fixed one, beside a detail line printing the
     // true value. Both halves are asserted now, so the title cannot drift away from the check underneath it.
-    ok("!! ...but 27 of those are comments and prose only; 148 mention it in live code",
-        inCode === 148 && mentions - inCode === 27, `${inCode} in code, ${mentions - inCode} comment-only`);
+    ok("!! ...but 27 of those are comments and prose only; 150 mention it in live code",
+        inCode === 150 && mentions - inCode === 27, `${inCode} in code, ${mentions - inCode} comment-only`);
     // *** AND MY OWN GREP GAVE 12, WHICH WAS WRONG, FOR THE FOURTH TIME IN THIS CLASS. *** A raw search for
     // /WebAssembly\./ matched wasm-demo.html, where the text is a SENTENCE -- "executed by the bridge's own
     // Node WebAssembly. No Docker" -- and the full stop matched the escaped dot. Same shape as the licence
@@ -181,8 +182,8 @@ console.log("1. *** THE ITEM SAID '82 FILES TOUCH WASM'. THAT WAS THE LOOSEST RE
     // strings, so it counts calls rather than prose, and the honest number at v4229 was ELEVEN; a twelfth real
     // caller (tools/crossarch-box3d.mjs and its gate, among others added since) has since arrived.
     // v4949 -- 13 -> 15: H129's SIMD network and its gate (see the first row's v4949 line).
-    ok("!! ...and TWENTY-TWO actually call the WebAssembly API, most of them Node-side gates and tools",
-        callsApi === 22, `${callsApi} call WebAssembly.instantiate/compile/Module/Instance`);
+    ok("!! ...and TWENTY-THREE actually call the WebAssembly API, most of them Node-side gates and tools",
+        callsApi === 23, `${callsApi} call WebAssembly.instantiate/compile/Module/Instance`);
     // The thirteenth is the one the count could not see TWICE OVER -- wrong extension, then wrong spelling.
     // Asserting the shape directly, so that a future simplification of the alias rule fails here rather
     // than quietly returning the caller count to twelve.
