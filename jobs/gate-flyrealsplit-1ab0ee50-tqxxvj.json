@@ -15,5 +15,6 @@
  "commit": "1ab0ee50b03785eb901dcdc2083f980e707e7a2a",
  "by": "vm",
  "timeoutS": 600,
- "note": "Where the time of the first picture goes, the page's own marks"
+ "note": "Where the time of the first picture goes, the page's own marks",
+ "sig": "c8d69427842ea877cb34ce3b834cd2af5ca9e53abc72ce69b716326c606d4da4"
 }
