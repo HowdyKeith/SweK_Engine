@@ -1,0 +1,61 @@
+
+1. FEWER TRIANGLES OVER THE SAME POINTS   [0.0 s]
+  TIME  no corner moved by more than 2 thousandths of a millimetre: 48965 triangles of 259094 are left, made in 2.77 s
+  PASS  the 2 list keeps to its bound and names only points there are   2.00
+  TIME  no corner moved by more than 4 thousandths of a millimetre: 21406 triangles of 259094 are left, made in 2.49 s
+  PASS  the 4 list keeps to its bound and names only points there are   4.00
+  TIME  no corner moved by more than 8 thousandths of a millimetre: 8678 triangles of 259094 are left, made in 2.16 s
+  PASS  the 8 list keeps to its bound and names only points there are   8.00
+  ----  ANGLE (NVIDIA, NVIDIA GeForce GTX 1080 (0x00001B80) Direct3D11 vs_5_0 ps_5_0, D3D11) (the harness's hardware pair)
+
+2. ONE MOVING PICTURE ON THE CARD   [8.9 s]
+  PASS  the page drew every line with no error, and the card's clock was not disturbed for more than a tenth   [[],0,0]
+  PASS  leaving a part out leaves its triangles out   1172026, 829178, 1000602, 914890, 653838, 696650, 671194, 961897, 934338, 229385, 176370, 51896, 49896, 229385, 1172026, 229385
+  TIME  the panel as it is                                    1172026 triangles   card 1.93 ms   stopwatch 2.00   once a refresh 1.92
+  TIME  without the grown hairs                                829178 triangles   card 1.72 ms   stopwatch 1.81   outline: 104 of 7755 dots differ
+  TIME  its hairs in half as many steps                       1000602 triangles   card 1.86 ms   stopwatch 1.96   outline: 34 of 7755 dots differ
+  TIME  its hairs in one step                                  914890 triangles   card 1.82 ms   stopwatch 1.88   outline: 111 of 7755 dots differ
+  TIME  without the body's shadows                             653838 triangles   card 1.71 ms   stopwatch 1.84   outline: 0 of 7755 dots differ
+  TIME  shadows of the 4 list                                  696650 triangles   card 1.86 ms   stopwatch 1.93   outline: 0 of 7755 dots differ
+  TIME  shadows of the 8 list                                  671194 triangles   card 1.86 ms   stopwatch 1.93   outline: 0 of 7755 dots differ
+  TIME  body of the 2 list for the eye                         961897 triangles   card 1.59 ms   stopwatch 1.65   outline: 59 of 7755 dots differ
+  TIME  body of the 4 list for the eye                         934338 triangles   card 1.49 ms   stopwatch 1.55   outline: 109 of 7755 dots differ
+  TIME  2 for the eye, 4 for the lamps, one step               229385 triangles   card 1.42 ms   stopwatch 1.49   once a refresh 1.42   outline: 168 of 7755 dots differ
+  TIME  4 for the eye, 8 for the lamps, one step               176370 triangles   card 1.31 ms   stopwatch 1.38   once a refresh 1.32   outline: 218 of 7755 dots differ
+  TIME  no body, no hairs: ground, wings, lamps' maps, film     51896 triangles   card 0.95 ms   stopwatch 1.02
+  TIME  the same without wings                                  49896 triangles   card 0.79 ms   stopwatch 0.86
+  TIME  2, 4, one step, drawn at 1.5 times the panel           229385 triangles   card 1.01 ms   stopwatch 1.09   outline: 168 of 7755 dots differ
+  TIME  1920 x 1080 as it is                                  1172026 triangles   card 6.25 ms   stopwatch 6.32   once a refresh 6.52
+  TIME  1920 x 1080 with 2, 4, one step                        229385 triangles   card 5.41 ms   stopwatch 5.50   once a refresh 5.49
+  PASS  the thinned fly is still the fly: its outline is off by less than one dot in twenty   [168,7755]
+
+3. FROM THE PAGE'S START TO THE FIRST FINISHED PICTURE   [30.9 s]
+  PASS  a finished picture as it is, no error   [[],0,36044]
+  TIME  as it is  start 30 (+30)  modules 124 (+94)  model 1148 (+1024)  look 1966 (+819)  posed 2008 (+42)  programs 2627 (+619)  asked 2761 (+134)  first 2869 (+108)  finished 2927 (+58)   the worker: fetch 22, build 981; 9 programs
+  PASS  a finished picture with the programs made ready meanwhile, no error   [[],0,36044]
+  TIME  early   start 32 (+32)  modules 119 (+88)  look 1233 (+1114)  programs 1939 (+705)  rehearsed 2187 (+248)  model 2437 (+250)  swapped 2437 (+0)  posed 2471 (+34)  asked 2488 (+17)  first 2521 (+33)  finished 2581 (+60)   the worker: fetch 35, build 1126; 9 programs
+  PASS  a finished picture as it is, no error   [[],0,36044]
+  TIME  as it is  start 31 (+31)  modules 119 (+88)  model 1178 (+1059)  look 2001 (+823)  posed 2040 (+39)  programs 2640 (+600)  asked 2779 (+138)  first 2883 (+104)  finished 2945 (+62)   the worker: fetch 23, build 1016; 9 programs
+  PASS  a finished picture with the programs made ready meanwhile, no error   [[],0,36044]
+  TIME  early   start 34 (+34)  modules 129 (+95)  look 1220 (+1091)  programs 1936 (+717)  rehearsed 2164 (+227)  model 2463 (+300)  swapped 2463 (+0)  posed 2498 (+35)  asked 2519 (+21)  first 2550 (+32)  finished 2607 (+56)   the worker: fetch 35, build 1160; 9 programs
+  PASS  a finished picture as it is, no error   [[],0,36044]
+  TIME  as it is  start 32 (+32)  modules 122 (+90)  model 1103 (+981)  look 1902 (+799)  posed 1941 (+39)  programs 2541 (+600)  asked 2678 (+137)  first 2781 (+103)  finished 2844 (+63)   the worker: fetch 24, build 932; 9 programs
+  PASS  a finished picture with the programs made ready meanwhile, no error   [[],0,36044]
+  TIME  early   start 30 (+30)  modules 118 (+88)  look 1214 (+1096)  programs 1907 (+694)  rehearsed 2115 (+207)  model 2131 (+17)  swapped 2131 (+0)  posed 2143 (+12)  asked 2157 (+14)  first 2192 (+35)  finished 2233 (+41)   the worker: fetch 32, build 842; 9 programs
+
+4. THE AVATAR'S OWN PAGE, FROM OPENING IT TO THE FIRST FINISHED PICTURE, BY THE MARKS IT SETS   [50.1 s]
+  PASS  the page set every mark and finished a picture   script card worker asked (worker began) begun context asked room programs (worker sent) rehearsed model made filled shown 
+  TIME  new browser  script 128 (+128)  card 375 (+247)  worker asked 375 (+0)  (worker began) 401 (+25)  begun 401 (+0)  context 453 (+52)  asked 503 (+51)  room 1575 (+1071)  programs 1577 (+2)  (worker sent) 1706 (+129)  rehearsed 1788 (+82)  model 1790 (+2)  made 1816 (+26)  filled 1816 (+0)  shown 1904 (+88)   the worker: fetch 30, build 1276
+  PASS  the page set every mark and finished a picture   script card worker asked (worker began) begun context asked room programs (worker sent) rehearsed model made filled shown 
+  TIME  new browser  script 136 (+136)  card 399 (+264)  worker asked 400 (+1)  (worker began) 424 (+24)  begun 424 (+0)  context 490 (+66)  asked 541 (+51)  room 1602 (+1061)  programs 1604 (+2)  (worker sent) 1720 (+116)  rehearsed 1814 (+94)  model 1816 (+2)  made 1839 (+23)  filled 1840 (+1)  shown 1927 (+87)   the worker: fetch 48, build 1249
+  PASS  the page set every mark and finished a picture   script card worker asked (worker began) begun context asked room programs (worker sent) rehearsed model made filled shown 
+  TIME  new browser  script 153 (+153)  card 374 (+221)  worker asked 375 (+0)  (worker began) 398 (+23)  begun 399 (+1)  context 451 (+53)  asked 496 (+44)  room 1652 (+1157)  programs 1654 (+2)  (worker sent) 1696 (+42)  rehearsed 1860 (+164)  model 1861 (+1)  made 1884 (+23)  filled 1885 (+0)  shown 1974 (+89)   the worker: fetch 28, build 1270
+  PASS  the page set every mark and finished a picture   script card worker asked (worker began) begun context asked room programs (worker sent) rehearsed model made filled shown 
+  TIME  new browser  script 123 (+123)  card 373 (+250)  worker asked 374 (+1)  (worker began) 395 (+21)  begun 395 (+1)  context 447 (+52)  asked 498 (+51)  room 1561 (+1064)  programs 1564 (+3)  (worker sent) 1665 (+101)  rehearsed 1785 (+120)  model 1787 (+2)  made 1815 (+28)  filled 1815 (+0)  shown 1903 (+88)   the worker: fetch 25, build 1245
+  PASS  the page set every mark and finished a picture   script card worker asked begun (worker began) context asked room programs rehearsed (worker sent) model made filled shown 
+  TIME  opened again  script 117 (+117)  card 197 (+80)  worker asked 197 (+0)  begun 216 (+19)  (worker began) 216 (+0)  context 227 (+11)  asked 259 (+32)  room 302 (+43)  programs 303 (+1)  rehearsed 322 (+19)  (worker sent) 1248 (+926)  model 1254 (+5)  made 1283 (+30)  filled 1284 (+0)  shown 1363 (+79)   the worker: fetch 23, build 1009
+  PASS  the page set every mark and finished a picture   script card worker asked (worker began) begun context asked room programs rehearsed (worker sent) model made filled shown 
+  TIME  opened again  script 83 (+83)  card 89 (+5)  worker asked 89 (+0)  (worker began) 120 (+31)  begun 120 (+0)  context 135 (+15)  asked 171 (+36)  room 232 (+61)  programs 233 (+1)  rehearsed 251 (+18)  (worker sent) 1181 (+930)  model 1182 (+1)  made 1206 (+24)  filled 1206 (+0)  shown 1262 (+56)   the worker: fetch 24, build 1038
+
+all checks pass   (18 passed, 62.4 s)
+[peerjobs] CARD QUIET; before 0% in use, 1645 of 8192 MiB, 341 MHz P8; after 1.5% in use, 1643 of 8192 MiB, 1860 MHz P0

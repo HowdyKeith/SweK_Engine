@@ -1,0 +1,13 @@
+{
+ "id": "gate-flyrealsplit-1ab0ee50-tqxxvj",
+ "peer": "Greener",
+ "status": "ok",
+ "exit": 0,
+ "seconds": 104.722,
+ "files": [
+  "peerjob.log"
+ ],
+ "skipped": [],
+ "finished": "2027-01-01T03:11:33.353Z",
+ "note": ""
+}
