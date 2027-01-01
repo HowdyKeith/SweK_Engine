@@ -9,6 +9,8 @@ export const DRIVES207 = Object.freeze({
     dark: Object.freeze(["L2", "L3", "L4", "Tm1", "Tm2", "Tm4", "Tm9", "T2", "T2a", "T3"]), motion: Object.freeze(["T4a", "T4b", "T4c", "T4d", "T5a", "T5b", "T5c", "T5d"]), untyped: "(untyped)", lobe: "ol_intrinsic",
     fed: 0.3, times: 3, who: 0.005, outweighed: 0.5, held: 2, against: Object.freeze(["gaba", "glutamate"]), for: "acetylcholine",
 });
+/** What was found published of WHO's answer to a dark spot coming on (Part 208): of Li17, no recording was found; two of the likeliest papers could not be opened. */
+export const PUBLISHED208 = Object.freeze({ Li17: false });
 /** What share of a type's typed input DARK and MOTION give. from: [[type, synapses], ...] */
 export function shares207(from, r = DRIVES207) { let all = 0, dark = 0, motion = 0; for (const [t, n] of from) { if (t === r.untyped) continue; all += n; if (r.dark.includes(t)) dark += n; if (r.motion.includes(t)) motion += n; } return all > 0 ? { dark: dark / all, motion: motion / all } : { dark: 0, motion: 0 }; }
 export function class207(type, s, r = DRIVES207) { if (r.motion.includes(type)) return "MOTION-FED"; if (r.dark.includes(type) || (s.dark >= r.fed && s.dark >= r.times * s.motion)) return "DARK-FED"; return s.motion >= r.fed ? "MOTION-FED" : "MIXED"; }

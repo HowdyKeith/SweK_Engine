@@ -34,6 +34,7 @@ part("9", () => {
     const d = JSON.parse(fs.readFileSync(new URL("../vendor/male-cns/lplc2-drives.json", import.meta.url), "utf8")), n = (t) => d.inputs.filter((x) => x[0] === t).reduce((a, x) => a + x[3], 0), all = Object.values(d.drives);
     ok("9 the committed table: 185 cells, its sums, every type's inputs adding up, the smallest over the line", d.cells === 185 && d.target === "LPLC2" && d.synapses === d.inputs.reduce((a, x) => a + x[3], 0) && all.length === 41 && all.every((x) => x.synapses === x.from.reduce((a, y) => a + y[1], 0)) && B.types207(d).length === 41 && B.types207(d).every((x) => x.share >= 0.0025), `${d.synapses} synapses, PVLP011 ${n("PVLP011")}`);
 });
+part("11", () => { const d = JSON.parse(fs.readFileSync(new URL("../vendor/male-cns/lplc2-drives.json", import.meta.url), "utf8")), t = B.report207(d, B.PUBLISHED208).slice(-3).join("; "); ok("11 Part 208's reading: Li17 alone, outweighed, by wiring only", t === "WHO: Li17; THE BALANCE: OUTWEIGHED: dark-fed synapses against 3243, for 14209, ratio 0.23; VERDICT: BY WIRING ONLY", t); });
 part("10", () => { const mine = fs.readFileSync(new URL(import.meta.url), "utf8"), names = Object.keys(B); ok("10 every export is asked", names.every((n) => mine.includes(`B.${n}`)), `${names.length}`); });
 
 console.log(fails ? `lplc2Drives-selfcheck: ${fails} FAILED` : "lplc2Drives-selfcheck: all checks pass");

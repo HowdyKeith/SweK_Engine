@@ -4890,11 +4890,18 @@ export const NEXT_ROUNDS = [
     },
     {
         id: "fly-lplc2-other-inputs",
-        blocker: "OPEN -- FREE FOR ANY CHAT, nothing registered and nothing built for it. Part 206: T5's voltage alone does not tell an appearing disc from a growing one, and the model has none of LPLC2's inputs in the lobula.",
+        blocker: "CLOSED 2027-01-01 by Parts 207 and 208 (brain/FLY_RETINOTOPY_RF_WIP.md): BY WIRING ONLY. One type qualifies, Li17 (GABA, 0.92 % of LPLC2's input, in the lobula, driven by Tm3 and Tm4); no recording of it was found, and dark-fed excitation on LPLC2 outnumbers it 4.4 to 1. T2 is not an LPLC2 input (210 synapses; the 46,366 are LC4's).",
         what: "Is there an inhibitory cell with many synapses on LPLC2 that answers a disc's appearance and standing more than its growth?",
-        how: "Here. List LPLC2's inputs outside T4, T5 and LPi from the male connectome (the tools and PROVENANCE of vendor/male-cns; brain/FLY_VISUAL_INPUTS_WIP.md already has T2's 46,366 on LC4 and LPLC2 together), each with its count and transmitter, then what is published of each one's answer to a dark disc appearing. "
-            + "Register before reading what a candidate would have to do: Part 205's thirteen numbers. T2 is excited by a flash and would make it worse.",
-        why: "The answer to an appearing disc is the largest miss there is, and nothing read off T5 alone has touched it.",
+        how: "vendor/male-cns/lplc2-drives.json, brain/lplc2Drives.mjs, its gate and `node tools/ship/takeLplc2Drives.mjs`.",
+        why: "What is left is fly-lplc2-li17-ceiling.",
+    },
+    {
+        id: "fly-lplc2-li17-ceiling",
+        blocker: "OPEN -- FREE FOR ANY CHAT, nothing registered and nothing built for it. Part 208 found one inhibitory cell type whose wiring could tell LPLC2 a disc has appeared, and nothing published on what it answers.",
+        what: "At any strength at all, can an inhibition wired as Li17 is keep LPLC2 quiet for an appearing disc and let it answer fast growth?",
+        how: "Here, in minutes. Li17's drive from its two inputs as recorded (Tm3 and Tm4, 67 % of it), summed over the field one Li17 covers (read it from the wiring; not a free size), taken off the cell's drive or dividing it. One number free, its strength. Part 205's thirteen numbers and its separation (bar 3), with brain/lplc2SideBySide.mjs. "
+            + "The hard pair: a 40 degree disc appearing (fly 3 %) against a growth at 200 degrees/s (47 %), which darkens as much in a fifth of a second.",
+        why: "If no strength does it, inhibition by this cell is closed without needing a recording, and the question goes back to T5's release. If one does, it is worth looking for the recording.",
     },
     {
         id: "fly-lplc2-first-growth-weakness",

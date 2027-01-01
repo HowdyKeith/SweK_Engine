@@ -8004,3 +8004,28 @@ Every one is NO, firmly, and the best is a tenth of the bar. The appearing disc 
 **WHAT IT CANNOT SAY.** Counts are not strengths; transmitters are predicted; glutamate is read as inhibitory by inference. Which of LPLC2's branches an input lands on is not in these tables. The flies of the wiring are male, one animal.
 
 **EXPECTED:** WHO is not empty 75 %; Tm37 in it 45 %, TmY5a 35 %, Li17 65 %, LPi43 5 %. The balance OUTWEIGHED 80 %, LEVEL 18 %. A CANDIDATE 40 %, BY WIRING ONLY 40 %, NONE 20 %.
+
+## Part 208. RESULT: ONE CELL TYPE, BY WIRING ONLY -- Li17 (2027-01-01; Part 207's table, committed unread at `7f5d37918`, then read once)
+
+`WHO: Li17; THE BALANCE: OUTWEIGHED, 0.23; VERDICT: BY WIRING ONLY`
+
+The checks held: the three files' sha256, 185 cells, the five known counts within 2 % (351,434 synapses here, 354,150 in neuPrint's answer).
+
+**LI17.** GABA; 22 cells; 3,243 synapses on LPLC2, 0.92 % of its input, 17 or 18 a cell, all in the lobula, and it reaches all 185 LPLC2 cells, about 16 of them from each Li17 (FOLLOW-UP 3's file). Its input: **Tm3 37.6 %, Tm4 29.1 %**, then MeLo2 4.0; T4 and T5 nothing. Tm3 answers light coming on and Tm4 dark, so by its wiring it is a cell for any sudden change, pooled over a field, which is the kind that was wanted. It gives LC4 as much (3,348). It passed close to its line: dark 31.0 % where 30 was asked.
+
+**THE OTHERS ARE NOT IT.**
+- The LPi cells, Tlp11 to 13, Y11 and Y12 are fed by T4 and T5 (35 to 86 %): they are the inward motion Part 202 found nearly silent when a disc appears.
+- **TmY5a** (2.64 %) is a mixture, dark 18.8 %; **Tm37** (2.55 %) is fed by Tm5c, a colour cell, dark 1.3 %; **Tm5c** (1.29 %) by L3, dark 27.5 %, short of the line.
+- **PVLP011** (2.7 %) sits on LPLC2's terminals in the brain. Klapoetke et al. imaged single axons between the lobula plate and the lobula, before the terminals, so it is not what kept their traces flat.
+
+**THE BALANCE.** Dark-fed inhibition is 3,243 synapses; dark-fed excitation 14,209 (Tm4 7,758, MeLo2, T2a): 4.4 to 1. So the lobula inputs the model leaves out would, by count, add to its answer to an appearing disc.
+
+**WHAT IS PUBLISHED OF LI17.** No recording was found. Searched: the open web, three times. Opened: Staedele et al. 2020 and Morimoto et al. 2020 (in part): Li17 is not named in what was read. **Could not be opened:** Nern et al. 2025 and Klapoetke et al. 2022, the two likeliest. So this is "not found", not "never recorded". LC17's answers were not found either.
+
+**PUT RIGHT: T2 IS NOT LPLC2's.** Part 206 called T2 its strongest input in the lobula, and the round of 2026-12-23 built a term on it. The 46,366 synapses were LC4's and LPLC2's together: **46,156 are LC4's, 210 LPLC2's.** The largest lobula input of LPLC2 is Tm5Y (7.7 %), which is not dark-fed.
+
+**AGAINST WHAT WAS EXPECTED.** Right: WHO not empty (75 %), Li17 in it (65), OUTWEIGHED (80); not in it, as more likely than not: Tm37 (45), TmY5a (35), LPi43 (5). BY WIRING ONLY had 40 %, level with A CANDIDATE.
+
+**WHAT IT DOES NOT SAY.** Counts are not strengths: 18 synapses of GABA near the cell's trunk can weigh more than 77 of acetylcholine out on its twigs. A third of an input is a line drawn by hand, and Li17 is on it.
+
+**WHAT FOLLOWS** (backlog `fly-lplc2-li17-ceiling`). The strength is not known, so ask whether any strength would do: Li17's two inputs as recorded, pooled over its own field, taken off the drive or dividing it, and Part 205's thirteen numbers. A growth at 200 degrees/s darkens as much in a fifth of a second as a disc that appears, so an inhibition by sudden change may stop both. If no strength does it, this cell is closed without a recording.

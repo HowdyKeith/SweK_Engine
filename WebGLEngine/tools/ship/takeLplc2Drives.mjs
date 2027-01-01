@@ -3,7 +3,7 @@
 //   node tools/ship/takeLplc2Drives.mjs     Part 207: what feeds LPLC2's optic-lobe inputs, from vendor/male-cns/lplc2-drives.json
 import fs from "node:fs";
 import { parseOrExit } from "./cliArgs.mjs";
-import { report207 } from "../../brain/lplc2Drives.mjs";
+import { PUBLISHED208, report207 } from "../../brain/lplc2Drives.mjs";
 
 parseOrExit("takeLplc2Drives", { flags: [] });
-console.log(report207(JSON.parse(fs.readFileSync(new URL("../../vendor/male-cns/lplc2-drives.json", import.meta.url), "utf8"))).join("\n"));
+console.log(report207(JSON.parse(fs.readFileSync(new URL("../../vendor/male-cns/lplc2-drives.json", import.meta.url), "utf8")), PUBLISHED208).join("\n"));
