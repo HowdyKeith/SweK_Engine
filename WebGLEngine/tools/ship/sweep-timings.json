@@ -611,7 +611,7 @@
   "physics/splat/gaussianSplat-selfcheck.mjs": 79,
   "physics/splat/sortPrecision-selfcheck.mjs": 90,
   "physics/stabilityMeter-selfcheck.mjs": 58,
-  "physics/statmech/binderBudget-selfcheck.mjs": 8524,
+  "physics/statmech/binderBudget-selfcheck.mjs": 2120,
   "physics/statmech/ising-selfcheck.mjs": 5546,
   "physics/statmech/paramagnet-selfcheck.mjs": 151,
   "physics/statmech/tempering-selfcheck.mjs": 1990,
@@ -756,7 +756,7 @@
   "render/nebulaSkybox-selfcheck.mjs": 389,
   "render/objectMotionGPU-selfcheck.mjs": 1406,
   "render/opticalFlow-selfcheck.mjs": 2608,
-  "render/opticalFlowTsl-selfcheck.mjs": 11292,
+  "render/opticalFlowTsl-selfcheck.mjs": 12523,
   "render/panini-selfcheck.mjs": 73,
   "render/perceptual-selfcheck.mjs": 1052,
   "render/proceduralStar-selfcheck.mjs": 172,
@@ -1233,7 +1233,7 @@
   "tools/ship/baselineHygiene-selfcheck.mjs": 390861,
   "tools/ship/bellPage-selfcheck.mjs": 3258,
   "tools/ship/benchBridge-selfcheck.mjs": 20187,
-  "tools/ship/benchCollect-selfcheck.mjs": 8436,
+  "tools/ship/benchCollect-selfcheck.mjs": 3693,
   "tools/ship/bezierEasing-selfcheck.mjs": 1154,
   "tools/ship/bfcache-selfcheck.mjs": 1167,
   "tools/ship/binaryHeader-selfcheck.mjs": 354,
@@ -1348,7 +1348,7 @@
   "tools/ship/ddaPrecision-selfcheck.mjs": 1794,
   "tools/ship/ddaPrecisionReport-selfcheck.mjs": 90036,
   "tools/ship/deadImportScan-selfcheck.mjs": 2072,
-  "tools/ship/deadlineLeak-selfcheck.mjs": 11775,
+  "tools/ship/deadlineLeak-selfcheck.mjs": 11329,
   "tools/ship/decisionIndex-selfcheck.mjs": 775,
   "tools/ship/declaredCost-selfcheck.mjs": 2082,
   "tools/ship/deferralAudit-selfcheck.mjs": 1092,
@@ -1584,7 +1584,7 @@
   "tools/ship/liveCubeCapture-selfcheck.mjs": 7250,
   "tools/ship/localModelProbe-selfcheck.mjs": 2971,
   "tools/ship/localModelRun-selfcheck.mjs": 108,
-  "tools/ship/lockstepRelay-selfcheck.mjs": 11595,
+  "tools/ship/lockstepRelay-selfcheck.mjs": 10953,
   "tools/ship/loopAccept-selfcheck.mjs": 24701,
   "tools/ship/loopMetric-selfcheck.mjs": 6578,
   "tools/ship/loopNoise-selfcheck.mjs": 21568,
@@ -1765,7 +1765,7 @@
   "tools/ship/raceCar-selfcheck.mjs": 9189,
   "tools/ship/raceKnob-selfcheck.mjs": 33306,
   "tools/ship/raceReplayBake-selfcheck.mjs": 7256,
-  "tools/ship/raceTrack-selfcheck.mjs": 8279,
+  "tools/ship/raceTrack-selfcheck.mjs": 5474,
   "tools/ship/raceTurret-selfcheck.mjs": 68993,
   "tools/ship/racesAct-selfcheck.mjs": 1943,
   "tools/ship/ragdollEnable-selfcheck.mjs": 295,
@@ -1817,7 +1817,7 @@
   "tools/ship/rigJobs-selfcheck.mjs": 5832,
   "tools/ship/rigLabGeminiKey-selfcheck.mjs": 27897,
   "tools/ship/rigMix-selfcheck.mjs": 76,
-  "tools/ship/rigProgress-selfcheck.mjs": 11529,
+  "tools/ship/rigProgress-selfcheck.mjs": 11481,
   "tools/ship/rigTiming-selfcheck.mjs": 21989,
   "tools/ship/rigidBody6dofPage-selfcheck.mjs": 5199,
   "tools/ship/ritualCoherence-selfcheck.mjs": 78,
@@ -1882,7 +1882,7 @@
   "tools/ship/skipReading-selfcheck.mjs": 1123,
   "tools/ship/skyStars-selfcheck.mjs": 476,
   "tools/ship/slowCensus-selfcheck.mjs": 539,
-  "tools/ship/slugCurve-selfcheck.mjs": 8350,
+  "tools/ship/slugCurve-selfcheck.mjs": 5486,
   "tools/ship/slugDevice-selfcheck.mjs": 5870,
   "tools/ship/slugFill-selfcheck.mjs": 1146,
   "tools/ship/slugMelt-selfcheck.mjs": 1540,
@@ -2104,7 +2104,7 @@
   "brain/pilotFlightTrain-selfcheck.mjs": 40919,
   "tools/ship/trainFlightPilot-selfcheck.mjs": 81514,
   "brain/pilotFlightMlp-selfcheck.mjs": 2363,
-  "brain/pilotFlightGpu-selfcheck.mjs": 13591,
+  "brain/pilotFlightGpu-selfcheck.mjs": 12863,
   "tools/ship/trainFlightPilotGpu-selfcheck.mjs": 69621,
   "ai-bridge/tools/roundhouseRoutes-selfcheck.mjs": 4708,
   "brain/battleshipFight-selfcheck.mjs": 244213,
@@ -2124,7 +2124,7 @@
   "render/renderNow-selfcheck.mjs": 1235,
   "tools/ship/battleshipPage-selfcheck.mjs": 83284,
   "tools/ship/bomberPage-selfcheck.mjs": 26359,
-  "tools/ship/dogfightPage-selfcheck.mjs": 9868,
+  "tools/ship/dogfightPage-selfcheck.mjs": 6935,
   "tools/ship/trainDogfightPilot-selfcheck.mjs": 59553,
   "tools/ship/trainDogfightPilotShipped-selfcheck.mjs": 180830,
   "tools/ship/trainSeatGunner-selfcheck.mjs": 146781,
@@ -2220,9 +2220,9 @@
   "ui/seaFrame-selfcheck.mjs": 1314,
   "render/snowGpuField-selfcheck.mjs": 7141,
   "render/snowGpuLive-selfcheck.mjs": 5362,
-  "render/snowGpuLookA-selfcheck.mjs": 12759,
+  "render/snowGpuLookA-selfcheck.mjs": 11266,
   "render/snowGpuLookB-selfcheck.mjs": 7735,
-  "render/snowGpuTaa-selfcheck.mjs": 12739,
+  "render/snowGpuTaa-selfcheck.mjs": 11223,
   "tools/ship/snowReadings-selfcheck.mjs": 2263,
   "tools/ship/swekTvLauncher-selfcheck.mjs": 784,
   "tools/ship/truncationGuard-selfcheck.mjs": 1876,
@@ -2324,7 +2324,7 @@
   "brain/surveySeat-selfcheck.mjs": 30500,
   "brain/switchboard-selfcheck.mjs": 43359,
   "brain/tunedRule-selfcheck.mjs": 2545,
-  "fx/fracture/debrisPhysics-selfcheck.mjs": 12081,
+  "fx/fracture/debrisPhysics-selfcheck.mjs": 9598,
   "render/denoiseLearnedUpscaleGPU-selfcheck.mjs": 34512,
   "render/frameGenChainLive-selfcheck.mjs": 11307,
   "render/learnedUpscaleTemporal-selfcheck.mjs": 21350,
@@ -2369,7 +2369,7 @@
   "tools/ship/plannerChoose-selfcheck.mjs": 14759,
   "tools/ship/plannerConfirm-selfcheck.mjs": 2526,
   "tools/ship/plannerDescend-selfcheck.mjs": 20949,
-  "tools/ship/plannerEasy-selfcheck.mjs": 8752,
+  "tools/ship/plannerEasy-selfcheck.mjs": 2385,
   "tools/ship/plannerEnsConfirm-selfcheck.mjs": 20304,
   "tools/ship/plannerEnsemble-selfcheck.mjs": 33766,
   "tools/ship/plannerEvents-selfcheck.mjs": 20557,
@@ -2382,31 +2382,31 @@
   "tools/ship/plannerRetune-selfcheck.mjs": 1768,
   "tools/ship/plannerRobust-selfcheck.mjs": 25942,
   "tools/ship/plannerRound-selfcheck.mjs": 21886,
-  "tools/ship/plannerStations-selfcheck.mjs": 10095,
+  "tools/ship/plannerStations-selfcheck.mjs": 3279,
   "tools/ship/plannerTolerance-selfcheck.mjs": 20170,
   "tools/ship/plannerTolerate-selfcheck.mjs": 13884,
   "tools/ship/sixdofPageFight-selfcheck.mjs": 5301,
-  "tools/ship/stationRound-selfcheck.mjs": 8594,
-  "tools/ship/subFieldNavStudy-selfcheck.mjs": 8546,
+  "tools/ship/stationRound-selfcheck.mjs": 4354,
+  "tools/ship/subFieldNavStudy-selfcheck.mjs": 2863,
   "tools/ship/subHardNavStudy-selfcheck.mjs": 2573,
   "tools/ship/subSensedDetLarge-selfcheck.mjs": 2658,
   "tools/ship/subSensedDetStudy-selfcheck.mjs": 46275,
   "tools/ship/subSensedDetSweep-selfcheck.mjs": 1956,
   "tools/ship/subSensedPool-selfcheck.mjs": 2079,
-  "tools/ship/subSensedStudy-selfcheck.mjs": 10280,
+  "tools/ship/subSensedStudy-selfcheck.mjs": 3215,
   "tools/ship/subTrafficFixStudy-selfcheck.mjs": 4354,
   "tools/ship/takeTankDropout-selfcheck.mjs": 5541,
   "tools/ship/tankNavRun-selfcheck.mjs": 1870,
-  "tools/ship/train6dofMlp-selfcheck.mjs": 13842,
+  "tools/ship/train6dofMlp-selfcheck.mjs": 11943,
   "tools/ship/train6dofMlpClose-selfcheck.mjs": 33693,
   "tools/ship/train6dofMlpLeague-selfcheck.mjs": 16374,
   "tools/ship/train6dofMlpLuck-selfcheck.mjs": 24562,
-  "tools/ship/trainResidual-selfcheck.mjs": 8617,
+  "tools/ship/trainResidual-selfcheck.mjs": 4613,
   "tools/ship/trainSubVestibular-selfcheck.mjs": 20741,
-  "tools/ship/tuneRule-selfcheck.mjs": 9313,
+  "tools/ship/tuneRule-selfcheck.mjs": 3261,
   "tools/ship/tuneWide-selfcheck.mjs": 4250,
   "tools/tankFlyCxBench-selfcheck.mjs": 2166,
-  "ui/upscalerSwitch-selfcheck.mjs": 13741,
+  "ui/upscalerSwitch-selfcheck.mjs": 11489,
   "brain/afterAction-selfcheck.mjs": 1281,
   "brain/circuitSeat-selfcheck.mjs": 2156,
   "brain/counterfactual-selfcheck.mjs": 4637,
@@ -2518,12 +2518,12 @@
   "tools/ship/takeEvadeSplit-selfcheck.mjs": 13346,
   "tools/ship/takeEvadeTop-selfcheck.mjs": 20986,
   "tools/ship/takeEvadeTrack-selfcheck.mjs": 23991,
-  "tools/ship/takeEvadeTurn-selfcheck.mjs": 9397,
+  "tools/ship/takeEvadeTurn-selfcheck.mjs": 5018,
   "brain/subEccm-selfcheck.mjs": 43480,
   "brain/subEnergy-selfcheck.mjs": 32658,
   "tools/ship/takeSubLeague-selfcheck.mjs": 77333,
   "tools/ship/takeSubTournament-selfcheck.mjs": 3887,
-  "tools/ship/circuitBias-selfcheck.mjs": 16003,
+  "tools/ship/circuitBias-selfcheck.mjs": 6169,
   "tools/ship/ruleMove-selfcheck.mjs": 1236,
   "tools/ship/circuitRetrain-selfcheck.mjs": 12204,
   "brain/courierTask-selfcheck.mjs": 936,
@@ -2594,7 +2594,7 @@
   "tools/ship/takeCarTodayRations-selfcheck.mjs": 1783,
   "tools/ship/takeFleetHandSizes-selfcheck.mjs": 1767,
   "tools/ship/takeFlyVsSine-selfcheck.mjs": 1929,
-  "tools/ship/takeFlyWiredFights-selfcheck.mjs": 8249,
+  "tools/ship/takeFlyWiredFights-selfcheck.mjs": 5781,
   "tools/ship/takeFlyWiredGunner-selfcheck.mjs": 2041,
   "tools/ship/takeFlyWiredGunnerControl-selfcheck.mjs": 1746,
   "tools/ship/takeFlyWiredGunnerFix-selfcheck.mjs": 1603,
@@ -7695,7 +7695,7 @@
   "physics/splat/gaussianSplat-selfcheck.mjs": "2026-12-31T02:26:14.274Z",
   "physics/splat/sortPrecision-selfcheck.mjs": "2026-12-31T02:26:14.274Z",
   "physics/stabilityMeter-selfcheck.mjs": "2026-12-31T02:26:14.274Z",
-  "physics/statmech/binderBudget-selfcheck.mjs": "2026-11-27T17:58:53.294Z",
+  "physics/statmech/binderBudget-selfcheck.mjs": "2027-01-01T08:40:17.242Z",
   "physics/statmech/ising-selfcheck.mjs": "2026-12-31T17:22:39.791Z",
   "physics/statmech/paramagnet-selfcheck.mjs": "2026-12-31T02:26:14.274Z",
   "physics/statmech/tempering-selfcheck.mjs": "2026-12-31T02:26:14.274Z",
@@ -7840,7 +7840,7 @@
   "render/nebulaSkybox-selfcheck.mjs": "2026-12-31T02:26:14.274Z",
   "render/objectMotionGPU-selfcheck.mjs": "2026-12-31T02:26:14.274Z",
   "render/opticalFlow-selfcheck.mjs": "2026-12-31T02:26:14.274Z",
-  "render/opticalFlowTsl-selfcheck.mjs": "2026-11-27T17:58:53.294Z",
+  "render/opticalFlowTsl-selfcheck.mjs": "2027-01-01T08:40:17.242Z",
   "render/panini-selfcheck.mjs": "2026-12-31T02:26:14.274Z",
   "render/perceptual-selfcheck.mjs": "2026-12-31T02:26:14.274Z",
   "render/proceduralStar-selfcheck.mjs": "2026-12-31T02:26:14.274Z",
@@ -8317,7 +8317,7 @@
   "tools/ship/baselineHygiene-selfcheck.mjs": "2026-12-18T18:45:04.999Z",
   "tools/ship/bellPage-selfcheck.mjs": "2026-12-26T13:39:08.035Z",
   "tools/ship/benchBridge-selfcheck.mjs": "unknown -- before v4408",
-  "tools/ship/benchCollect-selfcheck.mjs": "2026-11-27T17:58:53.294Z",
+  "tools/ship/benchCollect-selfcheck.mjs": "2027-01-01T08:40:17.242Z",
   "tools/ship/bezierEasing-selfcheck.mjs": "2026-12-31T02:26:14.274Z",
   "tools/ship/bfcache-selfcheck.mjs": "2026-12-31T02:26:14.274Z",
   "tools/ship/binaryHeader-selfcheck.mjs": "2026-12-31T02:26:14.274Z",
@@ -8432,7 +8432,7 @@
   "tools/ship/ddaPrecision-selfcheck.mjs": "2026-12-31T02:26:14.274Z",
   "tools/ship/ddaPrecisionReport-selfcheck.mjs": "2026-09-09T17:59:42.840Z",
   "tools/ship/deadImportScan-selfcheck.mjs": "2026-12-31T02:26:14.274Z",
-  "tools/ship/deadlineLeak-selfcheck.mjs": "2026-11-27T17:58:53.294Z",
+  "tools/ship/deadlineLeak-selfcheck.mjs": "2027-01-01T08:40:17.242Z",
   "tools/ship/decisionIndex-selfcheck.mjs": "2026-12-31T02:26:14.274Z",
   "tools/ship/declaredCost-selfcheck.mjs": "2026-12-31T02:26:14.274Z",
   "tools/ship/deferralAudit-selfcheck.mjs": "2026-12-31T02:26:14.274Z",
@@ -8668,7 +8668,7 @@
   "tools/ship/liveCubeCapture-selfcheck.mjs": "2026-12-30T19:52:12.670Z",
   "tools/ship/localModelProbe-selfcheck.mjs": "2026-12-31T02:26:14.274Z",
   "tools/ship/localModelRun-selfcheck.mjs": "2026-12-31T02:26:14.274Z",
-  "tools/ship/lockstepRelay-selfcheck.mjs": "2026-11-27T17:58:53.294Z",
+  "tools/ship/lockstepRelay-selfcheck.mjs": "2027-01-01T08:40:17.242Z",
   "tools/ship/loopAccept-selfcheck.mjs": "2026-10-10T16:20:04.671Z",
   "tools/ship/loopMetric-selfcheck.mjs": "2026-12-30T19:52:12.670Z",
   "tools/ship/loopNoise-selfcheck.mjs": "2026-10-10T16:22:12.806Z",
@@ -8849,7 +8849,7 @@
   "tools/ship/raceCar-selfcheck.mjs": "2026-12-08T01:52:31.339Z",
   "tools/ship/raceKnob-selfcheck.mjs": "2026-09-09T17:59:42.840Z",
   "tools/ship/raceReplayBake-selfcheck.mjs": "2026-12-26T10:50:21.536Z",
-  "tools/ship/raceTrack-selfcheck.mjs": "2026-11-27T17:58:53.294Z",
+  "tools/ship/raceTrack-selfcheck.mjs": "2027-01-01T08:40:17.242Z",
   "tools/ship/raceTurret-selfcheck.mjs": "2026-10-10T13:47:01.929Z",
   "tools/ship/racesAct-selfcheck.mjs": "2026-12-31T02:26:14.274Z",
   "tools/ship/ragdollEnable-selfcheck.mjs": "2026-12-31T02:26:14.274Z",
@@ -8901,7 +8901,7 @@
   "tools/ship/rigJobs-selfcheck.mjs": "2026-12-26T10:50:21.536Z",
   "tools/ship/rigLabGeminiKey-selfcheck.mjs": "2026-11-15T10:00:35.037Z",
   "tools/ship/rigMix-selfcheck.mjs": "2026-12-31T02:26:14.274Z",
-  "tools/ship/rigProgress-selfcheck.mjs": "2026-11-27T17:58:53.294Z",
+  "tools/ship/rigProgress-selfcheck.mjs": "2027-01-01T08:40:17.242Z",
   "tools/ship/rigTiming-selfcheck.mjs": "2026-10-19T20:52:47.232Z",
   "tools/ship/rigidBody6dofPage-selfcheck.mjs": "2026-12-26T10:50:21.536Z",
   "tools/ship/ritualCoherence-selfcheck.mjs": "2026-12-31T02:26:14.274Z",
@@ -8966,7 +8966,7 @@
   "tools/ship/skipReading-selfcheck.mjs": "2026-12-31T02:26:14.274Z",
   "tools/ship/skyStars-selfcheck.mjs": "2026-12-31T02:26:14.274Z",
   "tools/ship/slowCensus-selfcheck.mjs": "2026-12-31T02:26:14.274Z",
-  "tools/ship/slugCurve-selfcheck.mjs": "2026-11-27T17:58:53.294Z",
+  "tools/ship/slugCurve-selfcheck.mjs": "2027-01-01T08:40:17.242Z",
   "tools/ship/slugDevice-selfcheck.mjs": "2026-12-26T13:39:08.035Z",
   "tools/ship/slugFill-selfcheck.mjs": "2026-12-31T02:26:14.274Z",
   "tools/ship/slugMelt-selfcheck.mjs": "2026-12-31T02:26:14.274Z",
@@ -9188,7 +9188,7 @@
   "brain/pilotFlightTrain-selfcheck.mjs": "2026-10-16T17:18:50.784Z",
   "tools/ship/trainFlightPilot-selfcheck.mjs": "2026-10-16T17:41:21.719Z",
   "brain/pilotFlightMlp-selfcheck.mjs": "2026-12-31T02:26:14.274Z",
-  "brain/pilotFlightGpu-selfcheck.mjs": "2026-11-27T19:57:44.612Z",
+  "brain/pilotFlightGpu-selfcheck.mjs": "2027-01-01T08:40:17.242Z",
   "tools/ship/trainFlightPilotGpu-selfcheck.mjs": "2026-10-16T17:16:46.111Z",
   "ai-bridge/tools/roundhouseRoutes-selfcheck.mjs": "2026-12-31T17:24:46.785Z",
   "brain/battleshipFight-selfcheck.mjs": "2026-10-18T04:25:23.043Z",
@@ -9208,7 +9208,7 @@
   "render/renderNow-selfcheck.mjs": "2026-12-31T02:26:14.274Z",
   "tools/ship/battleshipPage-selfcheck.mjs": "2026-10-18T04:28:34.254Z",
   "tools/ship/bomberPage-selfcheck.mjs": "2026-10-18T04:29:00.793Z",
-  "tools/ship/dogfightPage-selfcheck.mjs": "2026-11-27T17:58:53.294Z",
+  "tools/ship/dogfightPage-selfcheck.mjs": "2027-01-01T08:40:17.242Z",
   "tools/ship/trainDogfightPilot-selfcheck.mjs": "2026-10-18T04:30:06.389Z",
   "tools/ship/trainDogfightPilotShipped-selfcheck.mjs": "2026-10-18T04:33:07.445Z",
   "tools/ship/trainSeatGunner-selfcheck.mjs": "2026-10-18T04:35:34.412Z",
@@ -9304,9 +9304,9 @@
   "ui/seaFrame-selfcheck.mjs": "2026-12-31T02:26:14.274Z",
   "render/snowGpuField-selfcheck.mjs": "2026-12-31T01:42:31.560Z",
   "render/snowGpuLive-selfcheck.mjs": "2026-12-26T10:50:21.536Z",
-  "render/snowGpuLookA-selfcheck.mjs": "2026-11-27T19:57:44.612Z",
+  "render/snowGpuLookA-selfcheck.mjs": "2027-01-01T08:40:17.242Z",
   "render/snowGpuLookB-selfcheck.mjs": "2026-12-31T01:42:31.560Z",
-  "render/snowGpuTaa-selfcheck.mjs": "2026-11-27T19:57:44.612Z",
+  "render/snowGpuTaa-selfcheck.mjs": "2027-01-01T08:40:17.242Z",
   "tools/ship/snowReadings-selfcheck.mjs": "2026-12-31T02:26:14.274Z",
   "tools/ship/swekTvLauncher-selfcheck.mjs": "2026-12-31T02:26:14.274Z",
   "tools/ship/truncationGuard-selfcheck.mjs": "2026-12-31T02:26:14.274Z",
@@ -9408,7 +9408,7 @@
   "brain/surveySeat-selfcheck.mjs": "2026-11-05T15:08:30.109Z",
   "brain/switchboard-selfcheck.mjs": "2026-11-05T15:09:13.595Z",
   "brain/tunedRule-selfcheck.mjs": "2026-12-31T02:26:14.274Z",
-  "fx/fracture/debrisPhysics-selfcheck.mjs": "2026-11-27T19:57:44.612Z",
+  "fx/fracture/debrisPhysics-selfcheck.mjs": "2027-01-01T08:40:17.242Z",
   "render/denoiseLearnedUpscaleGPU-selfcheck.mjs": "2026-11-18T14:23:41.881Z",
   "render/frameGenChainLive-selfcheck.mjs": "2026-12-02T17:01:47.043Z",
   "render/learnedUpscaleTemporal-selfcheck.mjs": "2026-11-05T15:09:35.066Z",
@@ -9453,7 +9453,7 @@
   "tools/ship/plannerChoose-selfcheck.mjs": "2026-11-27T19:57:44.612Z",
   "tools/ship/plannerConfirm-selfcheck.mjs": "2026-12-31T02:26:14.274Z",
   "tools/ship/plannerDescend-selfcheck.mjs": "2026-11-18T15:02:52.235Z",
-  "tools/ship/plannerEasy-selfcheck.mjs": "2026-11-27T17:58:53.294Z",
+  "tools/ship/plannerEasy-selfcheck.mjs": "2027-01-01T08:40:17.242Z",
   "tools/ship/plannerEnsConfirm-selfcheck.mjs": "2026-11-18T14:23:41.881Z",
   "tools/ship/plannerEnsemble-selfcheck.mjs": "2026-11-05T15:12:04.862Z",
   "tools/ship/plannerEvents-selfcheck.mjs": "2026-11-18T14:23:41.881Z",
@@ -9466,31 +9466,31 @@
   "tools/ship/plannerRetune-selfcheck.mjs": "2026-12-31T02:26:14.274Z",
   "tools/ship/plannerRobust-selfcheck.mjs": "2026-11-05T15:14:45.183Z",
   "tools/ship/plannerRound-selfcheck.mjs": "2026-11-18T14:23:41.881Z",
-  "tools/ship/plannerStations-selfcheck.mjs": "2026-11-27T17:58:53.294Z",
+  "tools/ship/plannerStations-selfcheck.mjs": "2027-01-01T08:40:17.242Z",
   "tools/ship/plannerTolerance-selfcheck.mjs": "2026-11-18T14:23:41.881Z",
   "tools/ship/plannerTolerate-selfcheck.mjs": "2026-11-27T19:57:44.612Z",
   "tools/ship/sixdofPageFight-selfcheck.mjs": "2026-12-30T19:52:12.670Z",
-  "tools/ship/stationRound-selfcheck.mjs": "2026-11-27T17:58:53.294Z",
-  "tools/ship/subFieldNavStudy-selfcheck.mjs": "2026-11-27T17:58:53.294Z",
+  "tools/ship/stationRound-selfcheck.mjs": "2027-01-01T08:40:17.242Z",
+  "tools/ship/subFieldNavStudy-selfcheck.mjs": "2027-01-01T08:40:17.242Z",
   "tools/ship/subHardNavStudy-selfcheck.mjs": "2026-12-31T02:26:14.274Z",
   "tools/ship/subSensedDetLarge-selfcheck.mjs": "2026-12-31T02:26:14.274Z",
   "tools/ship/subSensedDetStudy-selfcheck.mjs": "2026-11-05T15:15:31.582Z",
   "tools/ship/subSensedDetSweep-selfcheck.mjs": "2026-12-31T02:26:14.274Z",
   "tools/ship/subSensedPool-selfcheck.mjs": "2026-12-31T02:26:14.274Z",
-  "tools/ship/subSensedStudy-selfcheck.mjs": "2026-11-27T17:58:53.294Z",
+  "tools/ship/subSensedStudy-selfcheck.mjs": "2027-01-01T08:40:17.242Z",
   "tools/ship/subTrafficFixStudy-selfcheck.mjs": "2026-12-26T08:35:19.137Z",
   "tools/ship/takeTankDropout-selfcheck.mjs": "2026-12-31T17:23:23.398Z",
   "tools/ship/tankNavRun-selfcheck.mjs": "2026-12-31T02:26:14.274Z",
-  "tools/ship/train6dofMlp-selfcheck.mjs": "2026-11-27T19:57:44.612Z",
+  "tools/ship/train6dofMlp-selfcheck.mjs": "2027-01-01T08:40:17.242Z",
   "tools/ship/train6dofMlpClose-selfcheck.mjs": "2026-11-05T15:16:05.391Z",
   "tools/ship/train6dofMlpLeague-selfcheck.mjs": "2026-11-27T19:57:44.612Z",
   "tools/ship/train6dofMlpLuck-selfcheck.mjs": "2026-11-18T14:23:41.881Z",
-  "tools/ship/trainResidual-selfcheck.mjs": "2026-11-27T17:58:53.294Z",
+  "tools/ship/trainResidual-selfcheck.mjs": "2027-01-01T08:40:17.242Z",
   "tools/ship/trainSubVestibular-selfcheck.mjs": "2026-11-18T14:23:41.881Z",
-  "tools/ship/tuneRule-selfcheck.mjs": "2026-11-27T17:58:53.294Z",
+  "tools/ship/tuneRule-selfcheck.mjs": "2027-01-01T08:40:17.242Z",
   "tools/ship/tuneWide-selfcheck.mjs": "2026-12-26T13:39:08.035Z",
   "tools/tankFlyCxBench-selfcheck.mjs": "2026-12-31T02:26:14.274Z",
-  "ui/upscalerSwitch-selfcheck.mjs": "2026-11-27T19:57:44.612Z",
+  "ui/upscalerSwitch-selfcheck.mjs": "2027-01-01T08:40:17.242Z",
   "brain/afterAction-selfcheck.mjs": "2026-12-31T02:26:14.274Z",
   "brain/circuitSeat-selfcheck.mjs": "2026-12-31T02:26:14.274Z",
   "brain/counterfactual-selfcheck.mjs": "2026-12-26T10:50:21.536Z",
@@ -9602,12 +9602,12 @@
   "tools/ship/takeEvadeSplit-selfcheck.mjs": "2026-12-02T17:01:47.043Z",
   "tools/ship/takeEvadeTop-selfcheck.mjs": "2026-11-19T15:37:14.598Z",
   "tools/ship/takeEvadeTrack-selfcheck.mjs": "2026-11-19T15:37:14.598Z",
-  "tools/ship/takeEvadeTurn-selfcheck.mjs": "2026-11-27T17:58:53.294Z",
+  "tools/ship/takeEvadeTurn-selfcheck.mjs": "2027-01-01T08:40:17.242Z",
   "brain/subEccm-selfcheck.mjs": "2026-11-19T15:39:10.961Z",
   "brain/subEnergy-selfcheck.mjs": "2026-11-19T15:39:10.961Z",
   "tools/ship/takeSubLeague-selfcheck.mjs": "2026-11-19T15:40:55.831Z",
   "tools/ship/takeSubTournament-selfcheck.mjs": "2026-12-26T13:39:08.035Z",
-  "tools/ship/circuitBias-selfcheck.mjs": "2026-11-27T17:58:53.294Z",
+  "tools/ship/circuitBias-selfcheck.mjs": "2027-01-01T08:40:17.242Z",
   "tools/ship/ruleMove-selfcheck.mjs": "2026-12-31T02:26:14.274Z",
   "tools/ship/circuitRetrain-selfcheck.mjs": "2026-11-27T17:58:53.294Z",
   "brain/courierTask-selfcheck.mjs": "2026-12-31T02:26:14.274Z",
@@ -9678,7 +9678,7 @@
   "tools/ship/takeCarTodayRations-selfcheck.mjs": "2026-12-31T02:26:14.274Z",
   "tools/ship/takeFleetHandSizes-selfcheck.mjs": "2026-12-31T02:26:14.274Z",
   "tools/ship/takeFlyVsSine-selfcheck.mjs": "2026-12-31T02:26:14.274Z",
-  "tools/ship/takeFlyWiredFights-selfcheck.mjs": "2026-11-27T17:58:53.294Z",
+  "tools/ship/takeFlyWiredFights-selfcheck.mjs": "2027-01-01T08:40:17.242Z",
   "tools/ship/takeFlyWiredGunner-selfcheck.mjs": "2026-12-31T02:26:14.274Z",
   "tools/ship/takeFlyWiredGunnerControl-selfcheck.mjs": "2026-12-31T02:26:14.274Z",
   "tools/ship/takeFlyWiredGunnerFix-selfcheck.mjs": "2026-12-31T02:26:14.274Z",
@@ -17927,7 +17927,6 @@
   "tools/ship/plannerCap-selfcheck.mjs": 2,
   "tools/ship/plannerChoose-selfcheck.mjs": 2,
   "tools/ship/plannerDescend-selfcheck.mjs": 2,
-  "tools/ship/plannerEasy-selfcheck.mjs": 2,
   "tools/ship/plannerEnsConfirm-selfcheck.mjs": 2,
   "tools/ship/plannerEnsemble-selfcheck.mjs": 2,
   "tools/ship/plannerEvents-selfcheck.mjs": 2,
@@ -17940,7 +17939,6 @@
   "tools/ship/plannerTolerate-selfcheck.mjs": 2,
   "tools/ship/sixdofPageFight-selfcheck.mjs": 2,
   "tools/ship/stationRound-selfcheck.mjs": 2,
-  "tools/ship/subFieldNavStudy-selfcheck.mjs": 2,
   "tools/ship/subSensedDetStudy-selfcheck.mjs": 2,
   "tools/ship/subSensedStudy-selfcheck.mjs": 2,
   "tools/ship/subTrafficFixStudy-selfcheck.mjs": 2,
@@ -18782,7 +18780,7 @@
   "physics/splat/gaussianSplat-selfcheck.mjs": 40,
   "physics/splat/sortPrecision-selfcheck.mjs": 28,
   "physics/stabilityMeter-selfcheck.mjs": 37,
-  "physics/statmech/binderBudget-selfcheck.mjs": 8524,
+  "physics/statmech/binderBudget-selfcheck.mjs": 2120,
   "physics/statmech/ising-selfcheck.mjs": 5546,
   "physics/statmech/paramagnet-selfcheck.mjs": 30,
   "physics/statmech/tempering-selfcheck.mjs": 1234,
@@ -18922,7 +18920,7 @@
   "render/nebulaSkybox-selfcheck.mjs": 166,
   "render/objectMotionGPU-selfcheck.mjs": 500,
   "render/opticalFlow-selfcheck.mjs": 1046,
-  "render/opticalFlowTsl-selfcheck.mjs": 11292,
+  "render/opticalFlowTsl-selfcheck.mjs": 12523,
   "render/panini-selfcheck.mjs": 27,
   "render/perceptual-selfcheck.mjs": 389,
   "render/proceduralStar-selfcheck.mjs": 47,
@@ -19347,7 +19345,7 @@
   "tools/ship/ballistics-selfcheck.mjs": 1312,
   "tools/ship/bellPage-selfcheck.mjs": 3258,
   "tools/ship/benchBridge-selfcheck.mjs": 9171,
-  "tools/ship/benchCollect-selfcheck.mjs": 8436,
+  "tools/ship/benchCollect-selfcheck.mjs": 3693,
   "tools/ship/bezierEasing-selfcheck.mjs": 1154,
   "tools/ship/bfcache-selfcheck.mjs": 328,
   "tools/ship/binaryHeader-selfcheck.mjs": 103,
@@ -19458,7 +19456,7 @@
   "tools/ship/cssKeyframes-selfcheck.mjs": 308,
   "tools/ship/ddaPrecision-selfcheck.mjs": 753,
   "tools/ship/deadImportScan-selfcheck.mjs": 2072,
-  "tools/ship/deadlineLeak-selfcheck.mjs": 11775,
+  "tools/ship/deadlineLeak-selfcheck.mjs": 11329,
   "tools/ship/decisionIndex-selfcheck.mjs": 228,
   "tools/ship/declaredCost-selfcheck.mjs": 2082,
   "tools/ship/deferralAudit-selfcheck.mjs": 284,
@@ -19680,7 +19678,7 @@
   "tools/ship/liveCubeCapture-selfcheck.mjs": 7250,
   "tools/ship/localModelProbe-selfcheck.mjs": 2465,
   "tools/ship/localModelRun-selfcheck.mjs": 42,
-  "tools/ship/lockstepRelay-selfcheck.mjs": 11595,
+  "tools/ship/lockstepRelay-selfcheck.mjs": 10953,
   "tools/ship/loopAccept-selfcheck.mjs": 24701,
   "tools/ship/loopMetric-selfcheck.mjs": 6578,
   "tools/ship/loopNoise-selfcheck.mjs": 21568,
@@ -19852,7 +19850,7 @@
   "tools/ship/quickSweep-selfcheck.mjs": 20616,
   "tools/ship/raceCar-selfcheck.mjs": 9189,
   "tools/ship/raceReplayBake-selfcheck.mjs": 7256,
-  "tools/ship/raceTrack-selfcheck.mjs": 8279,
+  "tools/ship/raceTrack-selfcheck.mjs": 5474,
   "tools/ship/raceTurret-selfcheck.mjs": 68993,
   "tools/ship/racesAct-selfcheck.mjs": 1943,
   "tools/ship/ragdollEnable-selfcheck.mjs": 118,
@@ -19901,7 +19899,7 @@
   "tools/ship/rigJobs-selfcheck.mjs": 5832,
   "tools/ship/rigLabGeminiKey-selfcheck.mjs": 27897,
   "tools/ship/rigMix-selfcheck.mjs": 26,
-  "tools/ship/rigProgress-selfcheck.mjs": 11529,
+  "tools/ship/rigProgress-selfcheck.mjs": 11481,
   "tools/ship/rigTiming-selfcheck.mjs": 21989,
   "tools/ship/rigidBody6dofPage-selfcheck.mjs": 5199,
   "tools/ship/ritualCoherence-selfcheck.mjs": 36,
@@ -19965,7 +19963,7 @@
   "tools/ship/skipReading-selfcheck.mjs": 345,
   "tools/ship/skyStars-selfcheck.mjs": 291,
   "tools/ship/slowCensus-selfcheck.mjs": 166,
-  "tools/ship/slugCurve-selfcheck.mjs": 8350,
+  "tools/ship/slugCurve-selfcheck.mjs": 5486,
   "tools/ship/slugDevice-selfcheck.mjs": 5870,
   "tools/ship/slugFill-selfcheck.mjs": 1146,
   "tools/ship/slugMelt-selfcheck.mjs": 1540,
@@ -20183,7 +20181,7 @@
   "brain/pilotFlightTrain-selfcheck.mjs": 40919,
   "tools/ship/trainFlightPilot-selfcheck.mjs": 81514,
   "brain/pilotFlightMlp-selfcheck.mjs": 1318,
-  "brain/pilotFlightGpu-selfcheck.mjs": 13591,
+  "brain/pilotFlightGpu-selfcheck.mjs": 12863,
   "tools/ship/trainFlightPilotGpu-selfcheck.mjs": 69621,
   "tools/ship/kernelReach-selfcheck.mjs": 56897,
   "ai-bridge/tools/roundhouseRoutes-selfcheck.mjs": 4708,
@@ -20204,7 +20202,7 @@
   "render/renderNow-selfcheck.mjs": 805,
   "tools/ship/battleshipPage-selfcheck.mjs": 83284,
   "tools/ship/bomberPage-selfcheck.mjs": 26359,
-  "tools/ship/dogfightPage-selfcheck.mjs": 9868,
+  "tools/ship/dogfightPage-selfcheck.mjs": 6935,
   "tools/ship/trainDogfightPilot-selfcheck.mjs": 59553,
   "tools/ship/trainDogfightPilotShipped-selfcheck.mjs": 180830,
   "tools/ship/trainSeatGunner-selfcheck.mjs": 146781,
@@ -20300,9 +20298,9 @@
   "ui/seaFrame-selfcheck.mjs": 702,
   "render/snowGpuField-selfcheck.mjs": 7141,
   "render/snowGpuLive-selfcheck.mjs": 5362,
-  "render/snowGpuLookA-selfcheck.mjs": 12759,
+  "render/snowGpuLookA-selfcheck.mjs": 11266,
   "render/snowGpuLookB-selfcheck.mjs": 7735,
-  "render/snowGpuTaa-selfcheck.mjs": 12739,
+  "render/snowGpuTaa-selfcheck.mjs": 11223,
   "tools/ship/swekTvLauncher-selfcheck.mjs": 784,
   "tools/ship/snowReadings-selfcheck.mjs": 925,
   "tools/ship/truncationGuard-selfcheck.mjs": 861,
@@ -20399,7 +20397,7 @@
   "brain/surveySeat-selfcheck.mjs": 20011,
   "brain/switchboard-selfcheck.mjs": 20019,
   "brain/tunedRule-selfcheck.mjs": 1457,
-  "fx/fracture/debrisPhysics-selfcheck.mjs": 12081,
+  "fx/fracture/debrisPhysics-selfcheck.mjs": 9598,
   "render/denoiseLearnedUpscaleGPU-selfcheck.mjs": 34512,
   "render/frameGenChainLive-selfcheck.mjs": 11307,
   "render/learnedUpscaleTemporal-selfcheck.mjs": 20012,
@@ -20428,7 +20426,7 @@
   "tools/ship/plannerChoose-selfcheck.mjs": 14759,
   "tools/ship/plannerConfirm-selfcheck.mjs": 1114,
   "tools/ship/plannerDescend-selfcheck.mjs": 20949,
-  "tools/ship/plannerEasy-selfcheck.mjs": 8752,
+  "tools/ship/plannerEasy-selfcheck.mjs": 2385,
   "tools/ship/plannerEnsConfirm-selfcheck.mjs": 20304,
   "tools/ship/plannerEnsemble-selfcheck.mjs": 20014,
   "tools/ship/plannerEvents-selfcheck.mjs": 20557,
@@ -20439,30 +20437,30 @@
   "tools/ship/plannerRetune-selfcheck.mjs": 1768,
   "tools/ship/plannerRobust-selfcheck.mjs": 20011,
   "tools/ship/plannerRound-selfcheck.mjs": 21886,
-  "tools/ship/plannerStations-selfcheck.mjs": 10095,
+  "tools/ship/plannerStations-selfcheck.mjs": 3279,
   "tools/ship/plannerTolerance-selfcheck.mjs": 20170,
   "tools/ship/plannerTolerate-selfcheck.mjs": 13884,
   "tools/ship/sixdofPageFight-selfcheck.mjs": 5301,
-  "tools/ship/stationRound-selfcheck.mjs": 8594,
-  "tools/ship/subFieldNavStudy-selfcheck.mjs": 8546,
+  "tools/ship/stationRound-selfcheck.mjs": 4354,
+  "tools/ship/subFieldNavStudy-selfcheck.mjs": 2863,
   "tools/ship/subHardNavStudy-selfcheck.mjs": 1045,
   "tools/ship/subSensedDetLarge-selfcheck.mjs": 1441,
   "tools/ship/subSensedDetStudy-selfcheck.mjs": 20019,
   "tools/ship/subSensedDetSweep-selfcheck.mjs": 1956,
-  "tools/ship/subSensedStudy-selfcheck.mjs": 10280,
+  "tools/ship/subSensedStudy-selfcheck.mjs": 3215,
   "tools/ship/subTrafficFixStudy-selfcheck.mjs": 4354,
   "tools/ship/takeTankDropout-selfcheck.mjs": 5541,
   "tools/ship/tankNavRun-selfcheck.mjs": 927,
-  "tools/ship/train6dofMlp-selfcheck.mjs": 13842,
+  "tools/ship/train6dofMlp-selfcheck.mjs": 11943,
   "tools/ship/train6dofMlpClose-selfcheck.mjs": 20013,
   "tools/ship/train6dofMlpLeague-selfcheck.mjs": 16374,
   "tools/ship/train6dofMlpLuck-selfcheck.mjs": 24562,
-  "tools/ship/trainResidual-selfcheck.mjs": 8617,
+  "tools/ship/trainResidual-selfcheck.mjs": 4613,
   "tools/ship/trainSubVestibular-selfcheck.mjs": 20741,
-  "tools/ship/tuneRule-selfcheck.mjs": 9313,
+  "tools/ship/tuneRule-selfcheck.mjs": 3261,
   "tools/ship/tuneWide-selfcheck.mjs": 4250,
   "tools/tankFlyCxBench-selfcheck.mjs": 2166,
-  "ui/upscalerSwitch-selfcheck.mjs": 13741,
+  "ui/upscalerSwitch-selfcheck.mjs": 11489,
   "brain/advisorTranscript-selfcheck.mjs": 542,
   "brain/capabilityMap-selfcheck.mjs": 166,
   "brain/pilot6dofMlp-selfcheck.mjs": 749,
@@ -20598,12 +20596,12 @@
   "tools/ship/takeEvadeSplit-selfcheck.mjs": 13346,
   "tools/ship/takeEvadeTop-selfcheck.mjs": 20986,
   "tools/ship/takeEvadeTrack-selfcheck.mjs": 23991,
-  "tools/ship/takeEvadeTurn-selfcheck.mjs": 9397,
+  "tools/ship/takeEvadeTurn-selfcheck.mjs": 5018,
   "brain/subEccm-selfcheck.mjs": 43480,
   "brain/subEnergy-selfcheck.mjs": 32658,
   "tools/ship/takeSubLeague-selfcheck.mjs": 77333,
   "tools/ship/takeSubTournament-selfcheck.mjs": 3887,
-  "tools/ship/circuitBias-selfcheck.mjs": 16003,
+  "tools/ship/circuitBias-selfcheck.mjs": 6169,
   "tools/ship/ruleMove-selfcheck.mjs": 1236,
   "tools/ship/circuitRetrain-selfcheck.mjs": 12204,
   "brain/stationsTask-selfcheck.mjs": 853,
@@ -20674,7 +20672,7 @@
   "tools/ship/takeCarTodayRations-selfcheck.mjs": 2231,
   "tools/ship/takeFleetHandSizes-selfcheck.mjs": 2285,
   "tools/ship/takeFlyVsSine-selfcheck.mjs": 1929,
-  "tools/ship/takeFlyWiredFights-selfcheck.mjs": 8249,
+  "tools/ship/takeFlyWiredFights-selfcheck.mjs": 5781,
   "tools/ship/takeFlyWiredGunner-selfcheck.mjs": 2491,
   "tools/ship/takeFlyWiredGunnerControl-selfcheck.mjs": 2530,
   "tools/ship/takeFlyWiredGunnerFix-selfcheck.mjs": 2238,
@@ -22221,7 +22219,7 @@
   "physics/splat/gaussianSplat-selfcheck.mjs": "2026-12-11T21:00:57.996Z",
   "physics/splat/sortPrecision-selfcheck.mjs": "2026-12-11T21:00:57.996Z",
   "physics/stabilityMeter-selfcheck.mjs": "2026-12-11T21:00:57.996Z",
-  "physics/statmech/binderBudget-selfcheck.mjs": "2026-11-27T17:58:53.294Z",
+  "physics/statmech/binderBudget-selfcheck.mjs": "2027-01-01T08:40:17.242Z",
   "physics/statmech/ising-selfcheck.mjs": "2026-12-31T17:22:39.791Z",
   "physics/statmech/paramagnet-selfcheck.mjs": "2026-12-18T18:22:25.434Z",
   "physics/statmech/tempering-selfcheck.mjs": "2026-12-26T14:39:00.981Z",
@@ -22361,7 +22359,7 @@
   "render/nebulaSkybox-selfcheck.mjs": "2026-12-18T19:04:16.745Z",
   "render/objectMotionGPU-selfcheck.mjs": "2026-12-26T17:41:27.225Z",
   "render/opticalFlow-selfcheck.mjs": "2026-12-26T15:55:12.641Z",
-  "render/opticalFlowTsl-selfcheck.mjs": "2026-11-27T17:58:53.294Z",
+  "render/opticalFlowTsl-selfcheck.mjs": "2027-01-01T08:40:17.242Z",
   "render/panini-selfcheck.mjs": "2026-12-18T19:04:16.745Z",
   "render/perceptual-selfcheck.mjs": "2026-12-26T17:41:27.225Z",
   "render/proceduralStar-selfcheck.mjs": "2026-12-18T20:15:15.834Z",
@@ -22786,7 +22784,7 @@
   "tools/ship/ballistics-selfcheck.mjs": "2026-12-31T01:04:31.118Z",
   "tools/ship/bellPage-selfcheck.mjs": "2026-12-26T13:39:08.035Z",
   "tools/ship/benchBridge-selfcheck.mjs": "2026-09-16T02:27:02.423Z",
-  "tools/ship/benchCollect-selfcheck.mjs": "2026-11-27T17:58:53.294Z",
+  "tools/ship/benchCollect-selfcheck.mjs": "2027-01-01T08:40:17.242Z",
   "tools/ship/bezierEasing-selfcheck.mjs": "2026-12-31T02:25:58.911Z",
   "tools/ship/bfcache-selfcheck.mjs": "2026-12-26T14:39:00.981Z",
   "tools/ship/binaryHeader-selfcheck.mjs": "2026-12-18T19:28:37.361Z",
@@ -22897,7 +22895,7 @@
   "tools/ship/cssKeyframes-selfcheck.mjs": "2026-12-26T20:40:11.469Z",
   "tools/ship/ddaPrecision-selfcheck.mjs": "2026-12-26T08:21:39.265Z",
   "tools/ship/deadImportScan-selfcheck.mjs": "2026-12-31T02:25:58.911Z",
-  "tools/ship/deadlineLeak-selfcheck.mjs": "2026-11-27T17:58:53.294Z",
+  "tools/ship/deadlineLeak-selfcheck.mjs": "2027-01-01T08:40:17.242Z",
   "tools/ship/decisionIndex-selfcheck.mjs": "2026-12-18T14:57:41.134Z",
   "tools/ship/declaredCost-selfcheck.mjs": "2026-12-31T02:25:58.911Z",
   "tools/ship/deferralAudit-selfcheck.mjs": "2026-12-26T20:40:11.469Z",
@@ -23119,7 +23117,7 @@
   "tools/ship/liveCubeCapture-selfcheck.mjs": "2026-12-30T19:52:12.670Z",
   "tools/ship/localModelProbe-selfcheck.mjs": "2026-12-31T01:04:31.118Z",
   "tools/ship/localModelRun-selfcheck.mjs": "2026-12-18T14:57:41.134Z",
-  "tools/ship/lockstepRelay-selfcheck.mjs": "2026-11-27T17:58:53.294Z",
+  "tools/ship/lockstepRelay-selfcheck.mjs": "2027-01-01T08:40:17.242Z",
   "tools/ship/loopAccept-selfcheck.mjs": "2026-10-10T16:20:04.671Z",
   "tools/ship/loopMetric-selfcheck.mjs": "2026-12-30T19:52:12.670Z",
   "tools/ship/loopNoise-selfcheck.mjs": "2026-10-10T16:22:12.806Z",
@@ -23291,7 +23289,7 @@
   "tools/ship/quickSweep-selfcheck.mjs": "2026-10-16T15:19:36.668Z",
   "tools/ship/raceCar-selfcheck.mjs": "2026-12-08T01:52:31.339Z",
   "tools/ship/raceReplayBake-selfcheck.mjs": "2026-12-26T10:50:21.536Z",
-  "tools/ship/raceTrack-selfcheck.mjs": "2026-11-27T17:58:53.294Z",
+  "tools/ship/raceTrack-selfcheck.mjs": "2027-01-01T08:40:17.242Z",
   "tools/ship/raceTurret-selfcheck.mjs": "2026-10-10T13:47:01.929Z",
   "tools/ship/racesAct-selfcheck.mjs": "2026-12-31T02:25:58.911Z",
   "tools/ship/ragdollEnable-selfcheck.mjs": "2026-12-31T02:25:58.911Z",
@@ -23340,7 +23338,7 @@
   "tools/ship/rigJobs-selfcheck.mjs": "2026-12-26T10:50:21.536Z",
   "tools/ship/rigLabGeminiKey-selfcheck.mjs": "2026-11-15T10:00:35.037Z",
   "tools/ship/rigMix-selfcheck.mjs": "2026-12-18T18:22:25.434Z",
-  "tools/ship/rigProgress-selfcheck.mjs": "2026-11-27T17:58:53.294Z",
+  "tools/ship/rigProgress-selfcheck.mjs": "2027-01-01T08:40:17.242Z",
   "tools/ship/rigTiming-selfcheck.mjs": "2026-10-19T20:52:47.232Z",
   "tools/ship/rigidBody6dofPage-selfcheck.mjs": "2026-12-26T10:50:21.536Z",
   "tools/ship/ritualCoherence-selfcheck.mjs": "2026-12-31T02:25:58.911Z",
@@ -23404,7 +23402,7 @@
   "tools/ship/skipReading-selfcheck.mjs": "2026-12-11T21:00:57.996Z",
   "tools/ship/skyStars-selfcheck.mjs": "2026-12-31T01:04:31.118Z",
   "tools/ship/slowCensus-selfcheck.mjs": "2026-12-26T20:40:11.469Z",
-  "tools/ship/slugCurve-selfcheck.mjs": "2026-11-27T17:58:53.294Z",
+  "tools/ship/slugCurve-selfcheck.mjs": "2027-01-01T08:40:17.242Z",
   "tools/ship/slugDevice-selfcheck.mjs": "2026-12-26T13:39:08.035Z",
   "tools/ship/slugFill-selfcheck.mjs": "2026-12-31T02:25:58.911Z",
   "tools/ship/slugMelt-selfcheck.mjs": "2026-12-31T02:25:58.911Z",
@@ -23622,7 +23620,7 @@
   "brain/pilotFlightTrain-selfcheck.mjs": "2026-10-16T17:18:50.784Z",
   "tools/ship/trainFlightPilot-selfcheck.mjs": "2026-10-16T17:41:21.719Z",
   "brain/pilotFlightMlp-selfcheck.mjs": "2026-12-26T14:39:00.981Z",
-  "brain/pilotFlightGpu-selfcheck.mjs": "2026-11-27T19:57:44.612Z",
+  "brain/pilotFlightGpu-selfcheck.mjs": "2027-01-01T08:40:17.242Z",
   "tools/ship/trainFlightPilotGpu-selfcheck.mjs": "2026-10-16T17:16:46.111Z",
   "tools/ship/kernelReach-selfcheck.mjs": "2026-10-17T00:51:15.259Z",
   "ai-bridge/tools/roundhouseRoutes-selfcheck.mjs": "2026-12-31T17:24:46.785Z",
@@ -23643,7 +23641,7 @@
   "render/renderNow-selfcheck.mjs": "2026-12-26T12:44:47.844Z",
   "tools/ship/battleshipPage-selfcheck.mjs": "2026-10-18T04:28:34.254Z",
   "tools/ship/bomberPage-selfcheck.mjs": "2026-10-18T04:29:00.793Z",
-  "tools/ship/dogfightPage-selfcheck.mjs": "2026-11-27T17:58:53.294Z",
+  "tools/ship/dogfightPage-selfcheck.mjs": "2027-01-01T08:40:17.242Z",
   "tools/ship/trainDogfightPilot-selfcheck.mjs": "2026-10-18T04:30:06.389Z",
   "tools/ship/trainDogfightPilotShipped-selfcheck.mjs": "2026-10-18T04:33:07.445Z",
   "tools/ship/trainSeatGunner-selfcheck.mjs": "2026-10-18T04:35:34.412Z",
@@ -23739,9 +23737,9 @@
   "ui/seaFrame-selfcheck.mjs": "2026-12-11T21:00:57.996Z",
   "render/snowGpuField-selfcheck.mjs": "2026-12-31T01:42:31.560Z",
   "render/snowGpuLive-selfcheck.mjs": "2026-12-26T10:50:21.536Z",
-  "render/snowGpuLookA-selfcheck.mjs": "2026-11-27T19:57:44.612Z",
+  "render/snowGpuLookA-selfcheck.mjs": "2027-01-01T08:40:17.242Z",
   "render/snowGpuLookB-selfcheck.mjs": "2026-12-31T01:42:31.560Z",
-  "render/snowGpuTaa-selfcheck.mjs": "2026-11-27T19:57:44.612Z",
+  "render/snowGpuTaa-selfcheck.mjs": "2027-01-01T08:40:17.242Z",
   "tools/ship/swekTvLauncher-selfcheck.mjs": "2026-12-31T02:25:58.911Z",
   "tools/ship/snowReadings-selfcheck.mjs": "2026-12-26T12:44:47.844Z",
   "tools/ship/truncationGuard-selfcheck.mjs": "2026-12-26T08:21:39.265Z",
@@ -23838,7 +23836,7 @@
   "brain/surveySeat-selfcheck.mjs": "2026-11-05T15:37:56.310Z",
   "brain/switchboard-selfcheck.mjs": "2026-11-05T15:37:56.310Z",
   "brain/tunedRule-selfcheck.mjs": "2026-12-26T08:21:39.265Z",
-  "fx/fracture/debrisPhysics-selfcheck.mjs": "2026-11-27T19:57:44.612Z",
+  "fx/fracture/debrisPhysics-selfcheck.mjs": "2027-01-01T08:40:17.242Z",
   "render/denoiseLearnedUpscaleGPU-selfcheck.mjs": "2026-11-18T14:23:41.881Z",
   "render/frameGenChainLive-selfcheck.mjs": "2026-12-02T17:01:47.043Z",
   "render/learnedUpscaleTemporal-selfcheck.mjs": "2026-11-05T15:37:56.310Z",
@@ -23867,7 +23865,7 @@
   "tools/ship/plannerChoose-selfcheck.mjs": "2026-11-27T19:57:44.612Z",
   "tools/ship/plannerConfirm-selfcheck.mjs": "2026-12-26T14:39:00.981Z",
   "tools/ship/plannerDescend-selfcheck.mjs": "2026-11-18T15:02:52.235Z",
-  "tools/ship/plannerEasy-selfcheck.mjs": "2026-11-27T17:58:53.294Z",
+  "tools/ship/plannerEasy-selfcheck.mjs": "2027-01-01T08:40:17.242Z",
   "tools/ship/plannerEnsConfirm-selfcheck.mjs": "2026-11-18T14:23:41.881Z",
   "tools/ship/plannerEnsemble-selfcheck.mjs": "2026-11-05T15:37:56.310Z",
   "tools/ship/plannerEvents-selfcheck.mjs": "2026-11-18T14:23:41.881Z",
@@ -23878,30 +23876,30 @@
   "tools/ship/plannerRetune-selfcheck.mjs": "2026-12-31T02:25:58.911Z",
   "tools/ship/plannerRobust-selfcheck.mjs": "2026-11-05T15:37:56.310Z",
   "tools/ship/plannerRound-selfcheck.mjs": "2026-11-18T14:23:41.881Z",
-  "tools/ship/plannerStations-selfcheck.mjs": "2026-11-27T17:58:53.294Z",
+  "tools/ship/plannerStations-selfcheck.mjs": "2027-01-01T08:40:17.242Z",
   "tools/ship/plannerTolerance-selfcheck.mjs": "2026-11-18T14:23:41.881Z",
   "tools/ship/plannerTolerate-selfcheck.mjs": "2026-11-27T19:57:44.612Z",
   "tools/ship/sixdofPageFight-selfcheck.mjs": "2026-12-30T19:52:12.670Z",
-  "tools/ship/stationRound-selfcheck.mjs": "2026-11-27T17:58:53.294Z",
-  "tools/ship/subFieldNavStudy-selfcheck.mjs": "2026-11-27T17:58:53.294Z",
+  "tools/ship/stationRound-selfcheck.mjs": "2027-01-01T08:40:17.242Z",
+  "tools/ship/subFieldNavStudy-selfcheck.mjs": "2027-01-01T08:40:17.242Z",
   "tools/ship/subHardNavStudy-selfcheck.mjs": "2026-12-26T14:39:00.981Z",
   "tools/ship/subSensedDetLarge-selfcheck.mjs": "2026-12-26T20:40:11.469Z",
   "tools/ship/subSensedDetStudy-selfcheck.mjs": "2026-11-05T15:37:56.310Z",
   "tools/ship/subSensedDetSweep-selfcheck.mjs": "2026-12-31T02:25:58.911Z",
-  "tools/ship/subSensedStudy-selfcheck.mjs": "2026-11-27T17:58:53.294Z",
+  "tools/ship/subSensedStudy-selfcheck.mjs": "2027-01-01T08:40:17.242Z",
   "tools/ship/subTrafficFixStudy-selfcheck.mjs": "2026-12-26T08:35:19.137Z",
   "tools/ship/takeTankDropout-selfcheck.mjs": "2026-12-31T17:23:23.398Z",
   "tools/ship/tankNavRun-selfcheck.mjs": "2026-12-26T14:39:00.981Z",
-  "tools/ship/train6dofMlp-selfcheck.mjs": "2026-11-27T19:57:44.612Z",
+  "tools/ship/train6dofMlp-selfcheck.mjs": "2027-01-01T08:40:17.242Z",
   "tools/ship/train6dofMlpClose-selfcheck.mjs": "2026-11-05T15:37:56.310Z",
   "tools/ship/train6dofMlpLeague-selfcheck.mjs": "2026-11-27T19:57:44.612Z",
   "tools/ship/train6dofMlpLuck-selfcheck.mjs": "2026-11-18T14:23:41.881Z",
-  "tools/ship/trainResidual-selfcheck.mjs": "2026-11-27T17:58:53.294Z",
+  "tools/ship/trainResidual-selfcheck.mjs": "2027-01-01T08:40:17.242Z",
   "tools/ship/trainSubVestibular-selfcheck.mjs": "2026-11-18T14:23:41.881Z",
-  "tools/ship/tuneRule-selfcheck.mjs": "2026-11-27T17:58:53.294Z",
+  "tools/ship/tuneRule-selfcheck.mjs": "2027-01-01T08:40:17.242Z",
   "tools/ship/tuneWide-selfcheck.mjs": "2026-12-26T13:39:08.035Z",
   "tools/tankFlyCxBench-selfcheck.mjs": "2026-12-31T02:25:58.911Z",
-  "ui/upscalerSwitch-selfcheck.mjs": "2026-11-27T19:57:44.612Z",
+  "ui/upscalerSwitch-selfcheck.mjs": "2027-01-01T08:40:17.242Z",
   "brain/advisorTranscript-selfcheck.mjs": "2026-12-26T08:21:39.265Z",
   "brain/capabilityMap-selfcheck.mjs": "2026-12-26T12:44:47.844Z",
   "brain/pilot6dofMlp-selfcheck.mjs": "2026-12-26T08:21:39.265Z",
@@ -24037,12 +24035,12 @@
   "tools/ship/takeEvadeSplit-selfcheck.mjs": "2026-12-02T17:01:47.043Z",
   "tools/ship/takeEvadeTop-selfcheck.mjs": "2026-11-19T15:37:14.598Z",
   "tools/ship/takeEvadeTrack-selfcheck.mjs": "2026-11-19T15:37:14.598Z",
-  "tools/ship/takeEvadeTurn-selfcheck.mjs": "2026-11-27T17:58:53.294Z",
+  "tools/ship/takeEvadeTurn-selfcheck.mjs": "2027-01-01T08:40:17.242Z",
   "brain/subEccm-selfcheck.mjs": "2026-11-19T15:39:10.961Z",
   "brain/subEnergy-selfcheck.mjs": "2026-11-19T15:39:10.961Z",
   "tools/ship/takeSubLeague-selfcheck.mjs": "2026-11-19T15:40:55.831Z",
   "tools/ship/takeSubTournament-selfcheck.mjs": "2026-12-26T13:39:08.035Z",
-  "tools/ship/circuitBias-selfcheck.mjs": "2026-11-27T17:58:53.294Z",
+  "tools/ship/circuitBias-selfcheck.mjs": "2027-01-01T08:40:17.242Z",
   "tools/ship/ruleMove-selfcheck.mjs": "2026-12-31T02:25:58.911Z",
   "tools/ship/circuitRetrain-selfcheck.mjs": "2026-11-27T17:58:53.294Z",
   "brain/stationsTask-selfcheck.mjs": "2026-12-26T14:39:00.981Z",
@@ -24113,7 +24111,7 @@
   "tools/ship/takeCarTodayRations-selfcheck.mjs": "2026-12-26T08:21:39.265Z",
   "tools/ship/takeFleetHandSizes-selfcheck.mjs": "2026-12-26T08:21:39.265Z",
   "tools/ship/takeFlyVsSine-selfcheck.mjs": "2026-12-31T02:25:58.911Z",
-  "tools/ship/takeFlyWiredFights-selfcheck.mjs": "2026-11-27T17:58:53.294Z",
+  "tools/ship/takeFlyWiredFights-selfcheck.mjs": "2027-01-01T08:40:17.242Z",
   "tools/ship/takeFlyWiredGunner-selfcheck.mjs": "2026-12-26T08:35:19.137Z",
   "tools/ship/takeFlyWiredGunnerControl-selfcheck.mjs": "2026-12-26T08:21:39.265Z",
   "tools/ship/takeFlyWiredGunnerFix-selfcheck.mjs": "2026-12-26T08:21:39.265Z",
@@ -27550,9 +27548,9 @@
    37
   ],
   "physics/statmech/binderBudget-selfcheck.mjs": [
-   9884,
    9630,
-   8524
+   8524,
+   2120
   ],
   "physics/statmech/ising-selfcheck.mjs": [
    3129,
@@ -28239,9 +28237,9 @@
    1046
   ],
   "render/opticalFlowTsl-selfcheck.mjs": [
-   15118,
    11476,
-   11292
+   11292,
+   12523
   ],
   "render/panini-selfcheck.mjs": [
    61,
@@ -30359,9 +30357,9 @@
    3258
   ],
   "tools/ship/benchCollect-selfcheck.mjs": [
-   10089,
    9169,
-   8436
+   8436,
+   3693
   ],
   "tools/ship/bezierEasing-selfcheck.mjs": [
    1103,
@@ -30907,9 +30905,9 @@
    2072
   ],
   "tools/ship/deadlineLeak-selfcheck.mjs": [
-   11879,
    11555,
-   11775
+   11775,
+   11329
   ],
   "tools/ship/decisionIndex-selfcheck.mjs": [
    242,
@@ -32001,9 +31999,9 @@
    42
   ],
   "tools/ship/lockstepRelay-selfcheck.mjs": [
-   13209,
    11470,
-   11595
+   11595,
+   10953
   ],
   "tools/ship/loopAccept-selfcheck.mjs": [
    16224,
@@ -32854,9 +32852,9 @@
    7256
   ],
   "tools/ship/raceTrack-selfcheck.mjs": [
-   10771,
    7014,
-   8279
+   8279,
+   5474
   ],
   "tools/ship/raceTurret-selfcheck.mjs": [
    10721,
@@ -33098,9 +33096,9 @@
    26
   ],
   "tools/ship/rigProgress-selfcheck.mjs": [
-   11778,
    11494,
-   11529
+   11529,
+   11481
   ],
   "tools/ship/rigTiming-selfcheck.mjs": [
    16129,
@@ -33405,9 +33403,9 @@
    166
   ],
   "tools/ship/slugCurve-selfcheck.mjs": [
-   10855,
    6806,
-   8350
+   8350,
+   5486
   ],
   "tools/ship/slugDevice-selfcheck.mjs": [
    4277,
@@ -34485,9 +34483,9 @@
    1318
   ],
   "brain/pilotFlightGpu-selfcheck.mjs": [
-   14406,
    14075,
-   13591
+   13591,
+   12863
   ],
   "tools/ship/trainFlightPilotGpu-selfcheck.mjs": [
    69621
@@ -34576,9 +34574,9 @@
    26359
   ],
   "tools/ship/dogfightPage-selfcheck.mjs": [
-   12599,
    10892,
-   9868
+   9868,
+   6935
   ],
   "tools/ship/trainDogfightPilot-selfcheck.mjs": [
    59553
@@ -35038,9 +35036,9 @@
    5362
   ],
   "render/snowGpuLookA-selfcheck.mjs": [
-   8758,
    12727,
-   12759
+   12759,
+   11266
   ],
   "render/snowGpuLookB-selfcheck.mjs": [
    11854,
@@ -35048,9 +35046,9 @@
    7735
   ],
   "render/snowGpuTaa-selfcheck.mjs": [
-   8509,
    12469,
-   12739
+   12739,
+   11223
   ],
   "tools/ship/swekTvLauncher-selfcheck.mjs": [
    819,
@@ -35514,9 +35512,9 @@
    1457
   ],
   "fx/fracture/debrisPhysics-selfcheck.mjs": [
-   8522,
    15948,
-   12081
+   12081,
+   9598
   ],
   "render/denoiseLearnedUpscaleGPU-selfcheck.mjs": [
    19169,
@@ -35659,9 +35657,9 @@
    20949
   ],
   "tools/ship/plannerEasy-selfcheck.mjs": [
-   6089,
    8091,
-   8752
+   8752,
+   2385
   ],
   "tools/ship/plannerEnsConfirm-selfcheck.mjs": [
    10520,
@@ -35714,9 +35712,9 @@
    21886
   ],
   "tools/ship/plannerStations-selfcheck.mjs": [
-   8006,
    10157,
-   10095
+   10095,
+   3279
   ],
   "tools/ship/plannerTolerance-selfcheck.mjs": [
    11266,
@@ -35734,14 +35732,14 @@
    5301
   ],
   "tools/ship/stationRound-selfcheck.mjs": [
-   7253,
    9093,
-   8594
+   8594,
+   4354
   ],
   "tools/ship/subFieldNavStudy-selfcheck.mjs": [
-   5876,
    7303,
-   8546
+   8546,
+   2863
   ],
   "tools/ship/subHardNavStudy-selfcheck.mjs": [
    2045,
@@ -35764,9 +35762,9 @@
    1956
   ],
   "tools/ship/subSensedStudy-selfcheck.mjs": [
-   7727,
    10542,
-   10280
+   10280,
+   3215
   ],
   "tools/ship/subTrafficFixStudy-selfcheck.mjs": [
    4611,
@@ -35784,9 +35782,9 @@
    927
   ],
   "tools/ship/train6dofMlp-selfcheck.mjs": [
-   10319,
    17027,
-   13842
+   13842,
+   11943
   ],
   "tools/ship/train6dofMlpClose-selfcheck.mjs": [
    20012,
@@ -35804,9 +35802,9 @@
    24562
   ],
   "tools/ship/trainResidual-selfcheck.mjs": [
-   7471,
    9786,
-   8617
+   8617,
+   4613
   ],
   "tools/ship/trainSubVestibular-selfcheck.mjs": [
    11888,
@@ -35814,9 +35812,9 @@
    20741
   ],
   "tools/ship/tuneRule-selfcheck.mjs": [
-   6087,
    7686,
-   9313
+   9313,
+   3261
   ],
   "tools/ship/tuneWide-selfcheck.mjs": [
    6629,
@@ -35829,9 +35827,9 @@
    2166
   ],
   "ui/upscalerSwitch-selfcheck.mjs": [
-   10683,
    15774,
-   13741
+   13741,
+   11489
   ],
   "brain/advisorTranscript-selfcheck.mjs": [
    750,
@@ -36469,7 +36467,8 @@
   ],
   "tools/ship/takeEvadeTurn-selfcheck.mjs": [
    10971,
-   9397
+   9397,
+   5018
   ],
   "brain/subEccm-selfcheck.mjs": [
    43480
@@ -36487,7 +36486,8 @@
   ],
   "tools/ship/circuitBias-selfcheck.mjs": [
    4271,
-   16003
+   16003,
+   6169
   ],
   "tools/ship/ruleMove-selfcheck.mjs": [
    1208,
@@ -36811,9 +36811,9 @@
    1929
   ],
   "tools/ship/takeFlyWiredFights-selfcheck.mjs": [
-   11950,
    11166,
-   8249
+   8249,
+   5781
   ],
   "tools/ship/takeFlyWiredGunner-selfcheck.mjs": [
    3147,
