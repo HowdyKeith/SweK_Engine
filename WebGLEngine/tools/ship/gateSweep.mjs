@@ -18388,6 +18388,159 @@ export const SWEEP_SINCE_V4297 = Object.freeze({
         widened: Object.freeze([]),
         verdict: "the flies' life story, and their eggs, grubs and pupae in the land; both run with three other fly gates beside them, in 143 and 79 seconds; and their challenge and their visits, in about a minute each.",
     }),
+    since758: Object.freeze({
+        at: "2026-12-30 (the doorbell and the notice board in Avatar Town)", swept: 1, green: 1, red: 0,
+        added: Object.freeze([
+            "tools/ship/townDoor-selfcheck.mjs",
+        ]),
+        redOnArrival: Object.freeze([]),
+        widened: Object.freeze([]),
+        verdict: "The real lamp blinks for a friend and is put back; notes stay on the board; nobody outside the town reads them, and no broadcast shows them. 31 faults planted on copies, each caught.",
+    }),
+    since759: Object.freeze({
+        at: "2026-12-31 (your own things in Avatar Town, and the houses of the SweKs)", swept: 1, green: 1, red: 0,
+        added: Object.freeze([
+            "tools/ship/townThings-selfcheck.mjs",
+        ]),
+        redOnArrival: Object.freeze([]),
+        widened: Object.freeze([]),
+        verdict: "Green on arrival. 29 faults planted on copies, each caught; see the check's header.",
+    }),
+    since760: Object.freeze({
+        at: "2026-12-31 (the GPU brain's statue in Avatar Town)", swept: 1, green: 1, red: 0,
+        added: Object.freeze([
+            "tools/ship/townMind-selfcheck.mjs",
+        ]),
+        redOnArrival: Object.freeze([]),
+        widened: Object.freeze([]),
+        verdict: "Green on arrival. 23 faults planted on copies, each caught; see the check's header.",
+    }),
+    since761: Object.freeze({
+        at: "2026-12-31 (the GPU brain maps Avatar Town, and robots go by it)", swept: 1, green: 1, red: 0,
+        added: Object.freeze([
+            "tools/ship/townGround-selfcheck.mjs",
+        ]),
+        redOnArrival: Object.freeze([]),
+        widened: Object.freeze([]),
+        verdict: "Green on arrival.",
+    }),
+    since762: Object.freeze({
+        at: "2026-12-31 (the town's street lamps follow the owner's real lamps)", swept: 1, green: 1, red: 0,
+        added: Object.freeze([
+            "tools/ship/townLamps-selfcheck.mjs",
+        ]),
+        redOnArrival: Object.freeze([]),
+        widened: Object.freeze([]),
+        verdict: "Green on arrival.",
+    }),
+    since763: Object.freeze({
+        at: "2026-12-31", swept: 1, green: 1, red: 0,
+        added: Object.freeze([
+            "tools/ship/vegasModel-selfcheck.mjs",
+        ]),
+        redOnArrival: Object.freeze([]),
+        widened: Object.freeze([]),
+        verdict: "green on arrival; never on a file of the game itself",
+    }),
+    since764: Object.freeze({
+        at: "2026-12-31", swept: 1, green: 1, red: 0,
+        added: Object.freeze([
+            "tools/ship/townCardRun-selfcheck.mjs",
+        ]),
+        redOnArrival: Object.freeze([]),
+        widened: Object.freeze([]),
+        verdict: "green on arrival, where it says NOT RUN; rehearsed on a processor with the real brain",
+    }),
+    since765: Object.freeze({
+        at: "2026-12-30", swept: 1, green: 1, red: 0,
+        added: Object.freeze([
+            "tools/ship/townBrigade-selfcheck.mjs",
+        ]),
+        redOnArrival: Object.freeze([]),
+        widened: Object.freeze([]),
+        verdict: "all checks pass",
+    }),
+    since766: Object.freeze({
+        at: "2026-12-30 the gate to your own town", swept: 1, green: 1, red: 0,
+        added: Object.freeze([
+            "tools/ship/townOwnGate-selfcheck.mjs",
+        ]),
+        redOnArrival: Object.freeze([]),
+        widened: Object.freeze([]),
+        verdict: "the owner's gate in Avatar Town to their real town: on open ground, on the owner's page only, gone from the very picture that goes out, on foot in one's own street, and no AI, friend or link is told where",
+    }),
+    since767: Object.freeze({
+        at: "2026-12-30", swept: 1, green: 1, red: 0,
+        added: Object.freeze([
+            "tools/ship/townSky-selfcheck.mjs",
+        ]),
+        redOnArrival: Object.freeze([]),
+        widened: Object.freeze([]),
+        verdict: "the sun, lamps, windows, headlights, rain, snow, fog and storms are where and when they should be; 14 faults planted, 14 caught",
+    }),
+    since768: Object.freeze({
+        at: "2026-12-31", swept: 1, green: 1, red: 0,
+        added: Object.freeze([
+            "tools/ship/townLife-selfcheck.mjs",
+        ]),
+        redOnArrival: Object.freeze([]),
+        widened: Object.freeze([]),
+        verdict: "cars keep to their side, take turns and stop for you, people and each other; people keep out of houses, have umbrellas and go home at night; 19 faults planted, 19 caught",
+    }),
+    since769: Object.freeze({
+        at: "2026-12-31", swept: 1, green: 1, red: 0,
+        added: Object.freeze([
+            "tools/ship/townStreets-selfcheck.mjs",
+        ]),
+        redOnArrival: Object.freeze([]),
+        widened: Object.freeze([]),
+        verdict: "the owner's own town has traffic lights, one-way streets, parked cars and bicycles",
+    }),
+    since770: Object.freeze({
+        at: "2026-12-31", swept: 1, green: 1, red: 0,
+        added: Object.freeze([
+            "tools/ship/myTownHeadset-selfcheck.mjs",
+        ]),
+        redOnArrival: Object.freeze([]),
+        widened: Object.freeze([]),
+        verdict: "the owner's own town can be walked in a headset",
+    }),
+    since771: Object.freeze({
+        at: "2026-12-31", swept: 1, green: 1, red: 0,
+        added: Object.freeze([
+            "tools/ship/townSounds-selfcheck.mjs",
+        ]),
+        redOnArrival: Object.freeze([]),
+        widened: Object.freeze([]),
+        verdict: "Your own town is heard: cars, weather, birds, crickets and steps, each from where it is, measured at each ear.",
+    }),
+    since772: Object.freeze({
+        at: "2026-12-31", swept: 1, green: 1, red: 0,
+        added: Object.freeze([
+            "tools/ship/townBus-selfcheck.mjs",
+        ]),
+        redOnArrival: Object.freeze([]),
+        widened: Object.freeze([]),
+        verdict: "A bus drives a round of your own town and takes you along, on the page and in a pretend headset.",
+    }),
+    since773: Object.freeze({
+        at: "2026-12-31", swept: 1, green: 1, red: 0,
+        added: Object.freeze([
+            "tools/ship/townIndoors-selfcheck.mjs",
+        ]),
+        redOnArrival: Object.freeze([]),
+        widened: Object.freeze([]),
+        verdict: "Green on arrival. In by your own front door, on the page and in a pretend headset; faults planted, see the backlog row own-town-front-door.",
+    }),
+    since774: Object.freeze({
+        at: "2026-12-31", swept: 1, green: 1, red: 0,
+        added: Object.freeze([
+            "tools/ship/roomLamps-selfcheck.mjs",
+        ]),
+        redOnArrival: Object.freeze([]),
+        widened: Object.freeze([]),
+        verdict: "green: the owner's real lamps in their scanned rooms; switched only by a press, and only when allowed",
+    }),
     since727: Object.freeze({
         at: "The checks that were red before the fly families, 2026-12-30 (claude/focused-allen-haxlqm)", swept: 1, green: 1, red: 0,
         added: Object.freeze([

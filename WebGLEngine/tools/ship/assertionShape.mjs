@@ -1221,6 +1221,17 @@ export const SHAPE_AT_V4480 = Object.freeze({
     // 2027-01-01 (the flying lifelike fly's wing layer, the garden fly's seat again, slow gates): +4 gates: gates 3524 -> 3528, usesOk 3489 -> 3492, definesOk 3327 -> 3330, distinctDefinitions 98 -> 100, nameFirst 3210 -> 3213. Read off the gate. Recorded by me, not on Keith's direction.
     // 2026-12-29 (the alien garden): gates 3518 -> 3520, usesOk 3483 -> 3485, definesOk 3323 -> 3325, distinctDefinitions 98 -> 99, nameFirst 3206 -> 3208. Read off the gate.
     // 2026-12-29 (the garden that lives, the houses of the computers, alien plants elsewhere): gates 3520 -> 3522, usesOk 3485 -> 3487, definesOk 3325 -> 3327, nameFirst 3208 -> 3210. Read off the gate.
+    // 2026-12-31 (the town's things, the brain's statue and its map, lamps, a New Vegas model, joined with v4955): gates 3518 -> 3525, usesOk 3483 -> 3490, definesOk 3323 -> 3328, distinctDefinitions 98 -> 101, nameFirst 3206 -> 3211, unknownSignature 176 -> 178. Read off the gate.
+    // 2026-12-30 (the robots of Avatar Town put out fires). Read off the gate.
+    // 2026-12-30 (the gate to your own town). Read off the gate.
+    // 2026-12-30 (the real time and weather in the owner's own town). Read off the gate.
+    // 2026-12-30 (people and traffic in the owner's own town). Read off the gate.
+    // 2026-12-30 (the owner's own town: lights, one-way streets, parked cars, bicycles). Read off the gate.
+    // 2026-12-30 (the owner's own town in a headset). Read off the gate.
+    // 2026-12-30 (own town: sound). Read off the gate.
+    // 2026-12-30 (own town: a bus). Read off the gate.
+    // 2026-12-30 (your own front door, with the scanned rooms behind it). Read off the gate.
+    // 2026-12-30 (). Read off the gate.
     gates: 3528, usesOk: 3492, definesOk: 3330, importsOk: 0,
     distinctDefinitions: 100, nameFirst: 3213, condFirst: 101, unknownSignature: 178,
     suspects: 0,

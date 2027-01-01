@@ -5,15 +5,17 @@
 // Raphael, 1968) and then pulled straight. SPOTS are the places people walk to by themselves (ui/townShow.mjs): two stand there facing each other, or one looks at something.
 // Pure. Gate: tools/ship/townTv-selfcheck.mjs.
 "use strict";
-import { inTheWay } from "./townSight.mjs"; import { move } from "./avatarTown.mjs"; import { ROUND, BEND } from "./townStreets.mjs"; import { onDeck, DECK, POND, onLot } from "./townPond.mjs"; import { SCREEN } from "./townScreen.mjs"; import { YARD } from "./labYard.mjs"; import { inHome } from "./townHome.mjs";
+import { inTheWay } from "./townSight.mjs"; import { move } from "./avatarTown.mjs"; import { ROUND, BEND } from "./townStreets.mjs"; import { onDeck, DECK, POND, onLot } from "./townPond.mjs"; import { SCREEN } from "./townScreen.mjs"; import { YARD } from "./labYard.mjs"; import { inHome } from "./townHome.mjs"; import { mindWall } from "./townMind.mjs"; import { vegasWall } from "./townVegas.mjs";
 
 const CELL = 0.5, X0 = -34, Z0 = -34, W = 137, H = 184, BODY = 0.42, STREET = 5;   // squares from 34 m west to 34 m east, and from 34 m north to the end of the pier; how much longer a metre of the car's lane feels
 const at = (i) => X0 + (i % W) * CELL, zt = (i) => Z0 + Math.floor(i / W) * CELL, cellOf = (x, z) => { const c = Math.round((x - X0) / CELL), r = Math.round((z - Z0) / CELL); return c < 0 || r < 0 || c >= W || r >= H ? -1 : r * W + c; };
 /** In the car's lane, or on its kerb; the bends of the corners included. */
 export const lane = (x, z) => { const a = Math.abs(x) - Math.abs(ROUND[0][0]) + BEND, b = Math.abs(z) - Math.abs(ROUND[0][1]) + BEND; return Math.abs(Math.hypot(Math.max(a, 0), Math.max(b, 0)) + Math.min(0, Math.max(a, b)) - BEND) < 1.6; };
 /** Where nobody walks by themselves: in what stands there, in the pond's lot but for its deck, and in somebody's open room. */
-export const shut = (x, z, r = BODY) => inTheWay(x, z, r) || (onLot(x, z) && !onDeck(x, z)) || inHome(x, z);
+export const shut = (x, z, r = BODY) => inTheWay(x, z, r) || mindWall(x, z, r + 0.14) || vegasWall(x, z, r + 0.14) /* round ones, a hand wider: whoever cuts the corner a little early would stop against them */ || (onLot(x, z) && !onDeck(x, z)) || inHome(x, z);
 let board = null; const cost = () => { if (board) return board; board = new Float32Array(W * H); for (let i = 0; i < board.length; i++) { const x = at(i), z = zt(i); board[i] = shut(x, z) ? 0 : lane(x, z) ? STREET : 1; } return board; };
+/** 2026-12-31 -- something was put in the town, or taken away: the board is laid again when it is next asked. */
+export const relay = () => { board = null; };
 /** The nearest square somebody can stand on; `taken` says which ones are too near to somebody who stands about. */
 function free(x, z, taken = () => false) { const b = cost(), s = cellOf(x, z); if (s >= 0 && b[s] && !taken(s)) return s; let best = -1, far = 9; for (let r = -8; r <= 8; r++) for (let c = -8; c <= 8; c++) { const i = cellOf(x + c * CELL, z + r * CELL), d = Math.hypot(c, r) * CELL; if (i >= 0 && b[i] && d < far && !taken(i)) { far = d; best = i; } } return best; }
 const NEXT = [[1, 0, 1], [-1, 0, 1], [0, 1, 1], [0, -1, 1], [1, 1, Math.SQRT2], [1, -1, Math.SQRT2], [-1, 1, Math.SQRT2], [-1, -1, Math.SQRT2]];

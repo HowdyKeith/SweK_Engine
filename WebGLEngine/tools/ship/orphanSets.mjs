@@ -545,6 +545,8 @@ export const RECORDED = Object.freeze({
     // ritualHidden is the ritual-named subset of this set (orphanSets-selfcheck section 4 holds it to that), so tools/export/glbConformance.mjs, one of the 62, left it too: tools/export/usdz.mjs
     // imports it since v4936. orphanSets-selfcheck read red on that one stray in the verdict that found it, which is the sabotage of the pairing.
     proseRescued: Object.freeze([
+        // 2026-12-31 -- the pretend headset again, now named by the card run and by the backlog; only tests use it, which is what it is for (see orphanUtils above). By name, by me.
+        "tools/ship/fakeHeadset.mjs",
         "ai-bridge/catalogSnapshot.mjs",
         "ai-bridge/krbnRoutes.js",
         "ai-bridge/ntfsMounterBridge.js",

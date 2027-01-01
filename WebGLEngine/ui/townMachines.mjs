@@ -1,12 +1,13 @@
 // WebGLEngine/ui/townMachines.mjs -- 2026-12-31 -- THE HOUSES OF THE OWNER'S COMPUTERS FOR THE TOWN'S PAGE: asks the bridge how they are while somebody is about, and says so on a panel too.
 //
 // A friend's page is told nothing and draws nothing. And while the town is filmed or sent anywhere, the boards say "SweK" and the panel is away: what a computer is called at home is nobody else's business.
+// aside(): whether the houses friends may see too stand there (ui/townRow.mjs, the same computers on the same lawn); then this one draws none, and keeps its panel: who is on, which version, who is behind.
 // Gate: tools/ship/townMachines-selfcheck.mjs.
 "use strict";
 import { VILLAGE, PLOTS, settle, sayMachine, newestOf, behind, working, houseNear } from "../world/townMachines.mjs";
 
 const NEAR = 10000, ABOUT = 30000;
-export async function createTownMachines({ scene, panel, me, data = {}, ground = 0.4, live = () => true, busy = () => false, filmed = () => false, still = false, back = () => {}, eye = me, ask = null }) {
+export async function createTownMachines({ scene, panel, me, data = {}, ground = 0.4, live = () => true, busy = () => false, filmed = () => false, still = false, back = () => {}, eye = me, ask = null, aside = () => false }) {
     const { createMachinesScene } = await import("../world/townMachinesScene.mjs"), view = createMachinesScene(scene, { ground, still }), clock = () => performance.now(), $ = (tag, more = {}, ...kids) => { const e = Object.assign(document.createElement(tag), more); e.append(...kids); return e; };
     const list = $("ul"), note = $("p", { className: "note" }), all = $("details", { open: innerWidth >= 700 }, $("summary", { textContent: "Your SweK computers" }), list, note); note.setAttribute("role", "status"); panel.replaceChildren(all);
     let homes = [], had = new Map(), left = 0, newest = null, near = false, asked = -1e9, flying = false, covered = null, known = false, bad = "";
@@ -22,10 +23,10 @@ export async function createTownMachines({ scene, panel, me, data = {}, ground =
     return {
         view, look, get near() { return near; }, get homes() { return homes; }, get covers() { return near && all.open && innerWidth >= 700 ? 310 : 0; }, solid: () => (view.root.visible ? homes.map((h) => PLOTS[h.plot]) : []),
         step(dt) {
-            const p = me(), e = eye(), off = Math.hypot(p.x - VILLAGE.x, p.z - VILLAGE.z); view.step(dt, Math.min(off, Math.hypot(e.x - VILLAGE.x, e.z - VILLAGE.z)));
+            const p = me(), e = eye(), off = Math.hypot(p.x - VILLAGE.x, p.z - VILLAGE.z); view.step(dt, Math.min(off, Math.hypot(e.x - VILLAGE.x, e.z - VILLAGE.z))); if (aside()) view.root.visible = false; else if (!view.root.visible && homes.length && off < VILLAGE.wake) view.root.visible = true;
             if (live() && off < VILLAGE.wake && clock() - asked > (off < VILLAGE.near + 4 ? NEAR : ABOUT)) look(); if (covered !== null && filmed() !== covered) draw();
             const is = off < VILLAGE.near && known && homes.length > 0 && !busy() && !filmed(); if (is !== near) { near = is; if (!is && panel.contains(document.activeElement)) back(); panel.hidden = !is; }
         },
-        hint() { if (!near) return ""; const h = homes.find((q) => q.plot === houseNear(me(), homes)); return h ? `${h.row.name}: ${sayMachine(h.row, { newest })}.` : "Your SweK computers, a house for each. Lit windows: it is on. Smoke: it is at work."; },
+        hint() { if (!near) return ""; const h = aside() ? null : homes.find((q) => q.plot === houseNear(me(), homes)); return h ? `${h.row.name}: ${sayMachine(h.row, { newest })}.` : "Your SweK computers, a house for each. Lit windows: it is on. Smoke: it is at work."; },
     };
 }

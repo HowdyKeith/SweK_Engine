@@ -6,13 +6,14 @@
 // WHAT IS THE BRAIN'S AND WHAT IS NOT, SAID PLAINLY:
 //   the brain's   the wheel, all the time, and the pedal for as long as nobody is in the way. Its weights were learned on streets that are NOT the town's (tools/ship/trainTownDriver.mjs).
 //   the fly's     only WHICH of the 46 units may talk to each other: 842 real synapses of the fly's E-PG ring. How strongly they do is learned; no fly ever did this.
+//   ice and fire  2026-12-30: rules too. On ice the tyres hold a fifth as well: it goes slower, and stops from farther off. Where fire burns in the street its line is bent round it; the brain follows the line.
 //   mine          stopping for people, creeping past them, the horn, and going round somebody who will not move. The brain is told of nobody, so these are rules, and they win over it.
 // Pure but for the physics world it is handed: no picture, no clock, no Math.random. Gate: tools/ship/townCar-selfcheck.mjs.
 "use strict";
 import * as D from "./drivePolicy.mjs";
 import * as C from "../physics/raceCar.mjs";
 import { generateTrack } from "../world/raceTrack.mjs";
-import { townLine, townSurface, streetLine, surfaceOf, bulge, SCALE } from "../world/townStreets.mjs";
+import { townLine, townSurface, streetLine, surfaceOf, bulge, SCALE, LANE } from "../world/townStreets.mjs";
 
 export const KIND = "car/", PACE = 4.4, NOSE = C.CAR.half[2], WIDE = C.CAR.half[0], DT = C.CAR.dt;   // the car's units (SCALE metres): 4.4 a second is 5.5 m/s, 20 km/h
 /** Where in the weights the strengths of the fly's synapses are, in brain/epgTopology.mjs's order. */
@@ -61,33 +62,40 @@ export function inTheWay(surface, pose, folk) {
             const q = surface.along(x + (p.vx || 0) / SCALE * t, z + (p.vz || 0) / SCALE * t), on = D.metresBetween(surface, here, q.s); if (on < 0) break; const room = on - NOSE - r - (t ? Math.max(0, v * t - 1) : 0); if (q.d < WIDE + r + 0.3) { if (room < gap) { gap = room; who = p; } break; } if (!t && q.d < 2.6 && on < 9) beside = true;
         } } return { gap, who, beside };
 }
+/** How well tyres hold on ice, of what they do on a dry road. */
+export const ICE = 0.18;
+/** A line round what burns on it, { x, z, r } in the car's units: by the side that is nearer, within the asphalt. The line itself when nothing burns there. */
+export function roundFires(lane, surface, fires) {
+    const n = lane.length; let l = lane; for (const f of fires) { const s = Math.round(surface.along(f.x, f.z).s) % n, h = D.pathAhead(surface, s, 0.5).heading, a = lane[s], left = (f.x - a[0]) * Math.cos(h) - (f.z - a[1]) * Math.sin(h), need = f.r + WIDE + 0.3; if (Math.abs(left) >= need || Math.hypot(f.x - a[0], f.z - a[1]) > 5) continue; const by = left > 0.35 ? Math.max(-0.45, left - need) : Math.min(2 * LANE / SCALE + 0.2, left + need); l = bulge(l, (s - 3 + n) % n, (s + 3) % n, by, 9); } return l;
+}
 /**
- * The car. folk are the others in the town, in metres. Everything it does is in step(dt, folk, rand); tells(name) is what the bridge is told, and mind() is what the brain made of the last
+ * The car. folk are the others in the town, in metres. Everything it does is in step(dt, folk, sky), sky being { ice, fires } as world/townRace.mjs has it: how icy the street is, 0 to 1, and what burns there, { x, z, r }, in metres; tells(name) is what the bridge is told, and mind() is what the brain made of the last
  * thing it sensed, for a page that shows it thinking.
  */
 export function createTownCar({ world, weights, rand }) {
-    const lane = townLine(), base = townSurface(lane), n = lane.length; let surface = base, detour = null, car = null, left = 0, state = "drive", waited = 0, horn = 0, honks = 0, stuck = 0, sees = null, was = new Map(), last = null, starts = 0, gone = 0, spot = null; const round = lane.reduce((q, a, i) => q + Math.hypot(lane[(i + 1) % n][0] - a[0], lane[(i + 1) % n][1] - a[1]), 0);
-    const put = (folk) => { let i = 0, top = -1; for (let k = 0; k < 24; k++) { const j = Math.floor(rand() * n), d = Math.min(60, ...folk.map((p) => Math.hypot(p.x - lane[j][0] * SCALE, p.z - lane[j][1] * SCALE))); if (d > top) { top = d; i = j; } } const h = D.pathAhead(base, i, 0.5).heading, y = C.rideHeight(); surface = base; detour = null; waited = stuck = horn = honks = 0; starts++; spot = i;
+    const lane = townLine(), base = townSurface(lane), n = lane.length, dry = base.at(lane[0][0], lane[0][1]), wet = { ...dry }, burnt = { ...dry, rolling: 0.9 }, icy = (s) => ({ ...s, at: (x, z) => { const g = s.at(x, z); return g !== dry && g.kind !== "asphalt" ? g : fires.some((f) => Math.hypot(x - f.x, z - f.z) < f.r) ? burnt : wet; } }); let ice = 0, fires = [], bent = "", street = icy(base), surface = street, detour = null, car = null, left = 0, state = "drive", waited = 0, horn = 0, honks = 0, stuck = 0, sees = null, was = new Map(), last = null, starts = 0, gone = 0, spot = null; const round = lane.reduce((q, a, i) => q + Math.hypot(lane[(i + 1) % n][0] - a[0], lane[(i + 1) % n][1] - a[1]), 0);
+    const put = (folk) => { let i = 0, top = -1; for (let k = 0; k < 24; k++) { const j = Math.floor(rand() * n), d = Math.min(60, ...folk.map((p) => Math.hypot(p.x - lane[j][0] * SCALE, p.z - lane[j][1] * SCALE))); if (d > top) { top = d; i = j; } } const h = D.pathAhead(base, i, 0.5).heading, y = C.rideHeight(); surface = street; detour = null; waited = stuck = horn = honks = 0; starts++; spot = i;
         if (car) { world.setTransform(car.body, [lane[i][0], y, lane[i][1]], C.yawQuat(h)); world.setVelocity(car.body, [0, 0, 0]); car.prevQ = C.yawQuat(h); car.steps = 0; } else car = C.createCar(world, { x: lane[i][0], z: lane[i][1], yaw: h, groundY: 0 }); };
     const clear = (line, from, to, folk, but) => { const s = townSurface(line); return !folk.some((p) => { if (p === but) return false; const q = s.along(p.x / SCALE, p.z / SCALE), on = ((q.s - from) % n + n) % n; return on < ((to - from) % n + n) % n + 14 && q.d < WIDE + wide(p) + 0.9; }); };
     /** Round whoever will not move, by the other lane, if that is free and the road is straight here. How far out depends on where in the lane they stand. */
     function goRound(folk, who) {
-        const x = who.x / SCALE, z = who.z / SCALE, s = Math.round(base.along(x, z).s), way = (i) => D.pathAhead(base, (s + i + n) % n, 0.5).heading, h = way(0), bend = way(12) - way(-10); if (Math.abs(Math.atan2(Math.sin(bend), Math.cos(bend))) > 0.05) return false;
+        const x = who.x / SCALE, z = who.z / SCALE, s = Math.round(base.along(x, z).s), burning = fires.map((f) => ({ x: f.x * SCALE, z: f.z * SCALE, wide: f.r * SCALE })), way = (i) => D.pathAhead(base, (s + i + n) % n, 0.5).heading, h = way(0), bend = way(12) - way(-10); if (Math.abs(Math.atan2(Math.sin(bend), Math.cos(bend))) > 0.05) return false;
         const at = lane[s % n], left = (x - at[0]) * Math.cos(h) - (z - at[1]) * Math.sin(h), out = left + wide(who) + WIDE + 1.3; if (out > 3.1) return false; const line = bulge(lane, (s - 2 + n) % n, (s + 3) % n, Math.max(1.5, Math.min(2.75, out)), 8);
-        if (!clear(line, (s - 10 + n) % n, (s + 11) % n, folk, who)) return false; detour = { line, end: (s + 12) % n }; surface = townSurface(line); return true;
+        if (!clear(line, (s - 10 + n) % n, (s + 11) % n, [...folk, ...burning], who)) return false; detour = { line, end: (s + 12) % n }; surface = icy(townSurface(line)); return true;
     }
     const api = {
-        get state() { return state; }, get pose() { return last; }, get starts() { return starts; }, get surface() { return surface; }, get lap() { return gone / round; },   // how many times round the town it has been
-        step(dt, folk) {
+        get state() { return state; }, get pose() { return last; }, get starts() { return starts; }, get ice() { return ice; }, get fires() { return fires.length; }, get surface() { return surface; }, get lap() { return gone / round; },   // how many times round the town it has been
+        step(dt, folk, sky = {}) {
+            ice = clamp(+sky.ice || 0, 0, 1); wet.grip = dry.grip * (1 - (1 - ICE) * ice); burnt.grip = 0.8 * wet.grip; fires = (sky.fires || []).map((f) => ({ x: f.x / SCALE, z: f.z / SCALE, r: f.r / SCALE })); { const key = fires.map((f) => f.x.toFixed(2) + "," + f.z.toFixed(2)).join(); if (key !== bent) { bent = key; const l = roundFires(lane, base, fires), was = street; street = l === lane ? icy(base) : icy(townSurface(l)); if (surface === was) surface = street; } }
             const now = folk.filter((p) => !(p.y > 1.2)).map((p) => { const q = was.get(p.n), k = 1 - Math.exp(-dt * 8), vx = q && dt > 0 ? q.vx + ((p.x - q.x) / dt - q.vx) * k : 0, vz = q && dt > 0 ? q.vz + ((p.z - q.z) / dt - q.vz) * k : 0; return { ...p, vx: clamp(vx, -8, 8), vz: clamp(vz, -8, 8) }; }); was = new Map(now.map((p) => [p.n, p])); if (!car) put(now); left = Math.min(0.3, left + dt); let did = "";
             for (; left >= DT; left -= DT) {
                 const pose = C.carPose(world, car), kind = car.last && !car.last.wheels.every((q) => q.kind === "asphalt") ? "off" : "asphalt"; sees = D.features(surface, pose, kind); const [steer, pedal] = D.forward(weights, sees), way = inTheWay(surface, pose, now), v = pose.speed;
-                let most = detour ? 1.9 : way.beside ? 2.6 : PACE; most = Math.min(most, Math.sqrt(2 * EASY * Math.max(0, way.gap - STOP))); let throttle = Math.max(0, pedal), brake = Math.max(0, -pedal); if (most < 0.25) { throttle = 0; brake = 1; } else if (v > most) { throttle = 0; brake = clamp((v - most) / 1.2, 0, 1); } else throttle = Math.min(throttle, (most - v) * 1.5); if (detour && v < 1.2 && most > 0.5) throttle = Math.max(throttle, 0.35);
+                let most = detour ? 1.9 : way.beside ? 2.6 : PACE * (1 - 0.22 * ice); most = Math.min(most, Math.sqrt((2 * EASY - 5 * ice) * Math.max(0, way.gap - STOP))); let throttle = Math.max(0, pedal), brake = Math.max(0, -pedal); if (most < 0.25) { throttle = 0; brake = 1; } else if (v > most) { throttle = 0; brake = clamp((v - most) / 1.2, 0, 1); } else throttle = Math.min(throttle, (most - v) * 1.5); if (detour && v < 1.2 && most > 0.5) throttle = Math.max(throttle, 0.35);
                 const r = C.stepCar(world, car, surface, { steer, throttle, brake }, DT); last = r.pose; const on = base.along(last.pos[0], last.pos[2]).s; gone += D.metresBetween(base, spot, on); spot = on;
                 if (way.who && most < 0.25 && v < 0.4) { waited += DT; if (horn > 0) horn -= DT; else if (waited > PATIENCE + 5 * (2 ** honks - 1)) { horn = HONK; honks++; did = "honked"; }   // after 3 seconds, 8, 18, 38: a horn that goes on for ever is no fun to live beside
                     if (waited > ROUND_AFTER && !detour && goRound(now, way.who)) { waited = 0; did = "goes round"; } if (waited > GIVE_UP) { put(now); did = "gave up"; } } else { waited = Math.max(0, waited - 2 * DT); horn = 0; if (!waited) honks = 0; }
-                if (detour && ((on - detour.end) % n + n) % n < 12) { detour = null; surface = base; }
-                state = horn > 0 ? "honk" : waited > 0 && v < 0.4 ? "wait" : detour ? "round" : most < PACE - 0.1 && v > most - 0.3 ? "slow" : "drive"; const lost = surface.along(last.pos[0], last.pos[2]).d > 4 || last.up[1] < 0.5 || last.pos[1] < -3; stuck = lost || (v < 0.2 && !way.who) ? stuck + DT : 0; if (lost && stuck > 1.5 || stuck > 12) { put(now); did = "starts again"; }
+                if (detour && ((on - detour.end) % n + n) % n < 12) { detour = null; surface = street; }
+                state = horn > 0 ? "honk" : waited > 0 && v < 0.4 ? "wait" : detour ? "round" : most < PACE * (1 - 0.22 * ice) - 0.1 && v > most - 0.3 ? "slow" : "drive"; const lost = surface.along(last.pos[0], last.pos[2]).d > 4 || last.up[1] < 0.5 || last.pos[1] < -3; stuck = lost || (v < 0.2 && !way.who) ? stuck + DT : 0; if (lost && stuck > 1.5 || stuck > 12) { put(now); did = "starts again"; }
             } return did;
         },
         /** What the room is told: like the fly's, the kind travels in the word for what a guest is doing. */

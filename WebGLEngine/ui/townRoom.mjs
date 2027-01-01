@@ -6,7 +6,7 @@
 // Friends in your town see the house only while you tick that they may; it is covered while everybody can see the town, like the lamps' wall. Gate: tools/ship/townRoom-selfcheck.mjs.
 "use strict";
 import * as THREE from "three";
-import { parseObj, parsePly, parseSplat, level as level3, fit } from "../world/roomScan.mjs"; import { SIDES } from "../world/roomThings.mjs"; import { glowsOf } from "../world/roomLights.mjs"; import { checkPlan, planOfObj, roomObj } from "../world/roomCorners.mjs"; import { STILL, after, atOf, doorsOf as plansDoors, moveOf, moved, seatOf, settled, shared, undone, ways } from "../world/roomJoin.mjs"; import { unpack } from "../world/roomParcel.mjs"; import { glbOf, picturesOfGlb, planOfGlb, straightened } from "../world/roomPaint.mjs"; import { createPhotos } from "./roomPhotos.mjs"; import { createFurniture } from "./roomFurniture.mjs"; import { meshObj } from "../world/roomHeadset.mjs";
+import { build, keepIn, openDoors, soup } from "./roomBuild.mjs"; import { fit } from "../world/roomScan.mjs"; import { SIDES } from "../world/roomThings.mjs"; import { glowsOf } from "../world/roomLights.mjs"; import { checkPlan, roomObj } from "../world/roomCorners.mjs"; import { STILL, after, atOf, doorsOf as plansDoors, moveOf, moved, seatOf, settled, shared, undone, ways } from "../world/roomJoin.mjs"; import { unpack } from "../world/roomParcel.mjs"; import { glbOf, picturesOfGlb, straightened } from "../world/roomPaint.mjs"; import { createPhotos } from "./roomPhotos.mjs"; import { createFurniture } from "./roomFurniture.mjs"; import { meshObj } from "../world/roomHeadset.mjs";
 import { footprint, together, beside, snap, inHouse, toHouse, toRoom, cutDoors } from "../world/roomSolid.mjs";
 import { HOME } from "../world/townHome.mjs";
 import { UNDER, coverOf, coveredAt, cutCovered, floorOf, tellCovered, toCover } from "../world/roomFloor.mjs";
@@ -16,19 +16,7 @@ import { PAVEMENT, setSolid } from "../world/avatarTown.mjs";
 const FLOOR = PAVEMENT + HOME.step, AREA = Object.freeze({ x: 2 * HOME.deep - HOME.thick - 0.25, z: 2 * (HOME.wide - HOME.thick - 0.05) }), MIDDLE = Object.freeze({ x: HOME.x - HOME.thick / 2, z: HOME.z });
 const FRESH = Object.freeze({ turn: 0, size: 100, dx: 0, dz: 0, cut: 1, near: true, solid: true, fly: true, echo: "lived", heard: null }), BIGGEST = 300 * 1024 * 1024, DOOR = 0.75;   // a doorway reaches this far round you, in the town's metres
 
-function keepIn(store) {
-    const open = () => new Promise((ok, no) => { const q = store.open("swek.town.room", 1); q.onupgradeneeded = () => q.result.createObjectStore("room"); q.onsuccess = () => ok(q.result); q.onerror = () => no(q.error); });
-    const deal = async (mode, f) => { const db = await open(); try { return await new Promise((ok, no) => { const t = db.transaction("room", mode), q = f(t.objectStore("room")); t.oncomplete = () => ok(q.result); t.onerror = t.onabort = () => no(t.error); }); } finally { db.close(); } };
-    return { get: () => deal("readonly", (s) => s.get("house")), put: (v) => deal("readwrite", (s) => s.put(v, "house")), drop: () => deal("readwrite", (s) => s.delete("house")) };
-}
 function save(blob, name) { const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = name; document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 30000); }
-
-/** The faces (or dots) of a thing, in its own metres: what is solid of it, and what a doorway is cut from. */
-function soup(object) {
-    const positions = [], indices = [], v = new THREE.Vector3(); let faces = false; object.updateMatrixWorld(true); const back = object.matrixWorld.clone().invert(), m = new THREE.Matrix4();
-    object.traverse((o) => { if (!(o.isMesh || o.isPoints) || o.name === "splats") return; const p = o.geometry.getAttribute("position"), at = positions.length / 3; m.multiplyMatrices(back, o.matrixWorld); for (let i = 0; i < p.count; i++) { v.fromBufferAttribute(p, i).applyMatrix4(m); positions.push(v.x, v.y, v.z); } if (o.isMesh) { faces = true; const x = o.geometry.index; for (let i = 0; i < (x ? x.count : p.count); i++) indices.push(at + (x ? x.getX(i) : i)); } });
-    return { positions: Float32Array.from(positions), indices: faces ? Uint32Array.from(indices) : null };
-}
 
 /** The same with its colours, as they are seen (sRGB, 0..1), or null: from its corners, or its material and picture. Its pictures go along, with where on them each corner is (world/roomLevel.mjs asks them at every dot). */
 function coloured(object) {
@@ -37,23 +25,6 @@ function coloured(object) {
         if (img && img.width) { const q = Math.min(1, 1024 / Math.max(img.width, img.height)), a = document.createElement("canvas"); W = a.width = Math.max(1, Math.round(img.width * q)); H = a.height = Math.max(1, Math.round(img.height * q)); const x = a.getContext("2d", { willReadFrequently: true }); try { x.drawImage(img, 0, 0, W, H); px = x.getImageData(0, 0, W, H).data; } catch (e) {} } if (k || px || (m.color && m.color.getHex() !== 0xffffff)) any = true;
         if (px) pics.push({ w: W, h: H, px }); for (let i = 0; i < n; i++) { pic.push(px ? pics.length - 1 : -1); if (!px) uvs.push(0, 0); if (px) { uvs.push(uv.getX(i), m.map.flipY ? 1 - uv.getY(i) : uv.getY(i)); const l = k ? c.setRGB(k.getX(i), k.getY(i), k.getZ(i)).convertLinearToSRGB().toArray() : [1, 1, 1]; for (let q = 0; q < 3; q++) colors.push(l[q]); } else { if (k) c.setRGB(k.getX(i), k.getY(i), k.getZ(i)); else c.copy(base); c.convertLinearToSRGB(); colors.push(c.r, c.g, c.b); } }
     }); return { ...s, colors: any ? Float32Array.from(colors) : null, ...(pics.length && s.indices ? { uvs: Float32Array.from(uvs), pic: Int16Array.from(pic), pics } : {}) };
-}
-
-/** A room file as a thing to draw, standing on y = 0 about 0 0, in metres. */
-async function build(name, buffer, flip, asSplats) {
-    const kind = (name.match(/\.(\w+)$/) || [])[1]?.toLowerCase();
-    if (kind === "glb") {
-        const { GLTFLoader } = await import("/vendor/three/jsm/loaders/GLTFLoader.js"), g = await new GLTFLoader().parseAsync(buffer.slice(0), ""), inner = new THREE.Group(), object = new THREE.Group(); inner.add(g.scene); if (flip) inner.rotation.x = Math.PI; object.add(inner); object.updateMatrixWorld(true);
-        const b = new THREE.Box3().setFromObject(object); if (b.isEmpty()) throw new Error("there is nothing to see in this file"); inner.position.set(-(b.min.x + b.max.x) / 2, -b.min.y, -(b.min.z + b.max.z) / 2); const s = b.getSize(new THREE.Vector3()); return { object, size: [s.x, s.y, s.z], plan: flip ? null : planOfGlb(buffer), seat: { turn: 0, x: (b.min.x + b.max.x) / 2, z: (b.min.z + b.max.z) / 2 }, note: "", made: null };
-    }
-    if (!["obj", "ply", "splat"].includes(kind)) throw new Error("open a .obj, .ply, .splat or .glb file");
-    const text = kind === "obj" ? new TextDecoder().decode(buffer) : "", scan = kind === "obj" ? parseObj(text) : kind === "ply" ? parsePly(buffer) : parseSplat(buffer), plan = flip ? null : planOfObj(text), made = level3(scan, { flip, seat: plan && seatOf(plan) }), geo = new THREE.BufferGeometry(); geo.setAttribute("position", new THREE.BufferAttribute(made.positions, 3));
-    if (made.colors) { const c = new THREE.Color(), out = new Float32Array(made.colors.length); for (let i = 0; i < out.length; i += 3) { c.setRGB(made.colors[i], made.colors[i + 1], made.colors[i + 2], THREE.SRGBColorSpace); out[i] = c.r; out[i + 1] = c.g; out[i + 2] = c.b; } geo.setAttribute("color", new THREE.BufferAttribute(out, 3)); }
-    const paint = { vertexColors: !!made.colors, color: made.colors ? 0xffffff : 0xcfc8bc }; let object;
-    if (made.indices) { geo.setIndex(new THREE.BufferAttribute(made.indices, 1)); geo.computeVertexNormals(); object = new THREE.Mesh(geo, made.colors ? new THREE.MeshBasicMaterial(paint) : new THREE.MeshLambertMaterial(paint)); }
-    else object = new THREE.Points(geo, new THREE.PointsMaterial({ ...paint, size: 0.025 }));
-    object.name = "room"; const splats = !!made.splats && asSplats;
-    return { object, size: made.size, plan, seat: made.seat, made: made.splats ? made : null, note: [made.indices || splats ? "" : "These are points, not a surface.", made.found ? "" : "No floor was found, so it may stand crooked."].filter(Boolean).join(" ") };
 }
 
 /** The 256 colours of the Quake on this computer, out of its pak0.pak: a level file is painted with those. */
@@ -105,13 +76,7 @@ export function createTownRoom({ scene, renderer, panel, button, data = {}, hous
     async function doorsOf(r) {
         const scale = scaleOf() || 1, top = 2.1;
         if (r.splats && r.made) { const { createSplats } = await import("./roomSplats.mjs"), keep = cutDoors(r.made.positions, null, r.doors, top); if (r.drawn) { r.group.remove(r.drawn); r.drawn.userData.dispose(); } r.drawn = createSplats(r.made, r.doors.length ? keep : null); r.group.add(r.drawn); r.object.visible = false; return; }
-        r.object.visible = true; r.object.updateMatrixWorld(true); const back = r.object.matrixWorld.clone().invert(), m = new THREE.Matrix4(), v = new THREE.Vector3();
-        r.object.traverse((o) => {
-            if (!(o.isMesh || o.isPoints)) return; const g = o.geometry; if (!wholes.has(g)) wholes.set(g, g.index ? g.index.array.slice() : null); const whole = wholes.get(g);
-            if (!r.doors.length) return g.setIndex(whole ? new THREE.BufferAttribute(Uint32Array.from(whole), 1) : null);
-            const p = g.getAttribute("position"), at = new Float32Array(3 * p.count); m.multiplyMatrices(back, o.matrixWorld); for (let i = 0; i < p.count; i++) v.fromBufferAttribute(p, i).applyMatrix4(m).toArray(at, 3 * i);   // where its points are in the room
-            const all = whole || (o.isMesh ? Uint32Array.from({ length: p.count }, (_, i) => i) : null); g.setIndex(new THREE.BufferAttribute(cutDoors(at, all, r.doors, top), 1));
-        });
+        r.object.visible = true; openDoors(r.object, r.doors, top, wholes);
     }
 
     // ---- keeping, and telling friends

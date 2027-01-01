@@ -137,7 +137,9 @@ console.log(`\n  ${pure} gates assume NOTHING outside their own arithmetic.\n`);
         // 2026-12-30: flyVisit starts two bridges of this tree and two small servers, all on 127.0.0.1 and 127.0.0.2; evil.example in it is only what a refused page says of itself, and is never dialled.
         "tools/ship/flyVisit-selfcheck.mjs",
         // 2026-12-30: cityStore asks a small server of its own on 127.0.0.1; the map servers named in it are answered by a stand-in, and are never dialled.
-        "tools/ship/cityStore-selfcheck.mjs"]);
+        "tools/ship/cityStore-selfcheck.mjs",
+        // 2026-12-30: townDoor asks a small server of its own on 127.0.0.1, with stand-in lamps behind it.
+        "tools/ship/townGround-selfcheck.mjs", "tools/ship/vegasModel-selfcheck.mjs", "tools/ship/townDoor-selfcheck.mjs", "tools/ship/townThings-selfcheck.mjs", "tools/ship/townMind-selfcheck.mjs"]);
     const reachOut = net.filter((f) => !LOOPBACK_ONLY.includes(f));
     ok("!! very few gates reach the NETWORK, which is what makes the suite runnable anywhere",
        reachOut.length < 20,
@@ -268,6 +270,10 @@ console.log(`\n  ${pure} gates assume NOTHING outside their own arithmetic.\n`);
         "tools/ship/flyRealSplit-selfcheck.mjs", "tools/ship/flyRealThin-selfcheck.mjs",
         // 2027-01-01 (docs/fly-real-flight.md): its wings in a layer of half the size, the pictures with and without it read back in Chromium's WebGL2.
         "tools/ship/flyRealHaze-selfcheck.mjs",
+        // UNNUMBERED (2026-12-30): the notice board of Avatar Town. avatar-town.html is opened twice in headless Chromium, and the 2D canvases the notes are written on are read back, to hold that Town TV sees not one word; --pure needs no browser.
+        "tools/ship/townLamps-selfcheck.mjs", "tools/ship/vegasModel-selfcheck.mjs", "tools/ship/townCardRun-selfcheck.mjs", "tools/ship/townDoor-selfcheck.mjs", "tools/ship/townThings-selfcheck.mjs",
+        // UNNUMBERED (2026-12-31): the owner's own town. my-town.html is opened in headless Chromium and its picture read back: lit windows, snow on the roofs, people and cars; --pure needs no browser.
+        "tools/ship/townSky-selfcheck.mjs", "tools/ship/townLife-selfcheck.mjs", "tools/ship/townStreets-selfcheck.mjs", "tools/ship/myTownHeadset-selfcheck.mjs", "tools/ship/townBus-selfcheck.mjs", "tools/ship/townSounds-selfcheck.mjs", "tools/ship/townIndoors-selfcheck.mjs",
     ]);
     const gpuNow = [...byGate.entries()].filter(([, h]) => h.includes("gpu")).map(([f]) => f).sort();
     const arrived = gpuNow.filter((g) => !GPU_GATES.includes(g));
