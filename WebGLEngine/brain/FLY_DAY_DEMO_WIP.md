@@ -10164,3 +10164,63 @@ The paired-by-day-pair drop was computed on **days already spent** (stages 20f's
 - **DN1pA alone lowered the same-day depth on 6 of 6 days here, median 1.06 -- where stage 20g found 3 of 6 and a median of −0.18, the other direction.** Two day sets disagree about the eight cells' depth effect. By 49.5's lesson that is one day set each and neither is a finding; it is flagged so a later round can settle it, and it is a reminder that the single-type arms are where this file's numbers are least stable.
 - DN1pA alone also raised the night on 6 of 6 days here at +1.03, against 20g's 5 of 6 at +0.71 -- those two agree.
 - Night windows pooled over the six days: clock 1.40, full cut 3.57, DN1pA 2.71, flat control 3.46 Hz a cell.
+
+## 54. STAGE 20i -- ARE THE CUT'S THREE EFFECTS ONE EFFECT? (registered 2027-01-01, before any of its code is written)
+
+**Why.** Sections 51.5, 52.5 and 53.5 each registered and confirmed a different consequence of silencing DN1pA and DN1pB together: **the night rises** (24 of 25 days over five day sets), **the same day's depth flattens** (5 of 6 and 6 of 6 on two day sets), and **the day is less repeatable day to day** (15 of 15 pairs, median 0.291). 53.4 wrote the problem into its own "what it cannot say": a night that rises while the rest of the day does not would **by itself** shrink the busiest-minus-quietest span and lower a day-to-day correlation, because the shape being measured has got smaller. So the three may be one thing measured three ways, and this is now the clearest open question about the strongest finding in the file.
+
+### 54.1 What makes it a test and not a restatement
+
+1. **New days again.** Stages 20c to 20h spent seeds 0 to 719 between them. This stage runs **days 30 to 35, seeds 720 to 863**, which no stage has run, and a row refuses the run if any seed is one of the 0 to 719 already spent.
+2. **THE MEASURE PUTS THE NIGHT ASIDE RATHER THAN PUTTING IT BACK, AND THE REASON IS A CONFOUND MY FIRST DESIGN HAD.** The obvious measure was to subtract each day's own night rise from its night hours and re-measure. 54.2's practice shows why that is wrong: **the same subtraction done to the clock arm's own days raises its self-agreement from 0.478 to 0.720, from 0.508 to 0.730 and from 0.523 to 0.687.** Pushing six hours towards a common value makes any arm look more repeatable, so a restored cut would collect a free improvement the clock arm never gets, and "the effect went away" would be the arithmetic and not the fly. The control I built to check the operation caught the operation. So this round does no arithmetic on the day at all: it measures **the same two things over the eighteen hours that are not the night** -- the depth as the span of the morning, middle and evening windows only, and the repeatability as the correlation of ZT 0 to 17 alone. Both arms are treated identically, by construction, so nothing can accrue to one of them.
+3. **Everything is inside one run.** The three whole-day effects are re-measured here on the same days, as rows of their own, rather than carried across from 51.5, 52.5 and 53.5 -- which is what 50.5 and 52.5 were each caught by.
+
+### 54.2 The practice, which scores nothing
+
+Computed on **days already spent** (stages 20f's, 20g's and 20h's recorded runs, seeds 288 to 719) before this section was written, to find the confound above, to choose the measure and to set its bars. It weighs nothing.
+
+- **The subtraction that was rejected**, on the clock arm's own days at the cut's own median rise: agreement **0.478 → 0.720**, **0.508 → 0.730**, **0.523 → 0.687**. That is the confound, and it is why no arithmetic is done on the day.
+- **Depth over the three day windows only, the night left out:** the cut still flattens it on **5 of 6**, **4 of 6** and **6 of 6** days, medians **2.06**, **1.15** and **2.25** Hz a cell. The depth effect survives on all three day sets.
+- **Correlation over ZT 0 to 17 only:** the clock arm is the more repeatable on **10 of 15**, **8 of 15** and **11 of 15** pairs, medians **0.174**, **0.041** and **0.391** -- against **11**, **13** and **15** over the whole 24 hours. The repeatability effect shrinks every time, and on two of three day sets it falls below the bar section 53 set.
+- Day-only agreement, for scale: clock arm 0.405, 0.310, 0.407; cut 0.208, 0.260, 0.147.
+
+**The bars are set at the weaker readings, as 53.3's were.** DEPTH SURVIVES asks for **4 of 6**, the weakest of 5, 4 and 6. AND IS NOT SMALL asks for **1.0**, under the weakest median of 1.15. **REPEATABILITY SURVIVES asks for 11 of 15 -- section 53's own bar, unchanged** -- so the row asks whether the effect still clears the test it already cleared, rather than a test invented to suit it; two of the three practice readings would miss that bar, and the forecast below says so.
+
+### 54.3 The fixed choices
+
+- **The clock's day, the tone, the band, the jitter, the phases, the read-outs, the trial, the weight, the four windows, the night rise, the depth loss and the day-pair drop are sections 47 to 53's, unchanged**, and imported rather than written again.
+- **Two new measures, both restrictions of existing ones and neither doing arithmetic on a recorded number.** `dayDepthOf(day)` is the span of the **morning, middle and evening** window means, the night window left out. `dayPairDropOf(base, other)` is section 53's `pairDropOf` computed on the **eighteen hours ZT 0 to 17** instead of all twenty-four. Both are applied to every arm alike.
+- **The days are 30 to 35** for the arms that carry six, and the first of them for the shorter arms. The seed of an hour is `day * 24 + h`, so the seeds are 720 to 863.
+- **Four arms, 384 hours, about 1 hour 25 minutes**: **WHOLE** six days; **FULL** six days, **DN1pA and DN1pB** silenced; **FLAT** three days; **TONE** one day. **No single-type arm**: the question is about the twelve's three effects, and 53.5 found the single-type arms are where this file's numbers are least stable (DN1pA's depth loss read 6 of 6 one way on stage 20h and 3 of 6 the other on 20g).
+
+### 54.4 The rows, each with its bar and its forecast
+
+| row | what has to happen | forecast |
+|---|---|---|
+| **CELLS** | the arms, days, hours and counts as registered, **every seed in 720 to 863 and none in 0 to 719**; the cut takes 12 cells | 0.96 |
+| **SILENT TONE** | the TONE day fires 0 spikes in all 24 of its hours | 0.90 |
+| **REACHES** | the descending cells fire in every one of WHOLE's 144 hours, median over 1.0 Hz a cell | 0.85 |
+| **CALM** | no hour of any arm is over 2,000,000 spikes | 0.85 |
+| **DAY AGAIN** | WHOLE's agreement is at least **0.40** over its fifteen pairs -- a seventh set of days | 0.70 |
+| **NIGHT AGAIN** | the cut raises the night on **at least 5 of 6 days** -- a sixth day set | 0.85 |
+| **DEPTH AGAIN** | the cut lowers the same day's whole-day depth on **at least 5 of 6 days** | 0.80 |
+| **LESS REPEATABLE AGAIN** | over all 24 hours, the clock arm correlates better on **at least 11 of 15 day-pairs** | 0.80 |
+| **DEPTH SURVIVES THE NIGHT** | with the night window left out, the cut still flattens the day on **at least 4 of 6 days** | 0.75 |
+| **AND IS NOT SMALL** | the median of those day-only depth losses is at least **1.0 Hz a cell** | 0.70 |
+| **REPEATABILITY SURVIVES THE NIGHT** | over ZT 0 to 17 alone, the clock arm still correlates better on **at least 11 of 15 pairs** -- section 53's own bar | 0.35 |
+| **THE NIGHT CARRIES PART OF IT** | the day-only pair count is **below** the whole-day pair count | 0.80 |
+| **FLAT UNSHAPED** | FLAT's agreement is under 0.20 | 0.85 |
+
+**The claim. THE THREE EFFECTS ARE NOT ONE: THE DEPTH LOSS SURVIVES PUTTING THE NIGHT ASIDE: SUPPORTED** only if CELLS, SILENT TONE and CALM all come, and **DAY AGAIN, NIGHT AGAIN, DEPTH AGAIN, DEPTH SURVIVES THE NIGHT and AND IS NOT SMALL** all come. **REFUTED** if CELLS, SILENT TONE, CALM, DAY AGAIN, NIGHT AGAIN and DEPTH AGAIN come and **DEPTH SURVIVES THE NIGHT** misses -- the depth loss would then be the night rise seen from another angle, and sections 50.5's and 51.5's depth finding would be a restatement of the night finding rather than a second result. **UNDECIDED** otherwise. Forecast **0.55**.
+
+**The two repeatability rows sit outside the claim on purpose.** They are weighed and scored like any other, but the claim turns on the depth, which is the crisp half: 54.2's practice says the depth effect survives on all three spent day sets and the repeatability effect shrinks on all three, so pinning the claim to both would make it a conjunction of a likely and an unlikely thing and tell us less than the two rows do separately.
+
+**What it cannot say.** Everything 48.4 to 53.4 list, unchanged. Five things this round's own measures owe.
+
+- **"Putting the night aside" is not "putting the night back".** Leaving six hours out of a measure asks whether the other eighteen carry the effect on their own. It does not ask what the fly's day would look like if those cells held the night quiet and did nothing else, and nothing here can ask that.
+- **The day-only correlation has eighteen points where the whole-day one has twenty-four**, so it is noisier by construction, and THE NIGHT CARRIES PART OF IT would be expected to come a little even if the night carried none of it. The row is kept because the direction still matters and the size is printed, but it is the weakest row in the table and it is not in the claim.
+- **Nor is a cut's daytime rise accounted for.** 53.5's windows show the cut's morning at 4.95 against the clock arm's 2.03 -- the cut raises the whole day, not only the night. So "the depth loss is not the night's" does not mean it is nothing to do with the level: it may be the morning's.
+- **The fifteen day-pairs are still not fifteen independent trials**, each day appearing in five of them, and no exact probability is claimed for any count here.
+- **Nothing in this round bears on why any of it happens**, nor on any living fly.
+
+**The order:** this section, then the code, then the run (committed unread), then the read, once. Files: `brain/flyClockOne.mjs`, `tools/flyClockOneRun.mjs`, `tools/ship/flyClockOne-selfcheck.mjs`, `brain/flyDay-stage20i.run.json`.
