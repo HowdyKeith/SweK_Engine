@@ -1,4 +1,4 @@
-// WebGLEngine/brain/flyMany.mjs -- UNNUMBERED (the version is chosen at ship time). Gate: tools/ship/flyMany-selfcheck.mjs. Registered first: brain/FLY_RAIN_WORLD_WIP.md section 24 (committed at 08453cffc, before this file existed).
+// WebGLEngine/brain/flyMany.mjs -- UNNUMBERED (the version is chosen at ship time). Gate: tools/ship/flyRoamMany-selfcheck.mjs. Registered first: brain/FLY_RAIN_WORLD_WIP.md section 24 (committed at 08453cffc, before this file existed).
 //
 // MORE THAN ONE CELL. The Giant Fiber of the paper's model fires when one of 57 looming cells is active for one frame, and in the rain garden nearly every false alarm is that. Here the same flights are read asking for 1, 2, 4 or 6 cells at once, and by the
 // page's own calm fly (brain/flyLasts.mjs), and three kinds of ring on the wet ground are held against each other: ones that spread, the same held still, and the same shrinking. tools/ship/flyRoamRun.mjs --round 24 runs them. Pure: no node import, no DOM.

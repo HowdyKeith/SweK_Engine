@@ -1,6 +1,6 @@
 {
  "gate": "tools/ship/flyMany-selfcheck.mjs",
- "at": "2026-12-15",
+ "at": "2027-01-01",
  "tables": [
   {
    "title": "wall seconds per section",
@@ -11,15 +11,15 @@
    "rows": [
     [
      "(setup)",
-     0.04
+     0.029
     ],
     [
      "1. THE CONSTANTS, THE OPTIONS AND THE PAGE'S SCRIPT",
-     0.002
+     0.003
     ],
     [
      "2. THE STILL BALLS AND THE MANY-BODY FLIGHT (pure)",
-     0.007
+     0.005
     ],
     [
      "3. THE FRAME, on scripted pieces",
@@ -35,15 +35,15 @@
     ],
     [
      "6. THE COMMAND, through a scripted page runner, and a small real run",
-     23.16
+     18.675
     ],
     [
      "7. THE REGISTERED EXPERIMENT (size 256; the atlas frame at 1, 16, 128, 1024 bodies, alternated in 3 rounds; the engine's own device), printed",
-     97.182
+     87.549
     ],
     [
      "8. THE GATE'S OWN COST",
-     0.002
+     0.001
     ]
    ],
    "note": null
