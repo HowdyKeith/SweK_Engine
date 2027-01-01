@@ -1,7 +1,7 @@
 {
  "generatedFrom": "tools/ship/populationCensus.mjs",
  "roots": "physics,simulation,fluid",
- "total": 622,
+ "total": 623,
  "areas": {
   "fluid": 8,
   "physics/acoustics": 2,
@@ -61,7 +61,7 @@
   "simulation/cosmo": 4,
   "simulation/em": 2,
   "simulation/euler": 2,
-  "simulation/lbm": 18,
+  "simulation/lbm": 19,
   "simulation/life": 1,
   "simulation/tomo": 13
  },
@@ -653,6 +653,7 @@
   "simulation/lbm/lbm3d.js",
   "simulation/lbm/lbm3dShader.js",
   "simulation/lbm/lbmShader.js",
+  "simulation/lbm/lbmStep.mjs",
   "simulation/lbm/liftPersistence.mjs",
   "simulation/lbm/onsetTrend.mjs",
   "simulation/lbm/settleCurve.mjs",
