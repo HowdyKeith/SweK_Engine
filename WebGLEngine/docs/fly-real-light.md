@@ -77,4 +77,21 @@ The gate reads LA4 over four of the nine states where there is no card (all nine
 
 ### 7.2 On the rig
 
-LB1 to LB6: asked for, not read yet.
+Read once, 2027-01-01 (GTX 1080, peer jobs `gate-flyrealcost-fdda3744-tqxpk5` and `gate-flyrealthin-e6012cd9-tqxqh1`, the card quiet before and after).
+
+| id | | what was read |
+|---|---|---|
+| LB1 | **HELD** | 1.32 ms a picture back to back (the stopwatch 1.36), where it was 2.06; the bound is 1.4 |
+| LB2 | **MISSED** | 6.07 ms, the median of 1,092 moving pictures once a refresh, where it was 5.75; the bound is 4 |
+| LB3 | **HELD** | 6.14 ms at 1920 x 1080, 2 percent under 6.28 |
+| LB4 | **MISSED**, as forecast | 2.66 s to the first finished picture; the bound is 2.0 |
+| LB5 | **HELD** | that is 1.57 s sooner than 4.23; 0.7 was asked for |
+| LB6 | **HELD** | 98.62 percent within 20 ms |
+
+The pictures on Windows (LA1 to LA5) read as in 7.1, over all nine states: 42 of 42 checks.
+
+**What it says.** A third less work, and once a refresh the card takes as long as before. That is the outcome section 4 wrote down: the card's clock decides LB2 and not the fly. It fits that the card was busy only 17.5 percent of the time, but its clock was not read during the run, so this is the likeliest reason and not a measured one. The bound of 4 ms stays where it is and is not met; drawing less will not meet it.
+
+**Beside the rows.** The page's thread is busy 7.17 percent of 40 s where it was 6.04 (row FD2 of docs/fly-real.md, bound 5.7, missed then too); this round forecast nothing for it. The larger view has its first picture after 3.09 s where it was 3.28. The model was in memory 2.36 s after the script began, where it was 1.59: making the card ready may hold the model up, or the machine was slower to start; one run cannot tell. That is where to look first for the 0.66 s that are left.
+
+LB1, LA3 and LA4 held, so the backlog's entry is closed by the rule of section 4. Left: 2.66 s against 2.0, and the fly in the air in the large view (23.3 ms), which has its own entry.
