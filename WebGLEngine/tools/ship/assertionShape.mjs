@@ -1246,8 +1246,8 @@ export const SHAPE_AT_V4480 = Object.freeze({
     // 2027-01-01 (escape round 41): +1 gate, tools/ship/flyEscapePounce-selfcheck.mjs. Read off recordDrift.
     // 2027-01-01 (escape round 40): +1 gate, tools/ship/flyEscapeEvery-selfcheck.mjs. Read off recordDrift.
     // 2027-01-01 (escape round 42): +1 gate, tools/ship/flyEscapeStalk-selfcheck.mjs. Read off recordDrift.
-    gates: 3551, usesOk: 3516, definesOk: 3356, importsOk: 0,
-    distinctDefinitions: 98, nameFirst: 3239, condFirst: 101, unknownSignature: 176,
+    gates: 3552, usesOk: 3517, definesOk: 3357, importsOk: 0,
+    distinctDefinitions: 98, nameFirst: 3240, condFirst: 101, unknownSignature: 176,
     suspects: 0,
     // Written three times in three rounds by this session, all caught by reading and none by running.
     writtenThisSession: Object.freeze([

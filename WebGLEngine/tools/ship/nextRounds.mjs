@@ -4717,6 +4717,13 @@ export const NEXT_ROUNDS = [
         why: "Every strike so far came straight in at one speed. A hunter that waits is the case the page showed the flies have no answer to.",
     },
     {
+        id: "fly-escape-wary",
+        blocker: "OPEN -- TAKEN 2027-01-01 by claude/fly-wary-training: registered as escape round 43, in training.",
+        what: "Can the 42-cell circuit learn to be as wary as the model set for every speed? Round 42's flies, trained on strikes that come straight in, lose nearly every pounce from 1.6 cells; the model loses none.",
+        how: "brain/FLY_ESCAPE_WARY_WIP.md: round 40's training with half the strikes stalking (brain/rl/escapeEnv.mjs's stalk), node tools/ship/takeFlyEscapeWary.mjs run, then read. By the rule set there the new fly goes on catch-the-fly.html or does not.",
+        why: "A fly that learned to be wary, where the page's wary model had its two numbers chosen for it.",
+    },
+    {
         id: "fly-escape-held-eye-on-the-page",
         blocker: "CLOSED 2027-01-01 by ccr-ca830954-770ho4 (brain/FLY_ESCAPE_POUNCE_WIP.md section 9). It is the page's fourth fly. No steady hand catches it, the old pounce does 73 times in 300, and a creep of one cell a second with a dash from 1.8 cells 285 times.",
         what: "A harder opponent for catch-the-fly.html from flies there already are: round 38's trained fly with the eye that stops at 29 degrees (HELD2). In escape rounds 39 and 41 it lost no life to any strike, slow, fast or pouncing.",

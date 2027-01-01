@@ -40,7 +40,7 @@ function ok(name, cond, detail = "") { console.log(`  ${cond ? "PASS" : "FAIL"} 
 function section(fn) { try { fn(); } catch (e) { ok(`!! the section THREW instead of answering: ${e.message}`, false, String(e.stack).split("\n").slice(1, 3).join(" | ")); } }
 const J = JSON.stringify, src = (f) => fs.readFileSync(path.join(ENG, f), "utf8"), OWN = 900, TINY = Object.freeze({ ...C.RECIPE, iters: 10, pop: 16, trainEps: 4, battery: 24 }), AUD = Object.freeze([900001, 907920, 915839]);
 const parse = (b) => b.toString("utf8").split("\n").filter(Boolean).map((l) => JSON.parse(l)), r23bytes = fs.readFileSync(path.join(ENG, C.C23.RESULTS)), r23sha = createHash("sha256").update(r23bytes).digest("hex"), r23 = parse(r23bytes), r34 = parse(fs.readFileSync(path.join(ENG, C.C34.RESULTS)));
-const LATER = ["flyEscapeOpenEye.mjs", "flyEscapeEvery.mjs"];   // 2027-01-01: and escape round 40, the same 64 draws at every speed   // 2026-12-25: escape round 38 trains 64 of these draws again on purpose, with an eye that does not stop, so its list holds their seeds; it is not earlier
+const LATER = ["flyEscapeOpenEye.mjs", "flyEscapeEvery.mjs", "flyEscapeWary.mjs"];   // 2027-01-01: and escape rounds 40 and 43, the same 64 draws at every speed and with stalking hands   // 2026-12-25: escape round 38 trains 64 of these draws again on purpose, with an eye that does not stop, so its list holds their seeds; it is not earlier
 const libs = fs.readdirSync(path.join(ENG, "tools", "ship")).filter((f) => /^flyEscape.*\.mjs$/.test(f) && !/Again|-selfcheck/.test(f) && !LATER.includes(f)), others = [];
 for (const f of libs) others.push([f, await import(pathToFileURL(path.join(ENG, "tools", "ship", f)).href)]);
 
