@@ -6186,14 +6186,14 @@ export const NEXT_ROUNDS = [
     },
     {
         id: "cpp-other-circuits",
-        blocker: "none; FREE FOR ANY CHAT",
+        blocker: "OPEN -- free for any chat",
         what: "The same eight-at-once walk for the circuits that do not have it: brain/rl/paintCircuitPolicy.mjs CircuitPolicy and brain/rl/dockPolicy.js FlightPolicy (the home, compass, mushroom body, pinball and docking rounds), and the addon on Windows.",
         how: "Profile one training of each first: circuitBatch pays where the circuit is most of the time (72% in the escape rounds). Give each a batchOf of its own, held to the bit as tools/ship/circuitBatch-selfcheck.mjs holds this one. On Windows the addon needs clang-cl or MSVC and node.lib; tools/native/circuitNative.mjs says there is no build for it yet, and the WebAssembly is used.",
         why: "Those rounds' trainings and gates still walk one life at a time.",
     },
     {
         id: "terrain-crate-in-the-tree",
-        blocker: "KEITH'S DECISION: whether the built package (66 KB) is committed. The crate builds and agrees since 2027-01-01",
+        blocker: "OPEN -- KEITH'S DECISION: whether the built package (66 KB) is committed. The crate builds and agrees since 2027-01-01",
         what: "The Rust terrain generator (wasm-terrain/) has never been in use unless somebody built it by hand. Built, it gives the same land 1.4 to 1.8 times as fast (medians on a 4-core cloud box: a new 128 x 128 tile 7.4 -> 4.8 ms, with the biome path 11.8 -> 9.0 ms; a chunk 0.15 -> 0.06 ms). Its worker, world/terrainGenWorker.js, is lost, so it runs on the page's own thread.",
         how: "Commit world/wasm/ or not; tools/ship/wasmTerrainStatus-selfcheck.mjs and terrainWasm-selfcheck.mjs both expect it absent and change with it. The larger gain would be writing the worker again from world/terrainWorkerClient.js's protocol, so that new land costs the page nothing; try it in a browser before deciding.",
         why: "New land is made on the page's own thread. The JavaScript path already spreads a tile over frames (world/erosion.js prewarm), so the gain on a page may be small: unmeasured.",
