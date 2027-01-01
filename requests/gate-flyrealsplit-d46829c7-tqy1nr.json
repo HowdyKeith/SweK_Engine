@@ -1,0 +1,19 @@
+{
+ "version": 1,
+ "id": "gate-flyrealsplit-d46829c7-tqy1nr",
+ "kind": "gate",
+ "gate": "tools/ship/flyRealSplit-selfcheck.mjs",
+ "target": {
+  "gpu": "any",
+  "peers": [
+   "Greener",
+   "greener"
+  ],
+  "platform": "win32"
+ },
+ "created": "2027-01-01T04:26:15Z",
+ "commit": "d46829c723bc095a77fbcd458121e12804cd7667",
+ "by": "vm",
+ "timeoutS": 600,
+ "note": "The lifelike fly's first picture: docs/fly-real-first-picture.md, rows FP3 and FP5 to FP7"
+}
