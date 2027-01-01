@@ -1,7 +1,7 @@
 {
  "built": "deterministic",
  "source": "importers of WebGLEngine/vendor/<name>/, with each one's last commit",
- "head": "737d5cc0e90ee60f1263c51dfc2a5c629316b42c",
+ "head": "9aabe3a720b5c302b366f4ca5341f70a776de4a1",
  "bodies": {
   "abyssal-garden": [
    {
@@ -314,7 +314,7 @@
    },
    {
     "path": "tools/ship/townTv-selfcheck.mjs",
-    "bytes": 70997,
+    "bytes": 71783,
     "sha": "04726c7f0d72b833f7e422758d0038fa3191dbd3"
    },
    {
@@ -715,7 +715,7 @@
    },
    {
     "path": "sub-aquarium.html",
-    "bytes": 69506,
+    "bytes": 69596,
     "sha": "7ff7430e0d7fc073b77c42d8f437dbee92ef21a2"
    },
    {
@@ -2458,7 +2458,7 @@
    },
    {
     "path": "sub-aquarium.html",
-    "bytes": 69506,
+    "bytes": 69596,
     "sha": "7ff7430e0d7fc073b77c42d8f437dbee92ef21a2"
    },
    {
@@ -3442,7 +3442,7 @@
    },
    {
     "path": "tools/ship/townTv-selfcheck.mjs",
-    "bytes": 70997,
+    "bytes": 71783,
     "sha": "04726c7f0d72b833f7e422758d0038fa3191dbd3"
    },
    {
