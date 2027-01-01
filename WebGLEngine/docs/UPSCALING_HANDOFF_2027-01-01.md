@@ -6,7 +6,8 @@ written. It is **not released**: Keith has a different chat do the publishing.
 ## Done
 - **FSR 1 in the main engine** (`fe9151af4`). Native is still the default.
 - **FSR 2 in the main engine, its first step** (`?upscaler=fsr2`, off by default): a jittered camera, the camera's own motion from depth, and a history.
-  Creatures, projectiles and debris are followed by their boxes (`render/fsr2Movers.js`); water and particles keep less history.
+  Creatures, projectiles and debris are followed by their boxes (`render/fsr2Movers.js`); water and particles keep less history;
+  wires and other things thinner than a scene pixel are locked, so they hold still.
   On the gate's test land it is nearer to the right answer than native, standing still and moving, from 4/9 of the pixels. Nobody has
   timed it on a real card.
 - **Round 103, the relit history:** passed on the GTX 1080 and the Intel (sections 229 and 230). On by default for the 1080 class since Keith's yes
@@ -21,7 +22,7 @@ Each is a row in `tools/ship/nextRounds.mjs`, with the details.
 |---|---|---|
 | 1 | `engine-fsr1-rig` | Keith's readings on both cards, FSR 1 and FSR 2 |
 | 2 | `engine-vr-post` | a real headset |
-| 3 | `engine-fsr2` | nothing; locks come next, then the few movers left |
+| 3 | `engine-fsr2` | Keith's reading of it; then the few movers left |
 | 4 | `fsr4-relit-next` | nothing; one registered round each |
 | 5 | `towns-fsr1` | the release of `claude/focused-allen-haxlqm` |
 
