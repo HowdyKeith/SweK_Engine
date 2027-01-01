@@ -3,6 +3,7 @@
 // It holds: the registered numbers; the spread of made-up cells, its correction, its weights and who is left out; the bell; a pool against the filters' own answer, with and without skipped frames; the two ways by hand; a layer's units;
 // which strengths are alive; a scan; the best; the reading each way; the report; the committed run; every export.
 //
+// SABOTAGED in scratch worktrees (2027-01-01, before the run was there): 46 breaks of the library beside four UNBROKEN controls. The first time two went through (one pool for all growths, one decay for all three); 6b and 8c were written for them and all 46 are red by name, check 12 not counted.
 "use strict";
 import fs from "node:fs";
 import * as L from "./lplc2Li17.mjs";
@@ -38,6 +39,7 @@ const layer = { grow: course(9, 4), growths: [course(4, 3), course(4, 3), course
 part("6", () => {
     const a = L.layer209(layer, pools, "SUB", 0.25), d = L.layer209(layer, pools, "DIV", 1);
     ok("6 a layer's units: the pool's and the cell's greatest from the growth's start", near(a.grow.s[0][15], 3) && near(a.grow.s[1][15], 6) && near(a.growths[3].s[0][5], 2) && near(a.growths[3].s[1][15], 5) && near(a.speeds[200].s[0][15], 2) && near(d.speeds[200].s[1][15], 8 / 3) && near(d.grow.s[0][5], 1.5) && a.grow.hold[1] === 11 && layer.grow.s[0][15] === 4, js([a.grow.s[0][15], a.growths[3].s[0][5]]));
+    const own = L.layer209(layer, { ...pools, growths: [0, 5, 10, 15].map((v) => flat(20, v)) }, "SUB", 0.1); ok("6b each growth has its own pool", own.growths.map((c) => c.s[0][15].toFixed(1)).join() === "3.0,2.8,2.6,2.4", own.growths.map((c) => c.s[0][15].toFixed(1)).join());
 });
 part("7", () => {
     const al = (k, l = layer, p = pools) => L.alive209(l, L.layer209(l, p, "SUB", k), 1.8), dead = { ...pools, speeds: { ...pools.speeds, 10: flat(0, 11) } };
@@ -48,6 +50,7 @@ const fly = B.fly205(read("klapoetke2017FigED4.json"), read("klapoetke2017FigED4
 part("8", () => {
     const rows = L.scan209(layer, pools, "SUB", fly), d = L.scan209(layer, pools, "DIV", fly), at = (k) => B.numbers205(L.layer209(layer, pools, "SUB", k), 1.8), x = rows.find((q) => near(q.k, 0.25));
     ok("8 a scan: the strengths alive, each with its numbers, three decays, its limit and miss", rows.length === r.ks.filter((k) => k < 0.9).length && d.length === 25 - r.ks.filter((k) => 1 / (1 + k) < 0.1).length && js(x.numbers) === js(at(x.k)) && x.separations.length === 3 && near(x.separations[1], B.separation205(B.numbers205(L.layer209(layer, pools, "SUB", x.k), 1))) && x.miss === B.miss205(at(x.k), fly) && x.limit === "200 deg/s", `${rows.length}, ${d.length}`);
+    const late = { ...layer, growths: layer.growths.map((c) => ({ ...c, s: c.s.map((v) => v.map((q, k) => (k > 1 && k < 11 ? 0 : q))) })) }, z = L.scan209(late, pools, "DIV", fly, r, [1.8, 0.005, 0.02])[0], sep = (tau) => B.separation205(B.numbers205(L.layer209(late, pools, "DIV", z.k), tau)); ok("8c each decay is its own", near(z.separations[1], sep(0.005)) && near(z.separations[2], sep(0.02)) && Math.abs(z.separations[1] - z.separations[0]) > 1e-3, js(z.separations));
     const none = L.scan209(layer, { ...pools, growths: [0, 1, 2, 3].map(() => flat(900, 5)) }, "SUB", fly); ok("8b nothing appearing is cut at a finite number", none[0].separations[0] === r.most);
 });
 const row = (k, ...s) => ({ k, separations: s, miss: 9 - k, limit: "200 deg/s", numbers: { appear: [1, 2, 3, 4], grow: [5, 6, 7, 8], speed: [1, 1, 1, 1, 1] } });
