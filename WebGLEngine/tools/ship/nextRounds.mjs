@@ -3612,7 +3612,7 @@ export const NEXT_ROUNDS = [
         id: "engine-fsr1-rig",
         blocker: "HARDWARE",
         what: "FSR 1 AND FSR 2 IN THE MAIN ENGINE HAVE NO FRAME TIME FROM A REAL CARD, and nobody has judged their looks on one. Wanted from Keith, on the GTX 1080 and the Intel: native, bilinear, fsr1 and fsr2 side by side, for frame rate and looks, fsr2 in motion too.",
-        how: "index.html?upscaler=fsr1 (or fsr2), or the Upscaler button. In the container, on two terrain views, fsr1 measured about 1 dB further from native than the browser stretch, both hurt by the one-pixel outlines. Afterwards decide with Keith whether the FAST preset moves from bilinear to fsr1, and whether the outlines should be drawn after the upscale.",
+        how: "node tools/ship/upscalerCardRun.mjs on each card (docs/real-hardware-upscalers.md has the commands): milliseconds a frame in all four from three views, and a sheet of pictures for each. By hand: index.html?upscaler=fsr1 (or fsr2), or the Upscaler button. In the container, on two terrain views, fsr1 measured about 1 dB further from native than the browser stretch, both hurt by the one-pixel outlines. Afterwards decide with Keith whether the FAST preset moves from bilinear to fsr1, and whether the outlines should be drawn after the upscale.",
         why: "Built at fe9151af4 (render/fsr1Pass.js, gate tools/ship/fsr1Pass-selfcheck.mjs); the container has only a software renderer.",
     },
     {

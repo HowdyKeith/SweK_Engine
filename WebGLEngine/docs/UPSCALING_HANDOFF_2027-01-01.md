@@ -20,7 +20,7 @@ Each is a row in `tools/ship/nextRounds.mjs`, with the details.
 
 | | Row | Waits on |
 |---|---|---|
-| 1 | `engine-fsr1-rig` | Keith's readings on both cards, FSR 1 and FSR 2 |
+| 1 | `engine-fsr1-rig` | Keith's run of `tools/ship/upscalerCardRun.mjs` on both cards (`docs/real-hardware-upscalers.md`) |
 | 2 | `engine-vr-post` | a real headset |
 | 3 | `engine-fsr2` | Keith's reading of it; then the few movers left |
 | 4 | `fsr4-relit-next` | nothing; one registered round each |
