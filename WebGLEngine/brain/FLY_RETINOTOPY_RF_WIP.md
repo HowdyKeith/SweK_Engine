@@ -8084,3 +8084,25 @@ Half and double width: nothing over 0.11. **On SUM every best is at the weakest 
 **AGAINST WHAT WAS EXPECTED.** Right: NO STRENGTH (75 %), DIV over SUB (55), the limit at 200 degrees/s (60), s between 8 and 20 (75). Level-odds and no: FADE over SUM (50). After the amendment: NO STRENGTH still (93), right; VOLTAGE no better than IMAGED (70), wrong by a hair (0.11 and 0.10).
 
 **WHERE THIS LEAVES THE APPEARANCE.** T5's voltage carries it (Parts 192, 204); no reading of that voltage removes it (202, 206); the one inhibitory cell whose wiring fits cannot (here). What is left is between T5's voltage and what it releases, which was taken as the voltage itself or as T4's step. Backlog `fly-lplc2-t5-calcium`: what is published of T5's own CALCIUM for a flash beside a moving edge. If calcium answers a flash as voltage does, this line should stop and say so.
+
+## Part 211. DOES T5's OWN CALCIUM ANSWER A FLASH AS ITS VOLTAGE DOES, REGISTERED (2027-01-01; backlog `fly-lplc2-t5-calcium`; before any look-up of it)
+
+**THE QUESTION.** T5's voltage to a dark bar flashed at its best place is 0.93 of its voltage to the bar passing (Part 192). What is that ratio, r, in T5's calcium, which stands nearer to its release? If small, the appearance could be lost between T5 and LPLC2; if not, this line has nowhere left to look in T5.
+
+**HOW SMALL WOULD HAVE TO BE,** from Part 206's numbers for SUM, scaling everything that appears by r / 0.93 and leaving the growths:
+- the 40 degree disc gives 81 and the growth at 200 degrees/s 8.8: a separation of 3 needs **r of 0.034 or under**;
+- with the three fast speeds left out the weakest growth is 46.6: that needs **r of 0.18 or under**.
+
+**WHAT COUNTS AS A READING.** One study, one indicator, T5's own axons or dendrites: the answer to a dark bar, spot or region a T5 cell sees, appearing and staying or flashed for 100 ms or more, over the answer to a dark edge or bar moving in the preferred direction, both the largest change, both local (a full screen is not: its surround silences T5, Fisher et al. 2015, already on file). Flashed at the best place. Read from the text or a table, or off a figure to within a tenth of its axis. Gratings standing and moving are noted and do not count. Another indicator's or T4's is noted and does not count.
+
+**WHERE I LOOK,** at least: Fisher, Silies and Clandinin 2015; Haag, Mishra and Borst 2017 (eLife), which as I remember it flashes bars at single places on T4 and T5; Leong et al. 2016; Wienecke, Leong and Clandinin 2018; Salazar-Gatzimas et al. 2016 and 2018; Maisak et al. 2013; and what a search for T5, calcium and flash gives beyond them.
+
+**THE VERDICT,** on the middle r of the studies that count:
+- **LOST IN CALCIUM**, r of 0.034 or under: one step from voltage to calcium is fitted on T5's own numbers and put through Part 205's.
+- **PARTLY LOST**, over that and 0.18 or under: the same step is fitted; the fast growths are said to be out of its reach beforehand.
+- **NOT LOST**, over 0.18: no step is fitted. The line `fly-lplc2-*` on the appearance is closed: what T5 sends does carry it, and what silences it in LPLC2 is not known.
+- **NOT KNOWN**, no study counts: the line is closed too, and the one recording that would open it again is named.
+
+No command, no library and no gate: this is a look-up. Nothing of the engine changes by it, whatever the verdict.
+
+**EXPECTED:** NOT LOST 65 %, NOT KNOWN 20 %, PARTLY LOST 13 %, LOST 2 %. Haag et al. count 65 %.
