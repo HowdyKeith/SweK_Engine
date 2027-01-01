@@ -4883,11 +4883,18 @@ export const NEXT_ROUNDS = [
     },
     {
         id: "fly-lplc2-appearing-disc",
-        blocker: "OPEN -- FREE FOR ANY CHAT, nothing registered and nothing built for it. Parts 202 and 204: T5's voltage at a standing rim is as large as at a moving one, in the detector and in the fly, yet LPLC2's calcium answers an appearing disc of 40 degrees with 3 % of a growing one's.",
+        blocker: "CLOSED 2027-01-01 by Parts 205 and 206 (brain/FLY_RETINOTOPY_RF_WIP.md): NOTHING LOCAL WILL DO. The recording is not at fault: the disc comes on at once. None of eleven readings of T5's voltage (its square, a fade, one place after another at nine settings) sets growth over appearance: best 0.32 where the fly has 6.7.",
         what: "What, between T5 and LPLC2's calcium, tells a disc that appears from one that grows?",
-        how: "Here. First read again whether the disc of Klapoetke 2017's partial growths truly comes on at once and what the calcium does in the first half second (brain/klapoetke2017FigED4g.json; the paper's methods). Then put an appearing and a growing disc side by side at LPLC2's inputs under the MET detector, "
-            + "arm by arm and 5 ms by 5 ms, the fast growths included, and register a stage only for something that differs. Part 202 rules out the disc's inside, inward T5, and a fade alone.",
-        why: "It is the largest miss there is (APPEARING 21 against a bar of 4.29), and T5 is no longer the suspect.",
+        how: "brain/lplc2SideBySide.mjs, its gate and `node tools/ship/takeLplc2SideBySide.mjs --read`.",
+        why: "What is left is fly-lplc2-other-inputs.",
+    },
+    {
+        id: "fly-lplc2-other-inputs",
+        blocker: "OPEN -- FREE FOR ANY CHAT, nothing registered and nothing built for it. Part 206: T5's voltage alone does not tell an appearing disc from a growing one, and the model has none of LPLC2's inputs in the lobula.",
+        what: "Is there an inhibitory cell with many synapses on LPLC2 that answers a disc's appearance and standing more than its growth?",
+        how: "Here. List LPLC2's inputs outside T4, T5 and LPi from the male connectome (the tools and PROVENANCE of vendor/male-cns; brain/FLY_VISUAL_INPUTS_WIP.md already has T2's 46,366 on LC4 and LPLC2 together), each with its count and transmitter, then what is published of each one's answer to a dark disc appearing. "
+            + "Register before reading what a candidate would have to do: Part 205's thirteen numbers. T2 is excited by a flash and would make it worse.",
+        why: "The answer to an appearing disc is the largest miss there is, and nothing read off T5 alone has touched it.",
     },
     {
         id: "fly-lplc2-first-growth-weakness",

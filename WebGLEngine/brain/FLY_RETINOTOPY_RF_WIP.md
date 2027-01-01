@@ -7951,3 +7951,32 @@ Part 202: at the rim of a disc that only stands, the detector that meets T5's ba
 **WHAT IT CANNOT SAY.** PLACES is a guess at a mechanism; that it separates would not show that the fly has it.
 
 **EXPECTED:** SUM NO 97 %, FADE NO 97 %. Some PLACES SEPARATES firmly 55 %; PLACES 10 0.3 does 40 %; every PLACES 5 does worse than its PLACES 15 80 %. SPEED 200 is what limits the best candidate 60 %. NOTHING LOCAL 15 %.
+
+## Part 206. RESULT: NOTHING LOCAL WILL DO (2027-01-01; Part 205 run once, 345 s)
+
+`VERDICT: NOTHING LOCAL WILL DO`
+
+The checks held: SUM and FADE are Part 201's own, bit for bit. Per cents of the disc growing at 10 degrees/s:
+
+| | separation (bar 3) | appear 5, 20, 40, 60 | grow 5-20, 20-40, 40-60, 60-80 | speed 2.5, 5, 50, 100, 200 | miss |
+|---|---|---|---|---|---|
+| **THE FLY** | **6.69** | 3.6, 6.5, 3.0, 1.1 | 51, 80, 43, 1.5 | 88, 86, 86, 75, 47 | |
+| SUM | 0.11 | 4, 62, 81, 3 | 100, 131, 47, 1 | 156, 132, 34, 18, 9 | 46.7 |
+| FADE | 0.01 | 2, 48, 75, 3 | 25, 49, 1, 0 | 14, 44, 154, 105, 56 | 42.2 |
+| PLACES 5, t 0.1, 0.3, 1 | 0.17, 0.18, 0.21 | | | | 41.4, 40.7, 33.5 |
+| PLACES 10, t 0.1, 0.3, 1 | 0.29, **0.32**, 0.28 | 1, 58, 70, 5 (0.3) | 80, 97, 31, 0 | 126, 116, 54, 38, 23 | 34.1, 32.7, 28.8 |
+| PLACES 15, t 0.1, 0.3, 1 | 0.28, 0.30, 0.21 | | | | 47.6, 45.7, 50.2 |
+
+Every one is NO, firmly, and the best is a tenth of the bar. The appearing disc of 40 degrees gives more than the growth at 200 degrees/s in all eleven, where the fly's cells give a sixteenth of it.
+
+**SUM side by side** (per cent of the growing disc's greatest drive, at 50, 100, 200, 500, 1000, 2000 ms): growing 4, 6, 9, 25, 64, 89; 20 degrees appearing 20, 29, 35, 41, 49, 54; 40 degrees appearing 34, 49, 56, 59, 65, 70. The appearing disc is ahead for the first second and has not let go after two.
+
+**WHY PLACES FAILS** (looked at after the run; the rightward voltage along the middle row of a 40 degree disc). When the disc appears, the detectors over its whole inside answer, 0.50 from 15 degrees left of the middle to 15 right of it, and still 0.2 after 300 ms. So the place behind the rim has always answered already. And at 1.9 s the standing rim is at 0.55; the rim of one growing at 10 degrees/s, as it passes, 0.53. **A word of Part 202 is put right:** it said the inside of the disc was not the trouble. That holds for outward less inward, where the inside cancels; for anything that remembers a place it is the trouble.
+
+**WHAT IT SAYS.** Not one of these readings of the T5 detector's voltage tells the two apart, and two facts stand in the way of any other of their kind: at first everything under the disc answers at once, and later the standing rim does not let go. The first is in T5's own recordings (Part 192). The second is the detector's word alone: nobody has recorded T5 for two seconds of a standing edge that we hold (Part 198 put 1.4 to 1.9 s on its inputs' fading), so part of the fault may still be there. But the fly's cells ignore the disc in its first half second too, when the recordings do speak.
+
+**WHAT IT DOES NOT SAY.** Eleven readings are not all readings. T5's release was taken as its voltage or T4's published step. T4 and the lobula's inputs are not in this at all.
+
+**AGAINST WHAT WAS EXPECTED.** Right: SUM NO (97 %), FADE NO (97 %), SPEED 200 limits the best (60 %), every PLACES 5 worse than its PLACES 15 (80 %; at t 1 only by 0.2053 against 0.2054). Wrong: some PLACES SEPARATES (55 %). Not so, as more likely than not: PLACES 10 0.3 SEPARATES (40 %). NOTHING LOCAL had 15 %, and is what came.
+
+**WHAT FOLLOWS** (backlog `fly-lplc2-other-inputs`). What LPLC2 has and the model does not: its inputs in the lobula. Before one is put in, they are to be listed from the male connectome, each with its count on LPLC2 and its transmitter, and what is published of its answer to a dark disc appearing. T2, the strongest, is excited by a flash and would make this worse. What is wanted is an inhibitory cell with many synapses on LPLC2 that answers a disc's appearance and its standing, and answers growth less. If there is none, the two facts above put the fault back on T5's release.
