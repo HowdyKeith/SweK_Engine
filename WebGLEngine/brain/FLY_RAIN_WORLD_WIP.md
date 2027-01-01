@@ -2238,3 +2238,34 @@ Whether real flies turn like this: they do turn in jumps of about 15 degrees and
 * **The turn.** It was less of a blind spot than section 22's three flights said: with whole turns 8 of the 12 were seen in time. The three it saw nothing of all arrived in the very frame in which the turn ended. (The fourth was seen, but had been given a false alarm 37 frames before, which by the rule spoils the flight.) With small steps none was lost at any of the three moments.
 * **The limb's end.** One seat, ten ways: 8 of 10 in time against 0 of 10, and no more false alarms. One of the two that spoiled B8 came from behind on the right and was not seen at all; the other was seen, but after a startle too many 126 frames before. I would take that seat on these numbers, but it was B8 that was to decide and it missed. To try it again it wants fresh gardens and a row of its own, not a softer reading of this one.
 * The small steps live in brain/flySteps.mjs now, word for word as they flew, so that the page need not load the tests.
+
+## 26. The seat at the limb's end, again (registered 2027-01-01, before its run)
+
+Keith, 2027-01-01: "1, 2, and 3, and 5"; this is the third. In section 25 the sitting fly at the end of its limb saw 8 of 10 attackers from below in time, against 0 of 10 at the seat as it is, with no more false alarms; but one of the three rows that were to decide missed (4 of 6 from the sides, 5 asked for), so the page kept the old seat. Ten flights are few. Here are more, in gardens nothing has flown in, and **one row decides**.
+
+Nothing new is built: the seat, the flights and the calm fly (LASTS) are section 25's, `sitBy` and `runBlind` of `brain/flyBlind.mjs`. A new file only names the flights and scores them. Nothing was practised for it; what was seen before is section 25.
+
+### 26.1 The runs
+
+88 flights, gardens 1395 to 1453, one way a garden, 10 m/s, dry, 64 looks a lens, the page's clouds. Nothing counts in the first 40 frames at the limb's end, 25 at the seat as it is. "In time" as before: the first counted startle with the attacker 10 to 70 degrees wide; a startle at nothing before it spoils the flight.
+
+| set | flights | gardens | what |
+|---|---|---|---|
+| BELOW | 40 | 1395 to 1434 | section 22's ten ways from below, four gardens each, at the limb's end |
+| NOW | 10 | 1395 to 1404 | the first ten of them at the seat as it is |
+| LEVEL | 16 | 1435 to 1442 | level, from 60 and 30 degrees to either side, two gardens each; both seats |
+| SIT | 22 | 1443 to 1453 | ten seconds and nobody comes; both seats |
+
+### 26.2 Forecasts
+
+| id | forecast | chance |
+|---|---|---|
+| S1 | **THE ROW THAT DECIDES.** From below, at the limb's end: 28 of 40 in time or more | 0.68 |
+| S2 | and at the seat as it is: 2 of 10 or fewer | 0.9 |
+| S3 | of the 16 from under the branch (30 degrees or less to a side), at the limb's end: 12 in time or more | 0.7 |
+| S4 | level, at the limb's end: at most one fewer in time than at the seat as it is, of 8 | 0.8 |
+| S5 | nobody comes: at the limb's end at most 3 startles more than at the seat as it is, in 110 seconds | 0.7 |
+
+### 26.3 What will be done with it
+
+S1 held: the page's fly sits at the limb's end, with a pause of 40 frames there, **unless** S4 or S5 missed, which would mean that the new seat costs what it gains; then it stays. S1 missed: it stays where it sits, and the backlog's entry says that the seat has been tried twice and is not to be tried a third time without a new idea. S2 and S3 decide nothing.
