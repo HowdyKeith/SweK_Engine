@@ -119,6 +119,8 @@ export function createVoxelFlyHere({ gl, world, camera, renderer, colour, others
             try { land(cam, [0, 0, w, h]); if (behind) paint(cam.viewProj, [cam.position.x, cam.position.y, cam.position.z]); board.drawImage(big, 0, big.height - h, w, h, 0, 0, stage.width, stage.height); if (!behind) views.over(board, stage.width, stage.height, about9()); views.eyes(board, stage.width, stage.height, view.canvas); sawAt = now; } finally { gl.disable(gl.SCISSOR_TEST); gl.viewport(0, 0, big.width, big.height); } return true;
         },
         /** After the creatures, in every picture; twice in one, for a second view, is one moment. */
+        /** Where each of them is drawn, and how large a millimetre of it is (render/fsr2Movers.js). */
+        seen: () => (body && fly ? [...looks].filter(([, L]) => L.seat && L.rows).map(([f, L]) => ({ key: f, at: L.seat.at, f: L.seat.f, u: L.seat.u, mm: BIG * MM * (f.traits ? f.traits.size : 1) })) : []),
         draw() {
             if (!fly) return; if (performance.now() - last > 4) beat(); const c = camera.position; if (fly) paint(camera.viewProj, [c.x, c.y, c.z]);
         } };

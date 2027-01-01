@@ -14,6 +14,7 @@
 //
 // SABOTAGE LOG: see the bottom of this file.
 "use strict";
+import fs from "node:fs";
 import path from "node:path";
 import { createRequire } from "node:module";
 import { fileURLToPath } from "node:url";
@@ -28,7 +29,10 @@ import { motionVectorsCPU, mat4Invert } from "../../render/motionVectors.mjs";
 import { jitterProjection, makeJitterState } from "../../render/jitter.mjs";
 import { buildViewProj } from "../../camera/buildViewProj.js";
 import { fsr2Reprojection, FSR2_SHARPNESS } from "../../render/fsr2Pass.js";
-import { Movers, seeScene, invertBox } from "../../render/fsr2Movers.js";
+import { Movers, seeScene, seeMore, bonesIn, boneBoxes, invertBox } from "../../render/fsr2Movers.js";
+import { buildProceduralTestRig } from "../../gpu/proceduralTestRig.js";
+import { SkeletalAnimator } from "../../gpu/SkeletalAnimator.js";
+import { TURRET_GEOM } from "../../render/turretRenderer.js";
 import { VoxelDebrisSystem } from "../../world/voxelDebrisSystem.js";
 import { CivilianRagdollSystem } from "../../simulation/CivilianRagdollSystem.js";
 
@@ -189,6 +193,10 @@ const engine = async () => {
                 const c = [0, 1, 2].map(() => ({ own: 0, held: 0, loose: 0, dx: 0, off: 0 })); for (let j = 0; j < W * H; j++) { const o = c[Math.floor((j % W) * 3 / W)], mine = Math.abs(D[j * 4 + 1]) < 18, box = M[j * 4 + 3] > 0; if (mine) { o.own++; if (box) { o.held++; o.dx += M[j * 4]; o.off = Math.max(o.off, Math.abs(M[j * 4 + 2] - Math.abs(D[j * 4 + 1]))); } } else if (box) o.loose++; }
                 done({ n: this.boxesDrawn, c, thin: !!a[1] && !!a[2] && a[1] !== a[2] }); }; });
             for (let i = 0; i < 100 && !w.entityMeshRenderer.assetVAOs.get("sea_turtle"); i++) { stand(); await sleep(50); } stand(); await sleep(300); stand(); R.movers = await look(); step = 0; await sleep(500); stand(); R.rest = await look(); around = 1; await sleep(300); stand(); R.inside = await look(); around = 0;
+            // a creature with bones that stands and moves its limbs, and a cape, alone one after the other
+            (await import("/gpu/proceduralTestRig.js")).registerProceduralTestRig(w.entityMeshRenderer.assetLoader);
+            bridge.getVisibleEntities = () => [{ id: "r", kind: "prop", assetId: "test_rig", animClip: "walk", x: far[0], y: far[1] - 1, z: far[2], yaw: 0.6, scaleX: 2, scaleY: 2, scaleZ: 2 }]; block.x = 1e5; const pk = fd.objects; fd.objects = []; for (let i = 0; i < 100 && !w.entityMeshRenderer._animators.get("r"); i++) { stand(); await sleep(50); } await sleep(400); stand(); R.bones = await look();
+            bridge.getVisibleEntities = () => []; const cape = w.capeShield.spawn(far[0], far[1], far[2]); for (let i = 0; i < 5; i++) { stand(); await sleep(60); } R.cape = await look(); w.capeShield.destroyAll(); fd.objects = pk;
             // the loose block alone, half a scene pixel wide: which of 36 frames draw it, and in which its lock holds
             bridge.getVisibleEntities = () => []; block.scale = 0.45 * 12 * 2 / (cam.projMatrix[5] * R.fsr2.size[1]); k = 0; await sleep(300); stand(); R.speck = await new Promise((done) => { const was = Fsr2Pass.prototype.render, seen = [], held = []; Fsr2Pass.prototype.render = function (...a) { stand(); was.apply(this, a); const { width: w, height: h, outWidth: W, outHeight: H } = this, D = new Float32Array(w * h * 4), K = new Float32Array(W * H * 4); gl.bindFramebuffer(gl.FRAMEBUFFER, this.was[1].fbo); gl.readPixels(0, 0, w, h, gl.RGBA, gl.FLOAT, D); gl.bindFramebuffer(gl.FRAMEBUFFER, this.locks[1].fbo); gl.readPixels(0, 0, W, H, gl.RGBA, gl.FLOAT, K); gl.bindFramebuffer(gl.FRAMEBUFFER, null);
                 let s = 0, o = 0; for (let j = 0; j < w * h; j++) if (D[j * 4 + 1] < 0 && D[j * 4 + 1] > -18) s++; for (let j = 0; j < W * H; j++) if (K[j * 4] > 0 && K[j * 4 + 1] > 1 / 18) o++; seen.push(s); held.push(o); if (seen.length === 36) { Fsr2Pass.prototype.render = was; done({ seen, held }); } }; });
@@ -198,6 +206,35 @@ const engine = async () => {
         return { result, errors };
     } finally { await Promise.race([browser.close(), new Promise((r) => setTimeout(r, 5000))]); await bridge.stop(); }
 };
+// what moves inside a creature, and what is drawn after them: each corner put where its own shader puts it, now and a frame ago, and the last box that holds it asked where it was
+{
+    const gl = { b: null, UNSIGNED_BYTE: 1, UNSIGNED_SHORT: 2, createBuffer: () => ({}), getParameter: () => null, bindBuffer(_, b) { this.b = b; }, bufferData(_, d) { this.b.d = d; }, getBufferSubData(_, o, to) { to.set(this.b.d.subarray(0, to.length)); } }, { sin, cos, hypot, abs } = Math;
+    const mesh = buildProceduralTestRig(gl), an = new SkeletalAnimator(mesh), R = { gl, assetVAOs: new Map([["rig", { mesh }]]), _animators: new Map([[1, an]]) }, m = new Movers(), put = (b, p) => [0, 1, 2].map((i) => b[i * 4] * p[0] + b[i * 4 + 1] * p[1] + b[i * 4 + 2] * p[2] + b[i * 4 + 3]);
+    const back = (p, only) => { let was = null; for (const [k, b] of m.now) { const q = invertBox(b) && put(invertBox(b), p); if (q && q.every((v) => abs(v) <= 1) && m.was.has(k) && (!only || k === only)) was = put(m.was.get(k), q); } return was; }, far = (a, b) => hypot(...a.map((v, i) => v - b[i]));
+    const corners = (e) => Array.from({ length: mesh.vertexCount }, (_, v) => { const P = mesh.vbo.d, J = mesh.jbo.d, W = mesh.wbo.d, M = an.jointMatrices; let p = [0, 0, 0]; for (let k = 0; k < 4; k++) { const o = J[v * 4 + k] * 16, w = W[v * 4 + k]; p = p.map((x, a) => x + w * (M[o + a] * P[v * 3] + M[o + 4 + a] * P[v * 3 + 1] + M[o + 8 + a] * P[v * 3 + 2] + M[o + 12 + a])); }
+        let [x, y, z] = p; [x, y] = [cos(e.tiltZ) * x - sin(e.tiltZ) * y, sin(e.tiltZ) * x + cos(e.tiltZ) * y]; [y, z] = [cos(e.tiltX) * y - sin(e.tiltX) * z, sin(e.tiltX) * y + cos(e.tiltX) * z]; [x, z] = [cos(e.yaw) * x + sin(e.yaw) * z, -sin(e.yaw) * x + cos(e.yaw) * z]; return [x * e.scaleX + e.x, (y + 0.5) * e.scaleY + e.y, z * e.scaleZ + e.z]; });
+    const e = { id: 1, kind: "kaiju", assetId: "rig", x: 5, y: 3, z: -2, yaw: 0.7, tiltX: 0.3, tiltZ: -0.2, scaleX: 2, scaleY: 3, scaleZ: 1.5 }, see = (x) => seeScene(m, { entities: [x], boundsOf: () => mesh.bounds, bonesOf: bonesIn(R) }), got = {};
+    for (const clip of ["walk", "attack", "death"]) { an.setClipByName(clip); an.update(0.1); m.clear(); see(e); const was = corners(e); m.turn(); an.update(0.05); const f = { ...e, x: 5.1, yaw: 0.72 }; see(f); let bones = 0, whole = 0, lost = 0; corners(f).forEach((p, v) => { const b = back(p), w = back(p, 1); if (b) bones += far(b, was[v]); else lost++; whole += far(w || p, was[v]); }); got[clip] = [bones / mesh.vertexCount, whole / mesh.vertexCount, lost]; }
+    ok("!! *** A LIMB GOES BACK WITH ITS BONE ***: a creature that walks, strikes and falls, while it slides and turns; each corner comes back less than half as far off as by the creature's own box", Object.values(got).every(([b, w, lost]) => b < 0.5 * w && lost < 3), J(Object.fromEntries(Object.entries(got).map(([k, v]) => [k, v.map((x) => +x.toFixed(3))]))));
+    ok("   ...one box for it and one for each bone, the largest first, and one without bones has its own alone", m.now.size === 1 + boneBoxes(gl, mesh).length && boneBoxes(gl, mesh).length === 3 && boneBoxes(gl, mesh).every((b, i, a) => !i || b.h[0] * b.h[1] * b.h[2] <= a[i - 1].h[0] * a[i - 1].h[1] * a[i - 1].h[2]) && bonesIn({ ...R, _animators: new Map() })(e) === null, `${m.now.size}`);
+    const two = boneBoxes(gl, { vertexCount: 3, vbo: { d: Float32Array.of(0, 0, 0, 4, 2, 2, 9, 9, 9) }, jbo: { d: Uint16Array.of(1, 300, 0, 0, 300, 1, 0, 0, 1, 300, 0, 0) }, wbo: { d: Float32Array.of(0.1, 0.9, 0, 0, 0.8, 0.2, 0, 0, 1, 0, 0, 0) } });
+    ok("!! a corner goes to the bone it follows most, wherever in its four that stands, and by joints of two bytes too; a hair of room round each, a single corner's too", J(two.map((b) => [b.joint, b.c])) === J([[300, [2, 1, 1]], [1, [9, 9, 9]]]) && two[0].h.every((h, a) => h > [2, 1, 1][a] && h < [2, 1, 1][a] + 0.3), J(two));
+    // three bones in one place, the middle one moving: the smaller one after it says that it stands, and a thing that stands whole says nothing
+    { const now = new Float32Array(48).fill(0); for (const o of [0, 16, 32]) for (const k of [0, 5, 10, 15]) now[o + k] = 1; const boxes = [3, 2, 1].map((h, joint) => ({ joint, c: [0, 0, 0], h: [h, h, h] })), q = new Movers(), go = () => { seeScene(q, { entities: [{ id: 5, x: 0, y: 0, z: 0, scale: 1 }], boundsOf: () => mesh.bounds, bonesOf: () => ({ boxes, now }) }); const n = q.moved([0, 0, 0], [0, 0, 0])[1]; q.turn(); return n; };
+        const n = [go(), go()]; now[16 + 12] = 0.1; n.push(go()); n.push(go()); const two = (x) => { seeScene(q, { entities: [{ id: 8, x, y: 0, z: 0, scale: 1 }, { id: 9, x: 5, y: 0, z: 0, scale: 1 }] }); const k = q.moved([0, 0, 0], [0, 0, 0])[1]; q.turn(); return k; }; two(0); n.push(two(1)); ok("!! a bone that stands beside one that moves has its box, and is not taken along; the larger one before them has none, nothing has one when all stand, and a creature that stands beside one that goes has none either", n.join() === "0,0,2,0,1", n.join()); }
+    // render/turretRenderer.js's vertex shader for a tube: back by the recoil, sized, turned, put
+    const G = TURRET_GEOM, tube = (t) => [0, G.TUBE_LENGTH].flatMap((x) => [0, 2, 4].map((a) => { const p = [(x - t.recoil) * t.scale, (G.TUBE_BASE_ELEV + cos(a) * G.TUBE_RADIUS) * t.scale, sin(a) * G.TUBE_RADIUS * t.scale]; return [t.x + cos(t.aimYaw) * p[0] - sin(t.aimYaw) * p[2], t.y + p[1], t.z + sin(t.aimYaw) * p[0] + cos(t.aimYaw) * p[2]]; })), T = { key: {}, x: 4, y: 1, z: 9, scale: 1.4, aimYaw: 0.3, recoil: 0 };
+    m.clear(); seeMore(m, { turrets: [T] }); m.turn(); const U = { ...T, aimYaw: 0.5, recoil: 0.4 }; seeMore(m, { turrets: [U] }); const was = tube(T), worst = Math.max(...tube(U).map((p, i) => { const b = back(p); return b ? far(b, was[i]) : 9; }));
+    ok("!! a turret's tube that turns and kicks back goes back the way it came, to its corners", worst < 1e-9, worst.toExponential(1));
+    // a cloth of 3 by 2 squares that flies off, turns and ripples; the middles of its squares, and its knots
+    const net = (t) => Array.from({ length: 12 }, (_, i) => { const x = i % 4, y = i / 4 | 0; return [x * cos(t) + 3 * t, y + 0.05 * sin(x + x * y + 5 * t), x * sin(t) + 0.1 * cos(y * 2 + 5 * t)]; }).flat(), cloth = { geom: { cols: 3, rows: 2 }, sim: { worldPos: net(0) } }; m.clear(); seeMore(m, { cloths: [cloth] }); m.turn(); cloth.sim.worldPos = net(0.2); seeMore(m, { cloths: [cloth] });
+    const mid = (n, q) => { const k = (q / 3 | 0) * 4 + q % 3; return [0, 1, 2].map((a) => (n[k * 3 + a] + n[k * 3 + 3 + a] + n[k * 3 + 12 + a] + n[k * 3 + 15 + a]) / 4); }, mids = Math.max(...[0, 1, 2, 3, 4, 5].map((q) => { const b = back(mid(net(0.2), q)); return b ? far(b, mid(net(0), q)) : 9; })), knots = Math.max(...Array.from({ length: 12 }, (_, i) => { const at = (n) => n.slice(i * 3, i * 3 + 3), b = back(at(net(0.2))); return b ? far(b, at(net(0))) : 9; }));
+    ok("!! a cloth goes back square by square: the middle of each exactly, and its knots within a twelfth of one", m.now.size === 6 && mids < 1e-9 && knots < 1 / 12, `${m.now.size} boxes, ${mids.toExponential(1)}, ${knots.toFixed(3)}`);
+    // ui/flyBody.mjs: a place in the fly, in millimetres ahead, to its left and up, is at + (f, l, u) times it
+    const fly = (x) => ({ key: cloth, at: [x, 2, 3], f: [cos(x), 0, sin(x)], u: [0, 1, 0], mm: 0.3 }), spot = (F, p) => { const l = [F.u[1] * F.f[2] - F.u[2] * F.f[1], F.u[2] * F.f[0] - F.u[0] * F.f[2], F.u[0] * F.f[1] - F.u[1] * F.f[0]]; return [0, 1, 2].map((i) => F.at[i] + F.mm * (F.f[i] * p[0] + l[i] * p[1] + F.u[i] * p[2])); }; m.clear(); seeMore(m, { flies: [fly(1)] }); m.turn(); seeMore(m, { flies: [fly(1.1)] });
+    const off = Math.max(...[[2.2, 0, 1], [-2, 2, 2], [0, -2, 0.1]].map((p) => { const b = back(spot(fly(1.1), p)); return b ? far(b, spot(fly(1), p)) : 9; })); ok("!! a fly goes back as it came, its head, a wing and a foot", off < 1e-9, off.toExponential(1));
+    const M = fs.readFileSync(path.join(ENG, "main.js"), "utf8"); ok("   main.js tells the pass of them after they are drawn: bones with the creatures, and the turrets, cloths and flies once the turrets are", /seeScene\(fsr2Pass\.movers, \{[^\n]*bonesOf: bonesIn\(entityMeshRenderer\)/.test(M) && M.indexOf("seeMore(fsr2Pass.movers") > M.lastIndexOf("turretRenderer.render(") && /seeMore\(fsr2Pass\.movers, \{ turrets: [^\n]*cloths: [^\n]*capeShieldManager[^\n]*flies: voxelFly/.test(M) && /key: d,/.test(fs.readFileSync(path.join(ENG, "simulation/OgreScenario.js"), "utf8")));
+}
 // three browsers at once: the parts, half the pictures each time, and the engine, none of which times anything
 const engineRun = engine().catch((e) => ({ reason: e.message })), picA = picture(["still", "walked", "far", "jump"]), picB = picture(["turned", "strafed", "stopped", "mover", "flown"]);
 
@@ -257,10 +294,12 @@ console.log("\n3. THE ENGINE, RUNNING IT");
         ok("!! a TV wall and a headset turn it off, and out of each it starts again", R.wall.size === null && !R.wall.pass && names(R.unwall) === "bloom>fsr2 fsr2>screen" && R.entered && R.vr.size === null && !R.vr.pass && names(R.out) === "bloom>fsr2 fsr2>screen", J([R.wall, R.vr]));
     }
     if (r.result) {
-        const { movers: M, rest: Q, inside: I } = r.result, name = ["the turtle", "the cube", "the loose block"];
+        const R0 = r.result, { movers: M, rest: Q, inside: I } = R0, name = ["the turtle", "the cube", "the loose block"];
         ok("!! *** A CREATURE ON ITS MESH, ONE DRAWN AS A CUBE AND A LOOSE BLOCK ARE EACH HELD BY THEIR BOX ***, tumbling, stretched, in the running engine: nearly every pixel they draw, and sent back the way they came", M.n === 3 && M.c.every((c, i) => c.own > 150 && c.held / c.own > 0.97 && c.dx / c.held < -0.0005 && c.off < 0.4 && c.loose / c.own < 0.12), M.c.map((c, i) => `${name[i]} ${c.held} of ${c.own}, ${c.loose} beside it, ${(c.dx / c.held * 600).toFixed(2)} px`).join("; "));
         ok("!! standing still they have no box at all, and the pass is given the scene before its water and particles and after", Q.n === 0 && Q.c.every((c) => c.held === 0 && c.loose === 0 && c.own > 150) && Q.thin, J([Q.n, Q.thin]));
         ok("!! a box with the eye in it holds what is in it too", I.n === 1 && I.c.every((c) => c.own > 150 && c.held === c.own), I.c.map((c) => `${c.held} of ${c.own}`).join("; "));
+        const B = R0.bones, K = R0.cape, sum = (L) => L.c.reduce((a, c) => [a[0] + c.own, a[1] + c.held], [0, 0]);
+        ok("!! *** A CREATURE THAT STANDS AND MOVES ITS LIMBS, AND A CAPE ***, in the running engine, its bones asked of the card: boxes for what moves and no more, and nearly every pixel held", B.n >= 1 && B.n <= 3 && sum(B)[0] > 150 && K.n > 12 && K.n <= 24 && sum(K)[0] > 150 && sum(K)[1] / sum(K)[0] > 0.9, `bones ${B.n}: ${sum(B)}; cape ${K.n}: ${sum(K)}`);
     }
     if (r.result) { const { seen, held } = r.result.speck, hit = seen.filter((n) => n > 0).length; ok("!! a block half a scene pixel wide, in the running engine: most frames miss it, and its lock holds through every one", hit > 0 && hit < 18 && held.every((n) => n > 0), `drawn in ${hit} of 36, held in ${held.filter((n) => n > 0).length}`); }
     const m = mainText(path.join(ENG, "main.js"));
@@ -299,3 +338,7 @@ process.exit(fails ? 1 : 0);
 // was hit again. Before the fix 1056 pixels were still wrong five frames after, with no locks 481, now 448. SIX FAULTS in copies, control green, all RED: the lock never
 // letting go; letting go at a hair; the full hold on what is seen in this frame; none at all there (the wires shimmer); the light read off the wire itself; and the light
 // a lock remembers renewed while it is missed, which was GREEN until the slow fade was added for it. A slow fade still leaves a quarter more wrong than no locks do.
+//
+// AND FOR WHAT MOVES INSIDE A CREATURE AND WHAT IS DRAWN AFTER THEM, 2027-01-01: 15 faults in render/fsr2Movers.js, in copies, against the checks in node, control green, all RED: the largest bone last; a corner given to its first bone and
+// not to the one it follows most; a bone's turn and its place wrong; the creature's own box alone; a tube that does not kick, and one that turns the other way; a cloth's squares one knot over, flat, and new every frame; a fly's left its
+// right, and its size; a bone that stands saying nothing; everything after a mover saying so, which was GREEN until two creatures stood side by side in the row; bones asked for with no animator.
