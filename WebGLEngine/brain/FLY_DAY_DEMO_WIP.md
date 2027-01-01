@@ -10036,3 +10036,39 @@ One thing was read before this section was written, from `vendor/male-cns/clock-
 - **"Holds the night" remains the descending cells' firing rate in ZT 18 to 23 and nothing else** -- not sleep, not rest, not quiescence.
 
 **The order:** this section, then the code, then the run (committed unread), then the read, once. Files: `brain/flyClockTypes.mjs`, `tools/flyClockTypesRun.mjs`, `tools/ship/flyClockTypes-selfcheck.mjs`, `brain/flyDay-stage20g.run.json`.
+
+### 52.5 RESULT (one run, 2027-01-01, `brain/flyDay-stage20g.run.json`, sha256 `eea95e67fa7ca929…`, committed unread at ba387e6fe; 816 hours, 10,545 s on three workers)
+
+**THE NIGHT'S QUIET IS HELD BY THE DN1p CELLS TOGETHER AND BY NEITHER TYPE ALONE: UNDECIDED**, because **B RISES missed**. Thirteen rows of fourteen came. Brier **0.1001**.
+
+| row | result | what came out | forecast |
+|---|---|---|---|
+| **CELLS** | **CAME** | days 18 to 23, seeds 432 to 575, none of 0 to 431; cuts of 0, 12, 8, 4, 4, 0, 0 cells | 0.96 |
+| **SILENT TONE** | **CAME** | all 24 hours of the tone alone fire 0 spikes | 0.90 |
+| **REACHES** | **CAME** | 144 of 144 hours, median 3.49 Hz a cell | 0.85 |
+| **CALM** | **CAME** | the most 722,571 spikes an hour | 0.85 |
+| **DAY AGAIN** | **CAME** | the clock's day agrees at **0.508** over 15 pairs | 0.70 |
+| **FULL AGAIN** | **CAME** | the full twelve raise the night on **6 of 6** days, median **+2.89** | 0.80 |
+| **A RISES** | **CAME** | DN1pA's eight on **5 of 6** days, median **+0.71** | 0.70 |
+| **B RISES** | **MISSED** | DN1pB's four on **3 of 6** days (+1.93, +0.46, +1.28, −0.07, −0.15, −1.17), median **+0.20** | 0.55 |
+| **NEITHER IS THE WHOLE** | **CAME** | A's 0.71 and B's 0.20 against the full twelve's **2.89** | 0.70 |
+| **A OVER B** | **CAME** | 0.71 against 0.20 | 0.65 |
+| **DN1a RAISES LESS OFTEN** | **CAME** | DN1a's four on **3 of 6** days | 0.55 |
+| **DN1a IS SMALLER** | **CAME** | DN1a **0.180** against DN1pB **0.196** Hz a cell | 0.60 |
+| **DEPTH FOLLOWS** | **CAME** | the full twelve lose **1.90** where A loses **−0.18** and B **−0.25** | 0.55 |
+| **FLAT UNSHAPED** | **CAME** | the flat control agrees at −0.236 | 0.85 |
+
+**What it says**
+
+- **The headline replicated hardest yet: 6 of 6 days, median +2.89 Hz a cell.** Counting every day ever run with DN1pA and DN1pB silenced together -- stages 20d, 20e, 20f and 20g, four day sets -- the night has been louder than the same day's clock night on **18 of 19 days**. That is no longer a one-round sign.
+- **And the parts are far less than the whole -- so much so that the claim could not be supported.** DN1pA's eight cells give a median of +0.71 and DN1pB's four give +0.20; added, **0.90 against the full twelve's 2.89**. The twelve together give **3.2 times what the eight and the four give separately**. NEITHER IS THE WHOLE came emphatically, but B RISES missed on 3 of 6 days, and the claim as registered needs both types to do something on their own. **UNDECIDED is the right verdict and the arithmetic is the reason.**
+- **The depth is entirely the full twelve's.** They lose a median 1.90 Hz a cell of span on 6 of 6 days, while DN1pA loses nothing (−0.18, 3 of 6) and DN1pB loses nothing (−0.25, 2 of 6). Whatever sets the day's depth is not in either half.
+- **THE DN1a ROWS CAME ON A MARGIN THAT MEANS NOTHING, AND I WILL NOT CLAIM THE CONTROL WORKED.** DN1a's median rise is **0.180** against DN1pB's **0.196** -- a gap of **0.016 Hz a cell**, on six days each. Both rows are scored as they were registered, and both came; but the honest reading is that **four DN1a cells and four DN1pB cells are indistinguishable here**, each raising the night on 3 of 6 days by almost nothing. The control rules out "any four inhibiting clock cells do what the twelve do" -- neither four does. It does not establish that DN1pB differs from DN1a, and 52.4's bar was too loose to tell the difference. **A row that can be won by 0.016 is a row badly set, and I set it.**
+
+**What it cannot say** is 48.4's, 49.4's, 50.4's, 51.4's and 52.4's lists, unchanged -- including that a sign on six days is about one in nine at 5 of 6. Two things more from this round's own reading. **Superadditivity is not demonstrated, only suggested**: these are medians of six paired differences, not a fitted dose curve, and nothing here rules out a threshold in the model's own dynamics rather than in the fly's. And **"neither type alone" now rests on a row that missed**: B RISES at 3 of 6 is as consistent with "DN1pB does a little" as with "DN1pB does nothing", and only more days can separate those.
+
+**Seen after the read (not registered, scores nothing)**
+
+- **The full cut's days agree at 0.243 here and 0.235 on stage 20f's days -- twice now, against the clock arm's 0.508 and 0.478.** 51.5 saw this once and refused to call it a finding from one day set. It is now two day sets, 30 pairs, and it is the clearest unregistered thing in the file: **silencing the DN1p cells makes the day less repeatable as well as louder at night.** That is what a later round should register.
+- The single-type arms do not show it: DN1pA alone agrees at 0.545, DN1pB alone at 0.589, DN1a alone at 0.637 -- all at or above the clock arm's own.
+- Night windows pooled over the six days: clock 0.76, full cut 3.40, DN1pA 1.65, DN1pB 1.14, DN1a 0.74, flat control 3.71 Hz a cell.
