@@ -50,6 +50,9 @@ if (!r || !r.ok) {
 }
 console.log("[packRelease] " + r.path);
 console.log("[packRelease] " + r.mb + " MB (" + r.bytes + " bytes), " + r.copied + " files, root " + r.root);
+// 2027-01-01 -- what lies in the folder and is not in the repository stays out, and is said: new work nobody has added yet looks the same as what a computer wrote for itself
+if (!r.fromGit) console.log("[packRelease] NOTE: this folder is no git checkout, or git did not answer, so the zip holds all that lies in it but for what the packer's lists name");
+else if (r.left.length) console.log("[packRelease] left out, not in the repository: " + r.left.length + " files: " + r.left.slice(0, 12).join(", ") + (r.left.length > 12 ? ", ..." : ""));
 
 // A machine-readable line for the workflow to read, so the YAML does not have to parse prose -- and so the
 // path travels as a FACT from the packer rather than being reconstructed from a naming rule the YAML guessed.
