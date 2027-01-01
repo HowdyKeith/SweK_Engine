@@ -234,6 +234,7 @@ fn part(o: O) -> vec4f {
         let wide = o.a.w * (1.0 - (p + q) / 8.0 - (p * p + p * q + q * q) / 3.0 + (p + q) * (p * p + q * q) / 16.0); share = (q - p) / fu * inside(v + lean * ((p + q) / 2.0 - u), wide, fv); ny = 0.6 + 0.4 * abs(o.n.y);
         if (o.k.z > 0.5) { col = ${v3(TREE.petal[0])}; } if (o.k.z > 1.5) { col = ${v3(TREE.petal[1])}; } if (o.k.z > 2.5) { col = ${v3(TREE.petal[2])}; }
     }
+    if (o.k.z > 3.5) { let w = u32(o.k.z - 3.5); let q = vec3f(f32(w % 32u), f32((w / 32u) % 32u), f32((w / 1024u) % 32u)) / 31.0; col = q * q; }   // a colour of its own: world/swayTree.mjs, ownColour
     if (share <= 0.0 || (d.y < 0.0 && s >= -V.eye.y / d.y)) { discard; } let h = hitBall(V.ball, d); if (h > 0.0 && h <= s) { discard; } for (var i = 0; i < i32(V.bodies); i++) { let g = hitBall(V.body[i].at, d); if (g > 0.0 && g <= s) { discard; } }
     return vec4f(col * (${f(G.zenith * (7 / 9))} * (1.0 + V.light.y) * o.k.y * ny), share);
 }
