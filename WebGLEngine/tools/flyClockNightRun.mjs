@@ -72,7 +72,7 @@ if (!isMainThread) {
 } else if (process.argv.includes("--read")) {
     const run = JSON.parse(fs.readFileSync(RUN, "utf8")), s = score(run);
     for (const [k, r] of Object.entries(s.rows)) console.log(`${k.padEnd(17)} ${(r.held === null ? "NOT WEIGHED" : r.held ? "CAME" : "MISSED").padEnd(11)} ${r.forecast.toFixed(2)} ${r.said}`);
-    console.log(`THE DAY'S SHAPE IS NIGHTD BY THE DN1p CELLS' INHIBITION: ${s.claim} (forecast ${NIGHT.forecast.CLAIM.toFixed(2)}); Brier ${brierOf(s).toFixed(4)}`);
+    console.log(`THE DN1p CELLS HOLD THE NIGHT QUIET: ${s.claim} (forecast ${NIGHT.forecast.CLAIM.toFixed(2)}); Brier ${brierOf(s).toFixed(4)}`);
     console.log(`\nZT         ${Array.from({ length: CLOCK.hours }, (_, h) => String(h).padStart(5)).join(" ")}`);
     for (const a of armsOf()) {
         const l = Array.from({ length: CLOCK.hours }, (_, h) => run.arms[a].reduce((x, d) => x + d[h].hz.DN, 0) / run.arms[a].length);

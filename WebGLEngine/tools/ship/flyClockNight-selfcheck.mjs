@@ -104,6 +104,10 @@ console.log("4. THE PLAN");
     ok("...each hour at its registered seed", plan.every((x) => x.seed === N.seedOf(x.day, x.h)) && new Set(plan.map((x) => `${x.arm}/${x.seed}`)).size === 528);
     const runner = text("tools/flyClockNightRun.mjs");
     ok("the runner's smoke path cannot write the registered run", runner.split("writeFileSync").length === 2 && runner.includes('const where = smoke ? arg("--out", "/tmp/smoke-stage20f.json") : RUN;'));
+    // The reader prints the claim sentence, and THIS ROUND IT PRINTED SECTION 50's, mangled: the runner was started from section 50's by a rename that turned CARVED into NIGHTD. No row or verdict was touched -- the claim string is the module's -- but the line a
+    // person reads named the wrong claim, and nothing here checked it. Now it does, against the note's own words.
+    ok("the reader's claim banner is the note's claim sentence, not an earlier section's", runner.includes("THE DN1p CELLS HOLD THE NIGHT QUIET: ${s.claim}") && sec.includes("**The claim. THE DN1p CELLS HOLD THE NIGHT QUIET: SUPPORTED**")
+        && !/CARV|NIGHTD/.test(runner), "the note's claim sentence appears verbatim in the reader");
 }
 
 console.log("5. THE ROWS, on a made-up run");

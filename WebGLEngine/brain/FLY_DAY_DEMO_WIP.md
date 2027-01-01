@@ -9949,3 +9949,39 @@ One computation was made before this section was written, on days already spent 
 - **Nothing here distinguishes DN1pA from DN1pB**, nor the cells' inhibition from their other effects: twelve cells go silent together for an hour at a time.
 
 **The order:** this section, then the code, then the run (committed unread), then the read, once. Files: `brain/flyClockNight.mjs`, `tools/flyClockNightRun.mjs`, `tools/ship/flyClockNight-selfcheck.mjs`, `brain/flyDay-stage20f.run.json`.
+
+### 51.5 RESULT (one run, 2027-01-01, `brain/flyDay-stage20f.run.json`, sha256 `d45f7722f1f729c0…`, committed unread at 40a61402e; 528 hours, 6,400 s on three workers)
+
+**THE DN1p CELLS HOLD THE NIGHT QUIET: SUPPORTED.** Eleven rows of twelve came. Brier **0.0820**, the best in this file.
+
+| row | result | what came out | forecast |
+|---|---|---|---|
+| **CELLS** | **CAME** | days 12 to 17, seeds 288 to 431, none of 0 to 287; each cut 12 cells | 0.96 |
+| **SILENT TONE** | **CAME** | all 24 hours of the tone alone fire 0 spikes | 0.90 |
+| **REACHES** | **CAME** | 144 of 144 hours, median 3.60 Hz a cell | 0.85 |
+| **CALM** | **CAME** | the most 715,027 spikes an hour | 0.85 |
+| **DAY AGAIN** | **CAME** | the clock's day agrees at **0.478** over 15 pairs | 0.70 |
+| **NIGHT RISES** | **CAME** | the cut's night is up on **5 of 6** days: +1.24, **−0.12**, +3.92, +4.05, +4.35, +2.29 | 0.80 |
+| **NIGHT SIZE** | **CAME** | median night rise **+3.11** Hz a cell, of 0.50 | 0.70 |
+| **MATCHED DOESN'T** | **CAME** | the matched twelve raise it on **2 of 6**: −1.12, −1.11, +0.74, −1.17, +0.49, −0.69 | 0.60 |
+| **MATCHED IS SMALLER** | **CAME** | matched median **−0.90** against the cut's **+3.11** | 0.75 |
+| **DEPTH DOESN'T** | **MISSED** | the cut lowers the same-day depth on **5 of 6** days: +0.84, −1.21, +2.40, +3.53, +3.69, +1.11 | 0.55 |
+| **CUT LIFTS** | **CAME** | 6 of 6 days | 0.80 |
+| **FLAT UNSHAPED** | **CAME** | the flat control agrees at −0.085 | 0.85 |
+
+**What it says, and the missed row is the most useful thing in it**
+
+- **The night rise is the real effect, and it is specific.** Paired day for day against the clock arm's own day, the cut raises the night window on five of six days by a median of **+3.11 Hz a cell**, while the matched twelve cholinergic cells raise it on two of six with a median of **−0.90**. Counting the thirteen days now run across stages 20d, 20e and 20f, the cut's night has been up on **twelve of thirteen**. That is the claim, and it is what the round registered.
+- **DEPTH DOESN'T missed, and it missed because I was wrong twice over.** Section 50.5 said the cut shallows the day; section 51's own "Why" said that was pooling and predicted the paired depth loss would not be consistent. **It is consistent: five of six days, median +1.76 Hz a cell**, and the matched arm loses depth on only two of six with a median of −0.27. So the depth effect is real and specific after all. **What was wrong was the pooled ratio as a statistic, not the claim it was measuring.** 50.5's sentence stands; 51's correction of it over-reached, and this row is where that shows.
+- **That is twice in two rounds that the registered test has gone against my reading of the previous one** -- 50.5 against 49.5's agreement finding, and now 51.5 against 51's own diagnosis of 50.5. Both times the register was written before the data and the data settled it. The pattern worth keeping is not that I keep being wrong about the size of an effect; it is that **a paired difference settled in one round what a pooled ratio left unsettled across three**.
+- **The forecasts were honest rather than lucky.** Eleven of twelve came at a mean forecast of 0.79, and the one that missed was the one written at 0.55 -- the lowest row in the table. A Brier of 0.0820 on twelve rows and a claim is this file's best, and it is better than stage 20d's 0.0593 was on eleven only because that round had no row it genuinely doubted.
+
+**What it cannot say** is 48.4's, 49.4's, 50.4's and 51.4's lists, unchanged -- including, in 51.4's own words, that **a sign on six days is not a result a single round should be believed on**. Five of six is about one in nine by chance. What carries this one is the thirteen days behind it and the matched arm counted the same way in the same run. And one thing more, found in the reading: **the cut's days agree at 0.235 here against 0.495 on stage 20e's four days**, which is below the 0.40 this file asks of a shaped day. No row weighed that, and on the evidence of 49.5 I will not call it a finding from one day set.
+
+**A defect in the reader, found and fixed after the read, which changed no row and no verdict.** The runner was started from section 50's by a rename, and that rename turned the word `CARVED` into `NIGHTD`: the first read printed `THE DAY'S SHAPE IS NIGHTD BY THE DN1p CELLS' INHIBITION` -- section 50's claim sentence, mangled -- above section 51's own verdict. The rows, the claim and the Brier score all come from `brain/flyClockNight.mjs` and none of them was touched; only the line a person reads was wrong. The gate did not check it, which is why it got through. It does now, against the note's own claim sentence, and the gate stands at **49 checks**.
+
+**Seen after the read (not registered, scores nothing)**
+
+- The arms' night windows pooled over their days: clock **1.08**, cut **3.70**, matched twelve **0.60**, flat control **3.62** Hz a cell. The matched cut leaves the night *quieter* than the clock arm's own.
+- Over the whole day the arms sit at 3.18 (clock), 4.91 (cut), 2.95 (matched) and 3.15 (flat) Hz a cell; the clock's own firing is 21.4, 22.8, 21.4 and 22.2, so again none of this is the clock being driven harder.
+- The matched arm's agreement is **0.655** over fifteen pairs, the highest of any arm in any stage of this series.
