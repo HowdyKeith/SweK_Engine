@@ -17,6 +17,8 @@
 //   WARY1 (1); W15 the page reads all parts (1); W16 a try's scene unchecked (1); W17 a broken repeat let through (1); W18 the rule's size 1.15 (4); W19 the flights before the finer steps (1); W20 a strike
 //   unaccounted for (1); W21 lives of another number (1); C1 the command prints a return (1); C2 another round 40 file let in (1); N1 a word of the registration (1); N2 the registration's base (1); N3 the
 //   page's rule (1); N4 the trial score (1).
+// SABOTAGES 2027-01-01, for the verdict (6, each in a scratch worktree, UNBROKEN 0 red before and after): Y1 a life lost changed in the file (3); Y2 a word gone from the result (1); Y3 the table's 159 (1); Y4 the page's words (1);
+//   Y5 the page rule at 0.001 (4); Y6 alpha at 1e-15 (4).
 "use strict";
 import fs from "node:fs";
 import path from "node:path";
@@ -143,6 +145,20 @@ section(() => {
     ok("!! the command is this round's: whatever is due, one at a time to a worker, the four files as committed, nothing printed of what a job found", /import \* as WA from "\.\/flyEscapeWary\.mjs"/.test(c) && jobs.every((x) => c.includes(x)) && /WA\.dueOf\(have\)\.find\(\(a\) => !busy\.has\(a\.join\(" "\)\)\)/.test(c) && /no = WA\.ST\.notOurs\(f\); if \(no\) throw/.test(c) && !/EV\.|ractice/.test(c) && logged.length > 3 && logged.every((x) => !/flight|own\.|history|\brecs\b|argv\.join|argv\[1\]|lost|caught/.test(x)), jobs.filter((x) => !c.includes(x)).join("; "));
     const me = src("tools/ship/flyEscapeWary-selfcheck.mjs").split("// ==" + "= THE VERDICT")[0].replace(/\/\/.*$/gm, "").split("const me = ")[0];
     ok("!! BEFORE THE VERDICT THIS GATE FLIES NONE ON THE ROUND'S LIVES, READS NO RECORD OF THE ROUND, and starts no process", !/flown\([^\n]*C\.livesOf|ENG, C\.RESULTS|src\(C\.RESULTS\)/.test(me) && !/node:child_process/.test(me) && !/C\.(tryJob\(\d, \d\)|finerJob\(\d, lines\)|drawJob\([^{}\n]*files\))/.test(me.replace(/throws\([^\n]*/g, "")));
+});
+
+// === THE VERDICT (brain/FLY_ESCAPE_WARY_WIP.md section 7): the only reads of the round's records are below this line
+console.log("\n6. THE VERDICT (the whole results file was committed at cd0e98cce before it was read, and is read here from the file)");
+section(() => {
+    const bytes = fs.readFileSync(path.join(ENG, C.RESULTS)), lines = bytes.toString("utf8").split("\n").filter(Boolean).map((l) => JSON.parse(l)), R = C.reading(lines, files), w = (way, i) => R.ways[way][i], note = src("brain/FLY_ESCAPE_WARY_WIP.md").split("## 7. ")[1] || "";
+    ok("!! the results file is the one the run wrote: 206 records, sha256 b3e6ea404073...", lines.length === 206 && sha(bytes) === "b3e6ea404073db391fa9ea3bc18ba37992dc65d22aa2e4c5f9189093b2621e07");
+    ok("!! THE CHECKS HOLD, and the reading prints as it did when read once", R.checks.length === 0 && sha(C.readingLines(R).join("\n")) === "cfd98d2e85c91d7f11ae8e8a84489cd1e4d9f7295f235f1b1585805f3b91646d");
+    ok("!! the seven words: BETTER, FEWER, CANNOT, CANNOT, WORSE, FEWER, WORSE, and the note says each", Object.values(R.tests).map((t) => t.i).join("") === "0022101" && Object.values(R.tests).every((t) => note.includes("`" + t.word + "`")));
+    const worst = Math.max(...R.ways.WARY2.slice(C.STRIKE0).map((x) => x.share)), old = Math.max(...R.ways.WIDE2.slice(C.STRIKE0).map((x) => x.share));
+    ok("!! *** THE CIRCUIT LEARNS TO BE WARY, AND GOES ON THE PAGE ***: its worst of the thirteen strikes is 0.37 in 100, where the one that learned without stalking hands loses every strike of two kinds", R.holds === true && R.page === C.PAGE.holds && note.includes("`" + C.PAGE.holds + "`") && worst > 0.003 && worst < 0.004 && old === 1, J([worst, old]));
+    ok("!! the table of the note is the file's", [[C.MIX, "the scene it learned in"], [C.EVERY, "straight in, every speed"], [2 + 1, "0.3 to 1.6, stands 10, dashes"], [12, "0.15 to 1.8, dashes"], [13, "0.05 to 1.8, dashes"], [14, "0.05 to the end"]].every(([i, n]) => note.includes(`| ${n} | ` + ["WARY2", "WIDE2", "MODELWIDE"].map((x) => `${w(x, i).lost} of ${w(x, i).met}`).join(" | ") + " |")) && ["WARY2", "WIDE2", "MODELWIDE"].every((x) => [2, 4, 5, 6, 7, 8, 9, 10, 11].every((i) => w(x, i).lost === 0)));
+    const r = lines.find((x) => x.kind === "draw" && x.k === 29), fine = lines.find((x) => x.kind === "finer" && x.k === 29), { near: n0, open, ...rest } = C.PARTS[12].scene;
+    ok("... and draw 29's wary fly, the one that loses the most, flown again at the creep of 0.15, is the one in the file", r.flights.WARY2[12].lost === 94 && J(PO.flown(actOf(fine.s, unpackWeights(fine.weights)), C.livesOf(29, 12), { ...OE.EYE, ...rest })) === J(r.flights.WARY2[12]));
 });
 
 console.log(`\nflyEscapeWary-selfcheck: ${fails === 0 ? "all checks pass" : fails + " FAILURE(S)"}`);

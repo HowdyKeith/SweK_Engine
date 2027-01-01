@@ -60,3 +60,44 @@ Of the 64 draws themselves nothing in this scene is known, draw 1's two old flie
 * Described: some strike of the thirteen takes a WARY2 fly of some draw (85); WARY2 jumps farther off than the model in the scene it learned in, on the mean (90); 8 to 26 first tries are low (75); at most one draw ends
   with no try at 0.935 (85).
 A word that does not come is said so.
+
+## 7. The result (2027-01-01; run once in 144.7 minutes, committed unread at cd0e98cce, then read once)
+**THE CHECKS HOLD.** 64 draws, each with the tries the rule asks for; draw 1 done twice the same.
+
+| | fewer or above / more or below / equal | p | the word |
+|---|---|---|---|
+| Q1 | 63 / 1 / 0 | 7.0e-18 | `WITH STALKING HANDS ABOUT THE CIRCUIT THAT LEARNED WITH STALKING HANDS ESCAPES BETTER THAN THE ONE THAT LEARNED WITHOUT THEM` |
+| Q2 | 64 / 0 / 0 | 1.1e-19 | `AT A POUNCE WITH NO LOOK THE CIRCUIT THAT LEARNED WITH STALKING HANDS LOSES FEWER LIVES THAN THE ONE THAT LEARNED WITHOUT THEM` |
+| Q3 | 0 / 0 / 64 | 1 | `AT A POUNCE WITH NO LOOK THE CIRCUIT THAT LEARNED WITH STALKING HANDS CANNOT BE TOLD APART FROM THE MODEL SET FOR EVERY SPEED` |
+| Q4 | 26 / 38 / 0 | 0.17 | `WITH STALKING HANDS ABOUT THE CIRCUIT THAT LEARNED WITH STALKING HANDS CANNOT BE TOLD APART FROM THE MODEL SET FOR EVERY SPEED` |
+| Q5 | 4 / 60 / 0 | 7.4e-14 | `AT STRAIGHT STRIKES THE CIRCUIT THAT LEARNED WITH STALKING HANDS ESCAPES WORSE THAN THE ONE THAT LEARNED WITHOUT THEM` |
+| Q6 | 64 / 0 / 0 | 1.1e-19 | `AT A VERY SLOW CREEP AND A DASH THE CIRCUIT THAT LEARNED WITH STALKING HANDS LOSES FEWER LIVES THAN THE ONE WHOSE EYE STOPS` |
+| Q7 | 4 / 60 / 0 | 7.4e-14 | `WITH STALKING HANDS ABOUT THE CIRCUIT THAT LEARNED WITH STALKING HANDS ESCAPES WORSE THAN THE HAND RULE THAT GOES BY SIZE` |
+
+**`THE WARY FLY HOLDS UP AND GOES ON THE PAGE`**: its worst of the thirteen is 0.366 in 100.
+
+Strikes that took it, all draws together (WARY2; the same fly without the stalking hands, WIDE2; the model set for every speed):
+
+| strike | WARY2 | WIDE2 | the model |
+|---|---|---|---|
+| the scene it learned in | 20 of 241772 | 31817 of 201514 | 0 of 239798 |
+| straight in, every speed | 0 of 239892 | 7 of 231801 | 0 of 234842 |
+| 0.3 to 1.6, stands 10, dashes | 0 of 18457 | 11694 of 12250 | 0 of 18117 |
+| 0.15 to 1.8, dashes | 159 of 43395 | 15009 of 15009 | 0 of 43176 |
+| 0.05 to 1.8, dashes | 0 of 13836 | 8881 of 8881 | 0 of 13789 |
+| 0.05 to the end | 0 of 14137 | 7952 of 8671 | 0 of 14026 |
+| the other eight | 0 | 0 | 0 |
+
+* **Practice is enough.** The circuit had not lacked the means to be wary; no hand it had met had asked it to be.
+* **What it costs.** It jumps at 2.24 cells on the mean where the model goes at 1.85 and the rule at 1.57, and every jump costs feeding: straight strikes score 0.9518 against WIDE2's 0.9580, which loses almost nothing there either.
+* **Not every draw is safe.** The 159 are three draws' (29 with 94, 26 with 64, 44 with 1), and eleven draws lose 20 between them in the scene they learned in. The model and the hand rule lose none anywhere.
+* **One number does as well.** "Jump when it looks this big" scores above the trained circuit on 60 draws of 64, by 0.006 on the mean.
+
+What was expected and came: all twelve. Q1 to Q7 each got the word given the most; the page's rule holds; a strike of the thirteen does take some draw's fly; WARY2 goes farther off than the model; 9 first tries were low
+(8 to 26); one draw ended with no try at 0.935 (at most one).
+
+## 8. A sixth fly on catch-the-fly.html, 2027-01-01 (looked at while it was built; nothing here is a registered test)
+By the rule of section 4 it is draw 1's: score 0.95627 in the scene it learned in, and no life lost of the 11375 strikes it met. Its record is copied into `brain/flyEscapeWaryPage.jsonl` (3 kB), byte for byte.
+* **A hand that stays on the table does not catch it**: the gate's 20 ways and 48 of a scratch script, 300 goes each, none once.
+* **Over the edge is the one way, and it is narrower**: 64 of 300 of its own landings, where the wary model falls 190 times. The wary model lets one look pass, and this fly goes on the first. A hand covers 1.2 cells in a tick and
+  catches at 0.7, so a fly within 1.9 cells of the edge is caught before anything has been told it. A "fly" that jumps at whatever it sees is caught in the same places and no others. In this game no fly can do better.
