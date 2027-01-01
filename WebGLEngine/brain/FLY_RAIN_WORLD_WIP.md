@@ -2369,3 +2369,30 @@ That a real fly sees an attacker from below this well: the eye's two numbers are
 Read after the scoring, so it decides nothing: no flight was lost to the new eye, two from below were won, and the three false startles it did away with were all in two of the twelve ten-second sits. Of the six from below that neither saw in time, five come from its right (3 of 4 from 30 degrees to the right and 60 below, 2 of 4 from 90 to the right and 45 below); from the same places on its left, none of 8. Section 26 had found the right side the worse one too. That is the next thing to look at: what stands on that side of the limb's end.
 
 `brain/flyAdapt.mjs` stays, with its gate, for who wants to try it again; nothing on a page uses it. A new try needs a new registration and gardens from 1599 on (no garden had to be replaced in this round).
+
+## 28. Alien plants where the roaming fly feeds (registered 2027-01-01, before any picture was drawn for the fly)
+
+Keith asked for the backlog's alien plants in the rain garden. They are off unless somebody asks for them, so the garden that was measured is the one with flowers.
+
+### 28.1 What is built
+
+`world/gardenAliens.mjs` takes a forged plant apart into at most 150 of the garden's own parts (leaves and rods), at most 1.6 cm tall and 1 cm to each side, each in a colour of its own, which the picture on the card and the answer key read from the same word of the part. Two stand where the two flowers stood. They smell as the flowers did: the fly chooses by smell alone, so what it learns and where it goes cannot change unless its compass sees the plants.
+
+### 28.2 The runs
+
+Each stretch of section 17's life (STEADY, the page's clouds, 4 m/s) is flown once and seen twice, with the flowers and with the plants (`heartbulb.5` and `coilfern.5`, detail 0.15, 2,000 triangles); read by the page's rule (LASTS, afresh in the fly's own quick turns), both eyes.
+
+- Nobody there: gardens 1599-1608, 300 frames that count after 100 that do not, from tick 200 + 300 i (i = 0 to 7, then again); the first five dry, the rest in 25 mm/h.
+- A predator: gardens 1609-1616, at tick 620 + 170 i, dry, from 0, 30, -30, 60, -60, 90, -90 and 120 degrees to the right, level and 30 degrees up by turns.
+
+"In time" as before.
+
+### 28.3 Forecasts
+
+| id | forecast | chance |
+|---|---|---|
+| A1 | nobody there: at most one startle more with the plants than with the flowers | 0.8 |
+| A2 | predators: at most one fewer in time with the plants | 0.85 |
+| A3 | in no frame of any stretch does the compass read another sky with the plants | 0.8 |
+
+A1 and A2 held: the page's words on the option say that the fly was tested with them. Either missed: the words say what they cost. The option is there either way, and off.
