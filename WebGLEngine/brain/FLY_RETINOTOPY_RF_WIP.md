@@ -8029,3 +8029,26 @@ The checks held: the three files' sha256, 185 cells, the five known counts withi
 **WHAT IT DOES NOT SAY.** Counts are not strengths: 18 synapses of GABA near the cell's trunk can weigh more than 77 of acetylcholine out on its twigs. A third of an input is a line drawn by hand, and Li17 is on it.
 
 **WHAT FOLLOWS** (backlog `fly-lplc2-li17-ceiling`). The strength is not known, so ask whether any strength would do: Li17's two inputs as recorded, pooled over its own field, taken off the drive or dividing it, and Part 205's thirteen numbers. A growth at 200 degrees/s darkens as much in a fifth of a second as a disc that appears, so an inhibition by sudden change may stop both. If no strength does it, this cell is closed without a recording.
+
+## Part 209. COULD AN INHIBITION LIKE Li17's DO IT AT ANY STRENGTH, REGISTERED (2027-01-01; backlog `fly-lplc2-li17-ceiling`; before its code and before any number of it)
+
+**THE QUESTION.** Part 208 left one inhibitory cell, Li17, with no recording of it. Take it at its best: is there any strength at which it keeps LPLC2 quiet for a disc that appears and lets it answer growth?
+
+**ITS DRIVE.** Tm3 and Tm4 give two thirds of its input. Tm3 answers light coming on; every stimulus here is a dark disc on grey that only comes on or grows, so Tm3 is taken as silent (its fall below rest, which would only weaken the inhibition, is left out: in Li17's favour for the appearing disc and for growth alike). So its drive is Tm4's answer to dark, pooled:
+- **Tm4** in two forms: VOLTAGE, the filter that the detector which meets T5 uses (Kohn's recording, Part 199), and IMAGED, Arenz's with the indicator taken out (Part 175's), which is faster.
+- **The pool**, read from the wiring and not chosen: each right Li17 reaches some LPLC2 cells (`lc-inhibition.json`), whose places are known (Part 48's calibration); s is the spread, an axis, of those places about their middle, weighted by synapses, over the Li17 that reach at least three, corrected for small numbers. Li17 is taken to gather over what it gives to. A Li17 that reaches an LPLC2 cell is s from it, and its input s from there, so that cell's inhibition is a bell of s times the root of 2 about its own middle. Also half and double that width.
+
+**WHAT IT ACTS ON.** SUM and FADE of Part 205, each cell's drive S. Two ways: **SUB**, S less k I, and **DIV**, S over 1 + k I. I is in parts of its greatest for the disc growing at 10 degrees/s, and for SUB k is in parts of that cell's own greatest S for it. k runs from 1/32 to 128 in steps of the root of 2, 25 values. At DIV's end only the quotient is left. A k is ALIVE when every cell still answers the growing disc and their mean answer is at least a tenth of what it is at k 0; only such k are looked at.
+
+**THE NUMBERS.** Part 205's thirteen, its calcium (1.8 s), its separation and its miss. Bases 2, forms 2, ways 2, widths 3, strengths 25.
+
+**THE READING,** at the measured width, over everything else:
+- **A STRENGTH DOES IT** when the best separation is at least 3, and is so with decays of 1 and 3 s at the same k, and at half and double width at their own best k.
+- **NO STRENGTH DOES IT** when the best of all, all three widths, is under 1.5. Li17 as modelled here is then closed without its recording.
+- **HALF** otherwise.
+
+**CHECKS.** At k 0 SUM and FADE give Part 206's numbers again within 1e-9. Every number finite.
+
+**WHAT IT CANNOT SAY.** Nothing about a Li17 whose own answer is not its input's sum: a threshold, a long tail, a delay. Nothing about other inhibition.
+
+**EXPECTED:** NO STRENGTH 75 %, HALF 20 %, A STRENGTH 5 %. DIV's best over SUB's 55 %. FADE's best over SUM's 50 %. The limit at the best is 200 degrees/s, 60 %. s between 8 and 20 degrees, 75 %.
