@@ -1,0 +1,13 @@
+{
+ "id": "verify-9aabe3a7-tqyvi9",
+ "peer": "Greener",
+ "status": "red",
+ "exit": 1,
+ "seconds": 5084.375,
+ "files": [
+  "peerjob.log"
+ ],
+ "skipped": [],
+ "finished": "2027-01-01T16:39:20.343Z",
+ "note": "verify ALL GREEN; afterVerdict exited 1; 2 RED row(s), the first: RED 66/117 tools/ship/plantsElsewhere-selfcheck.mjs exit 1 85223 ms (recorded 13764 ms: the record i"
+}
