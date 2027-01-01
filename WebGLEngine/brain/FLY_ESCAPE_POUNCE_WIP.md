@@ -62,6 +62,11 @@ test is over the 64 draws, ties left out.
   beats, and from where, is the question.
 * None of these flies has met a strike that stops, so this is not what the circuit could learn. None of it is of the animal.
 
+## 6b. Amendment, 2027-01-01, before any fly was flown at a pounce
+Writing the library showed that one check of section 4 was worded short: a strike can also come while the fly is already away from its food, and ends there without a jump of its
+own, and the scene gives a strike up that is still on its way after twice its flight. So the check reads: **every strike that ended either caught it, or was jumped from (while it crept, at its
+stop, or in its dash), or came while the fly was away, or was given up, and the five add up**. "While it stood" is every look at the strike at its stop, also the one look there at NOSTOP.
+
 ## 7. The cost and the run (the gate never runs it)
 `node tools/ship/takeFlyEscapePounce.mjs run [--jobs N]` writes `brain/flyEscapePounceRound.jsonl`: 64 draws, each flown eight ways at ten strikes on its 250 lives, and
 draw 1 a second time. It prints no score and no count. The file is committed whole before it is read. Then `... read`. A resumed run is said in the result. The verdict will
