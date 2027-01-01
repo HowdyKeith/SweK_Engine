@@ -4724,8 +4724,15 @@ export const NEXT_ROUNDS = [
         why: "fly-escape-speeds-page waits for a five-hour training. This fly is trained, and needs none.",
     },
     {
+        id: "fly-escape-wide-model-on-the-page",
+        blocker: "OPEN -- nothing built. FREE FOR ANY CHAT; mark the row TAKEN with your branch first.",
+        what: "The published model at 1.5 mV and 40 ms lost no life to any of escape round 42's thirteen strikes (243,122 met) and none of 40 scripted hands caught it in the page's game. Put it on catch-the-fly.html as a fifth fly, offered as the one nobody has caught?",
+        how: "brain/flyCatchGame.mjs's ALL takes a fly with model: { volts, tick } already; its hint should say plainly that no way to beat it is known, with the numbers of brain/FLY_ESCAPE_STALK_WIP.md section 7. Move the page's tip for 'all but the early one', the fly counts and the gate's four-fly rows (tools/ship/flyCatchGame-selfcheck.mjs). First look for a hand that does beat it: a moving aim, a turn, a hand that comes back at once after a jump; if one is found the hint says it.",
+        why: "The page has a fly for each way of being beaten and none that stands against all of them. A visitor can try what the scripts could not.",
+    },
+    {
         id: "fly-escape-speeds-page",
-        blocker: "TAKEN 2027-01-01 by ccr-ca830954-770ho4 (escape round 42, brain/FLY_ESCAPE_STALK_WIP.md). Round 40 is read (brain/FLY_ESCAPE_EVERY_WIP.md section 7): the fly trained at every speed earns a place, the one that practised after its lesson does not. First put the every-speed flies through round 41's ten strikes (tools/ship/flyEscapePounce.mjs) and the very slow creep that beats all four flies on the page (section 9 of brain/FLY_ESCAPE_POUNCE_WIP.md), registered before the run.",
+        blocker: "CLOSED 2027-01-01 by ccr-ca830954-770ho4 (escape round 42, brain/FLY_ESCAPE_STALK_WIP.md section 7). The fly trained at every speed does not hold up and stays off the page, by a rule set before the run: a pounce from 1.6 cells catches it 95.05 % of the time and a creep of 0.05 alone 92.22 %. The one that practised after its lesson was no better than the lesson (round 40).",
         what: "Harder opponents on catch-the-fly.html: add the fly trained at every speed, and the one that practised after its lesson, if they earn it.",
         how: "The page's flies are brain/flyEscapeJump.mjs's open-eyed set, read by brain/flyCatchGame.mjs from the weights round 38 committed. Add the new flies the same way, one draw of the 64 named and why it was picked, each with its own 'How to beat this fly' written from the numbers its round read and not from play. A fly the round found no better is left off, and the page's notes say so. The gate plays the hands it has now (slow, fast, creep then pounce) at each new fly.",
         why: "The page tells a visitor that a slow hand beats the trained fly and a fast one the published model. If a fly without either weakness exists, that is where people can meet it.",

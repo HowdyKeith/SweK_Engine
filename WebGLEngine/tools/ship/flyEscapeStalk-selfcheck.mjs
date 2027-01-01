@@ -7,6 +7,7 @@
 //   for all (6); T4 the held fly with the open eye (1); T5 the new fly before its finer steps (2); T6 the old model for the wide one (1); T7 the trained fly for the shown one (1); T8 another base (2); T9 Q4 at the
 //   creep alone (3); T10 fewer and more changed over (4); T11 alpha 0.05 (2); the page's rule: T12 at two in ten (2), T13 without Q4 (1), T14 asking FEWER (1), T15 at another strike (1); T16 another round 40 file let
 //   in (2); T17 the lives, T18 the second draw, T19 the strikes not held (1 each); T20 a strike need not be accounted for (1); T21 the command prints a count (1); T22 a word, T23 the rule of the registration (1, 1).
+//   The verdict's (5; UNBROKEN 0): V1 a record gone (3); V2 a word of the result (1); V3 the note says it goes on the page (1); V4 the page takes the new fly (1); V5 draw 9's fly flown again at another strike (1).
 "use strict";
 import fs from "node:fs";
 import path from "node:path";
@@ -87,6 +88,18 @@ section(() => {
     ok("!! the command's words: run (with --jobs N), read, draw K, redraw -- and others are not words", J(p(["run"])) === J({ cmd: "run", jobs: 4 }) && J(p(["run", "--jobs", "2"])) === J({ cmd: "run", jobs: 2 }) && J(p(["draw", "66"])) === J({ cmd: "draw", k: 66 }) && J(p(["read"])) === J({ cmd: "read" }) && J(p(["redraw"])) === J({ cmd: "redraw" }) && [["draw", "12"], ["draw", "67"], ["draw"], ["draw", "1", "2"], ["redraw", "1"], ["bogus"], [], ["read", "x"], ["run", "--jobs", "0"], ["run", "--jobs"], null].every((a) => p(a) === null));
     const c = src("tools/ship/takeFlyEscapeStalk.mjs"), logged = [...c.matchAll(/console\.(?:log|error)\(([^\n]*)/g)].map((m) => m[1]).filter((x) => !/readingLines|^l\)/.test(x));
     ok("!! the command is this round's: what the file does not hold yet, draw 1 again, nothing printed of what a job found", /import \* as ST from "\.\/flyEscapeStalk\.mjs"/.test(c) && /print\(ST\.drawJob\(args\.k, files\(\)\)\)/.test(c) && /print\(\{ \.\.\.ST\.drawJob\(FIRST, files\(\)\), kind: "redraw" \}\)/.test(c) && /ST\.KS\.filter\(\(k\) => !held\("draw", k\)\)/.test(c) && /ST\.filesOf\(/.test(c) && !/Pounce/.test(c) && logged.length === 6 && logged.every((x) => !/\br\b|\brecs?\b|flight|lost|\bmet\b|argv/.test(x)), J(logged.filter((x) => /\br\b|\brecs?\b|flight|lost|\bmet\b|argv/.test(x))));
+});
+
+// === THE VERDICT (brain/FLY_ESCAPE_STALK_WIP.md section 7): the only reads of the round's records are below this line
+console.log("\n5. THE VERDICT (the whole results file was committed at 811c76b28 before it was read, and is read here from the file)");
+section(() => {
+    const bytes = fs.readFileSync(path.join(ENG, C.RESULTS)), lines = bytes.toString("utf8").split("\n").filter(Boolean).map((l) => JSON.parse(l)), R = C.reading(lines, files), w = (way, i) => R.ways[way][i], note = src("brain/FLY_ESCAPE_STALK_WIP.md").split("## 7. ")[1] || "";
+    ok("!! the results file is the one the run wrote: 65 records, sha256 83f1338d1861...", lines.length === 65 && sha(bytes) === "83f1338d18619ac97ec8124dc7462e9329cfd7dfca79776265ed4bf4c96a4bb3");
+    ok("!! THE CHECKS HOLD, and the reading prints as it did when read once", R.checks.length === 0 && sha(C.readingLines(R).join("\n")) === "18bc8e668e1285ce4717d0d5faa8d39a6d8f88348b488703c4753e5c514d6a45");
+    ok("!! the six words: FEWER, MORE, FEWER, CANNOT, MORE, MORE, and the note says each", Object.values(R.tests).map((t) => t.i).join("") === "010211" && Object.values(R.tests).every((t) => note.includes("`" + t.word + "`")));
+    ok("!! *** THE NEW FLY DOES NOT HOLD UP ***: the pounce from 1.6 takes 95 in 100, and by the rule set beforehand it stays off the page", R.holds === false && note.includes("`" + C.PAGE.not + "`") && w("WIDE2", C.CLOSE).share > 0.95 && !/EscapeEvery/.test(src("brain/flyCatchGame.mjs")), J(w("WIDE2", C.CLOSE).share));
+    ok("!! *** THE MODEL SET FOR EVERY SPEED LOSES NO LIFE TO ANY OF THE THIRTEEN ***", R.ways.MODELWIDE.every((x) => x.lost === 0) && R.ways.MODELWIDE.reduce((a, x) => a + x.met, 0) === 243122);
+    const r = lines.find((x) => x.kind === "draw" && x.k === 9); ok("... and draw 9's new fly, flown again at the creep of 0.05 alone, is the one in the file", J(PO.flown(C.fliesOf(9, files).acts.WIDE2(), C.livesOf(9), C.sceneOf("WIDE2", C.STRIKES[C.SLOW]))) === J(r.flights.WIDE2[C.SLOW]));
 });
 
 console.log(fails ? `\nflyEscapeStalk-selfcheck: ${fails} FAILED` : "\nflyEscapeStalk-selfcheck: all checks pass");
