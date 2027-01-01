@@ -1,0 +1,20 @@
+{
+ "version": 1,
+ "id": "verify-737d5cc0-tqypv3",
+ "kind": "verify",
+ "target": {
+  "gpu": "any",
+  "peers": [
+   "Greener",
+   "greener"
+  ],
+  "platform": "win32"
+ },
+ "created": "2027-01-01T13:09:03Z",
+ "commit": "737d5cc0e90ee60f1263c51dfc2a5c629316b42c",
+ "by": "vm",
+ "shipVersion": "v4956",
+ "afterVerdict": true,
+ "freshClone": true,
+ "note": "v4956: every open branch joined. Full release check, then the after-check, on a fresh clone."
+}
