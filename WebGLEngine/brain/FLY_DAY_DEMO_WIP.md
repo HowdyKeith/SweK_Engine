@@ -10072,3 +10072,57 @@ One thing was read before this section was written, from `vendor/male-cns/clock-
 - **The full cut's days agree at 0.243 here and 0.235 on stage 20f's days -- twice now, against the clock arm's 0.508 and 0.478.** 51.5 saw this once and refused to call it a finding from one day set. It is now two day sets, 30 pairs, and it is the clearest unregistered thing in the file: **silencing the DN1p cells makes the day less repeatable as well as louder at night.** That is what a later round should register.
 - The single-type arms do not show it: DN1pA alone agrees at 0.545, DN1pB alone at 0.589, DN1a alone at 0.637 -- all at or above the clock arm's own.
 - Night windows pooled over the six days: clock 0.76, full cut 3.40, DN1pA 1.65, DN1pB 1.14, DN1a 0.74, flat control 3.71 Hz a cell.
+
+## 53. STAGE 20h -- DOES SILENCING THE DN1p CELLS MAKE THE DAY LESS REPEATABLE? (registered 2027-01-01, before any of its code is written)
+
+**Why.** This is the thing that has been sitting unweighed in this file longest, and it has now been seen twice. The full twelve-cell cut's days agree with one another at **0.243** (52.5) and **0.235** (51.5) against the clock arm's own **0.508** and **0.478** -- 30 pairs across two day sets. Section 51.5 saw it once and refused to call it a finding from one day set, which was right. Section 52.5 saw it again, and also saw that **no single-type arm shows it**: DN1pA alone agrees at 0.545, DN1pB alone at 0.589, DN1a alone at 0.637, every one at or above the clock arm's. So the repeatability loss looks to be the same property of the full twelve that the night rise and the depth loss are. It needs registering before it counts, and that is this round.
+
+### 53.1 What makes it a test and not a restatement
+
+1. **New days again.** Stages 20c to 20g spent seeds 0 to 575 between them. This stage runs **days 24 to 29, seeds 576 to 719**, which no stage has run, and a row refuses the run if any seed is one of the 0 to 575 already spent.
+2. **THE MEASURE IS PAIRED BY DAY-PAIR, WHICH IS NEW HERE AND IS THE POINT.** An arm's agreement is a single pooled number, and a single pooled number is what broke 47.5, 48.5 and 50.5. So this round does to agreement what section 51 did to the window ratio. For each of the fifteen day-pairs (i, j) of six days, it takes the clock arm's correlation of its own days i and j, and the cut arm's correlation of **the same two days at the same seeds**, and subtracts. **Fifteen paired differences, and the bar counts their sign.** Fifteen is a far stronger sign test than six: eleven or more of fifteen is about one in seventeen by chance, thirteen or more about one in two hundred and seventy.
+3. **A single-type control inside the same run.** DN1pA alone -- eight of the twelve -- is run as an arm. If removing eight of the twelve cells loses no repeatability while removing all twelve loses a lot, the effect is the twelve's and not silencing's. It is also the harder control of the two single types, being the larger.
+
+### 53.2 The practice, which scores nothing
+
+The paired-by-day-pair drop was computed on **days already spent** (stages 20f's and 20g's recorded runs, seeds 288 to 575) before this section was written, to choose the measure and set its bars. It weighs nothing, and it is printed here so the forecasts below can be read against what suggested them.
+
+- **The full twelve-cell cut, clock arm minus cut on the same two days:** stage 20f **11 of 15** pairs positive, median drop **0.221**, range −0.32 to 0.76; stage 20g **13 of 15**, median **0.278**, range −0.24 to 0.71.
+- **Every control, on the same fifteen pairs:** stage 20f's matched cholinergic twelve **2 of 15**, median **−0.153**; stage 20g's DN1pA alone **6 of 15**, median −0.094; DN1pB alone **5 of 15**, median −0.059; DN1a alone **5 of 15**, median −0.113.
+
+**The bar below is set at the WEAKER of the two observations, not the stronger.** Stage 20g gave 13 of 15 and stage 20f gave 11; CUT AGREES LESS asks for **11**. A bar set at 13 would be a bar set from the luckier day set, which is exactly what 50.5's CUT UNSHAPES was and exactly how it missed.
+
+### 53.3 The fixed choices
+
+- **The clock's day, the tone, the band, the jitter, the phases, the read-outs, the trial, the weight, the four windows, the night rise and the depth loss are sections 47 to 52's, unchanged**, and imported rather than written again.
+- **One new measure.** For arms P (the clock arm) and Q, over the six registered days: `pairDrop(P, Q)` is the fifteen values `corr(P_i, P_j) − corr(Q_i, Q_j)` for every i < j, each correlation being that arm's two days' 24 hourly descending rates. A pair is counted positive when the clock arm is the more repeatable of the two **on those same two days**. `corrOf` is section 49's and returns nothing for a list that does not vary; a pair either arm cannot correlate is dropped from the count and the count says so.
+- **The days are 24 to 29** for the arms that carry six, and the first of them for the shorter arms. The seed of an hour is `day * 24 + h`, so the seeds are 576 to 719.
+- **Five arms, 672 hours, about 2 hours 20 minutes**: **WHOLE** six days; **FULL** six days, **DN1pA and DN1pB** silenced; **A** six days, **DN1pA** alone; **FLAT** three days, every clock group at 8.5 mV; **TONE** one day, the tone alone. **DN1pB and DN1a are left out on purpose** to hold the run near two hours; 52.5's single readings of them (5 of 15 each) are unweighed evidence and stay that way.
+
+### 53.4 The rows, each with its bar and its forecast
+
+| row | what has to happen | forecast |
+|---|---|---|
+| **CELLS** | the arms, days, hours and counts as registered, **every seed in 576 to 719 and none in 0 to 575**; the cuts take 12, 8 and 0 cells | 0.96 |
+| **SILENT TONE** | the TONE day fires 0 spikes in all 24 of its hours | 0.90 |
+| **REACHES** | the descending cells fire in every one of WHOLE's 144 hours, median over 1.0 Hz a cell | 0.85 |
+| **CALM** | no hour of any arm is over 2,000,000 spikes | 0.85 |
+| **DAY AGAIN** | WHOLE's agreement is at least **0.40** over its fifteen pairs -- a sixth set of days | 0.70 |
+| **CUT AGREES LESS** | on **at least 11 of 15 day-pairs** the clock arm correlates better than the cut does, on the same two days | 0.75 |
+| **BY HOW MUCH** | the median of those fifteen drops is at least **0.15** | 0.70 |
+| **CUT'S LEVEL IS LOWER** | the cut's pooled agreement is below the clock arm's -- the plain form of what 51.5 and 52.5 saw | 0.85 |
+| **A KEEPS** | DN1pA alone loses on **at most 9 of 15 pairs** -- no consistent loss | 0.70 |
+| **A IS NOT THE WHOLE** | A's median drop is **below** the full twelve's | 0.80 |
+| **NIGHT AGAIN** | the full twelve raise the night on **at least 5 of 6 days** -- the established effect, re-measured on a fifth day set | 0.85 |
+| **FLAT UNSHAPED** | FLAT's agreement is under 0.20 | 0.85 |
+
+**The claim. SILENCING THE DN1p CELLS MAKES THE DAY LESS REPEATABLE, AND ITS LARGER PART ALONE DOES NOT: SUPPORTED** only if CELLS, SILENT TONE and CALM all come, and **DAY AGAIN, CUT AGREES LESS, BY HOW MUCH and A IS NOT THE WHOLE** all come. **REFUTED** if CELLS, SILENT TONE, CALM and DAY AGAIN come and **CUT AGREES LESS** misses -- the day would then be as repeatable with those cells off as with them on, and two rounds' worth of unweighed arithmetic would be wrong. **UNDECIDED** otherwise, and in particular if A loses as much as the full twelve, which would make the effect silencing's rather than the twelve's. Forecast **0.45**.
+
+**What it cannot say.** Everything 48.4 to 52.4 list, unchanged. Four things this round's own measure owes.
+
+- **A correlation over 24 hourly numbers carries its own noise, and pairing cancels only part of it.** Taking the difference on the same two days removes what varies between day sets -- which is what 50.5 was caught by -- but not what varies within a pair. The fifteen drops are not fifteen independent trials either: each day appears in five pairs, so the count is stronger than six days and weaker than fifteen independent ones, and **no exact probability is claimed for it.**
+- **"Less repeatable" is the hourly profile of 1,314 descending neurons' firing over 24 one-second trials, and nothing else.** Not behaviour, not rest, not a fly doing the same thing twice.
+- **DN1pB and DN1a are not in this run.** The claim's second clause is about DN1pA's eight cells, not about any eight, and not about the other four.
+- **Nothing here says why.** A cut that raises the night, flattens the depth and loses repeatability may be doing one thing or three; this round separates none of them from the others.
+
+**The order:** this section, then the code, then the run (committed unread), then the read, once. Files: `brain/flyClockRepeat.mjs`, `tools/flyClockRepeatRun.mjs`, `tools/ship/flyClockRepeat-selfcheck.mjs`, `brain/flyDay-stage20h.run.json`.
