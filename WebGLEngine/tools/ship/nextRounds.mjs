@@ -7249,10 +7249,17 @@ export const NEXT_ROUNDS = [
     },
     {
         id: "fly-real-flight-large",
-        blocker: "OPEN -- TAKEN 2027-01-01 by claude/sweet-lovelace-8leivh.",
-        what: "The lifelike fly in the air costs a GTX 1080 about 24 ms a picture in the 1920 x 1080 view (docs/fly-real.md, 6.4), which is under 60 pictures a second; singing costs 9.7, every other state about 6. Its beating wings are drawn as 32 see-through copies, one for each moment of the stroke, over a large part of the picture.",
-        how: "Measure first what fewer copies cost the look: 16 and 8, held against 32 by the difference of the pictures, and looked at. The fan that stands in for the wings once the blur is complete is there already for flight; see when it takes over. Register before any code.",
+        blocker: "CLOSED -- 2027-01-01 (docs/fly-real-flight.md): its wings are drawn in a layer of half the size while it flies. A GTX 1080 takes 10.1 ms a picture in the 1920 x 1080 view (23.3 before); the dots of the wings differ by 0.2 of 255, and no other state changed by a bit.",
+        what: "The lifelike fly in the air cost a GTX 1080 about 24 ms a picture in the 1920 x 1080 view, which is under 60 pictures a second.",
+        how: "As it was done; fewer copies were not needed.",
         why: "Left out of the lighter fly of 2026-12-31 because no triangle of the body is in it.",
+    },
+    {
+        id: "fly-real-first-picture",
+        blocker: "OPEN -- free for any chat; needs one rig job.",
+        what: "The lifelike fly's first finished picture comes 2.08 s after its page is opened in a new browser (GTX 1080; 2.66 before 2027-01-01), where 2 s were asked for (docs/fly-real-flight.md, the rig's result).",
+        how: "Two things run side by side and end together, so both must shrink: the program that lights the surroundings, 1.1 s the first time a browser makes it (0.05 s later), and the worker that builds the model, 1.25 s, of which the hairs are about half. Ideas: surroundings worked out beforehand and shipped as a picture; the hairs' points baked or built with fewer steps to the same bytes; asking for the card's name after the first picture. Register first.",
+        why: "It misses by 0.08 s. Small, but the bound was Keith's round's, and it was not moved.",
     },
     // ---- 2026-12-23 -- THE REST OF THE AVATARS AND THE AI'S FEELING, by Keith's direction. Each is its own round and any can go first, except where its blocker says. ----
     {

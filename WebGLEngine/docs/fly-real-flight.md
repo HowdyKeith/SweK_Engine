@@ -30,7 +30,7 @@ Keith, 2027-01-01, from a list of rounds: "1, 2, and 3, and 5". These are the fi
 
 **What the outcomes mean, written now.** RA2 or RA3 missed: the layer is not used as it is; a gentler one (three quarters of the size) is tried once and scored against the same rows, and if that misses too the fly stays as it is. RA5 held: the backlog's entry is closed. RA5 missed: the layer stays if it is faster at all and RA2 and RA3 hold, and the entry says what is left. RB2 missed with RB3 held: the wait was worth it and what is left is named from the page's marks. The bound of 2 s is not moved.
 
-## RESULT, the rows read here (2027-01-01; the rig's rows are asked for, not read)
+## RESULT, the rows read here (2027-01-01)
 
 | id | asked | came | |
 |---|---|---|---|
@@ -39,6 +39,25 @@ Keith, 2027-01-01, from a list of rounds: "1, 2, and 3, and 5". These are the fi
 | RA3 | 99 of 100 dots along the body's outline differ by at most 10 | 9 and 10 | held, one of the two moments at the bound itself |
 | RA4 | no new program for the first picture in the air | 11 before, 11 after | held |
 | RB1 | the worker begins before the card's side; the model at least 0.5 s sooner | begun at 106 ms, the card's side at 133; 1,675 ms against 2,909 | held |
-| RA5, RA6, RA7, RB2, RB3 | on the rig | waiting | |
+| RA5, RA6, RA7, RB2, RB3 | on the rig | below | |
 
 Said plainly: RA3's number was seen in practice before it was scored. The first version read 11 along the outline, one over; the mixing at the rim was added because of it, and the numbers above are of the version with it. At 1600 x 900, a size no row asks for, one moment read 11 in practice.
+
+## RESULT, the rig (2027-01-01; GTX 1080, commit 1ab0ee50b, card quiet, read once)
+
+| id | asked | came | |
+|---|---|---|---|
+| **RA5** | a fly in the air at most 14 ms | **10.08 ms** (was 23.34); taking off 10.06 (was 23.45) | held |
+| RA6 | at most 10 ms | 10.08 | missed by 0.08 |
+| RA7 | every other state within a tenth of the last reading | 5.96, 5.94, 5.98, 6.17, 6.09, 9.53, 5.82 | held |
+| RB2 | the first finished picture within 2.0 s | 2.08 s | missed by 0.08 |
+| RB3 | and at least 0.3 s sooner than 2.66 s | 0.58 s sooner | held |
+
+With RA1 to RA5 held, the layer stays and the backlog's entry on flight is closed. The card now gives a flying fly some 99 pictures a second where it gave 43. FD1 to FD5 held again in the same run.
+
+**What is left of the start, from the page's own marks** (the second job: four new browsers, shown after 1.90 to 1.97 s by the page's own clock, which starts later than FD6's). Two things run side by side and end together, at about 1.65 and 1.70 s:
+
+* the surroundings that light the fly ("room"): 1.06 to 1.16 s in a new browser and only 0.04 to 0.06 s when the page is opened again in the same one, so it is probably the driver making that program for the first time;
+* the worker that builds the model: 1.25 to 1.28 s in a new browser, 1.01 to 1.04 s afterwards.
+
+Mending one alone gains next to nothing. Before both stand some 0.25 s for finding out which card there is. Opened again in the same browser, the fly is there after 1.26 to 1.36 s. The bound of 2 s was not moved.
