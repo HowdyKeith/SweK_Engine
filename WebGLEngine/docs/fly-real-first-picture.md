@@ -40,3 +40,14 @@ Keith, 2027-01-01: "do the first picture, garden fly misses, and faster release 
 * `Math.hypot` of three numbers was most of what was left after the small arrays were gone. It is written out now as V8 works it out (`length3`), and gives the same bits on 5 million random threes.
 * The page's fly needs four programs fewer than before: those that blurred the room.
 * Two gates told of the older start and were changed: `flyRealHaze-selfcheck` held that the page's wait for the worker brings the model half a second sooner (RB1, read and held in the last round). With the file, a worker can begin while the page waits for that, so the row now holds the order by the worker's own clock: it begins at 0.1 s, before the card is asked for, and without the page's wait at 2.1 s. `flyRealThin-selfcheck` counted as many programs put together with the early start as without; now they are fewer, and it holds that none is made twice.
+
+## RESULT on the rig (GTX 1080, 2027-01-01, peer jobs `gate-flyrealcost-d46829c7-tqy1no` and `gate-flyrealfirst-d46829c7-tqy1nt`, read once)
+
+| id | asked | came | |
+|---|---|---|---|
+| FP3 | no dot of the fly more than 2 of 255 apart | 1 at the most, in all six pictures | held |
+| FP5 | first picture within 2.0 s | **1.43 s** (2.08 before) | held |
+| FP6 | within 1.7 s | 1.43 s | held |
+| FP7 | each state's picture within a tenth of the last reading | rest 5.91, groom 5.91, walk 5.90, feed 6.10, freeze 6.00, sing 9.40, takeoff 9.94, flight 10.00, caught 5.75 ms: all within 2 percent | held |
+
+All seven held. The larger view, in a browser of its own, has its first picture after 1.75 s. The model is in memory 0.63 s after the page's script began. FD2 to FD5 hold as before: 4.8 percent of the thread, 1.43 and 6.10 ms on the card, 99.3 percent of the pictures on time. One start was timed a job, as registered, so 1.43 s is one reading; the other gate's own log, which draws more around it, has 1.85 s to the first made picture.

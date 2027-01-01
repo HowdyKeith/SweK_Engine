@@ -7256,7 +7256,7 @@ export const NEXT_ROUNDS = [
     },
     {
         id: "fly-real-first-picture",
-        blocker: "OPEN -- TAKEN 2027-01-01 by claude/sweet-lovelace-8leivh. needs one rig job.",
+        blocker: "CLOSED -- DONE 2027-01-01 (docs/fly-real-first-picture.md): 1.43 s on the GTX 1080. What shines back comes as a file, the model's build is written out (the same bytes in under half the time), and its worker begins before the card is asked for.",
         what: "The lifelike fly's first finished picture comes 2.08 s after its page is opened in a new browser (GTX 1080; 2.66 before 2027-01-01), where 2 s were asked for (docs/fly-real-flight.md, the rig's result).",
         how: "Two things run side by side and end together, so both must shrink: the program that lights the surroundings, 1.1 s the first time a browser makes it (0.05 s later), and the worker that builds the model, 1.25 s, of which the hairs are about half. Ideas: surroundings worked out beforehand and shipped as a picture; the hairs' points baked or built with fewer steps to the same bytes; asking for the card's name after the first picture. Register first.",
         why: "It misses by 0.08 s. Small, but the bound was Keith's round's, and it was not moved.",
@@ -7447,10 +7447,17 @@ export const NEXT_ROUNDS = [
     },
     {
         id: "slow-gates-under-the-line",
-        blocker: "OPEN -- TAKEN 2027-01-01 by claude/sweet-lovelace-8leivh. A first round is done (2027-01-01, docs/slow-gates-under-the-line.md): 24 gates should come under the line at the next timing, 16 by asking the page instead of pausing and 8 by faster loops, with no row lost.",
-        what: "Make slow gates quicker, so that more of them run in the release check's quick sweep (under 3 s each). 1,181 of 3,522 (33.5%) stood outside it; about 32.9% is expected once the release's own computer has timed them again. The ceiling stays at 34%.",
-        how: "First see at the next release whether the 24 came. Then the 58 gates whose pauses are shorter than what they are over the line (the same helper, which waits no longer than the page needs), and one browser for several page gates. The fights have no single loop left that stands out. By doing the same work faster, never by fewer rows, and not by timing a gate again until it reads low. sweepCoverage-selfcheck.mjs counts it; put its ceiling back down when it holds.",
+        blocker: "OPEN -- waits for the next time the release's own computer times its gates. Both rounds are done (2027-01-01, docs/slow-gates-under-the-line.md and docs/slow-gates-part-two.md): 24 and 4 gates should come under the line, with no row lost.",
+        what: "Make slow gates quicker, so that more of them run in the release check's quick sweep (under 3 s each). 1,181 of 3,522 (33.5%) stood outside it; about 32.7% is expected once they have been timed again. The ceiling stays at 34%.",
+        how: "See at the next release whether the 28 came, and put the ceiling of sweepCoverage-selfcheck.mjs back down if they did. Nothing else is planned: the pauses that could go are gone, one browser for several gates would save 0.12 s each and was not built, and the fights have no single loop left that stands out.",
         why: "Keith (2026-12-30): \"yes, raise the limit to 34% and publish v4955\", offered with this round.",
+    },
+    {
+        id: "start-page-early-chip",
+        blocker: "OPEN",
+        what: "On the start page a drawer chip pressed in the first instant, before the info tab has loaded, brings up its panel but leaves the gauges and the avatar standing beside it. Found 2027-01-01 by a gate that no longer pauses (docs/slow-gates-part-two.md).",
+        how: "Where the info tab has loaded, lock it at once if a panel is already on the stage; a row that presses the chip before it.",
+        why: "Small, but a quick visitor sees it, and pressing again does not put it right until the panel is closed.",
     },
     {
         id: "phone-cli-iphone-control",
