@@ -6,7 +6,8 @@
 //                  it holds no textures before its first resize nor after release()
 //   2  THE ENGINE  index.html with the switch moved: under fsr1 the canvas keeps its size, bloom and the anti-aliasing work at 2/3 of it, the scene fills that buffer
 //                  (the picture is the native one's, block for block), nothing in the scene is told the canvas's size, and the chain runs in order with the
-//                  anti-aliasing and the CRT on; a TV wall turns it off; native and bilinear are as they were
+//                  anti-aliasing and the CRT on; a TV wall turns it off; native and bilinear are as they were; and in a (pretend) headset
+//                  the scene's buffer is the headset's size, each eye whole, and the canvas's again on the way out
 //   3  THE SOURCE  what no picture here shows: the splats' viewport and the headset
 //
 // SABOTAGE LOG: see the bottom of this file.
@@ -19,6 +20,7 @@ import { mainText } from "./mainText.mjs";
 import { runInEngineOrigin } from "./webgpuHarness.mjs";
 import { resolvePlaywright, browserSkipReason, HEADLESS_SHELL, webglLaunchArgs } from "./playwrightResolve.mjs";
 import { startBridge, ENGINE_PAGE } from "./pageOpen.mjs";
+import { fakeHeadset } from "./fakeHeadset.mjs";
 import { easuCPU, rcasCPU } from "../../fx/fsr/fsr.js";
 import { FSR1_SHARPNESS, RCAS_FRAG_GLSL } from "../../render/fsr1Pass.js";
 
@@ -61,6 +63,7 @@ console.log("\n2. THE ENGINE, RUNNING IT");
         const bridge = await startBridge(ENG), browser = await pw.chromium.launch({ executablePath: HEADLESS_SHELL, args: webglLaunchArgs().args });
         try {
             const page = await browser.newPage({ viewport: { width: 1200, height: 800 } }), errors = []; page.on("pageerror", (e) => errors.push(e.message.split("\n")[0]));
+            await page.addInitScript(fakeHeadset, { width: 820, height: 900 });
             await page.goto(`${bridge.base}/${ENGINE_PAGE}?upscaler=native`, { waitUntil: "domcontentloaded", timeout: 60000 });
             await page.waitForFunction(() => window.world && window.camera && window.renderer && window._stage && window.gridWorld && window._engineBooting === false && window.time?.hour && window.distantHills && window.landTrees && window.phosphor && window.swek?.upscaler, null, { timeout: 120000, polling: 200 });
             const result = await page.evaluate(async () => {
@@ -91,6 +94,16 @@ console.log("\n2. THE ENGINE, RUNNING IT");
                 R.native = await frame(); R.native2 = await frame(); use("bilinear"); R.bilinear = await frame(); use("fsr1"); R.fsr1 = await frame();
                 post(true); R.all = await frame(); use("native"); R.allNative = await frame(); post(false); use("fsr1");
                 const key = () => w.dispatchEvent(new KeyboardEvent("keydown", { code: "KeyT", key: "t", bubbles: true })), gl = w.renderer.gl; key(); await sleep(500); R.wall = gl.swekSceneSize; key(); key(); R.back = await frame();
+                // a pretend headset, whose two eyes share a framebuffer of 1640 x 900: neither the canvas's size nor the scene's under FSR 1
+                const dev = w.headsetDev; stand(); dev.at = [w.camera.position.x, w.camera.position.y, w.camera.position.z]; const entered = await w.swekVR.enter(), LW = 1640, LH = 900;
+                const tex = gl.createTexture(), fbo = gl.createFramebuffer(); gl.bindTexture(gl.TEXTURE_2D, tex); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, LW, LH, 0, gl.RGBA, gl.UNSIGNED_BYTE, null); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.NEAREST); gl.bindFramebuffer(gl.FRAMEBUFFER, fbo); gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, tex, 0); gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+                if (dev.layer) dev.layer.framebuffer = fbo; shots = null; const sizes = [], pics = [];
+                for (const post of [false, true]) { w.swekVR.post = post; for (let i = 0, ms = performance.now(); i < 3; i++) { for (let k = 0; k < 100 && !dev.session?.waiting.size; k++) await sleep(20); log = []; shots = null; dev.frame(ms += 14); sizes.push([...new Set(log.map((e) => `${e.name} ${e.w}x${e.h}`))].join()); await sleep(30); } log = null;
+                // each eye in 12 x 12 blocks, from the headset's own framebuffer
+                const px = new Uint8Array(LW * LH * 4); gl.bindFramebuffer(gl.FRAMEBUFFER, fbo); gl.readPixels(0, 0, LW, LH, gl.RGBA, gl.UNSIGNED_BYTE, px); gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+                const eye = (x0) => { const s = new Float64Array(144), n = new Float64Array(144); for (let y = 0; y < LH; y += 2) for (let x = 0; x < 820; x += 2) { const k = Math.floor(y * 12 / LH) * 12 + Math.floor(x * 12 / 820), o = (y * LW + x0 + x) * 4; s[k] += px[o] + px[o + 1] + px[o + 2]; n[k]++; } return Array.from(s, (v, i) => v / n[i] / 3); };
+                pics.push([eye(0), eye(820)]); }
+                w.swekVR.post = false; R.vr = { entered, active: w.swekVR.status().active, sizes, raw: pics[0], left: pics[1][0], right: pics[1][1], size: gl.swekSceneSize }; await w.swekVR.exit(); R.out = await frame();
                 return R;
             });
             return { result, errors };
@@ -111,6 +124,10 @@ console.log("\n2. THE ENGINE, RUNNING IT");
         ok("!! nothing drawn into the scene is told the canvas's size: every viewport and every size in a uniform is 800 x 533 (the water and the particles find the scene's depth by it)", big(R.fsr1).includes("800x533") && big(R.fsr1).includes("view 800x533") && !R.fsr1.told.some((t) => /1200x|x800$/.test(t)) && big(R.native).includes("1200x800"), `fsr1: ${big(R.fsr1).join(", ")}; native: ${big(R.native).join(", ")}`);
         ok("!! with the anti-aliasing and the CRT on, the chain is bloom, FXAA, FSR 1, CRT: the first two at 800 x 533, the CRT at 1200 x 800; native leaves FSR 1 out", names(R.all) === "bloom>fxaa fxaa>fsr1 fsr1>crt crt>screen" && R.all.chain.slice(0, 3).every((c) => c.w === 800) && R.all.chain[3].w === 1200 && R.all.chain[3].h === 800 && names(R.allNative) === "bloom>fxaa fxaa>crt crt>screen" && R.allNative.chain.every((c) => c.w === 1200), line(R.all) + "; native: " + line(R.allNative));
         ok("!! a TV wall draws straight to the canvas, so it turns the smaller scene off, and one screen brings it back", R.wall === null && names(R.back) === "bloom>fsr1 fsr1>screen", J(R.wall) + " " + names(R.back));
+        const V = R.vr, gap = (a, b) => mean(a.map((v, i) => Math.abs(v - b[i]))), many = (e) => new Set(e.map(Math.round)).size;
+        ok("!! *** IN A HEADSET THE SCENE'S BUFFER IS THE HEADSET'S SIZE IN EVERY FRAME ***, 1640 x 900, with FSR 1 chosen and off, where swekVR.post asks for the post chain; without it there is none", V.entered.ok && V.active && V.sizes.join("|") === "|||" + Array(3).fill("bloom 1640x900").join("|") && V.size === null, J([V.entered, V.sizes, V.size]));
+        ok("!! ...and with it and without it both eyes see the land, the same land: in a buffer of the canvas's size most of the right eye's half is not there", [V.raw, [V.left, V.right]].every((e) => many(e[0]) > 20 && many(e[1]) > 20 && gap(...e) < 3) && gap(V.raw[0], V.left) < 60, `the eyes ${gap(...V.raw).toFixed(2)} of 255 apart without, ${gap(V.left, V.right).toFixed(2)} with; the post chain changes the picture by ${gap(V.raw[0], V.left).toFixed(2)}`);
+        ok("!! out of the headset the engine draws on, and the canvas is as it was before", names(R.out) === "bloom>fsr1 fsr1>screen" && R.out.chain[0].w === 800 && mean(off(R.back, R.out)) < 1.5 + base, line(R.out) + `; ${mean(off(R.back, R.out)).toFixed(2)} of 255 from before`);
     }
 }
 
@@ -132,3 +149,7 @@ process.exit(fails ? 1 : 0);
 // picture there and another card need not, so section 3 reads the line now and the mutant is red by it. 13 of the engine, ALL RED: the canvas shrunk too, bloom at the
 // canvas's size, no scene size on gl, the size left behind when a wall goes up, the scene's viewport the canvas's, the water and the particles told the canvas's size,
 // the CRT before FSR 1, FSR 1 past the CRT, the anti-aliasing at the canvas's size, a TV wall and a headset that keep it on, and a switch that does not set it.
+// The headset, the same day: 11 mutants and a green control, 10 RED (the canvas's size each frame, which is the fault this row was written for; width for height; FSR 1
+// kept on; the frame not handed over on the way in, not handed back on the way out, and run by both clocks, in engine/xrSession-selfcheck.mjs; the eyes' viewports as
+// lists, which is why no headset ever had the post chain; the chain on unasked; both eyes squeezed into each; no clip to the eye). ONE GREEN AND EQUIVALENT: the eye's
+// rect not reset on the way out, since each headset frame resets it itself.

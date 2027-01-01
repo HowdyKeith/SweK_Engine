@@ -137,6 +137,6 @@ ok("each eye has its own lens: the floor stays as it is in both, and the corner 
 ok("...and what stands at the rim of one eye's picture lays no shade on the other's, right beside it", r.seam.near > 100 && r.seam.across === 0, `${r.seam.across} pixels; the two differ in distance along ${r.seam.near} of 240 rows`);
 console.log("\n5. *** BLOOM OFF ***"); const main = codeOnly(mainText(path.join(ENG, "main.js"))), start = main.indexOf("const _phOn = "), last = main.slice(start, main.indexOf("tvOverlay.render(tvWall", start));
 ok("!! *** the frame reaches the screen with Bloom off, as it looks without the glow ***", r.bloom.off > 40 && r.bloom.same && r.bloom.differ > 1000, `mean brightness ${r.bloom.off.toFixed(0)} of 255, ${r.bloom.on.toFixed(0)} with the glow`);
-ok("...and the engine sends every frame through the last pass, whichever effects are on", last.length > 500 && (last.match(/bloomPass\.apply\(\)/g) || []).length === 4 && !/_enabled/.test(last));
+ok("...and the engine sends every frame through the last pass, whichever effects are on", last.length > 500 && (last.match(/bloomPass\.apply\(\)/g) || []).length === 1 && /bloomPass\.outputFBO = _fxOn \? aaPass\.inputFBO : upIn;\s*bloomPass\.apply\(\);/.test(last) && !/_enabled/.test(last));
 console.log(`\ncornerShade-selfcheck: ${fails ? fails + " FAILURE(S)" : "all checks pass"}`);
 process.exit(fails ? 1 : 0);

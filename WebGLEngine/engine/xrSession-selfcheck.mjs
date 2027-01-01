@@ -135,6 +135,24 @@ const S = (s) => { const m = mat4Identity(); m[0] = m[5] = m[10] = s; return m; 
     ok(m2.isActive() && m2.refSpace.kind === "local", "a device without local-floor falls back to local rather than failing to enter");
 }
 
+// 4b) A LOOP GOES THROUGH A HEADSET AND OUT AGAIN. It asks for its next frame inside the last one, so one
+//     frame that is never run ends it: a session that is over runs nothing it was asked for, and a browser may
+//     hold the window's clock still while a session is shown. Both clocks here run only what they are told to.
+{
+    const clock = () => { let q = []; return { requestAnimationFrame: (f) => q.push(f), tick: (...a) => { const now = q; q = []; for (const f of now) f(...a); }, drop: () => { q = []; } }; };
+    const win = clock(), mk = () => { const c = clock(), on = {}; return { ...c, addEventListener: (n, f) => { on[n] = f; }, requestReferenceSpace: async () => ({}), end: async () => { c.drop(); on.end(); } }; };
+    let s = null, seen = []; const mgr = new XRSessionManager({ requestSession: async () => (s = mk()) });
+    const loop = (t, frame) => { seen.push(frame ? "headset" : "window"); mgr.scheduleFrame(loop, win); }, ran = (f) => { seen = []; f(); return seen.join(); };
+    mgr.scheduleFrame(loop, win); ok(ran(() => win.tick(1)) === "window", "the loop runs on the window's clock");
+    await mgr.enter();
+    ok(ran(() => s.tick(2, {})) === "headset", "!! entering moves the frame that is owed to the headset's clock: the window's need not run again");
+    ok(ran(() => win.tick(3)) === "" && ran(() => s.tick(4, {})) === "headset", "!! and it is not run by both, which would be two loops");
+    await mgr.exit();
+    ok(ran(() => win.tick(5)) === "window" && ran(() => win.tick(6)) === "window", "*** leaving hands it back to the window: the engine is not frozen after VR ***");
+    await mgr.enter(); ran(() => s.tick(7, {})); const over = s; await over.end();
+    ok(ran(() => win.tick(8)) === "window" && ran(() => over.tick(9, {})) === "", "and so does a session that the headset ends itself, once");
+}
+
 // 5) *** THE CLOCK. This is the whole VR fix in one method. ***
 //    In a session the display's frame callback comes from the XRSession. window.requestAnimationFrame keeps
 //    firing at the MONITOR's rate and the headset never receives a frame -- the screen looks fine and the
@@ -148,9 +166,9 @@ const S = (s) => { const m = mat4Identity(); m[0] = m[5] = m[10] = s; return m; 
 
     ok(mgr.scheduleFrame(() => {}, win).via === "window", "outside a session, frames come from the window");
     ok(winCalls === 1 && sessCalls === 0, "and only the window was called");
-    await mgr.enter();
-    ok(mgr.scheduleFrame(() => {}, win).via === "session", "*** inside a session, frames come from the SESSION ***");
-    ok(sessCalls === 1 && winCalls === 1, "and the window was NOT called that frame -- calling both would double-schedule the loop");
+    await mgr.enter(); const moved = sessCalls;   // the frame the window owed, asked for again on the session's clock
+    ok(moved === 1 && mgr.scheduleFrame(() => {}, win).via === "session", "*** inside a session, frames come from the SESSION ***");
+    ok(sessCalls === 2 && winCalls === 1, "and the window was NOT called that frame -- calling both would double-schedule the loop");
     await mgr.exit();
     ok(mgr.scheduleFrame(() => {}, win).via === "window", "and it returns to the window after leaving");
     ok(mgr.scheduleFrame(() => {}, null).via === "none", "with no window and no session it reports 'none' rather than throwing");

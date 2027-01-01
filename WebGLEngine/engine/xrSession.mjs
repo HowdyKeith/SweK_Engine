@@ -130,6 +130,7 @@ export class XRSessionManager {
         this._onState = typeof opts.onStateChange === "function" ? opts.onStateChange : () => {};
         this.state = XR_IDLE;
         this.session = null;
+        this._waiting = new Set();   // the frames asked for and not yet run, see _moveFrames()
         this.refSpace = null;
         // *** THE OFFSET IS ALWAYS TAKEN FROM THE BASE SPACE, NEVER FROM THE CURRENT ONE. *** Locomotion
         // accumulates an ABSOLUTE player pose, so its transform is expressed relative to where the session
@@ -169,6 +170,7 @@ export class XRSessionManager {
                 this.baseRefSpace = this.refSpace;
             }
             this._set(XR_ACTIVE, { session });
+            this._moveFrames();
             return { ok: true, reason: "in VR" };
         } catch (e) {
             this.lastError = e;
@@ -196,6 +198,7 @@ export class XRSessionManager {
         // replaced it. Caught by v4219's gate, which asserts the pair rather than the one I remembered.
         this.session = null; this.refSpace = null; this.baseRefSpace = null;
         if (this.state !== XR_IDLE) this._set(XR_IDLE, { why });
+        this._moveFrames();
     }
 
     /**
@@ -204,11 +207,21 @@ export class XRSessionManager {
      * headset never gets a frame. Falls back to the window when idle, so ONE call site serves both.
      */
     scheduleFrame(cb, win = (typeof window !== "undefined" ? window : null)) {
-        if (this.state === XR_ACTIVE && this.session && typeof this.session.requestAnimationFrame === "function") {
-            return { via: "session", handle: this.session.requestAnimationFrame(cb) };
-        }
-        if (win && typeof win.requestAnimationFrame === "function") return { via: "window", handle: win.requestAnimationFrame(cb) };
+        const it = { cb, win }, run = (...a) => { if (this._waiting.delete(it)) cb(...a); };   // once, on whichever clock has it
+        const ask = (via, clock) => { this._waiting.add(it); return { via, handle: clock.requestAnimationFrame(run) }; };
+        if (this.state === XR_ACTIVE && this.session && typeof this.session.requestAnimationFrame === "function") return ask("session", this.session);
+        if (win && typeof win.requestAnimationFrame === "function") return ask("window", win);
         return { via: "none", handle: null };
+    }
+
+    /**
+     * Ask again, on the clock there is now, for every frame that the clock before still owes. A session that
+     * ends never runs what it was asked for, and a browser may stop the window's clock while a headset shows
+     * a session: a loop that asks for its next frame inside the last one would stop for good either way.
+     */
+    _moveFrames() {
+        const owed = [...this._waiting]; this._waiting.clear();
+        for (const { cb, win } of owed) this.scheduleFrame(cb, win);
     }
 
     /**

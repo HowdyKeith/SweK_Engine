@@ -887,11 +887,12 @@ export class BloomPass {
         }
 
         // Pass 4 — composite scene + blur → default framebuffer (or phosphor FBO)
-        // v4212 -- in stereo the output is the XRWebGLLayer's framebuffer and the destination is ONE EYE's
-        // viewport within it, so the composite is placed rather than stretched over the whole target.
+        // v4212 -- in stereo the output is the XRWebGLLayer's framebuffer and the destination is ONE EYE's part of it.
         gl.bindFramebuffer(gl.FRAMEBUFFER, this.outputFBO || null);
-        if (eyeScissor) { scissorFull(); gl.viewport(...eyeScissor.full); }
-        else gl.viewport(0, 0, this.width, this.height);
+        // 2027-01-01 -- clipped to the eye, not squeezed into it: vUV runs over the whole target, which is the layer's size and holds both eyes, so a viewport of one eye's
+        // size put both eyes' picture into each.
+        if (eyeScissor) scissorFull();
+        gl.viewport(0, 0, this.width, this.height);
         gl.useProgram(this.compositeProg);
         gl.activeTexture(gl.TEXTURE0);
         gl.bindTexture(gl.TEXTURE_2D, sceneSrc);

@@ -690,7 +690,7 @@ function resize() {
     const k = _fsrOn ? renderScaleFor("fsr1") : 1, scW = Math.max(1, Math.floor(pxW * k)), scH = Math.max(1, Math.floor(pxH * k));
     gl.swekSceneSize = _fsrOn ? [scW, scH] : null;
     if (_fsrOn) fsr1Pass.resize(scW, scH, pxW, pxH); else if (fsr1Pass && fsr1Pass.inputFBO) fsr1Pass.release();
-    if (bloomPass) bloomPass.resize(scW, scH);
+    if (bloomPass) { const lay = xr.session?.renderState?.baseLayer; bloomPass.resize(lay?.framebufferWidth || scW, lay?.framebufferHeight || scH); }   // in a headset the scene goes to its layer, not the canvas
     if (phosphorPass) phosphorPass.resize(canvas.width, canvas.height);
     if (fxaaPass) fxaaPass.resize(scW, scH);
     if (smaaPass) smaaPass.resize(scW, scH);
@@ -887,20 +887,17 @@ const xr = new XRSessionManager({
         // *** v4212 -- THE POST CHAIN'S BUFFERS ARE SIZED TO THE CANVAS, AND IN VR THE TARGET IS NOT THE
         // CANVAS. *** An XRWebGLLayer has its own framebufferWidth/Height -- typically larger than the
         // canvas and a different shape -- so a scene FBO left at canvas size would put every eye viewport
-        // in the wrong place within it. Resize on entry, restore on exit.
+        // in the wrong place within it. resize() gives it the layer's size while a session runs: the loop calls
+        // it every frame, so a size set only here was undone by the first frame of the session.
         // AND setEyeRect(null) ON THE WAY OUT IS NOT OPTIONAL: the rect is sticky, so a desktop frame after
         // leaving VR would otherwise keep rendering into half a frame with a vignette centred off to one side.
         try {
             if (state === "active") {
-                const lay = xr.session?.renderState?.baseLayer;
-                if (lay && bloomPass) {
-                    xr._postWas = [canvas.width, canvas.height];
-                    bloomPass.resize(lay.framebufferWidth, lay.framebufferHeight);
-                }
+                resize();
                 xrInput.reset();
             } else if (state === "idle") {
-                if (bloomPass) { bloomPass.setEyeRect(null); if (xr._postWas) bloomPass.resize(xr._postWas[0], xr._postWas[1]); }
-                xr._postWas = undefined;
+                if (bloomPass) bloomPass.setEyeRect(null);
+                resize();
                 xrInput.reset();
                 haptics.cancel();   // v4213 -- a scheduled pulse outliving its session is a buzz with no owner
             }
@@ -923,6 +920,8 @@ window.swekVR = {
     },
     async exit() { return xr.exit(); },
     status() { return xr.stats(); },
+    /** The glow and the rest of the post chain, per eye. Off until somebody has worn it: what it costs a headset a frame is not measured. */
+    post: false,
 };
 window.swekHaptics = {
     /** Play a named effect on the phone/desktop path. window.swekHaptics.play("success") */
@@ -1052,8 +1051,11 @@ function _renderXRFrame(frame) {
     // The scene is drawn for BOTH eyes into the shared scene FBO first, then the chain is applied once per
     // eye with that eye's rect -- the clamp in the shader stops the blur READING across the seam, and the
     // scissor in apply() stops the two composites WRITING over each other. Neither substitutes for the other.
-    const plan = postPlanFor(views, layer, { screenSpaceSources: false });
-    const post = !!bloomPass && plan.perEye.length === views.length;
+    // 2027-01-01 -- viewsFor() gives a viewport as [x, y, w, h] and the plan and apply() read x, y, width, height: the plan came back empty, so from v4212 on no
+    // headset ever had the post chain. It can have it now, when swekVR.post is true.
+    const rects = views.map(({ viewport: [x, y, width, height] }) => ({ viewport: { x, y, width, height } }));
+    const plan = postPlanFor(rects, layer, { screenSpaceSources: false });
+    const post = window.swekVR.post && !!bloomPass && plan.perEye.length === views.length;
 
     if (post) {
         bloomPass.bind();
@@ -1065,7 +1067,7 @@ function _renderXRFrame(frame) {
         bloomPass.outputFBO = layer.framebuffer;
         for (let i = 0; i < views.length; i++) {
             bloomPass.setEyeRect(plan.perEye[i]); bloomPass.setView(views[i].camera.getViewProjMatrix());
-            try { bloomPass.apply(views[i].viewport); } catch (e) {}
+            try { bloomPass.apply(rects[i].viewport); } catch (e) {}
         }
         bloomPass.outputFBO = null;
         bloomPass.setEyeRect(null);
