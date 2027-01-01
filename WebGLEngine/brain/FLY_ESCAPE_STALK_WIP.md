@@ -92,3 +92,12 @@ Eight of eleven.
 
 **Looked at afterwards, in the page's game, and not a test**: 300 goes at the model set for every speed with each of 40 scripted hands (steady at seven speeds from 0.02 to 1.2; creeping at 0.02, 0.05 or 0.15 to six
 places from 1.89 to 3.0 and dashing; coming in fast to five places, standing 1, 3 or 10 ticks, and dashing). None caught it once.
+
+## 8. A fifth fly on catch-the-fly.html, 2027-01-01 (looked at while it was built; nothing here is a registered test)
+The model set for every speed (1.5 mV, 40 ms) is on the page as "the wary model". It jumps at 1.91 cells on average from the scene's own strikes (the early one 3.23, the first model 1.21).
+* **A hand that stays on the table does not catch it**: 20 ways of 300 goes each, none once: straight in at five speeds, creeping and dashing, standing and dashing, going round it, rocking in and out, and waiting
+  where it comes down. The first model is caught by 15 of the 20.
+* **One way does.** A hand that leaves the table and comes in flat out over the nearest edge reaches a fly within 3.1 cells of that edge before it has answered its first look: 93 of 93 from 3 cells or less, 0 of 111 from
+  more than 3.1. Over its own landings that is 190 goes of 300, and the other flies fall to it too (trained 188, shown 155, model 269, early 189).
+* So it is not "the one nobody has caught", as section 7 would have had it. This is the game's table and not the scene: every strike of the scene is seen from 12 cells off or more. The hint says the way, and the game was not changed
+  to close it.

@@ -4725,7 +4725,7 @@ export const NEXT_ROUNDS = [
     },
     {
         id: "fly-escape-wide-model-on-the-page",
-        blocker: "OPEN -- nothing built. FREE FOR ANY CHAT; mark the row TAKEN with your branch first.",
+        blocker: "CLOSED 2027-01-01 by ccr-ca830954-770ho4 (brain/FLY_ESCAPE_STALK_WIP.md section 8). It is the page's fifth fly. Nobody-has-caught-it did not last: a hand that leaves the table and comes in flat out over the edge the fly sits within 3 cells of catches it every time, and its hint says so.",
         what: "The published model at 1.5 mV and 40 ms lost no life to any of escape round 42's thirteen strikes (243,122 met) and none of 40 scripted hands caught it in the page's game. Put it on catch-the-fly.html as a fifth fly, offered as the one nobody has caught?",
         how: "brain/flyCatchGame.mjs's ALL takes a fly with model: { volts, tick } already; its hint should say plainly that no way to beat it is known, with the numbers of brain/FLY_ESCAPE_STALK_WIP.md section 7. Move the page's tip for 'all but the early one', the fly counts and the gate's four-fly rows (tools/ship/flyCatchGame-selfcheck.mjs). First look for a hand that does beat it: a moving aim, a turn, a hand that comes back at once after a jump; if one is found the hint says it.",
         why: "The page has a fly for each way of being beaten and none that stands against all of them. A visitor can try what the scripts could not.",
