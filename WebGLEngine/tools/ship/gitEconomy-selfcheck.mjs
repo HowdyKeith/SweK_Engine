@@ -291,7 +291,7 @@ console.log("\n3. THE PAGE: LIFE ON, THE LOG MOVES, AND THE POINTER NAMES A TRAD
             if (await pg.evaluate(() => (window.__labelled || []).length)) break;
             await pg.mouse.move(700, 300); await pg.mouse.wheel(0, -120); await pg.waitForTimeout(250);
         }
-        let named = null, aimed = null, aimTries = 0, covered = 0, listed = 0, stood = false;
+        let named = null, aimed = null, inFront = 0, aimTries = 0, covered = 0, listed = 0, stood = false;
         // the page publishes a new __labelled array every frame it draws: two new arrays are one whole frame begun after the slider moved
         const twoFrames = () => pg.evaluate(async () => { for (let k = 0, was = window.__labelled, end = Date.now() + 5000; k < 2 && Date.now() < end;) { if (window.__labelled !== was) { was = window.__labelled; k++; } else await new Promise((r) => setTimeout(r, 5)); } });
         const clock = () => pg.evaluate(() => document.getElementById("t").textContent);
@@ -305,7 +305,9 @@ console.log("\n3. THE PAGE: LIFE ON, THE LOG MOVES, AND THE POINTER NAMES A TRAD
             const t = L.slice().sort((x, y) => y.rpx - x.rpx)[0]; aimed = t;
             await pg.mouse.move(Math.round(t.x), Math.round(t.y)); await pg.waitForTimeout(400);   // the page picks every fourth frame
             const txt = await pg.evaluate(() => document.getElementById("pick").textContent); stood = at === await clock();
-            if (/ cr$| -- /.test(txt)) named = txt; else { await speed(pace); await pg.waitForTimeout(400); }
+            // 2027-01-01 -- a trader docked at a body can stand in front of it, and then the page rightly names the trader ("... docked at male-cns, 40 t data, 1880 cr"; about one run in three). That is no answer about the body: it is counted and
+            // time goes on until it has left. Any BODY that is named is the answer, the wrong one too.
+            const trader = /^\[[^\]]*\] /.test(txt); if (!trader && / -- /.test(txt)) named = txt; else { if (trader) inFront++; await speed(pace); await pg.waitForTimeout(400); }
         }
         await speed(pace);
         // SABOTAGES (v4925, against orrery-gpu.html's style, each restored): the panel's pointer-events:none removed -> 1 red
@@ -336,7 +338,7 @@ console.log("\n3. THE PAGE: LIFE ON, THE LOG MOVES, AND THE POINTER NAMES A TRAD
         ok("*** THE POINTER, AIMED AT A NAMED BODY, NAMES THAT BODY AND ITS PRICES ***",
            !!named && !!aimed && named.startsWith(aimed.name + " -- ") && stood,
            named ? `${stood ? "" : "THE CLOCK MOVED BETWEEN THE AIM AND THE READ: "}aimed at ${aimed.name} (radius ${aimed.rpx.toFixed(1)} px) on try ${aimTries}${dollies ? ` after ${dollies} notch(es) of dolly` : ""}, and the HUD ` +
-                   `reads: ${named} (${covered} of the ${listed} labelled bodies read were behind the HUD panel and passed over)`
+                   `reads: ${named} (${covered} of the ${listed} labelled bodies read were behind the HUD panel and passed over; ${inFront} time(s) a trader stood in front)`
                  : aimed ? `aimed at ${aimed.name} at (${Math.round(aimed.x)}, ${Math.round(aimed.y)}), on the canvas, 25 times ` +
                            "and the HUD never named it -- the pick and the projection disagree about where it is"
                  : listed ? `${covered} of ${listed} labelled bodies read over 25 tries were behind the HUD panel and none was ever on the ` +

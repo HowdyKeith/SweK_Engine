@@ -155,18 +155,20 @@ let key = null;
     // gate's name in sweep-timings.json is a green captured before v4408, describing a tree three keys ago.
     // The RELATION is what is asserted: if this gate ever comes under budget the row goes red and the
     // record is owed a correction, which is the only honest way to hold "it was not run" in a check.
+    // 2027-01-01 (v4956) -- IT CAME UNDER THE BUDGET, AND THIS IS THE CORRECTION. The slow-gates round of 2026-12-31 took its time from 4.8 to 1.6 s, so every release check runs it now and the cause
+    // v4460 recorded is gone. The relation is turned round: should this gate go over the budget again, a drift could ship unseen again, and this row says so. SABOTAGED: the relation put back -> 1 red, this row.
     {
         const TIM = path.join(ENG, "tools/ship/sweep-timings.json");
         const t = fs.existsSync(TIM) ? JSON.parse(fs.readFileSync(TIM, "utf8")) : null;
         const me = "tools/ship/universeWire-selfcheck.mjs";
         const ms = t && t.timings ? t.timings[me] : undefined;
         const u = KEY_DRIFT_V4460.unseenBecause;
-        ok("!! the drift shipped because this gate is over the ship-time budget -- read from sweep-timings.json",
-           !!t && typeof ms === "number" && typeof t.budgetMs === "number" && ms > t.budgetMs &&
+        ok("!! the drift once shipped because this gate was over the ship-time budget; it is under it now, so every release check runs it -- read from sweep-timings.json",
+           !!t && typeof ms === "number" && typeof t.budgetMs === "number" && ms <= t.budgetMs &&
            u.gate === me && u.budgetMs === t.budgetMs,
            t ? `${ms} ms against a ${t.budgetMs} ms budget, captured ${t.captured}; the code recorded beside ` +
                `it is ${JSON.stringify(t.codes && t.codes[me])} from "${t.at && t.at[me]}". THE REPAIR AT ` +
-               "v4460 WAS REAL AND THE GATE STILL SAID NOTHING, BECAUSE A GATE THAT IS NOT RUN CANNOT FAIL. " +
+               "v4460 was real and the gate still said nothing, because a gate that is not run cannot fail. " +
                `${u.roundsShippedPast} rounds, ${u.versionedShipsPast} of them versioned.`
              : "no tools/ship/sweep-timings.json to read -- the claim above cannot be checked from here");
     }
