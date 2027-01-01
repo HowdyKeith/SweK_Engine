@@ -11,7 +11,7 @@
 //   woodMix(x, y, z, o)   0 = the light wood, 1 = the dark: rings (a slow noise read as a height, its contours drawn) and fibres (ten octaves, squashed
 //                         along y), mixed by o.fibers
 //   woodAt(x, y, z, o)    the colour: woodMix between o.color and o.background
-//   WOOD_WGSL, WOOD_GLSL  fn woodMix(p, a, b) in each language; a = (scale, rings, lengths, angle in degrees), b = (fibers, fibersDensity, seed, filter)
+//   WOOD_WGSL, WOOD_GLSL  fn woodMix(p, a, b) in each language; a = (scale, rings, lengths, tan of half the angle), b = (fibers, fibersDensity, seed, filter)
 //   woodUniforms(o)       those two vec4s
 //
 // It reads a position and nothing else: no uv, no normal, no face. Give it the object's own coordinates and the grain moves with the object.
@@ -23,6 +23,10 @@
 //
 // HELD BY tools/ship/solidWood-selfcheck.mjs, against numbers the library's own shader gave (three r186, WebGPU, 48 points, two settings), not against
 // a second reading of its source.
+//
+// THE ANGLE'S SINE AND COSINE ARE NOT ASKED OF THE CARD (2026-12-31). They were, and Keith's Intel card gave the wood of the second setting (turned by 30 degrees) 3.2e-3 off, where
+// the first (not turned) was 9.9e-5 off: the tenth octave is so fine that four millionths in the turn move the wood that far, and WGSL lets a card's sine be off by 2^-11. So
+// woodUniforms hands over the tangent of half the angle, and the shader has both from it by plain arithmetic: (1 - T T) / (1 + T T) and 2 T / (1 + T T).
 //
 // The licence of the ported formula, whole:
 //
@@ -96,7 +100,7 @@ export function woodAt(x, y, z, opts = {}) {
 
 /** The two vec4s the shaders read, from options over WOOD. A length of 0 would divide by it and is refused. */
 export function woodUniforms(opts = {}) {
-    const o = { ...WOOD, ...opts }, a = [o.scale, o.rings, o.lengths, o.angle], b = [o.fibers, o.fibersDensity, o.seed, o.filter];
+    const o = { ...WOOD, ...opts }, a = [o.scale, o.rings, o.lengths, Math.tan(o.angle * Math.PI / 360)], b = [o.fibers, o.fibersDensity, o.seed, o.filter];
     if (![...a, ...b].every(Number.isFinite)) throw new Error("solidWood: every option is a finite number: " + JSON.stringify({ a, b }));
     if (!(o.lengths > 0)) throw new Error(`solidWood: lengths must be above 0, not ${o.lengths}`);
     return { a: Float32Array.from(a), b: Float32Array.from(b) };
@@ -123,7 +127,7 @@ ${L.fn("woodNoise", "float", [["p", "vec3"]])} {
 }
 ${L.fn("woodTurn", "float", [["x", "float"]])} { return x - 6.283185307 * floor(x / 6.283185307 + 0.5); }
 ${L.fn("woodMix", "float", [["p", "vec3"], ["a", "vec4"], ["b", "vec4"]])} {
-  ${L.c("float", "t")} = a.w * 0.017453292520; ${L.c("vec3", "q")} = ${L.vec3}(p.x * cos(t) - p.y * sin(t), p.x * sin(t) + p.y * cos(t), p.z);
+  ${L.c("float", "t")} = 1.0 / (1.0 + a.w * a.w); ${L.c("float", "ct")} = (1.0 - a.w * a.w) * t; ${L.c("float", "st")} = 2.0 * a.w * t; ${L.c("vec3", "q")} = ${L.vec3}(p.x * ct - p.y * st, p.x * st + p.y * ct, p.z);
   ${L.c("float", "e")} = exp(a.x - 3.0);
   ${L.c("float", "h")} = (woodNoise(q * (e * ${L.vec3}(1.0 / a.z, 4.0, 1.0 / a.z)) + b.z) + 1.0) * 10.0 * a.y;
   ${L.v("float", "sum")} = 0.0; ${L.v("float", "tot")} = 0.0; ${L.v("vec3", "k")} = exp(a.x - 2.0) * ${L.vec3}(1.0, b.y, 1.0); ${L.v("float", "w")} = 2.0;

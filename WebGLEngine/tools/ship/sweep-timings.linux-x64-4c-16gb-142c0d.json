@@ -591,7 +591,9 @@
   "brain/lplc2Li17-selfcheck.mjs": 85,
   "tools/ship/flyEscapePounce-selfcheck.mjs": 3687,
   "tools/ship/flyEscapeEvery-selfcheck.mjs": 13155,
-  "tools/ship/flyEscapeStalk-selfcheck.mjs": 3491
+  "tools/ship/flyEscapeStalk-selfcheck.mjs": 3491,
+  "tools/ship/flySing-selfcheck.mjs": 6395,
+  "tools/ship/flySingPage-selfcheck.mjs": 8142
  },
  "at": {
   "render/denoiseDevice-selfcheck.mjs": "2026-10-09T21:00:45.655Z",
@@ -1182,7 +1184,9 @@
   "brain/lplc2Li17-selfcheck.mjs": "2027-01-01T00:47:11.404Z",
   "tools/ship/flyEscapePounce-selfcheck.mjs": "2027-01-01T01:36:31.226Z",
   "tools/ship/flyEscapeEvery-selfcheck.mjs": "2027-01-01T04:21:15.888Z",
-  "tools/ship/flyEscapeStalk-selfcheck.mjs": "2027-01-01T04:33:00.408Z"
+  "tools/ship/flyEscapeStalk-selfcheck.mjs": "2027-01-01T04:33:00.408Z",
+  "tools/ship/flySing-selfcheck.mjs": "2026-12-31T19:18:23.529Z",
+  "tools/ship/flySingPage-selfcheck.mjs": "2026-12-31T20:03:33.703Z"
  },
  "kinds": {
   "render/denoiseDevice-selfcheck.mjs": "alone",
@@ -1773,7 +1777,9 @@
   "brain/lplc2Li17-selfcheck.mjs": "alone",
   "tools/ship/flyEscapePounce-selfcheck.mjs": "alone",
   "tools/ship/flyEscapeEvery-selfcheck.mjs": "alone",
-  "tools/ship/flyEscapeStalk-selfcheck.mjs": "alone"
+  "tools/ship/flyEscapeStalk-selfcheck.mjs": "alone",
+  "tools/ship/flySing-selfcheck.mjs": "alone",
+  "tools/ship/flySingPage-selfcheck.mjs": "alone"
  },
  "codes": {
   "render/denoiseDevice-selfcheck.mjs": 0,
@@ -2364,7 +2370,9 @@
   "brain/lplc2Li17-selfcheck.mjs": 0,
   "tools/ship/flyEscapePounce-selfcheck.mjs": 0,
   "tools/ship/flyEscapeEvery-selfcheck.mjs": 0,
-  "tools/ship/flyEscapeStalk-selfcheck.mjs": 0
+  "tools/ship/flyEscapeStalk-selfcheck.mjs": 0,
+  "tools/ship/flySing-selfcheck.mjs": 0,
+  "tools/ship/flySingPage-selfcheck.mjs": 0
  },
  "serialRing": {
   "render/denoiseDevice-selfcheck.mjs": [
@@ -4851,6 +4859,16 @@
    3490,
    3233,
    3491
+  ],
+  "tools/ship/flySing-selfcheck.mjs": [
+   6225,
+   7284,
+   6395
+  ],
+  "tools/ship/flySingPage-selfcheck.mjs": [
+   7807,
+   7789,
+   8142
   ]
  }
 }

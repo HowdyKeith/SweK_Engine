@@ -1264,6 +1264,8 @@ export const SHAPE_AT_V4480 = Object.freeze({
     // 2027-01-01 (escape round 41): +1 gate, tools/ship/flyEscapePounce-selfcheck.mjs. Read off recordDrift.
     // 2027-01-01 (escape round 40): +1 gate, tools/ship/flyEscapeEvery-selfcheck.mjs. Read off recordDrift.
     // 2027-01-01 (escape round 42): +1 gate, tools/ship/flyEscapeStalk-selfcheck.mjs. Read off recordDrift.
+    // 2026-12-31 (fly day stage 18, the male sings back): gates 3518 -> 3519, usesOk 3483 -> 3484, unknownSignature 176 -> 177. Read off the gate.
+    // 2026-12-31 (fly day stage 18b, his song on the page): gates 3519 -> 3520, usesOk 3484 -> 3485, unknownSignature 177 -> 178. Read off the gate.
     gates: 3528, usesOk: 3492, definesOk: 3330, importsOk: 0,
     distinctDefinitions: 100, nameFirst: 3213, condFirst: 101, unknownSignature: 178,
     suspects: 0,

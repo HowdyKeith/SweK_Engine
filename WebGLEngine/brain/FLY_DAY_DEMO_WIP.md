@@ -9288,3 +9288,531 @@ Brier 0.0244 over 4.
 
 - In 6 of the 10 trials the cut gave MN9's spikes to the last one. The worst was seed 609, 63 spikes against 68: cells outside the cut do take part now and then.
 - The first landing of a day had its proboscis out for 450 ms on average, the tenth for 160 ms, and the wait before the first bite grew from 49 to 148 ms.
+
+## 44. STAGE 18 REGISTRATION: the male sings back (2026-12-31, written before any code for it and before one synapse of his song cells has been read; Keith: "register and run stage 18 after the four checks fix.")
+
+**Stage 18 is the backlog's** (`brain/BACKLOG_2026-12-24_FLY_DAY.md`): "The song made by the male's own song command and the nerve cord's song circuit (pIP10, from memory), heard by a second fly's ear (12b): two brains in one scene".
+
+**The question.** In 12b the passer sang a recording's shape. Here the song has to come from his wiring. Drive his song command in Shiu's model, on his whole nervous system: do the motor neurons that a fly sings with fire, more than for other commands of its size, and does a second fly's ear hear it?
+
+### 44.1 What was read or seen before this (said first)
+
+- **Two papers' text.** Shiozaki et al. 2024 (doi 10.1038/s41593-024-01738-9, PMC11452343), read for its connectome section:
+  - pIP10, pMP2 and dPR1 are one cell a side, TN1A 24 cells, all four cholinergic. Driving pIP10 brings on pulse and sine song, pMP2 pulse song only. dPR1 is active in pulse song, TN1A-2 in both and more in sine.
+  - In the other male's nerve cord, pIP10 gives many synapses to dPR1 and to both kinds of TN1A; dPR1 and TN1A give some to wing motor neurons, and most to other interneurons.
+  - Part of Clemens et al. 2018 (PMC6830513): driving pIP10 brings on mainly fast pulses, and sine after the light goes off.
+- **Two abstracts,** by search only: silencing hg1's motor neurons stops sine song and leaves pulse song; silencing ps1's makes the pulses softer and lower (Shirangi et al. 2013, doi 10.1016/j.celrep.2013.09.039). TN1A can drive hg1 (Shirangi et al. 2016, PubMed 27326931).
+- **Names in his annotation table, and nothing else of these cells:** by `type`, pIP10, pMP2 and dPR1 one a side; TN1a_a to TN1a_i, 22 bodies, 11 a side; `hg1 MN` and `ps1 MN` one a side; 67 bodies of superclass `vnc_motor` and subclass `wm` (wing). No synapse, partner, transmitter or count of theirs has been read.
+- **Not known, and it matters:** 31.2's scale, k = 1.746, was set on the central brain. Nobody has set one for the nerve cord. 31.9 found that adding the nerve cord changed the sugar arm little.
+- **No trial with any of these cells driven has been run,** in practice or otherwise.
+
+### 44.2 Fixed choices
+
+- **The cells,** by `type` as written: COMMAND = pIP10. PULSER = pMP2. DPR1 = dPR1. TN1A = every type that starts with `TN1a_`. SINE-MN = `hg1 MN`. PULSE-MN = `ps1 MN`. SONG-MN = those four motor neurons. WING = the 67.
+- **The model** is 31.2's: `stepCpuActive`, one synapse at 0.275 / k mV, the kick 68.75 mV, 1 s from rest, seeds from 0. **The net** is his whole nervous system, 166,700 bodies, from the graph the taste fetch left (sha256 `c3429a41188fc932…`).
+- **The controls:** 20 other commands of pIP10's size. Of the `descending_neuron` types with exactly one body on each side, neither of them inhibiting (31.2's rule), pIP10 and pMP2 left out, the 20 whose mean output synapses in this graph are nearest pIP10's by ratio.
+- **The arms,** each driven cell at 150 Hz:
+  - ten seeds each: COMMAND; PULSER; both; COMMAND with TN1A silenced; COMMAND with DPR1 silenced;
+  - two seeds each: the 20 controls;
+  - reported, never a row, five seeds each: COMMAND at 50, 100 and 200 Hz; COMMAND at ×0.75, ×1.25 and ×1.5 of the weight; COMMAND unscaled; DPR1 alone; TN1A alone.
+- **From spikes to sound, a stand-in.** The wing is not modelled. The song's loudness at time t is a(t) = min(1, R(t) / 100 Hz), where R is the mean rate of the four SONG-MN, each spike smoothed by an exponential of 10 ms. The 100 Hz and the 10 ms are ours. No carrier is worked out: 12b's ear never used one.
+- **The listener** is 12b's ear (section 22): the same circuit file, weights, rates and stepper. It sits 0.5 cm away, straight ahead of the singer, where 12b's law gives both antennae full drive. a(t) stands where the pip's envelope stood. Its seed is 1700000001 + 7919 j for song j, in the run's order.
+- **The two-step sum** is 31.2's, with signs.
+- **Bars:** 5 Hz is "it fires". It is lower than MN9's 20, as nothing here has a published rate to be held to. Runaway is 31.2's: more than 5 times the spikes of her sugar arm in the recorded run, 77,453 a trial.
+
+### 44.3 Rows and forecasts
+
+| row | the question | it comes when | forecast |
+|---|---|---|---|
+| **CELLS** (integrity) | are they the cells named above? | the counts of 44.1, the graph's hash, all trials there; else nothing is weighed | 0.97 |
+| **WIRED** | does the wiring point at the song's motor neurons? | COMMAND's two-step sum onto SONG-MN is above that of at least 19 of the 20 controls | 0.65 |
+| **CALM** | does the model stay out of runaway? | none of COMMAND's ten trials is over the bar | 0.80 |
+| **MIDDLE** | does the command reach the song's interneurons? | DPR1 and TN1A each fire at 5 Hz or more, a cell's mean | 0.75 |
+| **SINE** | does the sine motor neuron fire? | SINE-MN at 5 Hz or more | 0.50 |
+| **PULSE** | does the pulse motor neuron fire? | PULSE-MN at 5 Hz or more | 0.40 |
+| **SPECIFIC** | is it this command, or any command? | SONG-MN's rate is above that of at least 19 of the 20 controls | 0.50 |
+| **BY-TN1A** | does sine go through TN1A? | with TN1A silenced SINE-MN's rate is at most half. NOT WEIGHED if SINE misses | 0.50 |
+| **BEAT** | does the model make a pulse train? | in at least 8 of 10 trials the WING cells' spikes (1 ms bins, 200 to 1000 ms, power smoothed over 5 lines) have their strongest rhythm between 10 and 100 Hz at 25 to 35 Hz, at 3 times the median or more | 0.07 |
+| **HEARD** | does the listener hear him? | its song relay fires in at least 8 of COMMAND's 10 songs | 0.45 |
+| **TELLS** | does it hear this command above others? | the relay's mean spikes a song are above those of at least 19 of the 20 controls | 0.40 |
+
+**The claim: "HIS SONG COMMAND SINGS BY HIS OWN WIRING"**, forecast 0.30. SUPPORTED if CALM, SPECIFIC and HEARD come, with SINE or PULSE. REFUTED if CALM comes and either SPECIFIC misses or both SINE and PULSE do. UNDECIDED otherwise.
+
+**Why these numbers.** The papers put pIP10 two steps from the wing's motor neurons, but through crowds of interneurons, some of them inhibiting. The sugar arm was wired as plainly and needed the weight right to within a factor of about two. ps1 is the less sure one, as no paper read here names its inputs. BEAT is low because the model's cells have no currents of their own to make a rhythm with, and its drive is random.
+
+**What it cannot say.** "Sings" means that the right motor neurons fire. No wing moves and no sound was compared with a recording. The listener is his own ear's wiring again, since no female's ear circuit is in the tree. A miss may be the scale's, which nobody has set for the nerve cord; the ×0.75 to ×1.5 arms will show it and rescue nothing.
+
+**The order:** this section, then the code, then the run (committed unread), then the read, once. Files: `brain/flySing.mjs`, `tools/flySingCells.py` (the names and sides, into `vendor/male-cns/song-circuit.json`), `tools/flySingRun.mjs` (runs and reads), `tools/ship/flySing-selfcheck.mjs`, `brain/flyDay-stage18.run.json`. A page act is not registered: it waits for the read.
+
+### 44.4 One rule mended while building, before any trial of his was run (2026-12-31)
+
+**BEAT's rule failed on the thing it is for.** The gate's made-up train, a sharp pulse every 34 ms, was read as 58.75 Hz: a sharp pulse's second harmonic is as strong as its beat. So the spikes in 1 ms bins are first taken as a **running mean of 10 ms**, and the rest of the rule stands. The bar, the band and the forecast (0.07) are unchanged. At this point the only thing read beyond 44.1 is the extract's own line: 32 song cells, 67 wing motor neurons, 384 paired commands. Noise alone passes a trial about one time in five by this rule (8 of 40), which is why the row asks for eight trials of ten.
+
+### 44.5 RESULT (one run, 2026-12-31, `brain/flyDay-stage18.run.json`, sha256 `1155e141fd1035b9…`, committed unread at d2b12a167)
+
+135 of 135 trials, 11 minutes. **HIS SONG COMMAND SINGS BY HIS OWN WIRING: SUPPORTED** by the rule set before the run, against a forecast of 0.30.
+
+| row | came? | what the run says | forecast |
+|---|---|---|---|
+| **CELLS** | CAME | 135 trials, the counts as registered | 0.97 |
+| **WIRED** | CAME | the command's two-step sum onto the four motor neurons is 162.5, above all 20 controls (the highest 38.6) | 0.65 |
+| **CALM** | CAME | at most 11,250 spikes a trial, against a bar of 77,453 | 0.80 |
+| **MIDDLE** | CAME | dPR1 99.7 Hz, TN1A 43.0 Hz | 0.75 |
+| **SINE** | CAME | hg1 77.9 Hz | 0.50 |
+| **PULSE** | CAME | ps1 62.8 Hz | 0.40 |
+| **SPECIFIC** | CAME | the four at 70.3 Hz, above all 20 controls (the highest 39.8 Hz) | 0.50 |
+| **BY-TN1A** | MISSED | with TN1A silenced hg1 still fires at 62.2 Hz, not at half | 0.50 |
+| **BEAT** | MISSED | 3 trials of 10, and noise alone gives about 2 | 0.07 |
+| **HEARD** | CAME | the relay fired in 10 songs of 10 | 0.45 |
+| **TELLS** | CAME | 536.7 relay spikes a song, above all 20 controls (the highest 274.5) | 0.40 |
+
+Brier score 0.208, where saying 0.5 to everything gives 0.250. The forecasts were too low nearly everywhere.
+
+**What this adds.** In a model with no setting tuned for song, his wiring alone carries the song command to the song's motor neurons, and more strongly than it does for any of 20 commands of the same size.
+
+**What it does not say.**
+
+- **The command and the muscles are joined, but nothing here is a song yet.** hg1 (sine) and ps1 (pulse) fire together all the time. A fly sings one or the other, and in pulses. The model makes neither the turns nor the beat.
+- **HEARD is a low bar.** The ear answers any steady sound this near: 9 of the 20 controls made the relay fire in both of their songs with more than 50 spikes a song. TELLS is the row that sets the command apart, by about twice the best control.
+- **The listener's Giant Fibers fired in every song too.** So 12b's trouble stays: by this ear, a song at half a centimetre is also an alarm.
+
+**Seen after the read (not registered, scores nothing).**
+
+- **The sine path here is not the published one.** The papers have TN1A driving hg1. In this model TN1A alone gives hg1 14.3 Hz, and dPR1 alone gives it 72.9 Hz and ps1 83.5. dPR1 has more synapses onto hg1 (593, from 2 cells) than all 22 TN1A have (484).
+- **dPR1 is the main way to ps1.** Silencing it takes ps1 from 62.8 to 28.4 Hz and hg1 from 77.9 to 50.9.
+- **pMP2 does not differ from pIP10 as in a fly.** Driving pMP2, which brings on pulse song only, gives hg1 80.7 Hz as well.
+- **The answer does not hang on the scale nearby.** At 0.75, 1.25 and 1.5 times the weight both motor neurons stay above 50 Hz, and at 50 Hz of drive at about 40. At 1.5 times, and with no scale, the whole model is in runaway (over 100,000 spikes a trial).
+- **Other wing cells fire more than the song's:** hg3 at 107.7 Hz and hg4 at 86.2 with the command driven, and the flight power neurons DLMn at 26 to 47.
+
+## 45. STAGE 18b REGISTRATION: he sings to her by his own wiring, on the page (2026-12-31, written after the practice of 45.2 and before any of its code is committed; Keith: "Register the page act")
+
+### 45.1 Why
+
+The courtship act (stage 13) already has the two flies: he follows her, sings when she is within 1 cm, and her ear and her slowing answer. But what he sings there is a recording's pips (12b). Section 44 found that his song command drives his song's motor neurons by his own wiring. So the act gets a second song: the one his wiring makes, worked out while you watch.
+
+### 45.2 What the practice found (in scratch, scores nothing)
+
+21 trials on his whole nervous system, seeds 900 to 941, and 13a's try-out courtships 0 and 1. No registered courtship was run.
+
+- **197 to 257 of his 166,700 cells fire while pIP10 is driven for a second,** and nearly the same ones each time: 246 in the first trial, 269 in fourteen together.
+- **Those cells by themselves sing about the same.** 298 cells and 14,004 connections, cut from 13 trials, were laid beside 8 others. The four song motor neurons' spikes together were the same to within 3 % in all 8, and each neuron's own were exactly the same in 4. The furthest any single one was off was 13 %.
+- **It is fast enough:** in node, his song and her ear took 2.6 ms a tick (median) and 2.9 (p95), where a tick is 10 ms. Nothing was drawn.
+- **She slows far more to it than to the pips.** Her step over the last 10 s was 0.0120 and 0.0117 cm, against 0.0184 and 0.0184 with the pips. With his dPR1 silenced it was 0.0131 and 0.0128. So SLOWS and DPR1 below are close to known. The practice silenced his song at once beyond 1 cm; 45.3 lets it die away by itself.
+
+### 45.3 Fixed choices
+
+- **His wiring.** Every cell of his nervous system that fires in any of 40 one-second trials with pIP10 at 150 Hz, at section 31's weight: 30 with nothing silenced (seeds 1100 to 1129) and 10 with dPR1 silenced (1130 to 1139). With them, whether they fired or not, section 44's pIP10, pMP2, dPR1 and TN1A and the 67 wing motor neurons; and every synapse between them. `vendor/male-cns/song-cut.json`, off the graph of section 44. Each cell's draws go by its place in the whole nervous system.
+- **His song.** On a tick when she is within 1 cm his two pIP10 fire at 150 Hz, and on any other tick they are not driven. Nothing else is told to sing or to stop. The loudness a(t) is 44.2's. The seed of courtship k is 1800000001 + 7919 k.
+- **What she hears.** Her ear's cells fire at 150 Hz × a(t) × 25.2's drive of that side, min(1, s₀(r) G(e′)). The song goes on for as long as his motor neurons do, so nobody cuts it at 1 cm. Everything else is stage 13's: his tracking, her ear (b), her seed, her rule for slowing, her Giant Fibers that move nothing.
+- **What you hear** is a(t) times each side's drive times a steady 225 Hz tone, times 0.5. **The tone is ours.** His wiring gives a loudness and no pitch.
+- **The page:** the courtship act gets a choice, "his song": his own wiring (chosen when the page opens), his own wiring with dPR1 silenced, or the recording's pips (stage 12b). It shows how loud he is and when his hg1 and ps1 fire. With the pips chosen the act is stage 13b's, and the gate holds it so.
+- **The strip on the page says:** 298 cells or so out of 166,700; the loudness is a stand-in and no wing is modelled; sine and pulse sound together, which no fly does; there is no pulse beat; her ear is a male's.
+- **The runs.** In node: courtships 0 to 39, his wiring whole and with dPR1 silenced; the pips' numbers are 13a's, from its record. On the page, in headless Chromium on this container, unpaced, nothing else running: courtships 0 to 3, both ways, by `tools/ship/flyDay.mjs --stage 18b`.
+
+### 45.4 Rows
+
+| row | question | bar | forecast |
+|---|---|---|---|
+| **FILES** (integrity) | is it what was registered? | the graph's and the circuits' hashes, 13a's record, every trial and courtship there; else nothing is weighed | 0.97 |
+| **CUT** | do the cut cells sing as the whole does, on ten trials that did not make the cut (seeds 1000 to 1009, one second)? | the four motor neurons' spikes together within 10 % in at least 9 of 10 | 0.93 |
+| **LONG** | and for longer, with a pause? | the same, in all of 3 trials of 5 s (seeds 1010 to 1012), pIP10 not driven from 2.0 to 2.5 s | 0.85 |
+| **SLOWS** | does she slow more to his wiring than to the pips? | a smaller mean step over ticks 5000 to 5999 in at least 38 of 40 courtships | 0.98 |
+| **DPR1** | is it his wiring she answers? | with dPR1 silenced that step is larger than with it, in at least 38 of 40 | 0.95 |
+| **PAGE** | does the page play what node ran? | 26.3's rule for the walk, her ear and her step, and his four motor neurons' spike counts equal, on 4 of 4 courtships, both ways | 0.85 |
+| **SOUND** | is the sound the song's? | the page's samples are the ones node computes from the page's own drives and his own spikes, by sha256, on 8 of 8 | 0.88 |
+| **D3-SING** | can you watch it at the fly's pace? | a whole tick with the drawing: median at most 10 ms, p95 at most 20 | 0.92 |
+
+**The claim: "HE SINGS TO HER BY HIS OWN WIRING, AND THE PAGE SHOWS IT"**, forecast 0.65. REFUTED if CUT, LONG or DPR1 misses. SUPPORTED if those three, PAGE, SOUND and D3-SING all come. UNDECIDED otherwise. SLOWS is not in it.
+
+**Why these numbers.** The practice saw CUT, SLOWS, DPR1 and the time come, on other seeds. LONG is the one it knows least: over 5 s the whole nervous system has more chances to wake cells the cut lacks. PAGE and SOUND are as sure as a new build is; stage 13b's both came.
+
+**What it cannot say.**
+
+- **That his wiring sings better than the recording.** She slows more because his song here is a hum without gaps, so her relay fires on most ticks. A real female answers to pulses and their spacing, and this song has none (44.5's BEAT).
+- **That he chooses to sing.** The rule "within 1 cm" is still a rule. Nothing joins his eyes to pIP10 here.
+- **That the cut is his song circuit.** It is the cells that fire in this model when pIP10 alone is driven. With anything else going on in him it says nothing.
+- She stands for a female, with a male's ear, and her slowing is 25.2's stand-in.
+
+**The order:** this section, then the code, then the runs (committed unread), then the read, once. Files: `brain/flySingPage.mjs`, `tools/flySingCut.mjs`, `tools/flySingPageRun.mjs` (runs and reads), `tools/ship/flySingPage-selfcheck.mjs`, `brain/flyDay-stage18b.node.json`, `brain/flyDay-stage18b-page.json`; changed: `brain/flyDayCourtPage.mjs`, `fly-day.html`, `tools/ship/flyDay.mjs`.
+
+### 45.5 RESULT (one run, 2026-12-31; node `brain/flyDay-stage18b.node.json`, sha256 `2ffc005c0c9fb63e…`, committed unread at 3427b06f8; page `brain/flyDay-stage18b-page.json`, sha256 `d6d11f43b6b07e45…`, at 1b625099d)
+
+13 trials and 80 courtships in node, 8 courtships on the page. **HE SINGS TO HER BY HIS OWN WIRING, AND THE PAGE SHOWS IT: SUPPORTED** by the rule set before the run, against a forecast of 0.65.
+
+| row | came? | what the run says | forecast |
+|---|---|---|---|
+| **FILES** | CAME | every hash, trial and courtship as registered, node and page of the same code | 0.97 |
+| **CUT** | CAME | 10 of 10; 8 of them the same spike counts exactly, the worst of the others 3 % off | 0.93 |
+| **LONG** | CAME | 3 of 3; 2 of them exactly, the third 4 % off | 0.85 |
+| **SLOWS** | CAME | 40 of 40: her step at the end 0.0114 cm a tick, against 0.0183 with the pips | 0.98 |
+| **DPR1** | CAME | 40 of 40: 0.0126 with dPR1 silenced | 0.95 |
+| **PAGE** | CAME | 4 of 4 courtships, both ways | 0.85 |
+| **SOUND** | CAME | 8 of 8 | 0.88 |
+| **D3-SING** | CAME | median 4.2 ms, p95 6.6 ms over 48,000 ticks | 0.92 |
+
+Brier score 0.022, where saying 0.5 to everything gives 0.250. That is a low score for easy questions: the practice had seen four of these rows come on other seeds.
+
+**What this adds.** 310 of his 166,700 cells are enough to sing his song as the whole of him does in this model, for five seconds and through a pause. So the page can work the song out while you watch, at less than half the time a tick of the fly's has.
+
+**What it does not say** is 45.4's list, and it stands. The two that matter most: DPR1 shows that she answers to how loud his wiring makes him, and that dPR1 is part of that. It does not show that she tells one song from another. And she slows more than to the pips because this song has no gaps.
+
+**Seen after the read (not registered, scores nothing).**
+
+- **Her Giant Fiber fires all the way through.** About 104 times a second on the left and never on the right, in every courtship; with the pips about 33. By this ear his song is an alarm three times as strong as the recording. On the page it moves nothing. If it did, she would leave before he had sung a second.
+- With dPR1 silenced hg1 falls from 75 to 50 Hz a cell and ps1 from 63 to 29, which is what section 44 found in the whole of him (78 to 51 and 63 to 28).
+- He keeps her in front on 99.6 % of the ticks, against 98.3 % with the pips. He tracks her no better: she is slower.
+
+## 46. STAGE 20 REGISTRATION: the day's clock (2026-12-31, written after the practice of 46.2 and before any of its code is committed; Keith: "all pass register next stage", then "register, build and run")
+
+**Stage 20 is the backlog's** (`brain/BACKLOG_2026-12-24_FLY_DAY.md`): "The fly rests at midday and at night, its activity following the clock neurons (LNv, LNd, DN1 to DN3, from memory)", standing on stage 4b's day clock and the male's tables, with one thing open: "the molecular clock is not in any connectome: it needs a published oscillator model (none in the tree)".
+
+**The question.** A connectome has no time in it. So this stage puts two published things together: a molecular oscillator with a day's period, and the male's own clock cells with their synapses. Does a day built that way rest at midday, and is the rest his wiring's doing?
+
+### 46.1 What was read or seen before this (said first)
+
+- **Four papers' text, from PubMed Central's open-access copies, read for the four items below and nothing else.**
+  - **Guo et al. 2016** (Nature 536:292, PMC5247284): a subset of dorsal clock neurons, the DN1s, "promote sleep, releasing glutamate to directly inhibit key pacemaker neurons"; "glutamatergic DN1s negatively feedback onto M and E cells and thereby promote sleep, especially during the mid-day". M cells are the small LNv, E cells the LNd and the 5th LNv. The paper also says the DN1s are themselves activated by M cells, which makes the loop. Its DN1 activity is higher in males than females, and males have the deeper midday rest.
+  - **Liang et al. 2016** (Science, PMC4836443) for the phases: "the s-LNv (M cells) always peaked around dawn, while the LNd (E cells) always peaked before dusk", and the calcium peaks come "~4 hours before their respective behaviors".
+  - **Shafer et al. 2022** (eLife 79139, PMC9365390) for which LNd is which: LNd4 and LNd5 are the E1 cells, LNd6 is E2 and pairs with the 5th s-LNv, LNd1 to LNd3 are the Cry-negative E3 cells.
+  - **Reinhard et al. 2024** (Nat Commun, PMC11621569), the FlyWire clock connectome, for the shape to expect: strong connections from DN1a and DN1pA to the ITP cells and the Cry-positive LNd, and a clock of about 240 cells rather than 150.
+  - **Flourakis et al. 2015** (Cell, PMC4537776) was read for one thing: the clock's control of membrane excitability runs through a resting sodium leak, so these cells are "more depolarized in the morning than in the evening". That is why this stage drives them with a steady depolarisation and not with a Poisson rate.
+- **The oscillator, by name and from the text of a third paper.** Goldbeter 1995 (Proc R Soc B 261:319) is not open access. Its five equations and the names of its parameters were read from PMC3027063, which prints them in full and adapts its figure; the parameter values (vs 0.76, vm 0.65, Km 0.5, ks 0.38, vd 0.95, Kd 0.2, k1 1.9, k2 1.3, V1 3.2, V2 1.58, V3 5, V4 2.5, K1 to K4 2, KI 1, n 4) came from two arXiv papers that reproduce its Table 1, through a web search, **not from the paper itself**. If the original table differs, every number of 20a is wrong together, and the gate cannot tell.
+- **His clock cells, by name, in his annotation table:** 52 bodies in ten types -- s-LNv 8, l-LNv 8, 5thsLNv_LNd6 4, LNd_b 4, LNd_c 6, DN1a 4, DN1pA 8, DN1pB 4, LPN_a 4, LPN_b 2. By the release's own transmitter calls, the LNd, the 5th and the s-LNv are cholinergic, every DN1 glutamatergic, the l-LNv unclear. **His release names no DN2 or DN3 group that 46.2's rule matches**, though Reinhard et al. count more than 70 DN3 a side.
+- **What the practice of 46.2 has already seen, which no row below may ask again.** All of it scores nothing.
+
+### 46.2 The practice (2026-12-31, in scratch, try-out seeds 9001 to 9213 only, no registered seed used, nothing of it committed)
+
+1. **The oscillator runs.** The five equations, integrated with Runge-Kutta at 0.001 h from (R, P0, P1, P2, PN) = (0.1, 0.25, 0.25, 0.25, 0.25), give a **period of 23.66 h** over eight peaks of the 240 h after the first 48. Moving vd alone: 0.5 gives 20.27 h, 0.8 gives 22.60, 1.2 gives 25.55, 2.0 gives 35.45. **It did not stop oscillating anywhere in that range**, though the paper's own claim is that a rhythm occurs only between two critical values of vd.
+2. **All 52 of his clock cells are in the graph** this tree already has (sha256 `c3429a41188fc932…`, 166,700 bodies), none missing.
+3. **His wiring, with signs** (M = the 8 s-LNv; E = the 14 LNd_b, LNd_c and 5thsLNv_LNd6; DN1p = the 12 DN1pA and DN1pB): **DN1p onto E, -1,696 synapses over 92 edges**; DN1p onto M, -2 over 2; M onto DN1p, +2 over 2; M onto M, +46; E onto E, +755; E onto DN1p, +368; DN1a onto E, -475 over 9. **So the inhibition Guo et al. describe onto the E cells is there in his wiring and large, the one onto the M cells is two synapses, and the M cells' drive of the DN1s is two synapses.**
+4. **Pinned drive cannot show inhibition, and that is a fact about the model, not the fly.** Five one-second trials at 150 Hz: driving the E cells gave them 2,130 spikes, driving them with DN1p as well 2,152, and with DN1p silenced 1,994. A cell driven in Shiu's model is held by its Poisson input and has no refractory period, so what arrives at it cannot be read off its own firing. **Every arm of this stage therefore drives with iExt, a steady depolarisation, and not with a rate.**
+5. **The depolarisation that makes them fire is +8 mV,** not less: at +5, +6 and +7 mV the whole net was silent for a second; at +8 the clock cells fired (M 176, E 308, DN1p 264 spikes) and at +10 more (M 305, E 353, DN1p 442).
+6. **And at the registered weight the inhibition does nothing.** With the E cells at +8 mV, their 14 cells fired **308 spikes with DN1p at +8, 308 with DN1p at rest, and 308 with DN1p silenced** -- the same number three times. 1,696 inhibitory synapses did not take one spike off a cell held above threshold by a current. Whether a heavier synapse changes that is open, and 20b's ladder is the test.
+7. **The clock does not reach his walking command.** Onto DNa02 (two bodies, 10360 and 523769): no direct synapse from M, E, DN1p or the l-LNv, and two-step sums of 0.000, 0.166, -0.013 and 0.006. DNa02 did not fire in any trial. **So this stage cannot read the day's activity off a descending neuron, and does not try to.** Its activity is the clock network's own firing.
+8. **A trial costs 2 to 17 s** of one core, more when more cells fire.
+
+### 46.3 Fixed choices
+
+- **The cells,** by `type` in his annotation table: **M** = `s-LNv` (8). **E** = `LNd_b`, `LNd_c`, `5thsLNv_LNd6` (14). **DN1P** = `DN1pA`, `DN1pB` (12). **DN1A** = `DN1a` (4). **LLNV** = `l-LNv` (8). **LPN** = `LPN_a`, `LPN_b` (6). **CLOCK** = all 52. Their bodies and transmitters come from the release's two tables, as stage 18's extract does, into `vendor/male-cns/clock-circuit.json`.
+- **The oscillator** is Goldbeter 1995's five equations with the parameters of 46.1, integrated by the classical fourth-order Runge-Kutta at a step of 0.001 h, from (0.1, 0.25, 0.25, 0.25, 0.25), the first 48 h thrown away. **Its state is PN**, the nuclear protein that represses the gene.
+- **From the oscillator to a depolarisation.** One oscillator per group, the same parameters, offset in phase. A group's depolarisation at hour h is `V(h) = lo + (hi - lo) * u(h)`, where u is PN scaled to run 0 to 1 over one period of that oscillator, **lo = 6.0 mV and hi = 9.0 mV** (46.2's floor is 8: this is a band around it, so that a group can be below and above firing in one day). **The phases, from Liang et al. and Guo et al.:** M peaks at ZT 0 (dawn), E at ZT 10, DN1P at ZT 7, DN1A, LLNV and LPN at ZT 0 with M. The calcium peak comes about 4 h before the behaviour, so the depolarisation of a group peaks 4 h before the activity it is said to drive; **the phases above are of the depolarisation, and the 4 h is why M's peak at dawn is not read as a morning peak of firing at dawn.**
+- **The day** is 24 trials, one an hour, ZT 0 to ZT 23. Each is **one second of his whole nervous system from rest** (166,700 bodies, 10,000 steps of 0.1 ms, `stepCpuActive`, rule brian2), with every clock cell's iExt set by its group's V(h) and nothing else driven. **Ten days, seeds 0 to 9**; a day's trial at hour h uses seed `s * 24 + h`.
+- **The model and the weight** are 31.2's: one synapse 0.275 / k mV with k = 1.74615011748648 from `vendor/male-cns/taste-circuit.json`, signs by transmitter (glutamate and GABA inhibit).
+- **The arms:** WHOLE (the day as above); **CUT** (the same, DN1P silenced -- it still fires, it sends nothing); and the **LADDER**, the same day with every synapse at ×2, ×4, ×8 and ×16 of the registered weight, WHOLE and CUT at each, **two days each (seeds 0 and 1)**, to find where the inhibition first shows.
+- **Reported, never a row** (five seeds): the day with LLNV silenced; the day at lo 5 and hi 10; the oscillator at each parameter ±10 %, one at a time.
+- **The bars.** "Fires" is 5 Hz, a cell's mean, as in section 44. **Runaway** is 31.2's, more than 77,453 spikes in a trial. A **trough** is the mean firing of a day's middle hours (ZT 5 to 9) against the mean of its morning (ZT 0 to 4) and evening (ZT 10 to 14) peaks; it is a **siesta** if the middle is at most 0.75 of the lower of the two.
+
+### 46.4 Rows and forecasts
+
+| row | the question | it comes when | forecast |
+|---|---|---|---|
+| **CELLS** (integrity) | are they the cells and the parameters named above? | the ten counts of 46.1, the graph's hash, the oscillator's 18 parameters, all 24 hours of every day present; else nothing is weighed | 0.96 |
+| **PERIOD** | does the ported oscillator keep a day? | its period is between 23 and 25 h, measured over the peaks of 240 h | 0.93 |
+| **DIES** | is the paper's claim true in the port, that a rhythm needs vd in a range? | some vd at or under 0.2, and some at or over 4, leaves no peak in 240 h | 0.55 |
+| **ROBUST** | does the day survive a nudge? | with each of the 18 parameters moved ±10 % alone, 30 of the 36 runs still have a period between 20 and 28 h | 0.60 |
+| **CALM** | does the model stay out of runaway? | no trial of WHOLE or CUT, at any weight, is over the bar | 0.75 |
+| **FIRES** | does the day's clock fire at all? | the CLOCK cells' mean rate is 5 Hz or more in at least 12 of WHOLE's 24 hours | 0.70 |
+| **TWO PEAKS** | does his day have a morning and an evening peak? | in at least 8 of the 10 days WHOLE's clock firing has a peak hour in ZT 0 to 4 and another in ZT 10 to 14 | 0.45 |
+| **SIESTA** | does it rest at midday? | in at least 8 of the 10 days the middle hours are at most 0.75 of the lower peak | 0.30 |
+| **HOLDS** | is the rest the DN1 cells' doing? | at the registered weight, CUT's middle-to-peak ratio is higher than WHOLE's in at least 8 of the 10 days. NOT WEIGHED if SIESTA misses | 0.15 |
+| **LADDER** | does a heavier synapse let the inhibition show? | at some rung of ×2 to ×16, CUT's E-cell firing is at least 1.25 times WHOLE's, on both seeds | 0.50 |
+| **E-QUIET** | does the big inhibition reach the E cells at all? | at the heaviest rung that stays calm, WHOLE's E cells fire less than its M cells do, a cell | 0.55 |
+
+**The claim: "HIS CLOCK CELLS MAKE A DAY WITH A MIDDAY REST"**, forecast **0.20**. **SUPPORTED** if CELLS, PERIOD, CALM, FIRES, TWO PEAKS and SIESTA all come. **REFUTED** if CELLS, PERIOD, CALM and FIRES come and TWO PEAKS or SIESTA misses. **UNDECIDED** otherwise.
+
+**Why these numbers.** 46.2 found the inhibition inert at the registered weight and the M-cell drive of the DN1s only two synapses, so the loop Guo et al. describe has one strong arm and two weak ones in him. What is left to make a shape over the day is mostly the oscillator's own phases, which were chosen from the measured peaks -- so TWO PEAKS is as much about whether the firing follows the current as about the wiring, and that is why it is 0.45 and not higher: the groups are wired to each other, and 46.2 showed E onto E is +755 synapses, which can flatten or sharpen anything. SIESTA is 0.30 because nothing in the model makes a trough except the phases; HOLDS is 0.15 because 46.2 already saw the inhibition do nothing at this weight, and if it does nothing the cut changes nothing.
+
+**What it cannot say.**
+
+- **The molecular clock is not his.** Goldbeter's equations are a 1995 model of per in a cell, with parameters from a secondary source; nothing ties their numbers to this male, and the phases are hand-set from two papers' figures, not fitted. A day that looks right is the phases looking right.
+- **The activity is the clock's own firing, not behaviour.** 46.2 showed the clock does not reach DNa02 in two steps, so nothing here walks, rests or sleeps. "Rest" means the clock cells fire less.
+- **No DN2 and no DN3**, though the release holds more than 70 DN3 a side under names 46.3's rule does not match, and Reinhard et al. say they carry clock output. The clock here is 52 cells of the roughly 240 that paper counts.
+- **Light does not enter.** No eye, no eyelet, no CRY; the day is the oscillator's own, free-running, with ZT a label.
+- **A steady depolarisation is not a sodium leak.** Flourakis et al.'s mechanism is why the drive is a current; the current itself is ours, and so are 6.0 and 9.0 mV.
+- **The weight ladder is not evidence about the fly.** If ×8 makes the inhibition show, that says what this model needs, not what his synapses do.
+
+**The order:** this section, then the code, then the runs (committed unread), then the read, once. Files: `brain/flyClock.mjs` (the oscillator, the groups, the day, the rows), `tools/flyClockCells.py` (the cells, into `vendor/male-cns/clock-circuit.json`), `tools/flyClockRun.mjs` (runs and reads), `tools/ship/flyClock-selfcheck.mjs`, `brain/flyDay-stage20.run.json`. No page act is registered: it waits for the read.
+
+### 46.5 RESULT (one run, 2026-12-31, `brain/flyDay-stage20.run.json`, sha256 `e19891398ae41e2b…`, committed unread at d344055fc; 864 hours, 5,661 s on three workers)
+
+**HIS CLOCK CELLS MAKE A DAY WITH A MIDDAY REST: UNDECIDED** by the rule set before the run -- CALM missed, and so did SIESTA. Brier **0.1704** over nine weighed rows and the claim.
+
+| row | result | what came out | forecast |
+|---|---|---|---|
+| **CELLS** | **CAME** | 36 days of 24 hours, the counts and the 18 parameters as registered | 0.96 |
+| **PERIOD** | **CAME** | 23.66 h over 10 peaks | 0.93 |
+| **DIES** | **CAME** | of the low vd 1 of 3 stops (0.05), of the high 3 of 3 (4, 8, 16) | 0.55 |
+| **ROBUST** | **CAME** | 36 of 36 nudges keep a period of 20 to 28 h | 0.60 |
+| **CALM** | **MISSED** | the most 5,107,197 spikes an hour -- **in the ladder only** | 0.75 |
+| **FIRES** | **CAME** | 24 of 24 hours at 5 Hz or more a cell, the most 20.9 | 0.70 |
+| **TWO PEAKS** | **CAME** | 10 of 10 days have a peak hour in both windows | 0.45 |
+| **SIESTA** | **MISSED** | 0 of 10 days: the middle is 1.25 times the lower peak, not 0.75 of it | 0.30 |
+| **HOLDS** | **NOT WEIGHED** | SIESTA missed. The cut's ratio is higher on 10 of 10 days | 0.15 |
+| **LADDER** | **CAME** | ×2 lifts the cut's E firing 1.59 times; ×4, ×8 and ×16 only 1.03 to 1.05 | 0.50 |
+| **E-QUIET** | **NOT WEIGHED** | no rung stayed calm | 0.55 |
+
+**What it says**
+
+- **The registered weight is calm and the whole ladder is not.** At ×1 the busiest hour of 480 is 1,086 spikes and the quietest 301; at ×2 it is 1,028,090. So CALM missed on arms whose only purpose was to find a weight at which the inhibition shows, and the answer is that there is no such weight: the first rung is already a runaway. **The bar covered every arm, which is how it was written, so the miss stands.**
+- **The ten days are one day.** Nothing in this stage is random: a steady current has no Poisson draw, and the trials start from rest, so the ten seeds gave ten identical days, to the spike, and the same for the cut. **Every "8 of 10 days" row was therefore a one-day row wearing ten coats.** That is a fault in the registration, not in the run, and it cost nothing here only because the rows all fell the same way.
+- **The day has a shape, and it is not a siesta.** The clock cells fire hardest in the early morning (20.9 Hz a cell at ZT 3), fall to about 10 Hz from ZT 6 and stay near there until evening, with the lowest hour at ZT 15 (5.8). TWO PEAKS came on the letter of its rule -- there is a peak hour in both windows -- but the evening one is lower than midday, so the ratio is above 1 and SIESTA could not come.
+- **The inhibition does hold the E cells back, and 46.2 was wrong to say it does not.** With the DN1p cells silenced at the registered weight, the E cells fire **1.65 times** as much over the day (220.7 against 364.4 Hz a cell summed over the 24 hours), and the clock's midday firing rises from 10.1 to 16.5 Hz at ZT 6. The practice had held the E cells at a fixed 9 mV, where a cell sits above threshold and nothing arriving at it can be read off its firing. **Here their current moves, and where it is near threshold the 1,696 synapses matter.** The practice's reading was of its own arm, not of the wiring.
+- **The groups go quiet in turn, and the M, DN1A, LLNV and LPN groups move together** because 46.3 gave them one phase. The E cells fire from ZT 2 to ZT 16 and the DN1p cells from ZT 23 to ZT 15, each silent the rest of the day: the +6 mV floor of the band is under the +8 mV at which these cells fire at all, so a group below it is simply off.
+
+**What it cannot say** is 46.4's list, and all of it stands. Two of those matter most here. The day's shape is mostly the phases we chose from two papers' figures, so TWO PEAKS is weak evidence about his wiring; and nothing here walks or sleeps -- "rest" is the clock cells firing less.
+
+**Seen after the read (not registered, scores nothing)**
+
+- Between 20 and 45 cells fire in an hour of the 166,700, so what this day moves is the clock and its nearest neighbours and nothing else: the clock's output never leaves the clock at this weight.
+- The oscillator dies above vd 4 and at vd 0.05, and at vd 0.1 it keeps a 37.6 h period with a swing of 0.0097, which is a dying wobble rather than a rhythm. Goldbeter's claim of two critical values is upheld on the high side and only half upheld on the low.
+- The wiring sums the run recorded, with signs, repeat 46.2's: the E cells onto the DN1p cells +368 synapses, the DN1p cells back onto them -1,696, and the M cells onto the DN1p cells +2. So in him the loop Guo et al. describe is driven by the E cells, not the M cells.
+
+## 47. STAGE 20b REGISTRATION: the day's shape (2026-12-31, written after the practice of 47.2 and before any of its code is committed; Keith chose it from the two rounds offered after 46.5: "Fix the day's shape")
+
+**What 46.5 left.** Stage 20's day had a shape but not a rest, and the read named three faults of the registration itself, not of the run. This section fixes those three and asks the question again.
+
+1. **Nothing in it was random.** A steady current has no Poisson draw and every trial starts from rest, so ten seeded days were one day ten times, and every "8 of 10 days" row was a one-day row wearing ten coats.
+2. **The band's floor was under the firing threshold.** 46.3 ran 6.0 to 9.0 mV; a group below about 7 mV is simply off, so the day was a square wave of groups switched on and off, not a graded one.
+3. **Three groups were given a phase nothing had measured.** 46.3 put the DN1a, l-LNv and LPN cells at the M cells' dawn phase, which loaded four of the six groups into the morning and left the evening to the E cells alone. The morning high and the missing evening peak follow from that choice.
+
+**The question.** With those three mended -- a random part, a band the cells fire graded across, and a phase only where a paper gives one -- does his day rest at midday, and is the rest the DN1 cells' doing?
+
+### 47.1 What is carried over
+
+Sections 46.1 and 46.2 in full: the five papers, the oscillator and where its parameters came from, the 52 cells in ten types, the wiring sums, and 46.5's own result. Two things from 46.5 matter most here: at the registered weight the model is calm (the busiest of 480 hours was 1,086 spikes) and **the DN1p inhibition does hold the E cells back** (1.65 times the E firing with those cells silenced). The weight ladder is **dropped**: 46.5 found its first rung, ×2, already a runaway at 1,028,090 spikes in an hour, so there is no heavier weight to test with.
+
+### 47.2 The practice (2026-12-31, in scratch, try-out seeds 9300 to 9313 only, no registered seed used, nothing of it committed)
+
+1. **The firing floor is between 7.00 and 7.25 mV, not 8.0.** 46.2 tried whole millivolts only and read the floor as 8. Sweeping 7.00 to 10.00 in steps of 0.25, one second each: 7.00 is silent, 7.25 gives 14 Hz a cell, and the rate climbs smoothly to 38 Hz at 10.00. **So a band of 7.25 to 9.75 is graded over its whole range**, and that is the band below.
+2. **Under 8.75 mV the groups all fire at exactly the same rate**, to the spike -- at 8.50 every group is 27 Hz -- and above it the E cells fall behind (21.4 Hz against the M cells' 29.0 at 8.75, 22.1 against 31.0 at 9.00). The inhibition they take shows only once the firing is fast enough to matter. Not a row: it is already seen.
+3. **A seeded jitter makes days differ.** Each cell's own draw from the counter hash, ±0.4 mV about 8.2: three seeds gave 1,118, 1,136 and 1,125 spikes and E rates of 12.4, 12.4 and 13.4 Hz, where the same three seeds without it gave 1,248 spikes and 24 Hz three times over.
+4. **Nothing of the day's shape has been run** -- no 24-hour day under this band, these phases or this jitter, in practice or otherwise.
+
+### 47.3 Fixed choices (46.3's, with the three mends and no others)
+
+- **The cells, the graph, the model, the weight and the oscillator** are 46.3's exactly, including the 52 cells of `vendor/male-cns/clock-circuit.json` and the 18 parameters of `OSC`.
+- **The band is 7.25 to 9.75 mV** (46.3's was 6.0 to 9.0).
+- **The jitter:** a cell's depolarisation at hour h is its group's V(h) plus `0.4 * (2 * hash3(seed, 777, i) / 2^32 - 1)` mV, with `seed` the hour's own registered seed and `i` the cell's place in the graph. The 0.4 mV, the 777 and the hash are ours; the hash is the library's own (`brain/lifShiuWgsl.hash3`).
+- **The phases, only where a paper gives one:** M at ZT 0 and DN1A at ZT 0 (Liang et al. group the DN1 calcium rhythm with the M cells), DN1P at ZT 7, E at ZT 10. **The l-LNv and LPN cells are held flat at the band's midpoint, 8.5 mV, all day**, because nothing read in 46.1 names their phase -- Liang et al. say in so many words that what sets the l-LNv's phase "remains to be determined".
+- **The arms**, 24 hours each, a day's hour h at seed `s * 24 + h` as before:
+  - **WHOLE**, ten days (seeds 0 to 9).
+  - **CUT**, ten days, the DN1P cells silenced -- they fire, they send nothing.
+  - **FLAT**, ten days, every group held at 8.5 mV all day with the same jitter: the control that asks whether a shape comes from the clock at all or from the wiring and the jitter alone.
+- **Reported, never a row** (two days each): 46.3's old phases under this band and jitter; the band at 7.0 to 10.0.
+- **The bars** are 46.3's: 5 Hz fires, 77,453 spikes is runaway, a siesta is a middle (ZT 5 to 9) at most 0.75 of the lower of the morning (ZT 0 to 4) and evening (ZT 10 to 14) peaks, and a row that counts days needs 8 of 10.
+
+### 47.4 Rows and forecasts
+
+| row | the question | it comes when | forecast |
+|---|---|---|---|
+| **CELLS** (integrity) | the cells, parameters, bands, phases and seeds as above? | all of it, every hour of all 30 days present; else nothing is weighed | 0.96 |
+| **DIFFER** | is the day random at last? | at least 8 of WHOLE's 10 days differ from day 0 in total spikes | 0.95 |
+| **GRADED** | does the band keep every group firing? | no group is silent in any hour of any WHOLE day | 0.80 |
+| **CALM** | out of runaway? | no trial of any arm is over the bar | 0.92 |
+| **TWO PEAKS** | a morning and an evening peak? | in at least 8 of 10 days WHOLE has a peak hour in ZT 0 to 4 and another in ZT 10 to 14 | 0.70 |
+| **EVENING** | is the evening above midday at last? | in at least 8 of 10 days WHOLE's evening window beats its middle window | 0.55 |
+| **SIESTA** | does it rest at midday? | in at least 8 of 10 days the middle is at most 0.75 of the lower peak | 0.40 |
+| **CLOCKED** | is the shape the clock's and not the wiring's? | FLAT has a peak hour in both windows on at most 2 of its 10 days | 0.80 |
+| **HOLDS** | is the rest the DN1 cells' doing? | CUT's middle-to-peak ratio is higher than WHOLE's in at least 8 of 10 days. NOT WEIGHED if SIESTA misses | 0.55 |
+| **E-HELD** | do the DN1 cells still hold the E cells back? | in at least 8 of 10 days CUT's E firing over the day is at least 1.25 times WHOLE's | 0.80 |
+
+**The claim: "THE MENDED DAY RESTS AT MIDDAY"**, forecast **0.35**. **SUPPORTED** if CELLS, DIFFER, CALM, TWO PEAKS, SIESTA and CLOCKED all come. **REFUTED** if CELLS, DIFFER and CALM come and TWO PEAKS or SIESTA misses. **UNDECIDED** otherwise.
+
+**Why these numbers.** DIFFER and E-HELD are high because 47.2 and 46.5 have each already seen the thing they ask about, on other seeds and another band; they are kept as rows so that a build which loses them is caught, and they are cheap points I am not proud of. SIESTA is at 0.40 and not higher because the mend is a guess at the cause: taking three groups out of the morning should lower the morning, but what fills the middle is the E cells climbing from ZT 2, and nothing in the model makes them stop. EVENING is lower still, at 0.55, because the evening window ends at ZT 14 while the E cells' own current peaks at ZT 10 and the 4 h lag Liang et al. measured is not modelled -- the registration keeps the windows of 46.3 on purpose, so that the two reads can be put side by side.
+
+**What it cannot say.** Everything 46.4 listed still holds: the oscillator is a 1995 model of per in one cell with parameters from a secondary source, the phases are hand-set and not fitted, there is no DN2 or DN3 group, no light enters, a steady current is not a sodium leak, and the activity is the clock cells' own firing and not behaviour -- 46.2 found the clock reaches DNa02 in no two steps. **And the jitter is not noise in a fly**: it is a stand-in for everything else going on in a brain, chosen at 0.4 mV because 47.2 showed that much changes a day. A day that rests because of the jitter is not a day that rests because of the clock, which is what FLAT and CLOCKED are there to catch.
+
+**The order:** this section, then the code, then the run (committed unread), then the read, once. Files: `brain/flyClockShape.mjs` (the band, the jitter, the phases, the arms, the rows), `tools/flyClockShapeRun.mjs` (runs and reads), `tools/ship/flyClockShape-selfcheck.mjs`, `brain/flyDay-stage20b.run.json`. Section 46's own code is not touched: its run stands as read.
+
+### 47.5 RESULT (one run, 2027-01-01, `brain/flyDay-stage20b.run.json`, sha256 `13793d19a79677d2…`, committed unread at cb581e07c; 720 hours, 1,016 s on three workers)
+
+**THE MENDED DAY RESTS AT MIDDAY: REFUTED** by the rule set before the run. Brier **0.1806** over nine weighed rows and the claim.
+
+| row | result | what came out | forecast |
+|---|---|---|---|
+| **CELLS** | **CAME** | 30 days of 24 hours, the counts, band and phases as registered | 0.96 |
+| **DIFFER** | **CAME** | all 9 other days differ from day 0 (29,053 spikes) | 0.95 |
+| **GRADED** | **CAME** | no group is silent in any hour of any day | 0.80 |
+| **CALM** | **CAME** | the most 1,707 spikes an hour | 0.92 |
+| **TWO PEAKS** | **MISSED** | 6 of 10 days | 0.70 |
+| **EVENING** | **MISSED** | the evening beats the middle on 0 of 10 days (median evening 23.28 Hz, middle 25.04) | 0.55 |
+| **SIESTA** | **MISSED** | 0 of 10 days; the middle over the lower peak, median 1.07 | 0.40 |
+| **CLOCKED** | **MISSED** | **the flat control has a peak hour in both windows on 9 of 10 days** | 0.80 |
+| **HOLDS** | **NOT WEIGHED** | SIESTA missed. The cut's ratio is higher on 10 of 10 days | 0.55 |
+| **E-HELD** | **CAME** | the cut's E firing is at least 1.25 times the whole's on 10 of 10 days, median 1.83 | 0.80 |
+
+**What it says**
+
+- **All three mends work, and none of them was the cause.** The ten days now differ (29,053 to 29,255 spikes), no group is ever silent, every hour is calm, and the groups move smoothly across the band. The day still has no rest.
+- **CLOCKED is the finding of this round, and it condemns a row of section 46's as well.** The flat control, every group held at 8.5 mV all day, fires between 23.8 and 24.2 Hz a cell -- as flat as a day can be -- and **the peak-hour rule found "a peak in both windows" on 9 of its 10 days.** A peak hour was "an hour above both its neighbours", which in a jittered flat day is a coin toss won somewhere in any five-hour window. **So TWO PEAKS measured noise, here and in 46.5, where it came on 10 of 10 days and was read as the day having a shape.** 46.5's "TWO PEAKS came on the letter of its rule" was charitable by half: the rule was empty.
+- **The mean over all 52 cells cannot show a siesta, by construction.** The clock's firing runs 19.8 to 25.7 Hz over the whole day, a range of 1.30 times, while its groups swing far more (the M cells 13.6 to 36.8 Hz, the E cells 6.5 to 22.7, the DN1p cells 11.9 to 34.8). The groups are anti-phased on purpose, so their sum is nearly constant: **what the day's read-out adds up, it also cancels.** A day that rests needs a read-out weighted by what each group drives, and this round does not have one, because 46.2 found the clock reaches no descending neuron in two steps.
+- **The DN1p inhibition is real, broad and steady.** Silencing those cells raises the clock's firing in every hour of the day (26.5 against 24.3 at ZT 0, 31.7 against 25.4 at ZT 6) and frees the E cells by **1.83 times** over the day on all ten days -- 46.5 saw 1.65 at the old band. It is the one thing in this stage that his wiring does and a flat control does not.
+- **The E cells' firing peaks at ZT 11, about an hour after their current does**, and the M cells' at ZT 0 with their own. Liang et al.'s 4 h lag between the calcium peak and the behaviour is not in this model and was never claimed to be.
+
+**What it cannot say** is 47.4's list, and all of it stands, with one addition earned here: **a peak-counting rule must be shown against a flat control before it is believed**, and that is what the FLAT arm was for.
+
+**Seen after the read (not registered, scores nothing)**
+
+- The flat day's total is 29,872 to 30,044 spikes, slightly **above** the clock day's 28,975 to 29,255: the oscillator's day costs a little firing rather than adding it, because the cells it pushes high are the ones the DN1p cells hold back hardest.
+- The l-LNv and LPN cells, held flat, fire 27.4 and 31.4 Hz a cell all day with a spread under 1 Hz: they are a third of the clock's cells and a third of the read-out that cannot move.
+- The cut's ratio is higher than the whole's on all ten days (1.11 to 1.14 against 1.06 to 1.09), so HOLDS would have come had there been a rest to deepen. It goes unweighed, as registered.
+
+## 48. STAGE 20c -- THE CLOCK'S READ-OUT (registered 2027-01-01, before any of its code is written)
+
+**Why.** Section 47.5 refuted the mended day, and the reason was not the clock: it was the read-out. The mean firing over all 52 clock cells cannot show a day's shape, because the groups are anti-phased on purpose and their sum cancels. Worse, in sections 46 and 47 the clock's signal never left the clock at all -- 20 to 45 cells of 166,700 fired in an hour, all of them clock cells -- so there was nothing downstream to read. This stage asks whether his wiring carries the clock's day to cells that could act on it, and whether what arrives there has the shape the clock's own mean could not show.
+
+### 48.1 What was read, and from where
+
+The clock's output targets are taken from the same male-CNS release as everything else in this file (`vendor/male-cns/PROVENANCE.md`), by the superclass and type fields of the annotation table, not from any paper: the **descending neurons** (superclass `descending_neuron`), the **ExR** cells of the ellipsoid body, and the **pC1** cells. No paper is cited for what these cells do here, and none is needed: the claim below is about firing in this model, not about behaviour.
+
+### 48.2 The practice, which scores nothing (try-out seeds 9401 to 9423, declared in full)
+
+Three things were measured before this section was written, and all three shaped it.
+
+1. **What the clock reaches.** Its 52 cells make **477 synapses over 149 edges** directly onto descending neurons (DNpe048 291, DNp27 121, DNp48 83), **421** onto pC1 cells, and **−551** onto TuBu cells; two steps out it reaches the ExR cells at −92.6 by the two-step measure of section 24. So a read-out exists in his wiring.
+2. **A silent brain relays nothing, and a quiet one relays everything.** With only the clock driven, no cell outside the clock fires in an hour. Given every other cell a steady **4.0 mV** tone, 19,141 cells fire, the descending neurons at 2.3 Hz a cell, and the clock's own rate is unchanged (24.5 against 25.5 Hz). **The tone alone fires nothing: 0 spikes in an hour with the clock's drive taken away.** It is below threshold, which section 47.2 put between 7.00 and 7.25 mV, so every spike outside the clock in this stage is caused by the clock.
+3. **Four hours of one day were sampled** -- ZT 3, 9, 15 and 21 -- and the descending rate read 2.32, 2.54, **4.19** and 2.36 Hz a cell, the ExR cells 24.6, 26.2, **43.0** and 25.0. I have therefore seen that the evening hour of one day was the busiest of four sampled, and the forecasts below are set knowing it. The cut was sampled once as well (ZT 3, 2.80 against 2.32).
+
+A trial costs about 40 s, against 4.7 s without the tone.
+
+### 48.3 The fixed choices
+
+- **The clock's day is section 47's, unchanged**: the band 7.25 to 9.75 mV, the jitter `0.4 * (2 * hash3(seed, 777, i) / 2^32 - 1)`, M at ZT 0, DN1A at ZT 0, DN1P at ZT 7, E at ZT 10, and the l-LNv and LPN cells held flat at 8.5 mV. The oscillator, the cells, the groups and the weight m = 1/k are section 46's.
+- **The tone is 4.0 mV on every cell that is not a clock cell**, steady, with no jitter of its own.
+- **The read-outs are three**, taken by the extract tool and committed as `vendor/male-cns/readout-cells.json`: **DN** the descending neurons, **EXR** the ExR cells, **PC1** the pC1 cells. Their counts are fixed at whatever the extract holds and checked against the run.
+- **Four arms, three days each, 24 hours each: 288 hours.** **WHOLE** the clock's day over the tone; **CUT** the same with the DN1p cells silenced; **FLAT** every clock group held at 8.5 mV over the tone; **TONE** the tone alone, the clock's drive taken away. The seed of an hour is `day * 24 + h`, as in section 47.
+- A day's **morning** is ZT 0 to 5, its **middle** ZT 6 to 11, its **evening** ZT 12 to 17, by the clock's own hours.
+
+### 48.4 The rows, each with its bar and its forecast
+
+| row | what has to happen | forecast |
+|---|---|---|
+| **CELLS** | 4 arms of 3 days of 24 hours, the read-out counts, the band, the phases, the tone and the oscillator as registered | 0.96 |
+| **SILENT TONE** | the TONE arm fires **0 spikes** in all 72 of its hours | 0.85 |
+| **REACHES** | in the WHOLE arm the descending neurons fire in every one of its 72 hours, at a median over 1.0 Hz a cell | 0.80 |
+| **CALM** | no hour of any arm is over **2,000,000 spikes** | 0.80 |
+| **MOVES** | in the WHOLE arm the descending cells' busiest hour is at least **1.5 times** their quietest, on 3 of 3 days | 0.75 |
+| **EVENING** | the descending cells' busiest hour falls in ZT 12 to 17, on 3 of 3 days | 0.60 |
+| **NOT FLAT** | the FLAT arm's descending swing is under **1.25** on 3 of 3 days, while the WHOLE arm's is over 1.5 | 0.70 |
+| **CUT LIFTS** | silencing the DN1p cells raises the descending cells' firing over the whole day, on 3 of 3 days | 0.70 |
+| **SHAPED** | the ExR and pC1 cells' busiest hours fall in the same window as the descending cells', both read-outs, 3 of 3 days | 0.45 |
+
+**The claim. THE CLOCK SHAPES WHAT LEAVES HIM: SUPPORTED** only if CELLS, SILENT TONE and CALM all come, and REACHES, MOVES, EVENING and NOT FLAT all come. **REFUTED** if CELLS, SILENT TONE and CALM come and REACHES or MOVES misses. **UNDECIDED** otherwise. Forecast **0.45**. SHAPED and CUT LIFTS are weighed but do not decide it.
+
+**Why the rows are shaped this way.** Section 47.5 found that a peak-counting rule ("an hour above both its neighbours") is passed by a flat day with jitter on 9 days of 10, so **no row here counts peaks**. MOVES and NOT FLAT are amplitude ratios, EVENING names the hour of the single maximum, and the FLAT arm is there to be compared against -- a shape that the FLAT arm also has is not the clock's.
+
+**What it cannot say.** Nothing about a living fly's behaviour; nothing about sleep, since nothing here rests or moves. Nothing about whether 4.0 mV is the tone a real brain sits at -- it is the lowest value that let the brain relay at all, and it was chosen for that and for nothing else. Nothing about the firing of cells whose input in the real animal comes from outside this graph. The descending cells' rate is a mean over all of them, which is the same kind of sum 47.5 warned about, so a flat mean would not prove the individual cells flat. The TONE arm proves the tone sub-threshold in this model only, at this weight and this second.
+
+**The order:** this section, then the extract, then the code, then the run (committed unread), then the read, once. Files: `tools/flyClockOutCells.py`, `vendor/male-cns/readout-cells.json`, `brain/flyClockOut.mjs`, `tools/flyClockOutRun.mjs`, `tools/ship/flyClockOut-selfcheck.mjs`, `brain/flyDay-stage20c.run.json`.
+
+### 48.5 RESULT (one run, 2027-01-01, `brain/flyDay-stage20c.run.json`, sha256 `d8bd8c9be5ba3233…`, committed unread at f0541e6ef; 288 hours, 3,991 s on three workers)
+
+**THE CLOCK SHAPES WHAT LEAVES HIM: UNDECIDED** by the rule set before the run. Brier **0.1612** over nine rows and the claim. Seven rows came; EVENING and NOT FLAT missed.
+
+| row | result | what came out | forecast |
+|---|---|---|---|
+| **CELLS** | **CAME** | 4 arms of 3 days of 24 hours; DN 1,314, EXR 26, PC1 156, none missing from the graph | 0.96 |
+| **SILENT TONE** | **CAME** | **all 72 hours of the tone alone fire 0 spikes** | 0.85 |
+| **REACHES** | **CAME** | the descending cells fire in 72 of 72 hours, median 3.55 Hz a cell | 0.80 |
+| **CALM** | **CAME** | the most 714,212 spikes an hour, of 2,000,000 | 0.80 |
+| **MOVES** | **CAME** | 130.3, 113.3, 148.4 times, 3 of 3 days over 1.5 | 0.75 |
+| **EVENING** | **MISSED** | the busiest hour is ZT 15, ZT 10, ZT 11; 1 of 3 days in ZT 12 to 17 | 0.60 |
+| **NOT FLAT** | **MISSED** | **the flat control swings 71.6, 71.5, 77.0 times too** | 0.70 |
+| **CUT LIFTS** | **CAME** | the cut raises the descending cells' day on 3 of 3 days, by 1.33, 1.41 and 1.73 times | 0.70 |
+| **SHAPED** | **CAME** | the ExR and pC1 cells peak in the descending cells' window on 3 of 3 days | 0.45 |
+
+**What it says**
+
+- **The clock does reach cells that could act, and this is the first stage in which anything left the clock at all.** Over a 4.0 mV tone, 19,944 cells fire in the busiest hour, the 1,314 descending neurons fire in every one of 72 hours, and the ExR and pC1 cells follow them. Sections 46 and 47 had 20 to 45 cells firing, all of them clock cells.
+- **Every spike of it is the clock's doing.** The tone alone fires **nothing at all** -- 0 spikes in all 72 of its hours -- so the tone is not a source, it is a bias that lets the clock's input be heard. That row was the cheapest in the stage and is the one that makes the rest mean anything.
+- **And the registered rule for "the shape is the clock's" failed, for 47.5's reason one level deeper.** MOVES and NOT FLAT are ratios of the busiest single hour to the quietest. The quietest hour of a day is near zero (ZT 18 reads 0.06 Hz a cell), so the ratio is 130 -- and the **flat control's is 71 to 77**, because it too has a near-empty hour somewhere. **A ratio with a tiny denominator is a noise amplifier, exactly as a peak count is.** 47.5 banned peak counting and I replaced it with a statistic that fails the same way, and the FLAT arm caught it again.
+- **EVENING missed by an hour or two, not by a day.** The busiest hour is ZT 15, 10 and 11 on the three days, and the mean profile peaks at **ZT 11 at 6.26 Hz a cell**, at the very end of the middle window. The registered window began at ZT 12.
+- **Silencing the DN1p cells raises his output by a third to three quarters** (1.33, 1.41, 1.73 times over the day), and raises it in almost every hour. That is the same inhibition 46.5 and 47.5 found inside the clock, now measured at the far end.
+
+**What it cannot say** is 48.4's list, unchanged, and one thing more: the amplitude rules it set could not tell the clock's day from a flat one, so **the stage supports "the clock reaches his output" and leaves "the clock shapes it" for a round that measures it properly.**
+
+**Seen after the read (not registered, scores nothing)**
+
+These are the two measures the rows should have used, and they are not part of the score.
+
+- **The clock's three days agree with one another and the flat control's three days do not.** The hour-by-hour correlation of the descending profile between days is **+0.613** in the WHOLE arm (0.484, 0.744, 0.612), **+0.243** in the CUT arm, and **−0.187** in the FLAT arm (−0.093, −0.329, −0.138). A day driven by the clock repeats; a day driven by jitter cannot.
+- **By window means rather than single hours, the shape is plain.** WHOLE reads 2.21, 5.50, 4.55 and 0.69 Hz a cell over the four six-hour windows -- busiest over quietest **7.98** -- and FLAT reads 3.91, 3.54, 2.85 and 3.71, a ratio of **1.37**. The clock's day has a shape, the flat day has none, and the registered statistic could not see it.
+- His output is busiest from ZT 6 to 17 and nearly silent from ZT 18 to 23 (0.69 Hz a cell over that window, 22 of 72 hours under 0.5). The clock's own mean barely moves, at 21.3, 21.3 and 21.5 Hz a cell over the three days.
+- The ExR cells fire **less** over the whole day in the clock's arm than in the flat one (33.3 against 36.7 Hz a cell): the clock's day is not simply more drive, it is drive moved about the day.
+
+## 49. STAGE 20d -- THE CLOCK'S DAY, MEASURED PROPERLY (registered 2027-01-01, before any of its code is written)
+
+**Why.** Section 48.5 left the claim undecided for a reason that is mine and not the fly's: the rule meant to show that the output's shape belongs to the clock compared the busiest single hour to the quietest, and every day has a near-empty hour, so the flat control "swung" 71 to 77 times as well. That is 47.5's lesson in a new shape -- a ratio with a tiny denominator amplifies noise exactly as a peak count does. Two measures computed **after** 48.5's read, and therefore scoring nothing there, told the arms apart at once: the hour-by-hour agreement between days, and six-hour window means. This stage registers those two as rows and asks the same question of days that have never been run.
+
+### 49.1 What this stage is, and the one thing that makes it honest
+
+**It is a replication, and the measures were chosen after seeing them work.** On days 0, 1 and 2 -- stage 20c's days, seeds 0 to 71 -- the descending profile's between-day agreement was +0.613 in the clock's arm and −0.187 in the flat control, and the six-hour window ratio was 7.98 against 1.37. Choosing a statistic because it separated the arms on those days and then testing it on those same days would prove nothing at all.
+
+**So this stage runs days 3 to 7, seeds 72 to 191, which no stage has run.** The seeds are disjoint from stage 20c's by construction and the run records them; a row below checks it. Everything else -- the tone, the band, the jitter, the phases, the groups, the weight, the oscillator -- is unchanged, so that the only new thing is which days they are.
+
+### 49.2 The practice, which scores nothing
+
+None beyond 48.2's, which stands. The per-hour cost is read off the recorded run rather than measured again: 48.6 s an hour in the clock's arm, 42.9 in the cut, 41.3 in the flat control and 32.4 in the tone alone, on three workers.
+
+### 49.3 The fixed choices
+
+- **The clock's day, the tone and the read-outs are section 48's, unchanged**: 4.0 mV on every cell that is not a clock cell, the band 7.25 to 9.75 mV, the jitter `0.4 * (2 * hash3(seed, 777, i) / 2^32 - 1)`, M and DN1A at ZT 0, DN1P at ZT 7, E at ZT 10, the l-LNv and LPN cells flat at 8.5 mV, and the read-outs DN, EXR and PC1 of `vendor/male-cns/readout-cells.json`.
+- **The days are 3, 4, 5, 6 and 7. The seed of an hour is `day * 24 + h`, so the seeds are 72 to 191.**
+- **The arms are four and their day counts differ, which is a budget choice made in the open:** **WHOLE** all five days, **FLAT** all five days, **CUT** the first three (days 3, 4, 5), **TONE** the first one (day 3). 336 hours, about 80 minutes. The two rows that decide the claim need the five days of WHOLE and FLAT; CUT feeds one row that does not decide it, and TONE is an integrity check that 48.5 already carried on 72 hours.
+- **The windows are section 48's six-hour quarters**: morning ZT 0 to 5, middle ZT 6 to 11, evening ZT 12 to 17, **night ZT 18 to 23**, which this stage names and weighs where section 48 left it unnamed.
+- **Agreement** between two days is Pearson's correlation of their 24 hourly descending rates. An arm's agreement is the mean over all its pairs of days: 10 pairs for five days, 3 for three.
+- **An arm's window ratio** is the busiest of its four window means over the quietest, each window mean taken over all that arm's days and hours in the window.
+
+### 49.4 The rows, each with its bar and its forecast
+
+| row | what has to happen | forecast |
+|---|---|---|
+| **CELLS** | the arms, days, hours and read-out counts as registered, **and every seed in 72 to 191, none of them stage 20c's** | 0.96 |
+| **SILENT TONE** | the TONE day fires **0 spikes** in all 24 of its hours | 0.90 |
+| **REACHES** | the descending cells fire in every one of WHOLE's 120 hours, at a median over 1.0 Hz a cell | 0.85 |
+| **CALM** | no hour of any arm is over 2,000,000 spikes | 0.85 |
+| **AGREES** | WHOLE's between-day agreement is at least **0.40** | 0.75 |
+| **FLAT DISAGREES** | FLAT's between-day agreement is under **0.20** | 0.80 |
+| **SHAPED** | WHOLE's window ratio is at least **3.0**, and at least 3.0 on 4 of its 5 days taken one at a time | 0.80 |
+| **FLAT UNSHAPED** | FLAT's window ratio is under **2.0** | 0.75 |
+| **QUIET NIGHT** | ZT 18 to 23 is WHOLE's quietest window on 4 of 5 days | 0.70 |
+| **PEAK MIDDLE** | ZT 6 to 11 is WHOLE's busiest window on 4 of 5 days | 0.60 |
+| **CUT LIFTS** | the cut raises the descending cells' day on 3 of 3 of its days | 0.80 |
+
+**The claim. THE CLOCK SHAPES WHAT LEAVES HIM: SUPPORTED** only if CELLS, SILENT TONE and CALM all come, and **AGREES, FLAT DISAGREES, SHAPED and FLAT UNSHAPED** all come. **REFUTED** if those three come and AGREES or SHAPED misses. **UNDECIDED** otherwise. Forecast **0.60**, higher than section 48's 0.45 because the measures have been seen to separate the arms on three other days, and that is the whole of the reason.
+
+**What it cannot say.** Everything 48.4 listed, unchanged. Two things more. **Agreement between days is not proof of a clock**: any fixed input repeated across days would agree with itself, and what makes the clock's arm interesting is that the flat control gets the same jitter and the same tone and does not agree. And **a window ratio can be carried by one quiet window**: the night window is the quietest in the clock's arm, so SHAPED and QUIET NIGHT are not independent, and the read must say so rather than count them as two findings.
+
+**The order:** this section, then the code, then the run (committed unread), then the read, once. Files: `brain/flyClockDay.mjs`, `tools/flyClockDayRun.mjs`, `tools/ship/flyClockDay-selfcheck.mjs`, `brain/flyDay-stage20d.run.json`.
+
+### 49.5 RESULT (one run, 2027-01-01, `brain/flyDay-stage20d.run.json`, sha256 `f0ab60dd009d6697…`, committed unread at fb71e16f6; 336 hours, 4,189 s on three workers)
+
+**THE CLOCK SHAPES WHAT LEAVES HIM: SUPPORTED** by the rule set before the run. **Every one of the eleven rows came.** Brier **0.0593**, the lowest of any stage in this file.
+
+| row | result | what came out | forecast |
+|---|---|---|---|
+| **CELLS** | **CAME** | 5, 5, 3 and 1 days of 24 hours; days 3 to 7, **seeds 72 to 191, none of stage 20c's** | 0.96 |
+| **SILENT TONE** | **CAME** | all 24 hours of the tone alone fire 0 spikes | 0.90 |
+| **REACHES** | **CAME** | the descending cells fire in 120 of 120 hours, median 3.28 Hz a cell | 0.85 |
+| **CALM** | **CAME** | the most 715,293 spikes an hour, of 2,000,000 | 0.85 |
+| **AGREES** | **CAME** | the clock's days agree at **0.458** over 10 pairs, bar 0.40 | 0.75 |
+| **FLAT DISAGREES** | **CAME** | the flat control's days agree at **0.028**, bar under 0.20 | 0.80 |
+| **SHAPED** | **CAME** | windows 2.12, 4.84, 4.15, 0.61 -- a ratio of **7.91**; 4 of 5 days over 3 | 0.80 |
+| **FLAT UNSHAPED** | **CAME** | the control's windows 3.19, 3.19, 3.15, 3.79 -- a ratio of **1.20** | 0.75 |
+| **QUIET NIGHT** | **CAME** | ZT 18 to 23 is the quietest window on **5 of 5** days | 0.70 |
+| **PEAK MIDDLE** | **CAME** | ZT 6 to 11 is the busiest on 4 of 5 (day 6 peaked in the evening) | 0.60 |
+| **CUT LIFTS** | **CAME** | the cut raises the day on 3 of 3, by 1.39, 1.93 and 1.69 times | 0.80 |
+
+**What it says**
+
+- **The clock's day reaches his output, and the shape is the clock's.** On five days no stage had run, the descending neurons' hourly profile repeats from day to day at **0.458** while the flat control -- same tone, same jitter, same cells, no day -- repeats at **0.028**. By six-hour windows his output runs 2.12, 4.84, 4.15 and 0.61 Hz a cell, a ratio of **7.91**, against the control's **1.20**. The night window is the quietest on every one of the five days.
+- **The replication is weaker than the days it was designed on, and that is the point of running new ones.** Stage 20c's days 0 to 2 agreed at 0.613; these five agree at 0.458, over ten pairs rather than three. The bar was 0.40 and was set before the run. Had the measure been tested on the days that suggested it, it would have looked half again as strong as it is.
+- **The two rows that were not independent behaved as 49.4 warned.** SHAPED and QUIET NIGHT both turn on the night window being the empty one, so they are one finding reported twice, and the read says so rather than counting them as two.
+- **The per-day ratios are still not to be trusted, even at window scale.** Day by day they read 95.41, 12.13, 5.33, 2.60 and 46.98 -- a spread of forty times -- because a single day's quietest window can fall near zero. The pooled ratio of 7.91 is the number to keep; the per-day count (4 of 5 over 3.0) is a weaker statement and nothing more.
+- **One row is belt and braces rather than a second guard, and the sabotage sweep found it.** Taking the freshness check out of the verdict changes nothing any test can see: days 3 to 7 cannot produce a seed under 72, so "none of stage 20c's" is a restatement of the registered day list. It is kept because it names the reason plainly, and the gate holds it by the module's text. It is not independent evidence.
+
+**Seen after the read (not registered, scores nothing) -- and this is the largest thing in the round**
+
+- **Silencing the DN1p cells does not merely raise his output. It destroys the day.** With them cut, the descending cells' window ratio falls from **7.91 to 1.33**, the night stops being quiet (4.25 against the clock arm's 0.61), and the days stop agreeing with each other altogether: the cut arm's between-day agreement is **−0.039**, which is the flat control's number, not the clock's. The registered row asked only whether the cut raises the day, and it does, by 1.39 to 1.93 times. What the cut arm actually shows is that **the shape of his output is carved by the DN1p cells' inhibition, not by the clock's excitation** -- take the inhibition away and the output is loud, high and shapeless.
+- That is a claim no row of this stage weighed, and it should be registered and tested on its own days before it is believed.
+- The ExR cells follow the descending cells closely (6.8 to 59.4 Hz a cell over the clock's day) and the pC1 cells weakly but in the same direction (0.06 to 0.72). The clock's own firing is nearly flat all day, as section 47.5 found.

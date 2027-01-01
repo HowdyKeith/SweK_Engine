@@ -183,6 +183,17 @@ export class Ear {
             for (let x = 0; x < m.drivenR.length; x++) thr[m.drivenR[x]] = tR;
             LIF.stepCpu(m.net, inp, st, 1, { seed: this.seed, p, rules: "brian2" });
         }
+        const now = this.tally(r, e);
+        if (this.audio) {
+            const A = TIMING.samplesPerTick, L = this.audio.L, R = this.audio.R, gain = SONG.audioGain;
+            for (let u = 0; u < A; u++) { const i = t * A + u, w = waveAt(i); L[i] = gain * d.L * w; R[i] = gain * d.R * w; }
+        }
+        this.t = t + 1;
+        return (this.last = { t, sL: d.L, sR: d.R, joL: now.L, joR: now.R, spikes: now.spikes });
+    }
+    /** The tick's spikes into the record, by role, and out of the model's list: { L, R (the driven cells' spikes), spikes }. */
+    tally(r, e) {
+        const m = this.m, st = this.st, t = this.t;
         // the tick's spikes, by role
         const now = { L: 0, R: 0, spikes: [] };
         for (const [step, i] of st.spikes) {
@@ -199,12 +210,7 @@ export class Ear {
             }
         }
         st.spikes.length = 0;
-        if (this.audio) {
-            const A = TIMING.samplesPerTick, L = this.audio.L, R = this.audio.R, gain = SONG.audioGain;
-            for (let u = 0; u < A; u++) { const i = t * A + u, w = waveAt(i); L[i] = gain * d.L * w; R[i] = gain * d.R * w; }
-        }
-        this.t = t + 1;
-        return (this.last = { t, sL: d.L, sR: d.R, joL: now.L, joR: now.R, spikes: now.spikes });
+        return now;
     }
     /** The record (22.2): every tick's s_L and s_R, the JO counts, every recorded spike (cell, step) by group and side, each group's first spike on each side with its tick's distance and bearing. */
     record() {
