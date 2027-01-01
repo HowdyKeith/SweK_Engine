@@ -15,5 +15,6 @@
  "commit": "d46829c723bc095a77fbcd458121e12804cd7667",
  "by": "vm",
  "timeoutS": 600,
- "note": "The lifelike fly's first picture: docs/fly-real-first-picture.md, rows FP3 and FP5 to FP7"
+ "note": "The lifelike fly's first picture: docs/fly-real-first-picture.md, rows FP3 and FP5 to FP7",
+ "sig": "ee12348733eafc76e304a7c09d62ffac385877cb70cddccb40ce570ec35a86d8"
 }
