@@ -9704,3 +9704,38 @@ A trial costs about 40 s, against 4.7 s without the tone.
 **What it cannot say.** Nothing about a living fly's behaviour; nothing about sleep, since nothing here rests or moves. Nothing about whether 4.0 mV is the tone a real brain sits at -- it is the lowest value that let the brain relay at all, and it was chosen for that and for nothing else. Nothing about the firing of cells whose input in the real animal comes from outside this graph. The descending cells' rate is a mean over all of them, which is the same kind of sum 47.5 warned about, so a flat mean would not prove the individual cells flat. The TONE arm proves the tone sub-threshold in this model only, at this weight and this second.
 
 **The order:** this section, then the extract, then the code, then the run (committed unread), then the read, once. Files: `tools/flyClockOutCells.py`, `vendor/male-cns/readout-cells.json`, `brain/flyClockOut.mjs`, `tools/flyClockOutRun.mjs`, `tools/ship/flyClockOut-selfcheck.mjs`, `brain/flyDay-stage20c.run.json`.
+
+### 48.5 RESULT (one run, 2027-01-01, `brain/flyDay-stage20c.run.json`, sha256 `d8bd8c9be5ba3233…`, committed unread at f0541e6ef; 288 hours, 3,991 s on three workers)
+
+**THE CLOCK SHAPES WHAT LEAVES HIM: UNDECIDED** by the rule set before the run. Brier **0.1612** over nine rows and the claim. Seven rows came; EVENING and NOT FLAT missed.
+
+| row | result | what came out | forecast |
+|---|---|---|---|
+| **CELLS** | **CAME** | 4 arms of 3 days of 24 hours; DN 1,314, EXR 26, PC1 156, none missing from the graph | 0.96 |
+| **SILENT TONE** | **CAME** | **all 72 hours of the tone alone fire 0 spikes** | 0.85 |
+| **REACHES** | **CAME** | the descending cells fire in 72 of 72 hours, median 3.55 Hz a cell | 0.80 |
+| **CALM** | **CAME** | the most 714,212 spikes an hour, of 2,000,000 | 0.80 |
+| **MOVES** | **CAME** | 130.3, 113.3, 148.4 times, 3 of 3 days over 1.5 | 0.75 |
+| **EVENING** | **MISSED** | the busiest hour is ZT 15, ZT 10, ZT 11; 1 of 3 days in ZT 12 to 17 | 0.60 |
+| **NOT FLAT** | **MISSED** | **the flat control swings 71.6, 71.5, 77.0 times too** | 0.70 |
+| **CUT LIFTS** | **CAME** | the cut raises the descending cells' day on 3 of 3 days, by 1.33, 1.41 and 1.73 times | 0.70 |
+| **SHAPED** | **CAME** | the ExR and pC1 cells peak in the descending cells' window on 3 of 3 days | 0.45 |
+
+**What it says**
+
+- **The clock does reach cells that could act, and this is the first stage in which anything left the clock at all.** Over a 4.0 mV tone, 19,944 cells fire in the busiest hour, the 1,314 descending neurons fire in every one of 72 hours, and the ExR and pC1 cells follow them. Sections 46 and 47 had 20 to 45 cells firing, all of them clock cells.
+- **Every spike of it is the clock's doing.** The tone alone fires **nothing at all** -- 0 spikes in all 72 of its hours -- so the tone is not a source, it is a bias that lets the clock's input be heard. That row was the cheapest in the stage and is the one that makes the rest mean anything.
+- **And the registered rule for "the shape is the clock's" failed, for 47.5's reason one level deeper.** MOVES and NOT FLAT are ratios of the busiest single hour to the quietest. The quietest hour of a day is near zero (ZT 18 reads 0.06 Hz a cell), so the ratio is 130 -- and the **flat control's is 71 to 77**, because it too has a near-empty hour somewhere. **A ratio with a tiny denominator is a noise amplifier, exactly as a peak count is.** 47.5 banned peak counting and I replaced it with a statistic that fails the same way, and the FLAT arm caught it again.
+- **EVENING missed by an hour or two, not by a day.** The busiest hour is ZT 15, 10 and 11 on the three days, and the mean profile peaks at **ZT 11 at 6.26 Hz a cell**, at the very end of the middle window. The registered window began at ZT 12.
+- **Silencing the DN1p cells raises his output by a third to three quarters** (1.33, 1.41, 1.73 times over the day), and raises it in almost every hour. That is the same inhibition 46.5 and 47.5 found inside the clock, now measured at the far end.
+
+**What it cannot say** is 48.4's list, unchanged, and one thing more: the amplitude rules it set could not tell the clock's day from a flat one, so **the stage supports "the clock reaches his output" and leaves "the clock shapes it" for a round that measures it properly.**
+
+**Seen after the read (not registered, scores nothing)**
+
+These are the two measures the rows should have used, and they are not part of the score.
+
+- **The clock's three days agree with one another and the flat control's three days do not.** The hour-by-hour correlation of the descending profile between days is **+0.613** in the WHOLE arm (0.484, 0.744, 0.612), **+0.243** in the CUT arm, and **−0.187** in the FLAT arm (−0.093, −0.329, −0.138). A day driven by the clock repeats; a day driven by jitter cannot.
+- **By window means rather than single hours, the shape is plain.** WHOLE reads 2.21, 5.50, 4.55 and 0.69 Hz a cell over the four six-hour windows -- busiest over quietest **7.98** -- and FLAT reads 3.91, 3.54, 2.85 and 3.71, a ratio of **1.37**. The clock's day has a shape, the flat day has none, and the registered statistic could not see it.
+- His output is busiest from ZT 6 to 17 and nearly silent from ZT 18 to 23 (0.69 Hz a cell over that window, 22 of 72 hours under 0.5). The clock's own mean barely moves, at 21.3, 21.3 and 21.5 Hz a cell over the three days.
+- The ExR cells fire **less** over the whole day in the clock's arm than in the flat one (33.3 against 36.7 Hz a cell): the clock's day is not simply more drive, it is drive moved about the day.
