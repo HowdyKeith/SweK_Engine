@@ -16,5 +16,6 @@
  "shipVersion": "v4956",
  "afterVerdict": true,
  "freshClone": true,
- "note": "v4956: every open branch joined. Full release check, then the after-check, on a fresh clone."
+ "note": "v4956: every open branch joined. Full release check, then the after-check, on a fresh clone.",
+ "sig": "c3958d0b60fc9aa128e3bcb2424a1dae378e2c0fb855a515e4c77ce97e9d562c"
 }
