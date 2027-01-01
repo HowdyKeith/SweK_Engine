@@ -66,7 +66,12 @@ console.log("2. THE CURRENTS, ARM BY ARM");
         `${t2.hz.DN.toFixed(1)} Hz a cell over ${(C.CLOCK.steps * L.LIF_PARAMS.dt_ms / 1000).toFixed(1)} s`);
 }
 
-console.log("3. THE PLAN");
+console.log("3. THE PLAN, AND WHAT THE RUNNER MAY WRITE");
+{   const runner = text("tools/flyClockOutRun.mjs");
+    ok("the runner's smoke path cannot write the registered run: it writes where --out says", runner.includes('const where = smoke ? arg("--out", "/tmp/smoke-stage20c.json") : RUN;') && runner.split("writeFileSync").length === 2
+        && runner.includes('const smoke = process.argv.includes("--smoke");'));
+    ok("...and it is only ever one hour of each arm, never a day of them", runner.includes("planOf().filter((x) => !smoke || (x.day === 0 && x.h === 0))"));
+}
 {   const plan = O.planOf();
     ok("288 hours: four arms of three days of twenty-four, in the run's order", plan.length === 288 && plan.every((x, i) => x.h === i % 24 && x.day === Math.floor(i / 24) % 3 && x.arm === O.OUT.arms[Math.floor(i / 72)]));
     ok("...each at its registered seed", plan.every((x) => x.seed === x.day * 24 + x.h) && new Set(plan.map((x) => `${x.arm}/${x.seed}`)).size === 288);

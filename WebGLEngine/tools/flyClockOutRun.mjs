@@ -11,7 +11,7 @@ import path from "node:path";
 import { Worker, isMainThread, parentPort, workerData } from "node:worker_threads";
 import { fileURLToPath } from "node:url";
 import * as T from "../brain/flyTaste.mjs";
-import { CLOCK, OSC, waveOf, periodOf } from "../brain/flyClock.mjs";
+import { CLOCK, OSC, waveOf, periodOf, pnOf } from "../brain/flyClock.mjs";
 import { SHAPE, groupMv } from "../brain/flyClockShape.mjs";
 import { groupsOf } from "../brain/flyClock.mjs";
 import { OUT, readOutOf, outTrial, planOf, score, brierOf } from "../brain/flyClockOut.mjs";
@@ -48,19 +48,20 @@ if (!isMainThread) {
         const m = 1 / taste.scale.k, graph = graphOf(graphFile);
         const net = T.graphOf(graph), readFile = JSON.parse(readoutText);
         const readOut = readOutOf(readFile, net.ids), wave = waveOf();
-        const jobs = planOf(), done = [];
+        const smoke = process.argv.includes("--smoke");       // one hour of each arm, written where --out says: exercises the writer without an hour of trials. It is never the registered run
+        const jobs = planOf().filter((x) => !smoke || (x.day === 0 && x.h === 0)), want = jobs.length, done = [];
         const t0 = Date.now();
         const pool = [];
         for (let w = 0; w < workers; w++) {
             const k = new Worker(fileURLToPath(import.meta.url), { workerData: { graph, circuit: circuitText, readout: readoutText, m } });
             pool.push(k);
             k.on("message", (msg) => {
-                if (msg !== "ready") { done.push(msg); if (done.length % 24 === 0) console.log(`${done.length} of ${jobs.length} hours, ${Math.round((Date.now() - t0) / 1000)} s`); }
+                if (msg !== "ready") { done.push(msg); if (done.length % 24 === 0 || smoke) console.log(`${done.length} of ${want} hours, ${Math.round((Date.now() - t0) / 1000)} s`); }
                 const next = jobs.shift();
                 if (next) k.postMessage(next); else k.postMessage(null);
             });
         }
-        await new Promise((res) => { const tick = setInterval(() => { if (done.length === 288) { clearInterval(tick); res(); } }, 500); });
+        await new Promise((res) => { const tick = setInterval(() => { if (done.length === want) { clearInterval(tick); res(); } }, 500); });
         for (const k of pool) await k.terminate().catch(() => {});
         const arms = {};
         for (const a of OUT.arms) arms[a] = Array.from({ length: OUT.days }, () => Array.from({ length: CLOCK.hours }, () => null));
@@ -73,11 +74,12 @@ if (!isMainThread) {
             graph: taste.graph.sha256, circuit: JSON.parse(circuitText).sources, readoutSources: readFile.sources,
             cells: { ...CLOCK.counts }, readout: { ...readFile.counts }, readoutMissing: readOut.missing,
             k: taste.scale.k, tone: OUT.tone, band: { lo: SHAPE.mv.lo, hi: SHAPE.mv.hi, mid: SHAPE.mid, jitter: SHAPE.jitter, salt: SHAPE.salt },
-            phases: { ...SHAPE.peak }, flat: [...SHAPE.flat], osc: { params: { ...OSC }, period: Number(periodOf().toFixed(3)) },
+            phases: { ...SHAPE.peak }, flat: [...SHAPE.flat], osc: { params: { ...OSC }, period: Number(periodOf(pnOf(OSC)).period.toFixed(3)) },
             mv, arms, seconds: Math.round((Date.now() - t0) / 1000),
         };
-        fs.writeFileSync(RUN, JSON.stringify(doc, null, 1) + "\n");
-        console.log(`written: ${done.length} hours, ${doc.seconds} s`);
+        const where = smoke ? arg("--out", "/tmp/smoke-stage20c.json") : RUN;
+        fs.writeFileSync(where, JSON.stringify(doc, null, 1) + "\n");
+        console.log(`written: ${done.length} hours, ${doc.seconds} s, to ${where}`);
     } else if (process.argv.includes("--read")) {
         const run = JSON.parse(fs.readFileSync(RUN, "utf8"));
         const s = score(run);
