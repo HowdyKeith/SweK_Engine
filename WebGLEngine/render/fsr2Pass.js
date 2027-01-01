@@ -16,14 +16,17 @@
 //     nine, the ground a pixel beside a wall would move as the wall does, and smear). The sky has no place, only a direction: it turns with the camera, no more
 //   - the history there, by Catmull-Rom, held inside the YCoCg box of the nine, and worth less the further out it was; none where the frame before did not see this surface: off the picture, or something
 //     nearer stood there (render/temporalReject.mjs's disocclusion, but as a RATIO of distances, which is one rule near and far)
+//   - a LOCK where a thing thinner than a scene pixel was seen: most jitters miss a wire, and then the box cuts its history off and the question above takes the wire for
+//     something that went away. For half a round of the jitter after a hit both let it be, and what is locked goes back at the WIRE's distance, not at that of what is
+//     behind it. Thin is asked of the depth (render/temporalLock.mjs's depth ridge): a pattern, a shadow's edge and a spark are thin in the picture alone
 //   - the two added by weight: how near a sample landed, against how much the history has gathered, which its alpha carries
 //
 // WHAT MOVES BY ITSELF. Creatures, projectiles and loose cubes are taken back with their boxes (render/fsr2Movers.js). Water and particles are see-through and leave no
 // depth, so there is nothing to take back: where the scene changed when they were drawn, the history counts for less.
 //
 // *** WHAT IT DOES NOT HAVE YET. *** A limb's own swing, grass in the wind, clouds, and the things drawn by hand (the fly, the carpet, the capes, splats and turrets)
-// are looked up where they would have been had they stood still, and only the box keeps their old picture from trailing. And no locks, so a line thinner than a
-// scene pixel may shimmer. Both are in tools/ship/nextRounds.mjs.
+// are looked up where they would have been had they stood still, and only the box keeps their old picture from trailing. A line that is only
+// painted has no lock, and may shimmer. Both are in tools/ship/nextRounds.mjs.
 import { makeJitterState, jitterCurrent, advanceJitter } from "./jitter.mjs";
 import { Movers, MOVER_FLOATS, MOVERS_VERT_GLSL, MOVERS_FRAG_GLSL } from "./fsr2Movers.js";
 import { FSR1_VERT_GLSL, RCAS_FRAG_GLSL } from "./fsr1Pass.js";
@@ -42,23 +45,36 @@ export const FSR2_FORGET = 8;
 export const FSR2_SLID = 0.1;
 /** Water and particles: where they change a scene pixel by a quarter it counts as theirs, and a history a quarter away from what is there is worth nothing. */
 export const FSR2_THIN = 4, FSR2_THIN_DIFFERS = 4;
+/** A thin thing is nearer than this share of the distance to what is on both sides of it. */
+export const FSR2_LOCK_BEFORE = 0.95;
+/** How far from a thin thing's sample, in scene pixels, the display pixels are that it locks. */
+export const FSR2_LOCK_REACH = 0.8;
+/** A lock not seen again is gone this many times in one round of the jitter. */
+export const FSR2_LOCK_ROUNDS = 2;
+/** It holds in full until this share (1 over it) of its life is left. */
+export const FSR2_LOCK_FADE = 4;
 /** At and past this depth there is only sky. */
 export const FSR2_SKY = 0.999999;
 
 const f1 = (v) => (Number.isInteger(v) ? v + ".0" : String(v));
 
-/** For the next frame to ask: the distance (clip w) of the nearest surface within one pixel, and the pixel's own. */
+/** The distance (clip w) of the nearest surface within one pixel, and the pixel's own, for the next frame to ask; the second below 0 where the pixel is a thin line. */
 export const FSR2_DEPTH_GLSL = `#version 300 es
 precision highp float;
 precision highp int;
 uniform highp sampler2D uDepth;
 uniform vec2 uToInvW;      // depth * x + y = 1 / distance
 out vec4 frag;
+ivec2 at, top;
+float near(ivec2 o) { return texelFetch(uDepth, clamp(at + o, ivec2(0), top), 0).r * uToInvW.x + uToInvW.y; }     // 1 / distance
+// does this pixel stand before what is on either side of it? An edge does to one side only, a slope or a pattern painted on something to neither
+bool thin(float me, ivec2 a) { return me * ${f1(FSR2_LOCK_BEFORE)} > max(near(a), near(-a)); }
 void main() {
-  ivec2 at = ivec2(gl_FragCoord.xy), top = textureSize(uDepth, 0) - 1;
-  float d = 1.0;
+  at = ivec2(gl_FragCoord.xy); top = textureSize(uDepth, 0) - 1;
+  float d = 1.0, me;
   for (int i = 0; i < 9; i++) d = min(d, texelFetch(uDepth, clamp(at + ivec2(i % 3, i / 3) - 1, ivec2(0), top), 0).r);
-  frag = vec4(1.0 / (vec2(d, texelFetch(uDepth, at, 0).r) * uToInvW.x + uToInvW.y), 0.0, 1.0);
+  me = near(ivec2(0));
+  frag = vec4(1.0 / (d * uToInvW.x + uToInvW.y), (thin(me, ivec2(1, 0)) || thin(me, ivec2(0, 1)) ? -1.0 : 1.0) / me, 0.0, 1.0);
 }`;
 
 export const FSR2_ACCUM_GLSL = `#version 300 es
@@ -68,6 +84,7 @@ uniform sampler2D uTex;              // this frame, at the scene's size
 uniform highp sampler2D uDepth;
 uniform highp sampler2D uHist;       // rgb, and how much it has gathered
 uniform highp sampler2D uWas;        // the last frame's distances
+uniform highp sampler2D uIs;         // this frame's
 uniform highp sampler2D uMove;       // render/fsr2Movers.js's: where what moves by itself was
 uniform vec2 uOut, uJit, uJitWas;    // the display's size; this frame's jitter and the last one's, in scene pixels
 uniform vec2 uToInvW;
@@ -76,7 +93,10 @@ uniform float uStep;                 // how far the eye went, times the scene pi
 uniform sampler2D uSolid, uFull;     // the scene before its water and particles were drawn, and after
 uniform bool uThin;                  // are there such two
 uniform bool uFresh;                 // no history yet
-out vec4 frag;
+uniform sampler2D uLocks;            // the last frame's locks
+uniform float uLife;                 // a lock's share of its life in one frame
+layout(location=0) out vec4 frag;
+layout(location=1) out vec2 lock;    // how long it still holds; 1 / the distance of what it holds
 
 float lz(float x) { x = abs(x); if (x < 1e-4) return 1.0; if (x >= 2.0) return 0.0; x *= 3.14159265; return 2.0 * sin(x) * sin(x * 0.5) / (x * x); }
 vec3 toY(vec3 c) { return vec3(0.25 * c.r + 0.5 * c.g + 0.25 * c.b, 0.5 * c.r - 0.5 * c.b, -0.25 * c.r + 0.5 * c.g - 0.25 * c.b); }
@@ -98,7 +118,7 @@ void main() {
   vec2 uv = gl_FragCoord.xy / uOut, p = uv * vec2(size) - 0.5 + uJit;
   ivec2 at = ivec2(floor(p + 0.5)), near = at;
   vec3 sum = vec3(0.0), lo = vec3(1e9), hi = vec3(-1e9), ylo = lo, yhi = hi;
-  float all = 0.0, dn = 2.0, thin = 0.0;
+  float all = 0.0, dn = 2.0, thin = 0.0, seenThin = 0.0, mine = 0.0;
   for (int i = 0; i < 9; i++) {
     ivec2 t = at + ivec2(i % 3, i / 3) - 1, k = clamp(t, ivec2(0), top);
     vec3 c = texelFetch(uTex, k, 0).rgb, y = toY(c);
@@ -106,13 +126,13 @@ void main() {
     float w = lz(o.x) * lz(o.y), d = texelFetch(uDepth, k, 0).r;
     sum += c * w; all += w; lo = min(lo, c); hi = max(hi, c); ylo = min(ylo, y); yhi = max(yhi, y);
     if (uThin) { vec3 s = texelFetch(uSolid, k, 0).rgb, f = texelFetch(uFull, k, 0).rgb, z = abs(f - s) / (max(f, s) + 0.1); thin = max(thin, max(z.r, max(z.g, z.b))); }
-    if (d < dn && abs(o.x) < 1.0 && abs(o.y) < 1.0) { dn = d; near = k; }
+    if (abs(o.x) < 1.0 && abs(o.y) < 1.0) { if (d < dn) { dn = d; near = k; } float g = texelFetch(uIs, k, 0).g; if (g < 0.0 && max(abs(o.x), abs(o.y)) < ${f1(FSR2_LOCK_REACH)}) { seenThin = 1.0; mine = max(mine, -1.0 / g); } }
   }
   vec3 now = clamp(sum / max(all, 1e-4), lo, hi);
   vec2 off = p - vec2(at);
   float conf = max(1.0 - length(off), ${f1(FSR2_MIN_CONFIDENCE)});
   conf *= conf;
-  frag = vec4(now, conf);
+  frag = vec4(now, conf); lock = vec2(seenThin, mine);
   if (uFresh) return;
 
   vec2 was = (vec2(near) + 0.5 - uJit) / vec2(size);
@@ -120,16 +140,27 @@ void main() {
   vec4 mover = texelFetch(uMove, near, 0);
   if (q.w <= 0.0 && mover.a == 0.0) return;
   vec2 h = uv + (mover.a > 0.0 ? mover.xy : q.xy / q.w * 0.5 + 0.5 - was);
+  // what is locked here, if this frame's samples missed it, goes back at its own distance and not at that of what is behind it
+  vec2 held = texelFetch(uLocks, clamp(ivec2(h * uOut), ivec2(0), ivec2(uOut) - 1), 0).rg;
+  float inv = dn * uToInvW.x + uToInvW.y;
+  if (held.g < inv * ${f1(FSR2_NEARER)}) held.r = 0.0;      // something has come before it
+  bool missed = seenThin == 0.0 && held.r > uLife;
+  if (missed && mover.a == 0.0) {
+    vec4 g = uBack * vec4(uv * 2.0 - 1.0, (held.g - uToInvW.y) / uToInvW.x * 2.0 - 1.0, 1.0);
+    h = g.xy / g.w * 0.5 + 0.5; held = texelFetch(uLocks, clamp(ivec2(h * uOut), ivec2(0), ivec2(uOut) - 1), 0).rg; missed = held.r > uLife;
+  }
   if (any(lessThan(h, vec2(0.0))) || any(greaterThanEqual(h, vec2(1.0)))) return;
   // how far off this surface should have been, and what stood there: the nearest within a pixel, where the eye's step can have slid that off this surface, and else the
   // pixel itself -- asked strictly of a still camera, the jitter alone would throw every edge's history away, and the edges flicker.
-  float inv = dn * uToInvW.x + uToInvW.y;
   vec2 two = texelFetch(uWas, clamp(ivec2(floor(h * vec2(size) + uJitWas)), ivec2(0), top), 0).rg;
-  float far = mover.a > 0.0 ? mover.z : q.w / inv, seen = uStep * (1.0 / two.x - 1.0 / far) > ${f1(FSR2_SLID)} ? two.x : two.y;
-  if (seen < far * ${f1(FSR2_NEARER)}) return;
+  float far = mover.a > 0.0 ? mover.z : q.w / inv, seen = uStep * (1.0 / two.x - 1.0 / far) > ${f1(FSR2_SLID)} ? two.x : abs(two.y);
+  if (held.r <= uLife && seen < far * ${f1(FSR2_NEARER)}) return;
 
   vec4 old = smoothHist(h);
-  vec3 had = toY(old.rgb), fits = clamp(had, ylo, yhi), kept = toRGB(fits);
+  vec3 had = toY(old.rgb), fits = clamp(had, ylo, yhi);
+  if (missed) lock = vec2(held.r - uLife, held.g);
+  float hold = min(held.r * ${f1(FSR2_LOCK_FADE)}, 1.0); fits = mix(fits, had, hold);
+  vec3 kept = toRGB(fits);
   float gathered = clamp(old.a, 0.0, ${f1(FSR2_MAX_WEIGHT)}) * max(1.0 - ${f1(FSR2_FORGET)} * length(had - fits), 0.0);
   // see-through things have no place to go back to: at least half of their history goes, and all of it where it differs from what is there now, or small sparks drown in it
   gathered *= 1.0 - min(thin * ${f1(FSR2_THIN)}, 1.0) * (0.5 + 0.5 * min(${f1(FSR2_THIN_DIFFERS)} * length(had - toY(now)), 1.0));
@@ -168,7 +199,7 @@ export class Fsr2Pass {
         this.outputFBO = null;   // phosphorPass.inputFBO when the CRT pass follows (null = screen)
         this.sharpness = FSR2_SHARPNESS;
         this.width = this.height = this.outWidth = this.outHeight = 0;
-        this.src = null; this.hist = []; this.was = [];   // { tex, fbo }: the scene's picture; the history and the distances, each this frame's and the last one's
+        this.src = null; this.hist = []; this.was = []; this.locks = [];   // { tex, fbo }: the scene's picture; the history, the distances and the locks, each this frame's and the last one's
         this.viewProj = null;    // the camera's matrix without the jitter, from begin() to end()
         this.still = 0;          // frames since the camera last moved
         try {
@@ -207,15 +238,15 @@ export class Fsr2Pass {
         const gl = this.gl;
         [this.width, this.height, this.outWidth, this.outHeight] = [w, h, W, H];
         this.src = this._target(w, h, gl.RGBA8, gl.NEAREST);
-        this.hist = [0, 1].map(() => this._target(W, H, gl.RGBA16F, gl.LINEAR)); this.was = [0, 1].map(() => this._target(w, h, gl.RG32F, gl.NEAREST)); this.move = this._target(w, h, gl.RGBA16F, gl.NEAREST);
+        this.hist = [0, 1].map(() => this._target(W, H, gl.RGBA16F, gl.LINEAR)); this.locks = this.hist.map((h) => { const t = this._target(W, H, gl.RG16F, gl.NEAREST); gl.bindFramebuffer(gl.FRAMEBUFFER, h.fbo); gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT1, gl.TEXTURE_2D, t.tex, 0); gl.drawBuffers([gl.COLOR_ATTACHMENT0, gl.COLOR_ATTACHMENT1]); gl.bindFramebuffer(gl.FRAMEBUFFER, null); return t; }); this.was = [0, 1].map(() => this._target(w, h, gl.RG32F, gl.NEAREST)); this.move = this._target(w, h, gl.RGBA16F, gl.NEAREST);
         this.jitter = makeJitterState(W / w);
         this.reset();
     }
 
-    /** The six textures given back; the next resize makes them again. */
+    /** The eight textures given back; the next resize makes them again. */
     release() {
-        for (const t of [this.src, ...this.hist, ...this.was, this.move]) if (t) { this.gl.deleteFramebuffer(t.fbo); this.gl.deleteTexture(t.tex); }
-        this.src = this.move = null; this.hist = []; this.was = []; this.width = this.height = this.outWidth = this.outHeight = 0; this.last = this.now = null; this.movers?.clear();
+        for (const t of [this.src, ...this.hist, ...this.was, this.move, ...this.locks]) if (t) { this.gl.deleteFramebuffer(t.fbo); this.gl.deleteTexture(t.tex); }
+        this.src = this.move = null; this.hist = []; this.was = []; this.locks = []; this.width = this.height = this.outWidth = this.outHeight = 0; this.last = this.now = null; this.movers?.clear();
     }
 
     /** Forget the history: the next frame starts one. */
@@ -264,15 +295,15 @@ export class Fsr2Pass {
             gl.bindBuffer(gl.ARRAY_BUFFER, null); gl.bindVertexArray(this.vao);
         }
         this.boxesDrawn = n; this.movers.turn();
-        at = on("accum", this.hist[0].fbo, this.outWidth, this.outHeight, [["uTex", this.src.tex], ["uDepth", depthTex], ["uHist", this.hist[1].tex], ["uWas", this.was[1].tex], ["uMove", this.move.tex], ["uSolid", solidTex], ["uFull", fullTex]]);
+        at = on("accum", this.hist[0].fbo, this.outWidth, this.outHeight, [["uTex", this.src.tex], ["uDepth", depthTex], ["uHist", this.hist[1].tex], ["uWas", this.was[1].tex], ["uMove", this.move.tex], ["uSolid", solidTex], ["uFull", fullTex], ["uLocks", this.locks[1].tex], ["uIs", this.was[0].tex]]);
         gl.uniform2f(at("uOut"), this.outWidth, this.outHeight); gl.uniform2f(at("uJit"), ...now.jit); gl.uniform2f(at("uJitWas"), ...(last || now).jit); gl.uniform2f(at("uToInvW"), ...r.toInvW);
-        gl.uniformMatrix4fv(at("uBack"), false, Float32Array.from(r.back)); gl.uniformMatrix4fv(at("uBackSky"), false, Float32Array.from(r.sky)); gl.uniform1i(at("uFresh"), last ? 0 : 1); gl.uniform1i(at("uThin"), solidTex && fullTex ? 1 : 0);
+        gl.uniformMatrix4fv(at("uBack"), false, Float32Array.from(r.back)); gl.uniformMatrix4fv(at("uBackSky"), false, Float32Array.from(r.sky)); gl.uniform1i(at("uFresh"), last ? 0 : 1); gl.uniform1f(at("uLife"), FSR2_LOCK_ROUNDS / this.jitter.phaseCount); gl.uniform1i(at("uThin"), solidTex && fullTex ? 1 : 0);
         gl.uniform1f(at("uStep"), last ? Math.hypot(...now.eye.map((v, i) => v - last.eye[i])) * Math.hypot(now.vp[1], now.vp[5], now.vp[9]) * this.height / 2 : 0);
         gl.drawArrays(gl.TRIANGLES, 0, 3);
         at = on("rcas", this.outputFBO || null, this.outWidth, this.outHeight, [["uTex", this.hist[0].tex]]);
         gl.uniform1f(at("uSharp"), this.sharpness); gl.drawArrays(gl.TRIANGLES, 0, 3);
-        for (let i = 6; i >= 0; i--) { gl.activeTexture(gl.TEXTURE0 + i); gl.bindTexture(gl.TEXTURE_2D, null); }
+        for (let i = 8; i >= 0; i--) { gl.activeTexture(gl.TEXTURE0 + i); gl.bindTexture(gl.TEXTURE_2D, null); }
         gl.bindVertexArray(null);
-        this.hist.reverse(); this.was.reverse(); this.last = now; this.now = null;
+        this.hist.reverse(); this.locks.reverse(); this.was.reverse(); this.last = now; this.now = null;
     }
 }
