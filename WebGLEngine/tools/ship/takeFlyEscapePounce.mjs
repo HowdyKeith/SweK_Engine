@@ -15,11 +15,13 @@ import { spawn } from "node:child_process";
 import { createHash } from "node:crypto";
 import { fileURLToPath } from "node:url";
 import * as PO from "./flyEscapePounce.mjs";
+import { parseOrExit } from "./cliArgs.mjs";
 
 const HERE = path.dirname(fileURLToPath(import.meta.url)), ENG = path.resolve(HERE, "..", ".."), FILE = path.join(ENG, PO.RESULTS), FIRST = PO.KS[0];
 const USAGE = "usage: node tools/ship/takeFlyEscapePounce.mjs run [--jobs N] | read | draw K | redraw";
 const linesOf = () => (fs.existsSync(FILE) ? fs.readFileSync(FILE, "utf8").split("\n").filter(Boolean).map((l) => JSON.parse(l)) : []);
 const files = () => PO.SP.filesOf((p) => fs.readFileSync(path.join(ENG, p)), (b) => createHash("sha256").update(b).digest("hex"));
+parseOrExit("takeFlyEscapePounce", { values: { "--jobs": "number" }, flags: [], positional: true });   // an option nobody has spelled is refused by name
 const args = PO.parseArgs(process.argv.slice(2)), print = (r) => process.stdout.write(JSON.stringify(r) + "\n");
 
 function jobOnce(argv) {
