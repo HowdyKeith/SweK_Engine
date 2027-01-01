@@ -1,0 +1,12 @@
+{
+ "gate": "tools/ship/strayFramesRun-selfcheck.mjs",
+ "at": "2027-01-01",
+ "tables": [],
+ "notes": [],
+ "skipped": [
+  {
+   "what": "the two little robots on a card",
+   "why": "only a job that asks for it by name opens the page; its readings are in the job's report"
+  }
+ ]
+}

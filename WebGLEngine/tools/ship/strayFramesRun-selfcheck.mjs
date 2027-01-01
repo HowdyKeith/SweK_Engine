@@ -35,11 +35,12 @@ import { hardwareLadder, climb, probeRenderer, SOFT } from "./hardwareLadder.mjs
 import { startBridge } from "./pageOpen.mjs";
 import { openLand, codeBefore } from "./hitchPage.mjs";
 import { causesOf, workOf, slowOf, placeOf, MARK } from "./frameHitch.mjs";
+import { gateReport } from "./gateReport.mjs";
 
 const ENG = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..", ".."), t0 = Date.now();
 let fails = 0, passes = 0;
 const ok = (label, cond, detail) => { if (cond) passes++; else fails++; console.log(`  ${cond ? "PASS" : "FAIL"}  ${label}${detail ? "   " + detail : ""}`); };
-const say = (m) => console.log("  ----  " + m), head = (m) => console.log(`\n${m}   [${((Date.now() - t0) / 1000).toFixed(0)} s]`), end = () => { console.log(`\n${fails ? fails + " FAIL" : "all checks pass"}   (${passes} passed)`); process.exit(fails ? 1 : 0); };
+const say = (m) => console.log("  ----  " + m), head = (m) => console.log(`\n${m}   [${((Date.now() - t0) / 1000).toFixed(0)} s]`), REPORT = gateReport("tools/ship/strayFramesRun-selfcheck.mjs"), end = () => { REPORT.write(); console.log(`\n${fails ? fails + " FAIL" : "all checks pass"}   (${passes} passed)`); process.exit(fails ? 1 : 0); };
 process.on("uncaughtException", (e) => { ok(`the gate threw before its summary line: ${String((e && e.stack) || e).split("\n").slice(0, 3).join(" | ").slice(0, 300)}`, false); end(); });
 const f1 = (x) => x.toFixed(1);
 
@@ -114,7 +115,7 @@ const memoryOf = (events) => {
     ok("!! what came into memory is told apart, script objects, the browser's own and buffers, and what left does not count against it", [r.grew.script, r.grew.browser, r.grew.buffers].map(f).join() === "5.00,30.00,10.00", [r.grew.script, r.grew.browser, r.grew.buffers].map(f).join());
     ok("!! the clearing up in a frame is counted once where parts lie in parts, only as far as it lies in the frame, without other work, and each part without those inside it", f(c.ms) === "36.00" && c.parts.map((p) => p.name + f(p.ms)).join() === "V8.GC_MC_EVACUATE16.00,MajorGC10.00,CppGC.Sweep6.00", JSON.stringify(c));
 }
-if (!asked(ENG, process.env)) { say("THE PAGE IS NOT OPENED: this is not a job that asks for it (SWEK_HITCH_RUN=1 runs it here, about 11 minutes)"); end(); }
+if (!asked(ENG, process.env)) { REPORT.skip("the two little robots on a card", "only a job that asks for it by name opens the page; its readings are in the job's report"); say("THE PAGE IS NOT OPENED: this is not a job that asks for it (SWEK_HITCH_RUN=1 runs it here, about 11 minutes)"); end(); }
 
 const soft = process.env.SWEK_HITCH_SOFT === "1", { chromium, from } = resolvePlaywright(createRequire(import.meta.url)), skip = browserSkipReason(chromium, from, HEADLESS_SHELL);
 if (skip) { ok("there is a browser to draw with", false, skip); end(); }
@@ -164,5 +165,6 @@ ok("the little robot stood on each page", sum.old.robot === sum.old.ups.length &
 ok(`!! RL3: major collections a minute with the new robot are at most two thirds of those with the old${held}`, soft || (was > 0 && is <= was * 2 / 3), `${f1(is)} (${sum.new.ups.map((a) => a.length).join(" and ")}) against ${f1(was)} (${sum.old.ups.map((a) => a.length).join(" and ")})`);
 for (const kind of ["old", "new"]) { const R = sum[kind], add = (k) => R.grew.reduce((q, g) => q + g[k], 0) / R.seconds; say(`RL4 READING, ${kind} robot: what came, MB a second: script objects ${add("script").toFixed(2)}, the browser's own ${add("browser").toFixed(2)}, buffers ${add("buffers").toFixed(2)}`); }
 say(`RL5 READING: strays a minute ${f1(rate("old", sum.old.slow))} before, ${f1(rate("new", sum.new.slow))} after; the usual frame ${sum.old.usual.map(f1).join(" and ")} ms before, ${sum.new.usual.map(f1).join(" and ")} after`);
+REPORT.table("the two little robots, one turn a row", ["robot", "turn", "dwellers", "major collections", "MB a second made", "usual frame, ms"], ["old", "new"].flatMap((k) => sum[k].bots.map((n, i) => [k, i + 1, n, sum[k].ups[i].length, f1(sum[k].made[i]), f1(sum[k].usual[i])])));
 await Promise.race([b.close(), new Promise((r) => setTimeout(r, 5000))]); try { await bridge.stop(); } catch { /* it is going */ }
 end();
