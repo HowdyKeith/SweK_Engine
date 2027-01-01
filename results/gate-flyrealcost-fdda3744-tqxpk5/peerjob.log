@@ -1,0 +1,36 @@
+
+0. THE BOUNDS ARE THE REGISTER'S   [0.0 s]
+  PASS  the bounds read below are the ones docs/fly-real.md registered: half of today's fly's share of the thread, 4 and 10 ms on the card, 95 percent within 20 ms, 2 s to the first picture
+
+1. WHICH BROWSER REACHES THE CARD   [0.4 s]
+  ----  the harness's hardware pair: ANGLE (NVIDIA, NVIDIA GeForce GTX 1080 (0x00001B80) Direct3D11 vs_5_0 ps_5_0, D3D11)
+  READ  FD1 HELD    ANGLE (NVIDIA, NVIDIA GeForce GTX 1080 (0x00001B80) Direct3D11 vs_5_0 ps_5_0, D3D11) (the harness's hardware pair)
+
+2. THE PANEL FOR 40 s   [72.9 s]
+  PASS  the avatar's own page drew at 420 x 230, on the path for a card, with no error, nothing missing and nothing from outside   420 x 230, drawn by ANGLE (NVIDIA, NVIDIA GeForce GTX 1080 (0x00001B80) Direct3D11 vs_5_0 ps_5_0, D3D11)
+  PASS  every picture is counted twice, by this gate and by the page, and the counts are the same   1310 and 1310; 1092 of a moving fly and 217 of a still one in the window
+  PASS  the page said it was ready only when its first picture was finished, by a fence of this gate's own   asked for after 1.52 s, finished after 1.53, ready after 2.66
+  PASS  the automatic replay ran inside the window, as today's fly's does after twenty idle seconds, and so did a cleaning   reflex/1: 808 pictures over 17.1 s
+  PASS  the two counts of the thread fit: the browser's holds this gate's, and this gate's holds the page's own   2868.3, 1970.5 and 1926.0 ms
+  PASS  nineteen in twenty of the pictures have an answer from the card's clock or were thrown away because that clock was disturbed, and at least half have an answer   1309 of 1309, 0 thrown away because that clock was disturbed
+  ----  the thread's share in each 5 s, by this gate's count: 7.8, 1.9, 4.5, 5.6, 8.7, 4.6, 4.5, 1.7 percent; the page holds 8 MB of script memory; fineness level 0 at the end
+  ----  the card was busy with it 17.54 percent of the time; a light sample of a still fly takes it 5.74 ms
+  ----  the query says 1.32 ms a picture and the stopwatch 1.36 (300 pictures back to back), so the query is believed
+
+3. THE LARGER VIEW, 1920 x 1080   [72.9 s]
+  PASS  the larger view drew at the size asked for, on the path for a card, with no error, nothing missing and nothing from outside   1920 x 1080, drawn by ANGLE (NVIDIA, NVIDIA GeForce GTX 1080 (0x00001B80) Direct3D11 vs_5_0 ps_5_0, D3D11)
+  PASS  each state that moves was seen moving, and the frozen fly was not   rest 39, groom 121, walk 121, feed 120, freeze 16, sing 121, takeoff 121, flight 105, caught 95
+  PASS  when the frozen fly's average is finished the page asks for no frame at all for 2 s, and gives no drawing order   0 frames asked for, 0 drawing orders, after 1051 and 12254
+  PASS  nineteen in twenty of its moving pictures have an answer from the card's clock or were thrown away with it, and at least half have an answer   835 of 859, 0 thrown away because that clock was disturbed
+  ----  by state, the median on the card: rest 5.93, groom 5.93, walk 5.93, feed 6.14, freeze 6.03, sing 9.46, takeoff 23.45, flight 23.34, caught 5.72 ms; fineness levels 0; a light sample 2.45 ms
+  ----  the query says 6.82 ms a picture and the stopwatch 6.94 (90 pictures back to back), so the query is believed
+
+4. THE READINGS   [72.9 s]
+  READ  FD2 MISSED  7.17 percent of 40.0 s (the browser counts 7.17 percent, this gate 4.92 percent); the bound is 5.7
+  READ  FD3 MISSED  6.07 ms, the median of 1092 moving pictures at 420 x 230 (timer query; nineteen in twenty under 6.22); the bound is 4
+  READ  FD4 HELD    6.14 ms, the median of 859 moving pictures at 1920 x 1080 (timer query; nineteen in twenty under 23.61); the bound is 10
+  READ  FD5 HELD    98.62 percent of 1086 moving pictures came within 20 ms of the one before (median 16.6, nineteen in twenty under 17.8, the longest 25.9); the bound is 95 percent
+  READ  FD6 MISSED  2.66 s from the start of the navigation to the first finished picture (the model was in memory 2.36 s after the page's script began); the larger view, in a browser of its own, 3.09 s; the bound is 2
+
+all checks pass   (11 passed, 6 readings, 72.9 s)
+[peerjobs] CARD QUIET; before 0% in use, 1742 of 8192 MiB, 139 MHz P8; after 0% in use, 1745 of 8192 MiB, 1911 MHz P0
