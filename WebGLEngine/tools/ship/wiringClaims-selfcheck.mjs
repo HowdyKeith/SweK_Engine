@@ -59,8 +59,11 @@ const KNOWN_CONTRAST = {
     "render/spriteStackScale.mjs": "docs/sprite-stacking.md line 278 is Round F's RESULT, written when it was read: three arrivals 'which only gates and the " +
         "demo page reach', and that nothing else used them. TRUE WHEN WRITTEN (the quoted clause is left out here, so this note does not match its own pattern). Later rounds wired it -- render/spriteStackLadder.mjs (Round K), " +
         "render/spriteStackAdaptersThree.js (Round P) and render/spriteStackLab.mjs import it now -- so its subject is reachable today. A round's result is " +
-        "not rewritten after its read (that is the method), so it is adjudicated here by name; the other two it names (spriteStackPersp.mjs, " +
-        "hardwareLadder.mjs) are still reached by no real import, and the line stays true of them",
+        "not rewritten after its read (that is the method), so it is adjudicated here by name; of the other two it names, spriteStackPersp.mjs " +
+        "is still reached by no real import, and hardwareLadder.mjs has its own row below",
+    // 2027-01-01 -- the same line of the same dated record, read before admitting it.
+    "tools/ship/hardwareLadder.mjs": "docs/sprite-stacking.md's Round F RESULT again: true when written. tools/ship/upscalerCardRun.mjs, which times " +
+        "the engine's upscalers on a real card, is the first importer that is not a gate",
 };
 ok("!! *** every remaining hit is a CONTRAST LINE (or, since v4951, one dated round record), adjudicated by name ***",
     claims.every((c) => KNOWN_CONTRAST[c.subject]),
