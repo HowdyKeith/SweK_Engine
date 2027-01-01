@@ -1064,6 +1064,7 @@ function _renderXRFrame(frame) {
         for (const v of views) {
             try { renderer.render(visible, v.camera, { viewport: v.viewport }); } catch (e) {}
         }
+        bloomPass.sunVisibility = bloomPass.heatCount = 0;   // placed for the window's camera, by its last frame: no eye's
         bloomPass.outputFBO = layer.framebuffer;
         for (let i = 0; i < views.length; i++) {
             bloomPass.setEyeRect(plan.perEye[i]); bloomPass.setView(views[i].camera.getViewProjMatrix());

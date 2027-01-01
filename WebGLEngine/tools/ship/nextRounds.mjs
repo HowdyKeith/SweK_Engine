@@ -3603,10 +3603,10 @@ export const NEXT_ROUNDS = [
     },
     {
         id: "fsr4-relit-default",
-        blocker: "OPEN",
-        what: "THE RELIT HISTORY ON BY DEFAULT, FOR THE GTX 1080 CLASS. Recommended: on for the 1080 (about 2.5 ms of a 38 ms frame), off for the Intel (about 42 ms of 486). KEITH WAS ASKED ON 2027-01-01 AND HAS NOT SAID YES OR NO: get the yes before switching it.",
-        how: "A table by adapter class beside UT_NET_BY_ADAPTER in render/learnedUpscaleTemporalGPU.mjs, read by denoise.html, where ?relit=1 only times the passes today; keep a way to switch it off by hand. Then the chain gate under both GPU keys. Sections 228 to 230 of render/learned-denoiser-preregistration.md hold the rule and both verdicts.",
-        why: "H103 holds on both GPUs; sections 229 and 230 leave the switch to Keith.",
+        blocker: "CLOSED",
+        what: "CLOSED, SWITCHED (2027-01-01, Keith's yes): the 1080 class relights its history by default -- RELIT_BY_ADAPTER's two 1080 entries in render/learnedUpscaleTemporalGPU.mjs, read by denoise.html beside the class's own net. The Intel class does not (about 42 ms of 486). ?relit=0 refuses it and ?relit=1 asks for it on any card.",
+        how: "render/denoiseUpscaleGPU-selfcheck.mjs holds the table and the page to it, and was run with the page's key answered as each GPU's. denoise.html times the chain; no page shows a live picture through it yet (fsr4-relit-next).",
+        why: "H103 holds on both GPUs (sections 229 and 230): about 2.5 ms of a 38 ms frame on the 1080, for 18 % less error when objects move.",
     },
     {
         id: "engine-fsr1-rig",
@@ -3633,8 +3633,8 @@ export const NEXT_ROUNDS = [
         id: "engine-vr-post",
         blocker: "HARDWARE",
         what: "THE POST CHAIN IN A HEADSET, OFF UNTIL SOMEBODY HAS WORN IT. swekVR.post = true in the console gives a headset the glow, outlines, corner shading and vignette; its cost a frame and its comfort are not measured. Also to confirm on a real headset: the engine draws on after leaving VR.",
-        how: "Known fault: a thin dark line at each eye's inner edge. The composite's outline in render/bloomPass.js reads depth one pixel across the seam; hold its samples inside uEyeRect as BLUR_FS does, and check that the desktop picture stays bit for bit the same. Then a real headset, then a default.",
-        why: "Fixed at 2736c313d and tested only with a pretend headset, in tools/ship/fsr1Pass-selfcheck.mjs. Until then no headset had ever run the chain.",
+        how: "A real headset, then a default. The dark line at each eye's inner edge is fixed (2027-01-01): nothing of one eye's picture comes from the other's, bit for bit, and a monitor's picture is unchanged. Sun rays and heat haze are off in a headset, where they were drawn at the window camera's places; each needs its place worked out per eye to come back. Eyes of an odd width still share one half-size glow pixel.",
+        why: "Fixed at 2736c313d and after, and tested only with a pretend headset, in tools/ship/fsr1Pass-selfcheck.mjs. Until then no headset had ever run the chain.",
     },
     {
         id: "fsr4-relit-next",
@@ -3646,7 +3646,7 @@ export const NEXT_ROUNDS = [
     {
         id: "fsr4-relit-device",
         blocker: "CLOSED",
-        what: "CLOSED, H103 HOLDS ON BOTH GPUs (sections 229 and 230): with everything moving the relit chain costs the Intel 1.085 and 1.089 x and the GTX 1080 1.067 and 1.068 x, limit 1.10. Turning it on by default is Keith's call. Round 103 (section 228): the relit history on the device -- the relight pass plain and bounded, the relit accumulation -- matched to render/relightHistory.mjs on SwiftShader; H103 asks each GPU whether its own chain with it costs at most 1.10 x, with the objects moving and with everything moving.",
+        what: "CLOSED, H103 HOLDS ON BOTH GPUs (sections 229 and 230): with everything moving the relit chain costs the Intel 1.085 and 1.089 x and the GTX 1080 1.067 and 1.068 x, limit 1.10. On by default for the 1080 class since 2027-01-01 (fsr4-relit-default). Round 103 (section 228): the relit history on the device -- the relight pass plain and bounded, the relit accumulation -- matched to render/relightHistory.mjs on SwiftShader; H103 asks each GPU whether its own chain with it costs at most 1.10 x, with the objects moving and with everything moving.",
         how: "Done on Keith's GPUs at 91a1cfd25: denoise-rig-s228-{w,a,b}-{intel,gtx1080}.json, committed unread at d3615dda0 and 24412259f; readH103 and h103 read them, summing the relit chains from the passes because realGpuRun had cut the line; re-derived by render/denoiseLearnedUpscaleGPU-selfcheck.mjs.",
         why: "Section 227: the relit history takes 18 % off U_TN's error and 17 % off U_TQN's when objects move, and its cost on a GPU was unknown. Still open after it: metal movers and their vectors, meshes, and any live page.",
     },

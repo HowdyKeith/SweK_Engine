@@ -1,24 +1,25 @@
 # Upscaling and headset work: handoff, 2027-01-01
 
-For the chat that picks this up. The work is on branch `ccr-6c3eeb7c-pxz6kx`, which was level with main (v4955) plus its own commits when this was
+For the chat that picks this up. The newest work is on branch `claude/affectionate-heisenberg-xi0li2`, which holds all of `ccr-6c3eeb7c-pxz6kx`, which was level with main (v4955) plus its own commits when this was
 written. It is **not released**: Keith has a different chat do the publishing.
 
 ## Done
 - **FSR 1 in the main engine** (`fe9151af4`). Native is still the default.
-- **Round 103, the relit history:** passed on the GTX 1080 and the Intel (sections 229 and 230). Nothing is switched on.
-- **The engine in a headset** (`2736c313d`): it no longer freezes after VR, and the post chain works there but is off.
+- **Round 103, the relit history:** passed on the GTX 1080 and the Intel (sections 229 and 230). On by default for the 1080 class since Keith's yes
+  the same day, off for the Intel; `?relit=0` and `?relit=1` overrule it on denoise.html.
+- **The engine in a headset** (`2736c313d`): it no longer freezes after VR, and the post chain works there but is off. The dark line at
+  each eye's inner edge is gone, and so are sun rays and heat haze at the wrong places.
 
 ## Next, in order
 Each is a row in `tools/ship/nextRounds.mjs`, with the details.
 
 | | Row | Waits on |
 |---|---|---|
-| 1 | `fsr4-relit-default` | Keith's yes: asked, not answered |
-| 2 | `engine-fsr1-rig` | Keith's readings on both cards |
-| 3 | `engine-vr-post` | the seam line can be fixed now; the rest needs a real headset |
-| 4 | `engine-fsr2` | nothing; the next big job |
-| 5 | `fsr4-relit-next` | nothing; one registered round each |
-| 6 | `towns-fsr1` | the release of `claude/focused-allen-haxlqm` |
+| 1 | `engine-fsr1-rig` | Keith's readings on both cards |
+| 2 | `engine-vr-post` | a real headset |
+| 3 | `engine-fsr2` | nothing; the next big job |
+| 4 | `fsr4-relit-next` | nothing; one registered round each |
+| 5 | `towns-fsr1` | the release of `claude/focused-allen-haxlqm` |
 
 ## How this work is done
 - **Measured rounds:** the section in `render/learned-denoiser-preregistration.md` is committed alone, before any code. Committed text is not edited; corrections

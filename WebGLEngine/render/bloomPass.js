@@ -238,6 +238,12 @@ float linearizeDepth(float z) {
     return (2.0 * n * f) / (f + n - ndc * (f - n));
 }
 
+// 2027-01-01 -- uv, kept 'inset' inside this eye where the other eye's picture begins. An edge that is the target's own is left alone (the sampler clamps
+// there), so on a monitor this gives uv back bit for bit.
+vec2 inEye(vec2 uv, vec2 inset) {
+    return clamp(uv, mix(vec2(-9.0), uEyeRect.xy + inset, greaterThan(uEyeRect.xy, vec2(0.0))), mix(vec2(9.0), uEyeRect.zw - inset, lessThan(uEyeRect.zw, vec2(1.0))));
+}
+
 void main() {
     // Round 13 — accumulate heat distortion strength at this pixel
     // by summing falloffs from each active heat source. Strength
@@ -275,8 +281,9 @@ void main() {
         }
     }
 
+    sampleUV = inEye(sampleUV, uTexelSize * 0.5);
     vec3 scene = texture(uScene, sampleUV).rgb;
-    vec3 bloom = texture(uBloom, sampleUV).rgb;
+    vec3 bloom = texture(uBloom, inEye(sampleUV, 0.5 / vec2(textureSize(uBloom, 0)))).rgb;
     vec3 col = (scene + bloom * uBloomIntensity) * uExposure;
 
     // Round 54 — god rays.
@@ -291,7 +298,7 @@ void main() {
         vec2 half2 = vec2(textureSize(uSSAO, 0)), m = floor(sampleUV * half2 - 0.5);
         float own = texelFetch(uSSAO, ivec2(sampleUV * half2), 0).g, sum = 0.0, all = 0.0;      // 1 / distance here, 0 in the sky
         for (int i = 0; i < 4 && own > 0.0; i++) {
-            vec2 tap = texture(uSSAO, (m + vec2(i & 1, i >> 1) * 2.0) / half2).rg;
+            vec2 tap = texture(uSSAO, inEye((m + vec2(i & 1, i >> 1) * 2.0) / half2, 0.5 / half2)).rg;
             float w = max(1.0 - 6.0 * abs(tap.g / own - 1.0), 0.001);
             sum += w * tap.r; all += w;
         }
@@ -300,17 +307,20 @@ void main() {
 
     // Round 49 — Sobel on linearized depth.
     if (uOutlineStrength > 0.001) {
-        float dC = texture(uSceneDepth, vUV).r;
+        // In a headset a pixel on the border of the eye takes the line of its neighbour, whose 3x3 is all in this eye. Holding the samples themselves would put
+        // the pixel in its own neighbour's place, and a wall seen at a slant would look bent there: a line again, as the sampler draws one at a monitor's border.
+        vec2 mid = uEyeRect == vec4(0.0, 0.0, 1.0, 1.0) ? vUV : clamp(vUV, uEyeRect.xy + uTexelSize * 1.5, uEyeRect.zw - uTexelSize * 1.5);
+        float dC = texture(uSceneDepth, mid).r;
         if (dC < 0.999) {
             float lC = linearizeDepth(dC);
-            float dTL = texture(uSceneDepth, vUV + vec2(-uTexelSize.x, -uTexelSize.y)).r;
-            float dT  = texture(uSceneDepth, vUV + vec2( 0.0,         -uTexelSize.y)).r;
-            float dTR = texture(uSceneDepth, vUV + vec2( uTexelSize.x, -uTexelSize.y)).r;
-            float dL  = texture(uSceneDepth, vUV + vec2(-uTexelSize.x,  0.0       )).r;
-            float dR  = texture(uSceneDepth, vUV + vec2( uTexelSize.x,  0.0       )).r;
-            float dBL = texture(uSceneDepth, vUV + vec2(-uTexelSize.x,  uTexelSize.y)).r;
-            float dB  = texture(uSceneDepth, vUV + vec2( 0.0,          uTexelSize.y)).r;
-            float dBR = texture(uSceneDepth, vUV + vec2( uTexelSize.x,  uTexelSize.y)).r;
+            float dTL = texture(uSceneDepth, mid + vec2(-uTexelSize.x, -uTexelSize.y)).r;
+            float dT  = texture(uSceneDepth, mid + vec2( 0.0,         -uTexelSize.y)).r;
+            float dTR = texture(uSceneDepth, mid + vec2( uTexelSize.x, -uTexelSize.y)).r;
+            float dL  = texture(uSceneDepth, mid + vec2(-uTexelSize.x,  0.0       )).r;
+            float dR  = texture(uSceneDepth, mid + vec2( uTexelSize.x,  0.0       )).r;
+            float dBL = texture(uSceneDepth, mid + vec2(-uTexelSize.x,  uTexelSize.y)).r;
+            float dB  = texture(uSceneDepth, mid + vec2( 0.0,          uTexelSize.y)).r;
+            float dBR = texture(uSceneDepth, mid + vec2( uTexelSize.x,  uTexelSize.y)).r;
             float lTL = linearizeDepth(dTL), lT = linearizeDepth(dT), lTR = linearizeDepth(dTR), lL = linearizeDepth(dL);
             float lR = linearizeDepth(dR), lBL = linearizeDepth(dBL), lB = linearizeDepth(dB), lBR = linearizeDepth(dBR);
             // Sobel kernels
@@ -329,7 +339,7 @@ void main() {
             // Grass (render/vegetation.js writes 0 into the picture's unused alpha): a line round every blade turns a meadow
             // into black sticks. The step in depth shows on both sides of a blade, so the ground next to it counts too.
             if (edge > 0.0) {
-                ivec2 size = textureSize(uScene, 0), top = size - 1, at = ivec2(vUV * vec2(size));
+                ivec2 size = textureSize(uScene, 0), top = size - 1, at = ivec2(mid * vec2(size));
                 float keep = 1.0;
                 for (int i = 0; i < 9; i++) keep = min(keep, texelFetch(uScene, clamp(at + ivec2(i % 3, i / 3) - 1, ivec2(0), top), 0).a);
                 if (keep < 0.02) edge = 0.0;

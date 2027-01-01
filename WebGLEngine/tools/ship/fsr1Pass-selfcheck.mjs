@@ -4,6 +4,7 @@
 //
 //   1  THE PASS    render/fsr1Pass.js's EASU is fx/fsr/fsr.js's easuCPU to a byte's rounding, and its RCAS rcasCPU, at three ratios and on sizes that are not square;
 //                  it holds no textures before its first resize nor after release()
+//   1b THE SEAM    in a headset's shared picture nothing of one eye reaches the other through render/bloomPass.js, and a monitor's picture does not change by it
 //   2  THE ENGINE  index.html with the switch moved: under fsr1 the canvas keeps its size, bloom and the anti-aliasing work at 2/3 of it, the scene fills that buffer
 //                  (the picture is the native one's, block for block), nothing in the scene is told the canvas's size, and the chain runs in order with the
 //                  anti-aliasing and the CRT on; a TV wall turns it off; native and bilinear are as they were; and in a (pretend) headset
@@ -55,6 +56,35 @@ const CASES = [[40, 26, 60, 39], [31, 23, 62, 50], [48, 20, 62, 27]].map(([w, h,
     }
 }
 
+console.log("\n1b. THE SEAM BETWEEN THE EYES, IN render/bloomPass.js");
+{
+    const r = await runInEngineOrigin({ engineRoot: ENG, timeoutMs: 120000, script: `async () => {
+        const { BloomPass } = await import("/render/bloomPass.js"), G = WebGL2RenderingContext.prototype, src = G.shaderSource, gl = document.createElement("canvas").getContext("webgl2"); gl.getExtension("EXT_color_buffer_float"); performance.now = () => 4321;
+        const make = (plain, w, h) => { let cut = 0; G.shaderSource = function (s, t) { const u = plain ? t.replace(/return clamp\\(uv, mix[^;]*;/, () => (cut++, "return uv;")).replace(/uEyeRect == vec4\\(0.0, 0.0, 1.0, 1.0\\) \\? vUV : clamp[^;]*;/, () => (cut++, "vUV;")) : t; return src.call(this, s, u); }; const p = new BloomPass(gl, w, h); G.shaderSource = src; p.cut = cut; p.godRayStrength = 0; p.tex = p._createColorTex(w, h); p.out = p._createFBO(p.tex, null); return p; };
+        const fill = (p, rgb, depth) => { const { width: w, height: h } = p, c = new Float32Array(w * h * 4), d = new Uint32Array(w * h); for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { c.set([...rgb(x, y), 1].slice(0, 4), (y * w + x) * 4); d[y * w + x] = Math.round(depth(x, y) * 4294967295); }
+            gl.bindTexture(gl.TEXTURE_2D, p.sceneTex); gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, 0, w, h, gl.RGBA, gl.FLOAT, c); gl.bindTexture(gl.TEXTURE_2D, p.sceneDepth); gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, 0, w, h, gl.DEPTH_COMPONENT, gl.UNSIGNED_INT, d); };
+        const read = (p, x = 0, w = p.width) => { const b = new Float32Array(w * p.height * 4); gl.bindFramebuffer(gl.FRAMEBUFFER, p.out); gl.readPixels(x, 0, w, p.height, gl.RGBA, gl.FLOAT, b); return b; };
+        const eyes = (p, E) => { p.outputFBO = p.out; [0, 1].forEach((i) => { p.setEyeRect({ u0: i / 2, v0: 0, u1: (i + 1) / 2, v1: 1 }); p.apply({ x: i * E, y: 0, width: E, height: p.height }); }); p.setEyeRect(null); return [read(p, 0, E), read(p, E, E)]; };
+        const rnd = (k) => (x, y) => { let s = Math.imul(x * 73856093 ^ y * 19349663 ^ k * 83492791, 2654435761) >>> 0; s ^= s >>> 15; return (Math.imul(s, 2246822519) >>> 0) / 4294967296; }, E = 48, H = 40;
+        const far = (a, b) => { let n = 0, cols = new Set(); for (let i = 0; i < a.length; i++) if (a[i] !== b[i]) { n++; cols.add((i >> 2) % (a.length / 4 / H)); } return [n, [...cols].sort((p, q) => p - q).slice(0, 8)]; };
+        // flat patches of 5 x 5 at several distances, some of them sky, all lit brightly enough to glow, and here and there a pixel marked as grass, which has no outline
+        const view = (kl, kr) => [(x, y) => { const k = x < E ? kl : kr; return [...[0, 1, 2].map((c) => rnd(k + c)(x, y) * 2), rnd(k + 5)(x, y) < 0.03 ? 0 : 1]; }, (x, y) => { const v = rnd((x < E ? kl : kr) + 9)(Math.floor(x / 5), Math.floor(y / 5)); return v < 0.15 ? 1 : 0.975 + v * 0.02; }];
+        const p = make(false, 2 * E, H), heat = (q, on) => { q.heatCount = on ? 1 : 0; q.heatProjected.set([0.5, 0.4]); q.heatRadii[0] = 0.5; q.heatStrength[0] = 1.5; }, R = { leak: {} };
+        for (const hot of [false, true]) { heat(p, hot); const see = (a, b) => { fill(p, ...view(a, b)); eyes(p, E); return eyes(p, E); }, one = see(1, 20), two = see(1, 40), three = see(60, 20); R.leak[hot] = [far(one[0], two[0]), far(one[1], three[1]), far(one[1], two[1])[0]]; }
+        // a flat wall at a slant in each eye, another one in each: no line anywhere, but for a step put beside the seam, which has one
+        heat(p, false); const wall = (x, y) => (x < E ? 0.99 - 2e-4 * x : 0.985 + 2e-4 * (x - E)) - 1e-4 * y, lines = (depth) => { fill(p, () => [0.3, 0.3, 0.3], depth); p.outlineStrength = 0; const no = eyes(p, E); p.outlineStrength = 1; const yes = eyes(p, E); return yes.map((e, i) => far(e, no[i])); };
+        R.wall = lines(wall); R.step = lines((x, y) => (x >= E - 3 && x < E ? 0.9 : wall(x, y)));
+        R.same = []; for (const [w, h] of [[96, 40], [97, 41], [333, 207]]) for (const hot of [false, true]) { const a = make(false, w, h), b = make(true, w, h); for (const q of [a, b]) { heat(q, hot); fill(q, ...view(3, 70)); q.outputFBO = q.out; q.apply(); } const [m, n] = [read(a), read(b)]; R.same.push([w, h, hot, b.cut, a.cut, far(m, n)[0], new Set(m).size]); }
+        return { ...R, err: gl.getError() };
+    }` });
+    const R = r.result, J = JSON.stringify; ok("   the post chain runs for two eyes, and leaves no GL error", r.ok && R && R.err === 0, r.reason || "");
+    if (R) {
+        ok("!! *** NOTHING IN ONE EYE'S PICTURE COMES FROM THE OTHER'S ***: with the glow, the corner shading, the outline, and a heat haze over the seam, one eye is bit for bit the same whatever the other sees", [false, true].every((h) => R.leak[h][0][0] === 0 && R.leak[h][1][0] === 0 && R.leak[h][2] > 1000), J(R.leak));
+        ok("!! a flat wall at a slant has no line in either eye, at the seam or at any other border, and a real step beside the seam keeps its own", R.wall.every((e) => e[0] === 0) && R.step[0][0] > 0 && R.step[0][1].includes(45) && R.step[1][0] === 0, J([R.wall, R.step]));
+        ok("!! *** ON A MONITOR THE PICTURE IS BIT FOR BIT WHAT IT IS WITHOUT ANY OF THIS ***, at three sizes, with a heat haze and without", R.same.every((s) => s[3] === 2 && s[4] === 0 && s[5] === 0 && s[6] > 1000), J(R.same));
+    }
+}
+
 console.log("\n2. THE ENGINE, RUNNING IT");
 {
     // the page with its own server behind it: without one the engine shows an empty stage, and every size is right on an empty stage
@@ -74,7 +104,7 @@ console.log("\n2. THE ENGINE, RUNNING IT");
                 const stand = () => { let y = 120; while (y > 0 && !w.world.getVoxel(0, y, 0)) y--; w._autoCamEnabled = false; Object.assign(w.camera.position, { x: 0, y: (y || 20) + 14, z: 30 }); w.camera.yaw = 0; w.camera.pitch = -0.35; };
                 let left = -1; for (let i = 0; i < 200; i++) { stand(); await sleep(200); left = 0; for (const [id] of w.world.chunks) if (!w.renderer.meshes.has(id)) left++; if (!left && w.world.chunks.size > 8 && i > 8) break; }
                 const [{ Fsr1Pass }, { BloomPass }, { FxaaPass }, { PhosphorPass }] = await Promise.all(["/render/fsr1Pass.js", "/render/bloomPass.js", "/render/fxaaPass.js", "/render/phosphorPass.js"].map((u) => import(u)));
-                let log = null, told = [], shots = null, scene = false;
+                let log = null, told = [], shots = null, scene = false, bloom = null;
                 const G = WebGL2RenderingContext.prototype, u2 = G.uniform2f, vp = G.viewport;
                 G.uniform2f = function (l, a, b) { if (scene && this.canvas === cv) told.push(a + "x" + b); return u2.call(this, l, a, b); };
                 G.viewport = function (x, y, a, b) { if (scene && this.canvas === cv) told.push("view " + a + "x" + b); return vp.call(this, x, y, a, b); };
@@ -83,7 +113,7 @@ console.log("\n2. THE ENGINE, RUNNING IT");
                 const wrap = (C, fn, name) => { const was = C.prototype[fn]; C.prototype[fn] = function (...a) {
                     const on = log && !shots && this.gl.canvas === cv && (fn === "apply" || fn === "bind" || name === "fsr1" || this.enabled); if (!on) return was.apply(this, a);
                     if (fn === "bind") { const r = was.apply(this, a); scene = true; return r; }
-                    scene = false; log.push({ name, w: this.width, h: this.height, W: this.outWidth, H: this.outHeight, to: this.outputFBO || null, in: this.inputFBO || null, size: this.gl.swekSceneSize && [...this.gl.swekSceneSize] });
+                    scene = false; if (name === "bloom") bloom = this; log.push({ name, sun: this.sunVisibility, heat: this.heatCount, w: this.width, h: this.height, W: this.outWidth, H: this.outHeight, to: this.outputFBO || null, in: this.inputFBO || null, size: this.gl.swekSceneSize && [...this.gl.swekSceneSize] });
                     const r = was.apply(this, a); if (!this.outputFBO) shots = blocks(this.gl, cv.width, cv.height); return r; }; };
                 wrap(BloomPass, "bind", "bind"); wrap(BloomPass, "apply", "bloom"); wrap(Fsr1Pass, "render", "fsr1"); wrap(FxaaPass, "render", "fxaa"); wrap(PhosphorPass, "render", "crt");
                 const frame = async () => { stand(); await sleep(400); stand();
@@ -97,13 +127,13 @@ console.log("\n2. THE ENGINE, RUNNING IT");
                 // a pretend headset, whose two eyes share a framebuffer of 1640 x 900: neither the canvas's size nor the scene's under FSR 1
                 const dev = w.headsetDev; stand(); dev.at = [w.camera.position.x, w.camera.position.y, w.camera.position.z]; const entered = await w.swekVR.enter(), LW = 1640, LH = 900;
                 const tex = gl.createTexture(), fbo = gl.createFramebuffer(); gl.bindTexture(gl.TEXTURE_2D, tex); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, LW, LH, 0, gl.RGBA, gl.UNSIGNED_BYTE, null); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.NEAREST); gl.bindFramebuffer(gl.FRAMEBUFFER, fbo); gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, tex, 0); gl.bindFramebuffer(gl.FRAMEBUFFER, null);
-                if (dev.layer) dev.layer.framebuffer = fbo; shots = null; const sizes = [], pics = [];
-                for (const post of [false, true]) { w.swekVR.post = post; for (let i = 0, ms = performance.now(); i < 3; i++) { for (let k = 0; k < 100 && !dev.session?.waiting.size; k++) await sleep(20); log = []; shots = null; dev.frame(ms += 14); sizes.push([...new Set(log.map((e) => `${e.name} ${e.w}x${e.h}`))].join()); await sleep(30); } log = null;
+                if (dev.layer) dev.layer.framebuffer = fbo; shots = null; const sizes = [], pics = [], stale = [];
+                for (const post of [false, true]) { w.swekVR.post = post; for (let i = 0, ms = performance.now(); i < 3; i++) { for (let k = 0; k < 100 && !dev.session?.waiting.size; k++) await sleep(20); log = []; shots = null; bloom.sunVisibility = 0.7; bloom.heatCount = 1; dev.frame(ms += 14); stale.push(...log.filter((e) => e.name === "bloom").map((e) => e.sun + e.heat)); sizes.push([...new Set(log.map((e) => `${e.name} ${e.w}x${e.h}`))].join()); await sleep(30); } log = null;
                 // each eye in 12 x 12 blocks, from the headset's own framebuffer
                 const px = new Uint8Array(LW * LH * 4); gl.bindFramebuffer(gl.FRAMEBUFFER, fbo); gl.readPixels(0, 0, LW, LH, gl.RGBA, gl.UNSIGNED_BYTE, px); gl.bindFramebuffer(gl.FRAMEBUFFER, null);
                 const eye = (x0) => { const s = new Float64Array(144), n = new Float64Array(144); for (let y = 0; y < LH; y += 2) for (let x = 0; x < 820; x += 2) { const k = Math.floor(y * 12 / LH) * 12 + Math.floor(x * 12 / 820), o = (y * LW + x0 + x) * 4; s[k] += px[o] + px[o + 1] + px[o + 2]; n[k]++; } return Array.from(s, (v, i) => v / n[i] / 3); };
                 pics.push([eye(0), eye(820)]); }
-                w.swekVR.post = false; R.vr = { entered, active: w.swekVR.status().active, sizes, raw: pics[0], left: pics[1][0], right: pics[1][1], size: gl.swekSceneSize }; await w.swekVR.exit(); R.out = await frame();
+                w.swekVR.post = false; R.vr = { entered, active: w.swekVR.status().active, sizes, stale, raw: pics[0], left: pics[1][0], right: pics[1][1], size: gl.swekSceneSize }; await w.swekVR.exit(); R.out = await frame();
                 return R;
             });
             return { result, errors };
@@ -126,6 +156,7 @@ console.log("\n2. THE ENGINE, RUNNING IT");
         ok("!! a TV wall draws straight to the canvas, so it turns the smaller scene off, and one screen brings it back", R.wall === null && names(R.back) === "bloom>fsr1 fsr1>screen", J(R.wall) + " " + names(R.back));
         const V = R.vr, gap = (a, b) => mean(a.map((v, i) => Math.abs(v - b[i]))), many = (e) => new Set(e.map(Math.round)).size;
         ok("!! *** IN A HEADSET THE SCENE'S BUFFER IS THE HEADSET'S SIZE IN EVERY FRAME ***, 1640 x 900, with FSR 1 chosen and off, where swekVR.post asks for the post chain; without it there is none", V.entered.ok && V.active && V.sizes.join("|") === "|||" + Array(3).fill("bloom 1640x900").join("|") && V.size === null, J([V.entered, V.sizes, V.size]));
+        ok("!! no eye gets the sun's rays or the heat haze, which the last frame in the window left at places that are its own camera's", V.stale.length === 6 && V.stale.every((v) => v === 0), J(V.stale));
         ok("!! ...and with it and without it both eyes see the land, the same land: in a buffer of the canvas's size most of the right eye's half is not there", [V.raw, [V.left, V.right]].every((e) => many(e[0]) > 20 && many(e[1]) > 20 && gap(...e) < 3) && gap(V.raw[0], V.left) < 60, `the eyes ${gap(...V.raw).toFixed(2)} of 255 apart without, ${gap(V.left, V.right).toFixed(2)} with; the post chain changes the picture by ${gap(V.raw[0], V.left).toFixed(2)}`);
         ok("!! out of the headset the engine draws on, and the canvas is as it was before", names(R.out) === "bloom>fsr1 fsr1>screen" && R.out.chain[0].w === 800 && mean(off(R.back, R.out)) < 1.5 + base, line(R.out) + `; ${mean(off(R.back, R.out)).toFixed(2)} of 255 from before`);
     }
@@ -153,3 +184,6 @@ process.exit(fails ? 1 : 0);
 // kept on; the frame not handed over on the way in, not handed back on the way out, and run by both clocks, in engine/xrSession-selfcheck.mjs; the eyes' viewports as
 // lists, which is why no headset ever had the post chain; the chain on unasked; both eyes squeezed into each; no clip to the eye). ONE GREEN AND EQUIVALENT: the eye's
 // rect not reset on the way out, since each headset frame resets it itself.
+// The seam (section 1b), the same day: 10 mutants and a green control, ALL RED: the outline read past the eye, held by half a texel and not one and a half, or in one
+// of its eight samples; the glow, the corner shading, a heat haze and the grass marks each read past it; the clip on one side only; the clip on a monitor too; and the
+// window's sun and heat haze left on for the eyes. render/bloomPass.js as it was before drew the same bytes as now for a monitor at four sizes, up to 1200 x 800.
