@@ -1,0 +1,19 @@
+{
+ "version": 1,
+ "id": "gate-flyrealsplit-1ab0ee50-tqxxvj",
+ "kind": "gate",
+ "gate": "tools/ship/flyRealSplit-selfcheck.mjs",
+ "target": {
+  "gpu": "any",
+  "peers": [
+   "Greener",
+   "greener"
+  ],
+  "platform": "win32"
+ },
+ "created": "2027-01-01T03:04:31Z",
+ "commit": "1ab0ee50b03785eb901dcdc2083f980e707e7a2a",
+ "by": "vm",
+ "timeoutS": 600,
+ "note": "Where the time of the first picture goes, the page's own marks"
+}
