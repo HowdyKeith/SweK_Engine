@@ -1,7 +1,7 @@
 {
  "built": "deterministic",
  "source": "importers of WebGLEngine/vendor/<name>/, with each one's last commit",
- "head": "abb3eac8fce2a0e8b3588b3343db4170c7dcbf64",
+ "head": "4dd0cd32126d94c9d7e743ef3db1768c1a68eb96",
  "bodies": {
   "abyssal-garden": [
    {
@@ -376,18 +376,18 @@
    },
    {
     "path": "tools/ship/flyRealRun-selfcheck.mjs",
-    "bytes": 85762,
-    "sha": "878488a87ee15fac5bd6b8951e73b90a3f886f93"
+    "bytes": 85816,
+    "sha": "006b2aa679025ae8829d04e08bf5daf7c13be25f"
    },
    {
     "path": "tools/ship/flyRealSplit-selfcheck.mjs",
-    "bytes": 19380,
-    "sha": "878488a87ee15fac5bd6b8951e73b90a3f886f93"
+    "bytes": 21912,
+    "sha": "4c873747ac237db2534d974e7971b138f0d9e3bb"
    },
    {
     "path": "tools/ship/flyRealThin-selfcheck.mjs",
-    "bytes": 33171,
-    "sha": "abb3eac8fce2a0e8b3588b3343db4170c7dcbf64"
+    "bytes": 34294,
+    "sha": "e6012cd931b3a375c0b87910bd6ae9d7da944022"
    },
    {
     "path": "tools/ship/flyRealThinBake.mjs",
@@ -1126,8 +1126,8 @@
    },
    {
     "path": "rain-garden.html",
-    "bytes": 31728,
-    "sha": "abb3eac8fce2a0e8b3588b3343db4170c7dcbf64"
+    "bytes": 31857,
+    "sha": "273b47974c06b95546a4452d0fad261244ab41fd"
    },
    {
     "path": "tools/bakeCompassRingTopology.mjs",
@@ -1256,8 +1256,8 @@
    },
    {
     "path": "tools/ship/flyConnectomePage-selfcheck.mjs",
-    "bytes": 21121,
-    "sha": "ced0bd6d468c8e072539b5315470ac842da18c0c"
+    "bytes": 21424,
+    "sha": "7edaaab92ce9f8a66d06e54d3f83c7f4637cc8b7"
    },
    {
     "path": "tools/ship/flyDayBinocular-selfcheck.mjs",
@@ -1391,8 +1391,8 @@
    },
    {
     "path": "tools/ship/flyRoamRun.mjs",
-    "bytes": 7201,
-    "sha": "93a257c5fc67857fad6495402b36af4432bef00a"
+    "bytes": 7597,
+    "sha": "8523b70f08cd2a36dbce48a8dc857c37390c6148"
    },
    {
     "path": "tools/ship/flyTaste-selfcheck.mjs",
@@ -2081,8 +2081,8 @@
    },
    {
     "path": "render/flyRealLook.mjs",
-    "bytes": 33284,
-    "sha": "878488a87ee15fac5bd6b8951e73b90a3f886f93"
+    "bytes": 38233,
+    "sha": "3c95b3d509418ad6fc1366d99b85625a7e15a03e"
    },
    {
     "path": "render/gardenDepth-selfcheck.mjs",
