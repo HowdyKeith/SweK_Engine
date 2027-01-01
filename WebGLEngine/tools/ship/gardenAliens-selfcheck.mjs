@@ -85,4 +85,5 @@ console.log(failed ? `gardenAliens-selfcheck: ${failed} FAILED` : "gardenAliens-
 //   brain/flyRainLife.mjs [3 and 6]: setFlowers without a guest; parts taken for places.
 //   brain/gardenAliensRuns.mjs [5]: one more startle let through; two fewer in time let through; the sky not compared; a startle counted for each eye; too near counts as in time; any startle will do, not the first.
 //   rain-garden.html [6]: an old answer puts the plants back; ticked early is forgotten; the plants stay when the fly goes; the map keeps the flowers' colours; two others are the same two.
+//   The row that two others are never a kind that stands there came after those 27. Broken 2 ways once it was green [6]: two drawn from five kinds whatever stands there; always the first kind left, so the same one twice. Both RED.
 // Found by the gate before its first green run: a leaf made of few triangles leaned the wrong way, because only the triangles' middles were counted.
