@@ -9985,3 +9985,54 @@ One computation was made before this section was written, on days already spent 
 - The arms' night windows pooled over their days: clock **1.08**, cut **3.70**, matched twelve **0.60**, flat control **3.62** Hz a cell. The matched cut leaves the night *quieter* than the clock arm's own.
 - Over the whole day the arms sit at 3.18 (clock), 4.91 (cut), 2.95 (matched) and 3.15 (flat) Hz a cell; the clock's own firing is 21.4, 22.8, 21.4 and 22.2, so again none of this is the clock being driven harder.
 - The matched arm's agreement is **0.655** over fifteen pairs, the highest of any arm in any stage of this series.
+
+## 52. STAGE 20g -- WHICH DN1p CELLS HOLD THE NIGHT, AND DOES ANY OTHER INHIBITION DO IT? (registered 2027-01-01, before any of its code is written)
+
+**Why.** Section 51.4 wrote its own next question into "what it cannot say": *"Nothing here distinguishes DN1pA from DN1pB"* -- twelve cells went silent together. And section 51's control was matched in number but not in kind: the s-LNv and LNd_b cells are **cholinergic**, so 51.5 showed only that silencing twelve cells that *push* does not raise the night. It never asked whether silencing twelve -- or four -- that *hold back* would. Reading the circuit's own transmitters for this section found the control that answers it: **DN1a is glutamatergic and has exactly four cells, the same count as DN1pB.** So this round can ask, in one run and one set of days, which DN1p type carries the effect and whether inhibition from a different clock type carries it too.
+
+### 52.1 What makes it a test and not a restatement
+
+1. **New days again.** Stages 20c to 20f spent seeds 0 to 431 between them. This stage runs **days 18 to 23, seeds 432 to 575**, which no stage has run, and a row refuses the run if any seed is one of the 0 to 431 already spent.
+2. **Every comparison is inside one run and one day set.** 51.5's own unscored paragraph noted the cut's days agreeing at 0.235 here against 0.495 there, and 50.5 was caught by a bar set from another day set's magnitude. So the full cut is run **again, in this round**, as an arm -- not read across from 51.5 -- and every dose is paired against the same six clock-arm days.
+3. **A control matched in number AND in transmitter.** DN1a: four glutamatergic clock cells, exactly DN1pB's four, wired onto the evening cells as the DN1p cells are (−475 over 9 edges against −1,696 over 92, from section 46's wiring read). If silencing any four inhibiting clock cells raises the night, this arm shows it and the round says the effect is not the DN1p cells'.
+
+### 52.2 The practice, which scores nothing
+
+One thing was read before this section was written, from `vendor/male-cns/clock-circuit.json`, which is already in the tree and was not re-fetched: the transmitter and count of each of the ten clock types. DN1a 4, DN1pA 8, DN1pB 4 are the three glutamatergic types; the other seven are cholinergic or unclear (l-LNv). No trial was run and no measurement taken.
+
+### 52.3 The fixed choices
+
+- **The clock's day, the tone, the band, the jitter, the phases, the read-outs, the trial, the weight, the four windows and the two paired measures are sections 47 to 51's, unchanged.** `agreementOf`, `windowsOf`, `nightRise`, `depthLoss`, `pairedOf` and `medianOf` are imported rather than written again. Differences within a day, never ratios.
+- **The days are 18 to 23** for the arms that carry six, and the first of them for the shorter arms. The seed of an hour is `day * 24 + h`, so the seeds are 432 to 575.
+- **Seven arms, 816 hours, about 2 hours 45 minutes**: **WHOLE** six days, the clock's day over the tone; **FULL** six days, **DN1pA and DN1pB** silenced, the twelve of section 51; **A** six days, **DN1pA** alone, eight cells; **B** six days, **DN1pB** alone, four cells; **DN1A** six days, **DN1a** alone, four cells -- glutamatergic, the same count as B; **FLAT** three days, every clock group at 8.5 mV; **TONE** one day, the tone alone.
+- Each silenced arm is paired day for day against the **same six WHOLE days**, at the same seeds.
+
+### 52.4 The rows, each with its bar and its forecast
+
+| row | what has to happen | forecast |
+|---|---|---|
+| **CELLS** | the arms, days, hours and counts as registered, **every seed in 432 to 575 and none in 0 to 431**; the five cuts take 12, 8, 4, 4 and 0 cells | 0.96 |
+| **SILENT TONE** | the TONE day fires 0 spikes in all 24 of its hours | 0.90 |
+| **REACHES** | the descending cells fire in every one of WHOLE's 144 hours, median over 1.0 Hz a cell | 0.85 |
+| **CALM** | no hour of any arm is over 2,000,000 spikes | 0.85 |
+| **DAY AGAIN** | WHOLE's agreement is at least **0.40** over its fifteen pairs -- a fifth set of days | 0.70 |
+| **FULL AGAIN** | the full twelve-cell cut raises the night on **at least 5 of 6 days** -- section 51's headline, replicated here | 0.80 |
+| **A RISES** | DN1pA alone raises the night on **at least 5 of 6 days** | 0.70 |
+| **B RISES** | DN1pB alone raises the night on **at least 4 of 6 days** | 0.55 |
+| **NEITHER IS THE WHOLE** | A's median rise and B's are **both below** FULL's | 0.70 |
+| **A OVER B** | A's median rise is **above** B's | 0.65 |
+| **DN1a RAISES LESS OFTEN** | DN1a raises the night on **at most 3 of 6 days** | 0.55 |
+| **DN1a IS SMALLER** | DN1a's median rise is **below** B's, at the same four cells | 0.60 |
+| **DEPTH FOLLOWS** | FULL's median depth loss is at least A's and at least B's | 0.55 |
+| **FLAT UNSHAPED** | FLAT's agreement is under 0.20 | 0.85 |
+
+**The claim. THE NIGHT'S QUIET IS HELD BY THE DN1p CELLS TOGETHER AND BY NEITHER TYPE ALONE: SUPPORTED** only if CELLS, SILENT TONE and CALM all come, and **DAY AGAIN, FULL AGAIN, A RISES, B RISES and NEITHER IS THE WHOLE** all come. **REFUTED** if CELLS, SILENT TONE, CALM, DAY AGAIN and FULL AGAIN come and **both A RISES and B RISES miss** -- the twelve would then do together what neither part does, which is a different mechanism from the one this claim states. **UNDECIDED** otherwise, and in particular if NEITHER IS THE WHOLE misses, which would mean one type alone accounts for the effect and the round reports it as that type's. Forecast **0.35**: it is a conjunction of three rows this file has no evidence on, and the lowest claim forecast yet registered here.
+
+**What it cannot say.** Everything 48.4, 49.4, 50.4 and 51.4 list, unchanged -- including that **a sign on six days is about one in nine at 5 of 6 and is not a result a single round should be believed on**. Four things more, and the first two are this round's own design.
+
+- **A and B are not matched to each other.** DN1pA has eight cells and DN1pB four, so if A's rise exceeds B's that may be the count and not the type. **A OVER B is therefore the weakest row in the table and NEITHER IS THE WHOLE is the one that carries the claim.** The comparison that *is* matched -- four glutamatergic cells against four -- is DN1a against DN1pB, which is why both DN1a rows are here.
+- **DN1a is matched in number and transmitter but not in wiring.** It makes 9 edges onto the evening cells where the DN1p cells make 92, so DN1a raising the night less is consistent with "fewer synapses" as much as with "different cells". The round can separate the DN1p cells from DN1a; it cannot say which property of them matters.
+- **Silencing a type is not the same as silencing a cell.** Every cell of a type goes off together, for a whole hour, which nothing in a fly does.
+- **"Holds the night" remains the descending cells' firing rate in ZT 18 to 23 and nothing else** -- not sleep, not rest, not quiescence.
+
+**The order:** this section, then the code, then the run (committed unread), then the read, once. Files: `brain/flyClockTypes.mjs`, `tools/flyClockTypesRun.mjs`, `tools/ship/flyClockTypes-selfcheck.mjs`, `brain/flyDay-stage20g.run.json`.
