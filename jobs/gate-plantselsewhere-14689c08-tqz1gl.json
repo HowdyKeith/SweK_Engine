@@ -14,5 +14,6 @@
  "created": "2027-01-01T17:19:33Z",
  "commit": "14689c08497c3379bcca194572bdb6b648b40fe1",
  "by": "vm",
- "note": "v4956: red in the after-check, mended"
+ "note": "v4956: red in the after-check, mended",
+ "sig": "20a75dd0afd5e372212f0faf67b5fe566ad220a6f1a174e59e1ddb9f2bc04ff1"
 }
