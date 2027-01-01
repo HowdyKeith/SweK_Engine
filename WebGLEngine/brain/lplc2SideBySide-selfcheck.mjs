@@ -4,7 +4,7 @@
 // the thirteen numbers of made-up courses, the calcium at nought when the growth starts; the fly's thirteen; the separation, its limit, its words and the verdict each way; the side by side; the report; the committed run; every export.
 //
 // SABOTAGED in scratch worktrees (2027-01-01, before the run was there): 62 breaks of the library beside four UNBROKEN controls. The first time three went through (another way's mark, a fade not the one asked, one path's marks for both); 3f was written
-// for them and all 62 are red by name, check 11 not counted, the controls green. A sixty-third, PLACES built on another of Part 201's ways, changes nothing (they share one detector) and was taken off the list.
+// for them, and 2b given a mark of its own for each way; all 62 are red by name, check 11 not counted, the controls green. A sixty-third, PLACES built on another of Part 201's ways, changes nothing (they share one detector) and was taken off the list.
 "use strict";
 import fs from "node:fs";
 import * as B from "./lplc2SideBySide.mjs";
@@ -24,8 +24,8 @@ const r = B.SIDE205, passing = read("gruntman2019T5Passing.json"), flash = read(
 part("1", () => ok("1 the registered numbers", js(r.names) === js(["SUM", "FADE", "PLACES 5 0.1", "PLACES 5 0.3", "PLACES 5 1", "PLACES 10 0.1", "PLACES 10 0.3", "PLACES 10 1", "PLACES 15 0.1", "PLACES 15 0.3", "PLACES 15 1"]) && r.names.includes(r.guess) && js(r.as) === js({ SUM: "AS IT STANDS", FADE: "STEP 0" }) && js([r.taus, r.sizes, r.speeds, r.ref, r.moving, r.fast, r.separates, r.partly, r.times, r.beside]) === js([[1.8, 1, 3], [5, 20, 40, 60], [2.5, 5, 50, 100, 200], 10, [0, 1, 2], [2, 3, 4], 3, 1.5, [50, 100, 200, 500, 1000, 2000], [1, 2]]) && r.every.growth === 5 && r.every[2.5] === 20 && r.every[5] === 10 && r.every[10] === 5 && r.every[50] === undefined));
 part("2", () => {
     ok("2a the mark is the larger of the voltage now and what is left", js([...B.mark205(Float64Array.of(4, 1, 0), Float64Array.of(1, 3, 0), 0.5)]) === "[2,3,0]");
-    const w = 5, h = 5, v = [0, 1, 2, 3].map((k) => new Float64Array(25).fill(k + 1)), m = [0, 1, 2, 3].map(() => Float64Array.from({ length: 25 }, (_, q) => q)), o = B.places205(v, m, 2, w, h), at = (k, x, y) => o[k][y * w + x];
-    ok("2b each way looks behind itself, and nothing is behind the edge", at(0, 3, 1) === 6 && at(1, 1, 1) === 16 && at(2, 1, 3) === 18 && at(3, 1, 1) === 64 && at(0, 1, 1) === 0 && at(1, 3, 1) === 0 && at(2, 1, 1) === 0 && at(3, 1, 3) === 0);
+    const w = 5, h = 5, v = [0, 1, 2, 3].map((k) => new Float64Array(25).fill(k + 1)), m = [0, 1, 2, 3].map((k) => Float64Array.from({ length: 25 }, (_, q) => (k + 1) * q)), o = B.places205(v, m, 2, w, h), at = (k, x, y) => o[k][y * w + x];
+    ok("2b each way looks behind itself, and nothing is behind the edge", at(0, 3, 1) === 6 && at(1, 1, 1) === 32 && at(2, 1, 3) === 54 && at(3, 1, 1) === 256 && at(0, 1, 1) === 0 && at(1, 3, 1) === 0 && at(2, 1, 1) === 0 && at(3, 1, 3) === 0);
 });
 /** Signals under which every way of the detector is silent but where `lit` says: its middle cell alone lit. */
 const W = 41, d0 = ways.find((d) => d.name === "AS IT STANDS"), sigOf = (lit) => { const z = () => new Float64Array(W * W), y = { off: z(), on: z() }; for (let j = 0; j < W; j++) for (let c = 0; c < W; c++) if (lit(c - 20, j - 20)) y.off[j * W + c] = 1; return Object.fromEntries(Object.keys(under.filters).map((k) => [k, k === d0.arr.Y ? y : { off: z(), on: z() }])); }, sum = (m) => [...m.dh, ...m.dv].reduce((a, x) => a + Math.abs(x), 0);
