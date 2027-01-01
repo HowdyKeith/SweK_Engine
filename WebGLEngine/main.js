@@ -154,6 +154,7 @@ const main = {
     get flVolume() { return flVolume; }, set flVolume(v) { flVolume = v; },
     get fpsAutopilot() { return fpsAutopilot; },
     get fpsShooter() { return fpsShooter; },
+    get fsr1Pass() { return fsr1Pass; }, set fsr1Pass(v) { fsr1Pass = v; },
     get fxaaPass() { return fxaaPass; }, set fxaaPass(v) { fxaaPass = v; },
     get hitReactionSystem() { return hitReactionSystem; },
     get kaijuManager() { return kaijuManager; },
@@ -343,6 +344,7 @@ import { SpriteAtlas } from "./render/spriteAtlas.js";
 import { BloomPass } from "./render/bloomPass.js";
 import { PhosphorPass } from "./render/phosphorPass.js";
 import { FxaaPass } from "./render/fxaaPass.js";
+import { Fsr1Pass } from "./render/fsr1Pass.js";
 import { SmaaPass } from "./render/smaaPass.js";   // 2026-11-22: SMAA 1x, the anti-aliasing slot's other occupant
 import { makeSwiftShaderPass, swiftShaderNames, KNOBS as SWIFT_KNOBS, DEFAULT_KNOBS as SWIFT_DEFAULTS } from "./render/swiftShaderPass.js";   // v4169
 import { RunnerPanel } from "./ui/runnerPanel.js";   // v4169
@@ -355,7 +357,7 @@ import { ShadowPass } from "./render/shadowPass.js";   // round 43k
 import { TurretRenderer } from "./render/turretRenderer.js";   // round 43r
 import { GraphicsSettings } from "./ui/graphicsSettings.js";   // round 43l
 import { SettingsHub, buildSettingsSchema, describeSettingsSchema, applySettingsValue } from "./ui/settingsHub.js";
-import { mountUpscalerSwitch, renderScaleFor } from "./ui/upscalerSwitch.mjs";   // the render pages' shared upscaler switch, here a render scale  // v433 + v850
+import { mountUpscalerSwitch, canvasScaleFor, renderScaleFor } from "./ui/upscalerSwitch.mjs";   // the render pages' shared upscaler switch, here a render scale  // v433 + v850
 import { mountLocalMlxPanel } from "./ui/localMlxPanel.js";  // v4036 -- pulled out of this file's own schema so server.html can host the same control
 import { CloudLayer } from "./render/cloudLayer.js";  // v438
 import { UnderwaterCaustics } from "./render/underwaterCaustics.js";  // v453
@@ -639,6 +641,7 @@ let tvOverlay = null;
 let bloomPass = null;
 let phosphorPass = null;   // v1074 — GL CRT/phosphor post pass (opt-in)
 let fxaaPass = null;       // screen-space anti-aliasing pass (opt-in, ui/graphicsSettings.js "fxaa")
+let fsr1Pass = null;       // FSR 1 (the upscaler switch's "fsr1"): the scene at 2/3, taken to the canvas's size after the anti-aliasing
 let smaaPass = null;       // SMAA 1x (opt-in, ui/graphicsSettings.js "smaa"); takes the slot instead of FXAA when on
 
 // Round 30 wow-pass — transient bloom flash for kaiju attack impacts. Bumps
@@ -661,9 +664,10 @@ function _wowBloomPulse(amount) {
     }, 16);
 }
 
-// The shared upscaler switch (ui/upscalerSwitch.mjs): the main engine has no upscaler pass, so its modes are a render scale on the canvas's
-// backing store -- native 1, bilinear 2/3 (the browser stretches the canvas to its CSS size). Everything sized from canvas.width follows.
-let _renderScale = 1;
+// The shared upscaler switch (ui/upscalerSwitch.mjs): native; bilinear, a render scale of 2/3 on the canvas's backing store, which
+// the browser stretches to its CSS size (everything sized from canvas.width follows); and fsr1, the canvas at full size and the scene's buffers at 2/3 of it, with
+// render/fsr1Pass.js between them. Decided here once a frame (_fsrOn): a TV wall draws straight to the canvas and a headset to its own layer, so both stay native.
+let _renderScale = 1, _fsr1 = false, _fsrOn = false;
 function resize() {
     // High-DPI rendering: framebuffer is sized at device pixel ratio so
     // crisp on retina/4K. Capped at 2x because the cost is quadratic and
@@ -682,17 +686,21 @@ function resize() {
     // Round 24 — bloom FBOs follow canvas size. resize() fires before
     // bloomPass exists on first call, so guard against the null forward
     // declaration.
-    if (bloomPass) bloomPass.resize(canvas.width, canvas.height);
+    _fsrOn = _fsr1 && !!fsr1Pass && fsr1Pass.ok && !tvWall?.isActive() && !xr.session;
+    const k = _fsrOn ? renderScaleFor("fsr1") : 1, scW = Math.max(1, Math.floor(pxW * k)), scH = Math.max(1, Math.floor(pxH * k));
+    gl.swekSceneSize = _fsrOn ? [scW, scH] : null;
+    if (_fsrOn) fsr1Pass.resize(scW, scH, pxW, pxH); else if (fsr1Pass && fsr1Pass.inputFBO) fsr1Pass.release();
+    if (bloomPass) bloomPass.resize(scW, scH);
     if (phosphorPass) phosphorPass.resize(canvas.width, canvas.height);
-    if (fxaaPass) fxaaPass.resize(canvas.width, canvas.height);
-    if (smaaPass) smaaPass.resize(canvas.width, canvas.height);
+    if (fxaaPass) fxaaPass.resize(scW, scH);
+    if (smaaPass) smaaPass.resize(scW, scH);
 }
 resize();
 window.addEventListener("resize", resize);
 try {
     window.__swekEngineUpscaler = mountUpscalerSwitch({ page: "engine", pageDefault: "native", corner: "bottom-right",
-        modes: { native: {}, bilinear: {}, fsr1: { why: "the main engine has no FSR1 pass yet: it needs a GLSL EASU + RCAS between a lower-resolution scene buffer and the canvas" } },
-        onChange: (id) => { _renderScale = renderScaleFor(id); resize(); } });
+        modes: { native: {}, bilinear: {}, fsr1: {} },
+        onChange: (id) => { _renderScale = canvasScaleFor(id); _fsr1 = id === "fsr1"; resize(); } });
 } catch (e) { console.warn("[upscaler switch]", e); }
 
 // ----------------------------------------------------------------------
@@ -1808,7 +1816,7 @@ renderer.fogColor = skyRenderer.getHorizonColor();
 // pick one via SPRITE.* index. BloomPass renders scene to FBO,
 // extracts bright pixels, blurs, composites additively.
 const spriteAtlas = new SpriteAtlas(gl);
-picture1({ BloomPass, BTCADDR, canvas, FxaaPass, gl, GRASS_CPU, GRASS_UNIFORM_DEFAULTS, main, makeGrassMaterial, makeSwiftShaderPass, PhosphorPass, RunnerPanel, SECP, SLOPE_CULL, SLOPE_SHOULDER, SmaaPass, SWIFT_CPU, SWIFT_DEFAULTS, SWIFT_KNOBS, swiftShaderNames });
+picture1({ BloomPass, BTCADDR, canvas, Fsr1Pass, FxaaPass, gl, GRASS_CPU, GRASS_UNIFORM_DEFAULTS, main, makeGrassMaterial, makeSwiftShaderPass, PhosphorPass, RunnerPanel, SECP, SLOPE_CULL, SLOPE_SHOULDER, SmaaPass, SWIFT_CPU, SWIFT_DEFAULTS, SWIFT_KNOBS, swiftShaderNames });
 // Round 317 — shadow resolution dropped from 2048² → 1024². Round
 // 318 — dropped further to 512². At 4 FPS the shadow GPU work is
 // non-trivial, and at typical view distance 512² depth is
@@ -9617,31 +9625,17 @@ function loop(t, xrFrame) {
                     if (h.length === 6) { const n = parseInt(h, 16); if (!isNaN(n)) phosphorPass.setTint([((n >> 16) & 255) / 255, ((n >> 8) & 255) / 255, (n & 255) / 255]); }
                 } catch (e) {}
             }
-            if (_fxOn) {
-                // FXAA sits between bloom's composite and phosphor's CRT shader -- it smooths the clean
-                // rendered image before phosphor's barrel/scanline/aberration distortion reshapes it,
-                // rather than anti-aliasing an already-stylised picture.
-                bloomPass.outputFBO = aaPass.inputFBO;
-                bloomPass.apply();                       // composite the frame into the fxaa FBO
-                bloomPass.outputFBO = null;
-                aaPass.outputFBO = phosphorPass.inputFBO;
-                aaPass.render();                         // FXAA or SMAA -> the phosphor FBO
-                aaPass.outputFBO = null;
-            } else {
-                bloomPass.outputFBO = phosphorPass.inputFBO;
-                bloomPass.apply();                       // composite the frame into the phosphor FBO
-                bloomPass.outputFBO = null;
-            }
-            phosphorPass.render(performance.now());  // CRT shader -> screen
-        } else if (_fxOn) {
-            bloomPass.outputFBO = aaPass.inputFBO;
-            bloomPass.apply();                           // composite the frame into the fxaa FBO
-            bloomPass.outputFBO = null;
-            aaPass.render();                             // FXAA or SMAA -> screen (outputFBO left null)
-        } else {
-            bloomPass.outputFBO = null;
-            bloomPass.apply();                           // with Bloom switched off too: only the glow is left out. Skipped, as it was until v4952, the screen stayed black.
         }
+        // The chain, each pass writing into the next one's buffer and the last to the screen: bloom's composite, the anti-aliasing slot, FSR 1, the CRT.
+        // The anti-aliasing smooths the clean rendered image, and FSR 1 wants an anti-aliased one; both come before the CRT shader's barrel and
+        // scanlines reshape it, and the CRT draws at the canvas's size whatever the scene's is.
+        const crtIn = _phOn ? phosphorPass.inputFBO : null, upIn = _fsrOn ? fsr1Pass.inputFBO : crtIn;
+        bloomPass.outputFBO = _fxOn ? aaPass.inputFBO : upIn;
+        bloomPass.apply();                               // with Bloom switched off too: only the glow is left out. Skipped, as it was until v4952, the screen stayed black.
+        bloomPass.outputFBO = null;
+        if (_fxOn) { aaPass.outputFBO = upIn; aaPass.render(); aaPass.outputFBO = null; }
+        if (_fsrOn) { fsr1Pass.outputFBO = crtIn; fsr1Pass.render(); fsr1Pass.outputFBO = null; }
+        if (_phOn) phosphorPass.render(performance.now());   // CRT shader -> screen
         profEnd("postProcess.bloom");
         // Clear overlay when wall is off
         tvOverlay.render(tvWall, screenAgents);

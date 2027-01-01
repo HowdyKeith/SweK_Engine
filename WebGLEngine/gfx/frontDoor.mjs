@@ -248,6 +248,8 @@ export const REACH_ARRIVALS_SINCE_V4407 = Object.freeze([
         why: "v4554's terrain-against-voxels probe, imported by BotManager on the same path" }),
     Object.freeze({ module: "render/fxaaPass.js",
         why: "the FXAA screen-space anti-aliasing pass, main.js's own opt-in GFX-panel toggle" }),
+    Object.freeze({ module: "render/fsr1Pass.js",
+        why: "FSR 1 in the main engine: EASU and RCAS between the scene's smaller buffer and the canvas, main.js's upscaler switch on fsr1" }),
     Object.freeze({ module: "ui/aiPresenceOrbWidget.js",
         why: "the AI-presence orb mounted into the live HUD, a dynamic import main.js awaits at boot" }),
     Object.freeze({ module: "ui/captionClock.js",

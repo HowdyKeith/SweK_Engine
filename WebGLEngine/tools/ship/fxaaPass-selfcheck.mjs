@@ -243,13 +243,13 @@ async function main() {
         const mainSrc = mainText(path.join(ENG, "main.js"));
         ok("main.js imports FxaaPass from render/fxaaPass.js", /import\s*\{\s*FxaaPass\s*\}\s*from\s*"\.\/render\/fxaaPass\.js"/.test(mainSrc));
         ok("fxaaPass is constructed (new FxaaPass(gl, ...))", /fxaaPass\s*=\s*new FxaaPass\(/.test(mainSrc));
-        ok("fxaaPass is resized alongside bloom/phosphor on canvas resize", /fxaaPass\.resize\(canvas\.width,\s*canvas\.height\)/.test(mainSrc));
+        ok("fxaaPass is resized with bloom, to the scene's size (the canvas's, unless FSR 1 draws the scene smaller); phosphor to the canvas's", /bloomPass\.resize\(scW, scH\)[\s\S]{0,200}phosphorPass\.resize\(canvas\.width, canvas\.height\)[\s\S]{0,200}fxaaPass\.resize\(scW, scH\)/.test(mainSrc));
         ok("fxaaPass.enabled is driven from gfxSettings.get(\"fxaa\") every frame, like grass/moss/rootarch", /fxaaPass\.enabled\s*=\s*fxaaPass\.ok\s*&&\s*gfxSettings\.get\("fxaa"\)/.test(mainSrc));
         // 2026-11-22: the anti-aliasing SLOT (aaPass) holds render/smaaPass.js when its toggle is on and fxaaPass otherwise -- so FXAA is still what the chain runs by default
         const slot = /const aaPass = smaaPass && smaaPass\.ok && smaaPass\.enabled \? smaaPass : fxaaPass;/.test(mainSrc);
-        ok("the composite branch redirects bloom's output into fxaaPass.inputFBO when fxaa is on (through the anti-aliasing slot, which holds fxaaPass unless SMAA is on)", slot && /bloomPass\.outputFBO\s*=\s*aaPass\.inputFBO/.test(mainSrc));
+        ok("the composite branch redirects bloom's output into fxaaPass.inputFBO when fxaa is on (through the anti-aliasing slot, which holds fxaaPass unless SMAA is on)", slot && /bloomPass\.outputFBO = _fxOn \? aaPass\.inputFBO : upIn;/.test(mainSrc));
         ok("!! *** AND THE PHOSPHOR-ALSO-ON CASE CHAINS THROUGH IT: fxaaPass redirects into phosphorPass.inputFBO ***",
-           slot && /aaPass\.outputFBO\s*=\s*phosphorPass\.inputFBO/.test(mainSrc));
+           slot && /const crtIn = _phOn \? phosphorPass\.inputFBO : null, upIn = _fsrOn \? fsr1Pass\.inputFBO : crtIn;/.test(mainSrc) && /if \(_fxOn\) \{ aaPass\.outputFBO = upIn; aaPass\.render\(\);/.test(mainSrc));
         const gfxSrc = fs.readFileSync(path.join(ENG, "ui", "graphicsSettings.js"), "utf8");
         ok("ui/graphicsSettings.js registers the \"fxaa\" toggle, default OFF", /fxaa:\s*false/.test(gfxSrc));
         ok("and exposes it as a settings-panel row", /\["fxaa",/.test(gfxSrc));

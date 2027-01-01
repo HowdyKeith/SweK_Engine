@@ -18547,6 +18547,15 @@ export const SWEEP_SINCE_V4297 = Object.freeze({
         widened: Object.freeze([]),
         verdict: "each reads the record of its own registered fights again and comes to the same answer: nine attackers are fair for the two pairs a ship alone lacked, and twelve of twelve pairs are fair with two escorts.",
     }),
+    since741: Object.freeze({
+        at: "2027-01-01 (FSR 1 in the main engine)", swept: 1, green: 1, red: 0,
+        added: Object.freeze([
+            "tools/ship/fsr1Pass-selfcheck.mjs",
+        ]),
+        redOnArrival: Object.freeze([]),
+        widened: Object.freeze([]),
+        verdict: "the engine's EASU and RCAS are their CPU twins to a byte's rounding, and in the running engine, over built land, the switch on fsr1 keeps the canvas at its size while the scene, bloom and the anti-aliasing work at two thirds of it. What it costs on a real card is not measured.",
+    }),
     since757: Object.freeze({
         at: "2026-12-30 (the large files taken apart: the version notes, and the bridge)", swept: 5, green: 5, red: 0,
         added: Object.freeze([

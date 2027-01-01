@@ -313,7 +313,7 @@ void main() {
         gl.uniform1f(this.u_ws,  this.scale);
         // Viewport: needed for the sub-pixel blur term that prevents
         // singular cov2D matrices. Read live so canvas resizes work.
-        gl.uniform2f(this.u_viewport, gl.drawingBufferWidth, gl.drawingBufferHeight);
+        gl.uniform2f(this.u_viewport, ...(gl.swekSceneSize || [gl.drawingBufferWidth, gl.drawingBufferHeight]));   // the scene's own size under FSR 1 (render/fsr1Pass.js)
         gl.uniform1i(this.u_shK, this.shK);
         gl.uniform3f(this.u_eye, camPos[0], camPos[1], camPos[2]);
         gl.activeTexture(gl.TEXTURE15); gl.bindTexture(gl.TEXTURE_2D, this.texSplats); gl.uniform1i(this.u_splats, 15);      // a unit nobody else here uses

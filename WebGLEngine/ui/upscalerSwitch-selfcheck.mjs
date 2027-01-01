@@ -144,11 +144,11 @@ console.log("\n4. EVERY RENDER PAGE, LOADED AND DRIVEN");
 console.log("\n5. THE MAIN ENGINE: A RENDER SCALE");
 {
     const fs = await import("node:fs"), main = mainText(path.join(ENG, "main.js"));
-    let bad = null; try { U.renderScaleFor("fsr1"); } catch (e) { bad = e.message; }
-    ok("  ENGINE_RENDER_SCALE: native 1, bilinear 2/3, frozen; anything else is refused by name", U.renderScaleFor("native") === 1 && U.renderScaleFor("bilinear") === 2 / 3 && Object.isFrozen(U.ENGINE_RENDER_SCALE) && /no "fsr1" mode -- native or bilinear/.test(bad || ""));
-    ok("!! main.js mounts the switch as page 'engine' (bottom right, clear of its own chrome) with native and bilinear, FSR1 refused with its reason, and resize() multiplies the device pixel ratio by the scale",
-        main.includes('import { mountUpscalerSwitch, renderScaleFor } from "./ui/upscalerSwitch.mjs";') && /mountUpscalerSwitch\(\{ page: "engine", pageDefault: "native", corner: "bottom-right",/.test(main) &&
-        /modes: \{ native: \{\}, bilinear: \{\}, fsr1: \{ why: "the main engine has no FSR1 pass yet/.test(main) && /onChange: \(id\) => \{ _renderScale = renderScaleFor\(id\); resize\(\); \}/.test(main) &&
+    let bad = null; try { U.renderScaleFor("fsr2"); } catch (e) { bad = e.message; }
+    ok("  ENGINE_RENDER_SCALE: native 1, bilinear and FSR1 2/3, frozen; canvasScaleFor is the same but 1 under FSR1; anything else is refused by name", U.renderScaleFor("native") === 1 && U.renderScaleFor("bilinear") === 2 / 3 && U.renderScaleFor("fsr1") === 2 / 3 && ["native", "bilinear", "fsr1"].map(U.canvasScaleFor).join() === [1, 2 / 3, 1].join() && Object.isFrozen(U.ENGINE_RENDER_SCALE) && /no "fsr2" mode -- native, bilinear, fsr1/.test(bad || ""));
+    ok("!! main.js mounts the switch as page 'engine' (bottom right, clear of its own chrome) with native, bilinear and FSR1 (tools/ship/fsr1Pass-selfcheck.mjs runs that one), and resize() multiplies the device pixel ratio by the canvas's scale",
+        main.includes('import { mountUpscalerSwitch, canvasScaleFor, renderScaleFor } from "./ui/upscalerSwitch.mjs";') && /mountUpscalerSwitch\(\{ page: "engine", pageDefault: "native", corner: "bottom-right",/.test(main) &&
+        /modes: \{ native: \{\}, bilinear: \{\}, fsr1: \{\} \}/.test(main) && /onChange: \(id\) => \{ _renderScale = canvasScaleFor\(id\); _fsr1 = id === "fsr1"; resize\(\); \}/.test(main) &&
         /const dpr = Math\.min\(window\.devicePixelRatio \|\| 1, 2\) \* _renderScale;/.test(main));
     const r = await runInEngineOrigin({ engineRoot: ENG, timeoutMs: 300000, script: `async () => {
         const f = document.createElement("iframe"); f.style.width = "1200px"; f.style.height = "800px"; f.src = "/index.html"; document.body.appendChild(f);
@@ -162,9 +162,9 @@ console.log("\n5. THE MAIN ENGINE: A RENDER SCALE");
     if (r.skipped) ok("  the engine ran (no browser here: NOT A PASS)", false, r.reason);
     else {
         const R = r.result || {}, avail = (R.list || []).filter((m) => m[1]).map((m) => m[0]);
-        ok("!! *** the main engine, loaded (index.html): bilinear renders its canvas at 2/3 -- 1200 x 800 to 800 x 533 at the same CSS size -- and native puts it back; only native and bilinear are available ***",
+        ok("!! *** the main engine, loaded (index.html): bilinear renders its canvas at 2/3 -- 1200 x 800 to 800 x 533 at the same CSS size -- and native puts it back; native, bilinear and FSR1 are what the page offers ***",
             r.ok && R.mounted && R.before[0] === 1200 && R.before[1] === 800 && R.after[0] === 800 && R.after[1] === 533 && R.after[2] === R.before[2] && R.after[3] === R.before[3] &&
-            R.back[0] === 1200 && R.back[1] === 800 && avail.join() === "native,bilinear" && R.btn === "8px", JSON.stringify({ before: R.before, after: R.after, back: R.back }));
+            R.back[0] === 1200 && R.back[1] === 800 && avail.join() === "native,bilinear,fsr1" && R.btn === "8px", JSON.stringify({ before: R.before, after: R.after, back: R.back }));
     }
 }
 
