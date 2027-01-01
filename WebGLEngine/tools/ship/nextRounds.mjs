@@ -4854,17 +4854,13 @@ export const NEXT_ROUNDS = [
         why: "Every per cent Klapoetke gives is of that growing disc, so nothing can be fitted to them properly while the cells answer it differently from the fly's.",
     },
     {
-        id: "fly-lplc2-growth-exponent-and-decay",
-        blocker: "OPEN -- FREE FOR ANY CHAT, nothing registered and nothing built for it. Part 153's command walks a setting and keeps every cell's "
-            + "sum per frame, so the exponent and the calcium decay cost nothing once a setting is walked: 23 settings took 646 s. The numbers to "
-            + "beat, all from Part 154 (brain/FLY_RETINOTOPY_RF_WIP.md): miss 12.33 at an exponent of 0.25, falling monotonely from 23.84 at 3, so "
-            + "0.25 is the EDGE of the grid and the search has to go below it; and at the best setting the decay reads miss 12.10 as registered "
-            + "(1.870 s), 8.36 with the figure's faster decay (1.323 s), 13.76 with its slower and 19.20 with a 0.2 s rise. At p = 0.25 the four "
-            + "growths end at 75, 75, 79 and 72 % of the fly's. Register in brain/FLY_RETINOTOPY_RF_WIP.md as the next Part, with the five silent "
-            + "stimuli, the looms' peak times and panel h's circles held out as Part 153 held them.",
-        what: "Part 154 left the output's exponent at the edge of its grid (0.25, miss 12.33 falling monotonely from 23.84 at 3) and never fitted the calcium's decay, which moved the miss as much as any knob did: at the best setting 12.10 as registered (1.870 s), 8.36 with the figure's faster decay (1.323 s), 13.76 with its slower, 19.20 with a 0.2 s rise. At p 0.25 the four ends are 75, 75, 79 and 72 % of the fly's: the right shape at three quarters of the size, which is what a whole growth answered too strongly beside its parts looks like, and a faster decay is what would weaken it. Neither constant has been searched where it wants to go.",
-        how: "Here, on the CPU; Part 153's command keeps every cell's sum per frame, so an exponent and a calcium cost nothing once a setting is walked (23 settings took 646 s). Register first: the exponent below 0.25 and the decay together as two constants the figure itself gives, fitted to the four growths' WHOLE time courses (panel g's three mean traces, not only their ends), with the five silent stimuli, the looms' peak times and panel h's circles held out as in Part 153.",
-        why: "The round that closed fly-lplc2-partial-growths found the best value of its only live knob at the edge of the grid it had registered. That is a grid's limit, not a measurement, and it is the cheapest thing left to settle.",
+        id: "fly-lplc2-calcium-apart-from-output",
+        blocker: "OPEN -- FREE FOR ANY CHAT, nothing registered and nothing built for it. Part 156 (brain/FLY_RETINOTOPY_RF_WIP.md; closed fly-lplc2-growth-exponent-and-decay): "
+            + "one exponent (0.1) and one decay (1.6 s) bring the four growths' whole traces to a miss of 4.78 from 14.97, NOT SETTLED at a bar of 5.0, keep the five silent stimuli "
+            + "silent, and lose the slowest loom's timing by 54.6 ms when the Giant Fiber hears the same compressed output.",
+        what: "Is the compression in the calcium signal or in the cell's output? Part 155 put one exponent on both. With the output left at its square the looms' times are the model's own, and the calcium keeps its fit, so timing alone cannot decide it: that split keeps it by construction.",
+        how: "Here, on the CPU; a stimulus walked once gives every exponent (Part 155's whole run took 63 s). Ask Part 151 again on the split: fit the response to a disc that appears to panel h's four circles through the compressed calcium, and hold out the Giant Fiber's LPLC2 shares on Ache's popped discs through the squared output. A compressed calcium needs a far weaker response to give the same circles, so the share it implies moves a long way, and that is a prediction that can fail. A saturating curve in place of the power is worth its own arm. Register in brain/FLY_RETINOTOPY_RF_WIP.md as the next Part.",
+        why: "Every LPLC2 figure this tree fits to is calcium, and the Giant Fiber hears the output. If the two differ by a strong compression, Part 151's fitted response to things that appear was read through the wrong one.",
     },
     {
         id: "fly-lplc2-first-growth-weakness",

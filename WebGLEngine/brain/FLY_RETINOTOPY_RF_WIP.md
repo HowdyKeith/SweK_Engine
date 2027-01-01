@@ -6405,3 +6405,67 @@ Each knob's own arm is its grid with everything else as it stands. **A FIFTH ARM
 **WHAT IS LEFT, in the backlog.** `fly-lplc2-partial-growths` closes on this reading and one takes its place, `fly-lplc2-growth-exponent-and-decay`: the exponent past the grid's edge together with the calcium's decay, two constants the figure itself gives, fitted to the growths' whole time courses rather than their ends.
 
 **CORRECTED 2026-12-24, the day it was written.** This part first said that the shape of the miss was one "which no knob here addresses": that the fly answers a 5-to-20 growth 95 % as strongly as a 40-to-60 one and the model 39 %, and that no output could bring the two together. That compared the fly with the model AS IT STANDS and not with the exponent this very table calls best: at p 0.25 the model's ratio is 91 %. A second backlog entry rested on it (`fly-lplc2-first-growth-weakness`, "what in the cell makes a 5-to-20 growth a third of a 40-to-60 one") and is closed as mistaken. Also put right: the exponent alone does not pass the fly's last growth (1.43 against 1.98), and the geometry knobs' 0.76 was the most they IMPROVE the miss by, not the most they move it. The verdict, the table and the predictions' grades are as they were.
+
+## Part 155. THE OUTPUT'S EXPONENT PAST ITS GRID'S EDGE AND THE CALCIUM'S DECAY, FITTED TOGETHER TO THE GROWTHS' WHOLE TIME COURSES, REGISTERED (2026-12-31; backlog `fly-lplc2-growth-exponent-and-decay`; before its code and before any run)
+
+Keith, to a list that held this round: "lets do all these items", and then "start new work from the new main."
+
+**WHY.** Part 154 found one live knob, the output's exponent, and its best value (0.25, miss 12.33) was the edge of the grid. The calcium's decay moved the miss as much and was never fitted. What was left of the miss was close to one common factor, which is what a decay that is too slow would leave. Both constants can be searched for nothing once the cells' sums are kept. The four ends are four numbers, too few to hold two constants to; the figure's panel g gives the whole answers.
+
+**THE FLY'S TRACES** (`brain/klapoetke2017FigED4g.json`, read off the publisher's full-size image, the same copy as Part 140's by its sha256, with `tools/klapoetke2017FigED4g.py`, committed with this part): the mean trace of ten cells for each of the four growths, every 0.25 s from the growth's start to 6 s, 25 readings each, 100 in all, in per cent of the same cells' peak to the 5 to 60 growth. A pixel is 1.35 % and 0.13 s. The peaks read 50.7, 79.7, 43.3 and 1.5 %, against 51.3, 81.1 and 44.0 from Part 140's own reader; the grey bars that mark the motion read 0.96, 1.08, 1.10 and 1.08 s for motions of 0.75, 1, 1 and 1 s.
+
+**SEEN BEFORE THIS WAS WRITTEN:** those traces, and that they peak 1.26, 1.11, 0.73 and 1.52 s after the growth starts -- so half a second after the first growth has ENDED, which no calcium without a rise can do unless the cells go on answering; everything in Part 154. **Not seen:** any model trace, and any exponent below 0.25.
+
+**THE MODEL'S TRACES.** Part 151's 83 counted right cells centred on the stimulus, every geometry constant as it stands; each growth run as Part 151 runs it but with the disc kept until 6 s after the growth starts; each cell's calcium at the 25 times as a per cent of its own peak to the growing disc, and the mean over cells.
+
+**THE ARMS (fixed now).**
+- **TWO CONSTANTS**, the round's question: the exponent p in 0.05, 0.1, 0.15, 0.2, 0.25, 0.3, 0.4, 0.5, 0.75, 1, 1.5, 2 and the decay in 0.5, 0.6, ... 3.0 s and 1.87, with no rise.
+- **THREE CONSTANTS**, labelled as such: the same with a rise of 0.1, 0.2, ... 0.8 s as well.
+- For comparison, each constant alone with the other as it stands (p 2, 1.87 s).
+The best is the smallest miss, the first of a tie in the order above. A best value at the end of its own grid is named **AT THE EDGE**, except a rise of 0.
+
+**THE SCORE.** The root-mean-square miss over the 100 readings: **FITS at 5.0 or less**, else **DOES NOT FIT** (Part 153's bar). It is read three times, with the fly's traces as they are and moved one pixel (0.13 s) earlier and later, each at the constants fitted to the traces as they are; if the word changes the arm is **NOT SETTLED**. The four growths' own misses are reported beside it.
+
+**HELD OUT (fixed now), for the best of each arm whether or not it fits**, as Part 153 held them: the five silent stimuli (**SILENCE**); the looms' four peak times, **KEPT** if the mean miss is at most 1.0 ms worse than the model as it stands (**TIMING**; it reads the cells' output and not their calcium, and Part 44's rule scales the coupling to each setting's own r/v 40 ms answer, so an exponent is not graded on its units); and panel h's four circles, **STILL EMPTY** at 1.13 % or less.
+
+**THE CHECKS (nothing is written unless all hold).** The four ends at p 2 and p 0.25 with the first three members of Part 151's band, computed from this round's longer runs, are `brain/lplc2GrowthRun.json`'s bit for bit; every reading is finite; every cell answers the growing disc at every setting.
+
+**THE VERDICT.** `TRACES: TWO CONSTANTS p a, decay b s <FITS|DOES NOT FIT|NOT SETTLED> (miss x), <what is at the edge>; THREE p a, decay b, rise c <...> (miss y); SILENCE <..|..>; TIMING <..|..>; CIRCLES <..|..>`, the held-out words for the two arms in that order.
+
+**WHAT EACH OUTCOME WOULD MEAN.** Two constants FIT with the held-out readings kept: they become the population's proposed output and calcium, and Part 151's circles are asked again on top of them. Only three fit: the calcium needs its rise, which the figure shows, and the same follows with that said. Neither fits: a pointwise output and one linear calcium cannot give these traces from these cells, and what is wrong lies before the output. A held-out reading LOST at a setting that fits: the growths were bought with the cells' selectivity, and nothing is adopted.
+
+**EXPECTATIONS.** Two constants FIT 20 %; three FIT 45 %. The best two-constant exponent is under 0.25: 55 %. The best two-constant decay is faster than 1.87 s: 75 %. Three beat two by more than 1.0 of miss: 65 %. At the two-constant best: SILENCE KEPT 55 %, TIMING KEPT 45 %, CIRCLES STILL EMPTY 85 %.
+
+**What it would not say.** Anything about the left population or LC4, or about the spread between the fly's cells. A power below one of a sum is a description of the output, not a mechanism.
+
+**The code, after this is committed:** `brain/lplc2Decay.mjs`, `brain/lplc2Decay-selfcheck.mjs`, and `tools/ship/takeLplc2Decay.mjs [--write | --read]`, which writes `brain/lplc2DecayRun.json` once.
+
+## Part 156. THE EXPONENT AND THE DECAY AGAINST THE GROWTHS' WHOLE TIME COURSES, RESULT OF PART 155 (2026-12-31; `brain/lplc2DecayRun.json`, run once in 63 s, committed unread at `fd8577405`, read once)
+
+**VERDICT: `TRACES: TWO CONSTANTS p 0.1, decay 1.6 s NOT SETTLED (miss 4.78); THREE p 0.1, decay 1.6 s NOT SETTLED (miss 4.78); SILENCE KEPT | KEPT; TIMING LOST | LOST; CIRCLES STILL EMPTY | STILL EMPTY`.** The three-constant arm's best has a rise of 0, so it is the same setting. **Nothing is adopted.**
+
+**THE CHECKS HELD:** the four ends are Part 154's bit for bit at two exponents and three decays, and all 2,916 settings gave finite readings with every one of the 83 cells answering.
+
+| Arm | Best | Miss over 100 readings |
+|---|---|---|
+| The model as it stands | p 2, 1.87 s | 14.97 |
+| The decay alone | p 2, 3.0 s (the edge) | 14.19 |
+| The exponent alone | p 0.1, 1.87 s | 5.03 |
+| **Two constants** | **p 0.1, 1.6 s** | **4.78** |
+| Three | the same, rise 0 | 4.78 |
+
+- **The exponent has a best value inside its grid now.** With the decay free: 6.09 at 0.05, **4.78 at 0.1**, 6.14 at 0.15, 8.18 at 0.25. At 0.1 a hundredfold stronger drive answers 1.6 times as strongly, so the calcium tells little more than how long each cell is being driven.
+- **It is almost all the exponent.** It takes the miss from 14.97 to 5.03 alone; the decay adds 0.25. The decay is loosely held (4.78 to 5.09 between 1.4 and 1.9 s), and the figure's own three decays (1.32, 1.87, 2.23 s) lie about it.
+- **WHY NOT SETTLED:** the miss is under the bar by 0.22. With the fly's traces a pixel (0.13 s) earlier it is 4.65, and a pixel later 6.19. Only 4 settings of 2,916 reach the bar.
+- **Where the miss is:** by growth 2.17, **8.38**, 3.96 and 0.76. The 20 to 40 growth peaks at 68 % where the fly's peaks at 80. The 60 to 80 growth, which no setting of Part 153 matched beside the others, now ends at 1.98 % against the fly's 1.98.
+- **No rise is wanted**, and Part 155's reason for expecting one was wrong: it said a peak half a second after the growth ends needs a rise unless the cells go on answering. They do go on: with no rise the model's 5 to 20 growth peaks at 1.25 s, where the fly's does. A rise of 0.1 s already costs 0.9 of miss.
+- **SILENCE is kept with room:** the largest of the five is 1.07 % against the fly's 4.87.
+- **TIMING is lost at one loom.** The Giant Fiber's peaks at r/v 10, 20, 40 and 80 ms come at -1.3, -15.6, -65.2 and **-108.4 ms**; the fly's are -2.0, -17.8, -64.1 and **-163.0**; the model as it stands gives -1.3, -22.6, -70.2 and -168.4. The three faster looms are nearer the fly's than before by 5.9 ms on average; the slowest is 54.6 ms late and is the whole loss.
+
+**WHAT IT SAYS.** One compressive constant and one decay carry LPLC2's calcium for four growths and five silences to about the bar. The same compression handed to the Giant Fiber breaks the slowest loom. So the compression reads like something between the cell's output and its calcium signal, and not like the output itself. That is a reading made after the data: this round applied one exponent to both and did not test the two apart.
+
+**PREDICTIONS, GRADED.** Two constants FIT 20 %: no. Three FIT 45 %: no. Exponent under 0.25, 55 %: yes. Decay faster than 1.87 s, 75 %: yes. Three beat two by over 1.0, 65 %: **no**, by 0. SILENCE KEPT 55 %: yes. TIMING KEPT 45 %: no. CIRCLES STILL EMPTY 85 %: yes. Seven of eight on the likelier side.
+
+**WHAT IT DOES NOT SAY.** Whether another compressive shape (a saturation, say) does better than a power; anything about the left population, LC4 or the spread between the fly's cells; and it is one mean trace of ten cells read at 0.13 s a pixel, which is what decides the word.
+
+**WHAT IS LEFT, in the backlog:** `fly-lplc2-calcium-apart-from-output`.
