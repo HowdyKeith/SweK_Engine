@@ -31,7 +31,7 @@ const say = (m) => console.log("  ----  " + m), head = (m) => console.log(`\n${m
 process.on("uncaughtException", (e) => { ok(`the gate threw before its summary line: ${String((e && e.stack) || e).split("\n").slice(0, 3).join(" | ").slice(0, 300)}`, false); end(); });
 
 head("1. THE REGISTER AND THE RULE FOR RUNNING");
-const note = fs.readFileSync(path.join(ENG, "brain/FLY_RAIN_WORLD_WIP.md"), "utf8").replace(/\r\n/g, "\n"), at23 = note.indexOf("\n## 23. "), cut = note.indexOf("\n### 23.6", at23), register = note.slice(at23, cut < 0 ? undefined : cut).trimEnd();
+const note = fs.readFileSync(path.join(ENG, "brain/FLY_RAIN_WORLD_WIP.md"), "utf8").replace(/\r\n/g, "\n"), at23 = note.indexOf("\n## 23. "), cut = [note.indexOf("\n### 23.6", at23), note.indexOf("\n## ", at23 + 1)].filter((i) => i > 0).sort((a, b) => a - b)[0] ?? -1, register = note.slice(at23, cut < 0 ? undefined : cut).trimEnd();
 ok("the register (section 23, before its score) is as it was committed", crypto.createHash("sha256").update(register).digest("hex") === "87a9d011f2ca93b75339e440bb67e567248b52969a294cf9d1986247a81280e0");
 const asked = (dir, env) => env.SWEK_GARDEN_RUN === "1" || /(^|[\\/])swek-peerjob-gate-gardencardrun-/i.test(dir);
 ok("it opens the page in a job that asks for it by name and nowhere else", asked("C:\\T\\swek-peerjob-gate-gardencardrun-0c998467-x\\WebGLEngine", {}) && !asked("C:\\T\\swek-peerjob-verify-0c998467-x\\WebGLEngine", {}) && !asked("/home/u/SweK_Engine/WebGLEngine", {}) && asked("/x", { SWEK_GARDEN_RUN: "1" }));

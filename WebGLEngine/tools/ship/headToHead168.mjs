@@ -14,7 +14,11 @@ export const KEEP = Object.freeze(["fly-brain.html", "brain/flyBrainPage-selfche
     // 2026-12-30 -- stage 19c (the bitter loop) is new work, and new work is meant to run the main library: its registered run used it, so the record is with it
     "tools/flyTasteLoop.mjs",
     // 2026-12-30 -- stage 19d (the meal) likewise: the page's small circuit is held to the main library's model, spike for spike
-    "brain/flyMeal.mjs", "tools/ship/flyMeal-selfcheck.mjs"]);
+    "brain/flyMeal.mjs", "tools/ship/flyMeal-selfcheck.mjs",
+    // 2027-01-01 -- stages 18 (his song) and 20 to 20e (his clock) likewise: new work of the fly life chat on the main library, each registered run with it. Written here when the chats' work was joined for v4956
+    "brain/flySing.mjs", "brain/flySingPage.mjs", "tools/flySingCut.mjs", "tools/ship/flySing-selfcheck.mjs", "tools/ship/flySingPage-selfcheck.mjs",
+    "brain/flyClock.mjs", "brain/flyClockShape.mjs", "brain/flyClockOut.mjs", "brain/flyClockCarve.mjs",
+    "tools/ship/flyClock-selfcheck.mjs", "tools/ship/flyClockShape-selfcheck.mjs", "tools/ship/flyClockOut-selfcheck.mjs", "tools/ship/flyClockCarve-selfcheck.mjs"]);
 /** Every code file that named lifShiuWgsl.mjs at the registration commit (a6094e180), from git grep. */
 export const BEFORE = Object.freeze(["brain/flyBrainPage-selfcheck.mjs", "brain/flywireData.mjs", "brain/lifShiuWgsl-selfcheck.mjs", "fly-brain.html",
     "tools/ship/headToHead141.mjs", ...[142, 143, 144, 146, 147, 149, 150, 151, 152, 154, 155, 157, 158, 159, 160, 161, 162, 163, 165, 166, 167]
