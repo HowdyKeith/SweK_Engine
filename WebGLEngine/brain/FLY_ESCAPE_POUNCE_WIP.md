@@ -1,0 +1,68 @@
+# Which flies get away from a strike that creeps close, stops, and pounces, and from how far? (registration)
+
+**Registered 2027-01-01, before the scene has the option on this branch, and before any fly has been flown at a pounce for this round.** Escape round 41 of this series,
+the row `fly-escape-pounce`. Keith chose it. On catch-the-fly.html creeping close and then pouncing beat all three flies in a scripted trial (300, 300 and 279 of
+300). **Nothing is trained.** Round 40 (training at every speed) is still not run: this round goes first, with the flies there are.
+
+## 1. What was looked at before this was written
+* Round 39's committed result (`brain/FLY_ESCAPE_SPEEDS_WIP.md`, section 7): how far off each way jumps from a strike that creeps at 0.3, and who loses to a fast one.
+* The option as the chat that paused wrote it (commit 59247d992, `brain/rl/escapeEnv.mjs`, `pounce: { at, wait, dash }`), by reading. No fly was flown.
+* **Arithmetic.** The scene looks once a tick, a dash goes 1.2 cells a tick, and a strike catches under 0.7. So a dash from under 1.9 cells lands before the fly looks
+  again; from 1.9 to 3.1 it looks once on the way; from 3.1 to 4.3 twice. What it sees at that look hangs on where the dash began: from 2.0 cells it sees the strike at
+  0.8, from 2.8 at 1.6. The stops are therefore spread over each stretch, so that no answer rests on where one of them falls.
+
+## 2. The strikes
+* Every mover goes at 0.3 cells a tick, half the speed the flies learned on. **CREEP** is a strike that goes on so to the end.
+* **A pounce**: the strike creeps until it is `at` cells off, stands 10 ticks, and goes the rest at 1.2 cells a tick. Eight stops: **1.6**; **2.0, 2.4, 2.8**; **3.2, 3.6,
+  4.0**; and **4.4**. The first is CLOSE (no look in the dash), the next three MIDDLE (one look), the next three WIDE (two), 4.4 has three.
+* **NOSTOP**: from 2.8 cells it goes on at 1.2 without having stood.
+* A pass never stops and never dashes.
+
+## 3. The flies and the lives
+* Round 39's eight ways on its 64 draws (k = 1 to 66 without 12 and 42), from the same committed weights and with the same settings: with the open eye **OPEN1**, **OPEN2**
+  ("the trained circuit"), **SHOWN**, **MODELOPEN** ("the model") and **RULE**; with the eye that stops at 29 degrees **HELD1**, **HELD2** ("the trained circuit with the held
+  eye") and **MODEL**.
+* Each draw has 250 lives of its own, mixedLives(2,000,000,000 + 10,000 k, 250), **the same 250 for every way and every one of the ten strikes**.
+
+## 4. The questions (read ONCE from the committed records; alpha 0.01 each, two-sided; the checks first)
+What is weighed is **the share of its lives a fly lost**, at CLOSE over the 250, at MIDDLE over the 750 of the three stops. A draw gives one difference; the exact sign
+test is over the 64 draws, ties left out.
+* **Q1, MIDDLE, OPEN2 against MODELOPEN.** `AT A POUNCE WITH ONE LOOK THE TRAINED CIRCUIT LOSES FEWER LIVES THAN THE MODEL` /
+  `AT A POUNCE WITH ONE LOOK THE TRAINED CIRCUIT LOSES MORE LIVES THAN THE MODEL` / `AT A POUNCE WITH ONE LOOK THE TRAINED CIRCUIT CANNOT BE TOLD APART FROM THE MODEL`.
+* **Q2, MIDDLE, SHOWN against OPEN2.** `AT A POUNCE WITH ONE LOOK THE CIRCUIT SHOWN THE JUMP LOSES FEWER LIVES THAN THE TRAINED ONE` /
+  `AT A POUNCE WITH ONE LOOK THE CIRCUIT SHOWN THE JUMP LOSES MORE LIVES THAN THE TRAINED ONE` /
+  `AT A POUNCE WITH ONE LOOK THE CIRCUIT SHOWN THE JUMP CANNOT BE TOLD APART FROM THE TRAINED ONE`.
+* **Q3, CLOSE, OPEN2 against OPEN1.** `AT A POUNCE WITH NO LOOK THE TRAINED CIRCUIT LOSES FEWER LIVES THAN BEFORE ITS FINER STEPS` /
+  `AT A POUNCE WITH NO LOOK THE TRAINED CIRCUIT LOSES MORE LIVES THAN BEFORE ITS FINER STEPS` /
+  `AT A POUNCE WITH NO LOOK THE TRAINED CIRCUIT CANNOT BE TOLD APART FROM ITSELF BEFORE ITS FINER STEPS`.
+* **Q4, CLOSE, HELD2 against OPEN2.** `AT A POUNCE WITH NO LOOK THE CIRCUIT WITH THE HELD EYE LOSES FEWER LIVES THAN THE ONE WITH THE OPEN EYE` /
+  `AT A POUNCE WITH NO LOOK THE CIRCUIT WITH THE HELD EYE LOSES MORE LIVES THAN THE ONE WITH THE OPEN EYE` /
+  `AT A POUNCE WITH NO LOOK THE CIRCUIT WITH THE HELD EYE CANNOT BE TOLD APART FROM THE ONE WITH THE OPEN EYE`.
+* **Q5, OPEN2 at MIDDLE against OPEN2 at CREEP.** `THE TRAINED CIRCUIT LOSES FEWER LIVES TO A POUNCE WITH ONE LOOK THAN TO A CREEP` /
+  `THE TRAINED CIRCUIT LOSES MORE LIVES TO A POUNCE WITH ONE LOOK THAN TO A CREEP` / `THE TRAINED CIRCUIT CANNOT BE TOLD APART AT A POUNCE WITH ONE LOOK AND AT A CREEP`.
+* **Q6, OPEN2 at the stop at 2.8 against OPEN2 at NOSTOP.** `THE TRAINED CIRCUIT LOSES FEWER LIVES WHEN THE STRIKE STANDS FIRST` /
+  `THE TRAINED CIRCUIT LOSES MORE LIVES WHEN THE STRIKE STANDS FIRST` / `THE TRAINED CIRCUIT CANNOT BE TOLD APART WITH THE STAND AND WITHOUT IT`.
+* Six tests at 0.01 each, no correction across them.
+* **The checks**: rounds 35's, 36's and 38's files as committed; every draw once and whole; its flies by their weights' hashes; the registered settings, strikes and lives;
+  every strike met either caught it or was jumped from or was still on its way when the life ended; draw 1 done a second time the same to the bit.
+* **Described, not tested**, for each way at each of the ten strikes: lives lost of the 16,000, the share of the strikes met that caught it, how many of the 64 draws lost a
+  life, and where it jumped: while the strike crept, while it stood, or in the dash.
+
+## 5. Expectations, written before any flight of the round
+* Q1 FEWER 88, CANNOT 8, MORE 4. Q2 MORE 80, CANNOT 15, FEWER 5. Q3 MORE 93, CANNOT 6, FEWER 1. Q4 FEWER 95, CANNOT 4, MORE 1. Q5 MORE 45, FEWER 30, CANNOT 25.
+  Q6 CANNOT 60, MORE 30, FEWER 10.
+* Described: at CLOSE more than 90 percent of the strikes OPEN2 meets catch it (85), and MODELOPEN the same (70); HELD2 loses fewer than 1 in 10 there (75). At MIDDLE
+  OPEN2 loses fewer than 1 in 10 (75) and MODELOPEN more than half (70). At WIDE no trained way loses more than 1 in 20 (70). Fewer than 1 jump in 20 of OPEN2's comes
+  while the strike stands (80).
+
+## 6. What it would and would not mean
+* **That a dash from under 1.9 cells catches a fly that has not jumped is how the scene is built** and not a finding: the scene looks once a tick. What can be found there is who
+  has jumped before the strike stands that near.
+* A fly that goes by how fast a strike grows sees nothing grow while it stands. A fly that goes by size sees the same size for ten looks. Which of the two a pounce
+  beats, and from where, is the question.
+* None of these flies has met a strike that stops, so this is not what the circuit could learn. None of it is of the animal.
+
+## 7. The cost and the run (the gate never runs it)
+`node tools/ship/takeFlyEscapePounce.mjs run [--jobs N]` writes `brain/flyEscapePounceRound.jsonl`: 64 draws, each flown eight ways at ten strikes on its 250 lives, and
+draw 1 a second time. It prints no score and no count. The file is committed whole before it is read. Then `... read`. A resumed run is said in the result. The verdict will
+be section 8, "The result".
