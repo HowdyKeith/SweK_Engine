@@ -2428,3 +2428,38 @@ Sections 26 and 27 together had 12 of 24 attackers from below on the right misse
 - **Its own swaying.** With the branch, the leaves and the light held as they were when the attack began, and only the attacker moving, the same cells saw **72 of 72** in time. In the wind (10 m/s) the whole view moves, the cells turn themselves down for it, and an attacker from below is now and then lost in that. Without the turning down the fly is never at rest (section 5), so that cannot simply go.
 
 Nothing in the code was wrong, and the fly stays as it is. What could help is what a real fly does: hold its gaze still while its body is carried about. The view then moves less and the cells stay awake. That is a round of its own, with fresh gardens from 1617 on.
+
+## 30. A head that holds still on the branch (registered 2027-01-01, before its run)
+
+Keith: "Steady the fly's gaze". Section 29 found that the fly's own swaying hides one attacker in four from below.
+
+### 30.1 What is known, and a correction to section 29
+
+In 10 m/s the limb's end turns the eye by up to 15 degrees, two to three times a second, and shifts it by up to 15 cm. A neck can take back the turning, not the shifting.
+
+Section 29 called this "what a real fly does". That is too much said. Flesh flies (Neobellieria) **on the move** take back about 90 % of a roll that is put on them; **motionless** ones let it stand (J. Exp. Biol. 201:2735, 1998), and fruit flies that do not fly do not steady their gaze on a moving scene (J. Exp. Biol., doi 10.1242/jeb.146282). Both are read from search summaries; the papers could not be opened from here. So a fly that sits and does this is a supposition: a sitting fly with a moving fly's neck. The page would have to say so.
+
+`brain/flyGaze.mjs`: the head turns against the body's turn from its pose in still air, by 0.9 of it, as the body stood 0.01 s before (my choice: halteres answer within about 0.005 s), at most 20 degrees in yaw and pitch and 90 in roll (the blowfly's limits). Its code and the runs' were written before this section was committed; nothing of 30.2 was flown.
+
+**Practice** (section 29's twelve gardens, every one with all six ways, nobody before frame 120): in time, of 72: as it is 54, a perfect head 62, this head 61. The weak way, 30 degrees to the right and 60 below, stays at 6 of 12. Practice has promised too much before (section 27: 38 against 30, then 34 against 32).
+
+### 30.2 The runs
+
+Each garden is flown once with the neck as it is ("still neck") and once with the head, the same wind and the same attackers; the page's rule and pause (LASTS, 40 frames), both eyes, 10 m/s.
+
+- From below: gardens 1617-1628, each with all six ways (30, 90 and 120 degrees aside on either side, 60, 45 and 30 below): 72 attacks a head.
+- Level: gardens 1629-1634, from 60, -60, 30, -30, 90, -90.
+- Nobody comes: gardens 1635-1640, ten seconds each.
+
+### 30.3 Forecasts
+
+| id | forecast | chance |
+|---|---|---|
+| G1 | **From below: at least 4 more of the 72 in time with the head** | 0.65 |
+| G2 | level: at most one fewer in time | 0.9 |
+| G3 | nobody: at most one startle more | 0.85 |
+| G4 | where both see it in time, the attacker is at most 4 degrees wider when it is fled from (medians) | 0.9 |
+
+### 30.4 What will be done with it
+
+G1, G2 and G3 held: the page's sitting fly gets the head, as a box that is ticked and can be cleared, and its words say that a real sitting fly may not do this. Any of them missed: the page keeps the fly it has. G4 decides nothing.
