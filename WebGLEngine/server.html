@@ -4680,6 +4680,8 @@ A password fetches a token from the list server; an unregistered callsign needs 
       });
       if (gi) {
         window._gaugeInfo = gi;
+        // 2027-01-01 -- a panel opened before this tab had loaded is on the stage already, and its onPresent found nothing to lock: the gauges and the avatar stood beside it until it was closed
+        if (window._panelStage && window._panelStage.current()) { gi.lockInfo(true); gi.setDock(false); }
         setInterval(() => gi.refreshMini(), 2000);
         // ONE delegated listener rather than a handler per link: links are added by the launch panel and the
         // drawers long after this runs, and a per-element binding would silently miss every one of them.
@@ -7084,7 +7086,7 @@ try{const r=await fetch("/self/whoami",{cache:"no-store"});const j=await r.json(
   // _gsecActivity's auto-open all go through it. Hooking the click would have caught only the clicks and left
   // every OTHER opener showing the panel on the right, which is the two-declarations defect this file already
   // warns about twenty lines below. Wrapped once, here.
-  var _stage=null, _stageK=null;
+  var _stage=null, _stageK=null, _early=null;
   (async function(){
     try{
       const { makeStage } = await import("/ui/panelStage.mjs");
@@ -7158,13 +7160,14 @@ try{const r=await fetch("/self/whoami",{cache:"no-store"});const j=await r.json(
         var k=_stageK; _stage.restore(); if(k&&tabs[k]) paint(k,false);   // going back also CLOSES it, so the two agree
       });
       window._panelStage=_stage;
+      if(_early&&isOpen(_early)) paint(_early,true); _early=null;   // 2027-01-01 -- and one opened before the stage had loaded stood on the right for as long as it was open
     }catch(e){ /* the stage is optional: panels open on the right exactly as before */ }
   })();
   var _paintInner=paint;
   paint=function(k,on){
     _paintInner(k,on);
     try{
-      if(!_stage) return;
+      if(!_stage){ if(on) _early=k; else if(_early===k) _early=null; return; }
       var el=panels[k];
       if(on&&el){
         // v3823 -- SWITCHING PANELS SENDS THE OUTGOING ONE HOME MINIMIZED, NOT EXPANDED ON THE RIGHT. present()

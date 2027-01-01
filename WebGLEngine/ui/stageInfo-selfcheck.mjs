@@ -34,6 +34,7 @@
 // comfortable width, whether the info column looks right beside a tall panel, and whether the whole thing
 // reads as one view are Keith's first hard-reload and nothing here substitutes for that.
 
+// 2027-01-01 -- the two rows for a chip pressed too early. SABOTAGED: server.html without its lock where the info tab is mounted -> the first red; without _early -> the second.
 import { readFileSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -308,7 +309,7 @@ for (const vw of [1280, 1920]) {
   // asked, not waited for: the chip is pressed until the panel is up, and a reading counts when it came three times running (the layout stands still)
   const shown = () => p.evaluate(() => getComputedStyle(document.getElementById("panelStage")).display !== "none");
   const steady = (read, good) => { let was = null, n = 0; return until(async () => { const v = await read(), s = JSON.stringify(v); n = s === was ? n + 1 : 0; was = s; return v; }, (v) => n >= 2 && good(v), 700, { every: 50 }); };
-  await until(() => p.evaluate(() => !!window._gaugeInfo), (v) => v, 1600);   // a chip pressed before the info tab is there leaves the gauges beside the panel: see docs/slow-gates-part-two.md
+  await until(() => p.evaluate(() => !!window._gaugeInfo), (v) => v, 1600);   // a chip pressed before that has rows of its own, below
   await until(async () => { if (await shown()) return true; await p.evaluate(() => document.querySelector('#gaugeTabBar .gtab[data-tab="render"]')?.click()); return shown(); }, (v) => v, 1600, { every: 100 });
   const r = await steady(() => p.evaluate(() => {
     const g = id => document.getElementById(id), cs = e => e ? getComputedStyle(e) : null;
@@ -334,6 +335,18 @@ for (const vw of [1280, 1920]) {
     }), (v) => v.stage === "none" && v.dials !== "none" && v.robot !== "none");
   }
   await p.close();
+}
+// 2027-01-01 -- a visitor quicker than the page: the chip is pressed, once, while one of the two modules it needs is still on its way
+out.early = {};
+for (const late of ["ui/gaugeInfoPanel.js", "ui/panelStage.mjs"]) {
+  const p = await b.newPage({ viewport: { width: 1280, height: 900 } }); p.on("pageerror", e => out.errs.push(String(e).split("\\n")[0]));
+  let go; const held = new Promise((r) => { go = r; }); let asked = false; await p.route("**/" + late, async (route) => { asked = true; await held; await route.continue(); });
+  await p.goto("http://127.0.0.1:8751/server.html", { waitUntil: "domcontentloaded" });
+  const read = () => p.evaluate(() => { const g = id => document.getElementById(id), cs = e => getComputedStyle(e).display, panel = document.querySelector('.gpanel[data-panel="render"]'); return { info: !!window._gaugeInfo, stage: !!window._panelStage, up: cs(g("panelStage")), dials: cs(g("dials")), robot: cs(g("dialsRobot")), inBody: panel.parentElement.id, hidden: panel.hidden, dialsW: g("dials").offsetWidth }; });
+  const other = late.includes("gauge") ? "stage" : "info"; await until(read, (v) => v[other] && asked, 20000);
+  await p.evaluate(() => document.querySelector('#gaugeTabBar .gtab[data-tab="render"]').click()); const before = await read(); go();
+  const after = await until(read, (v) => v.info && v.stage && v.up === "flex" && v.dials === "none" && v.robot === "none", 6000);
+  await p.evaluate(() => document.getElementById("stageBack").click()); const back = await until(read, (v) => v.up === "none" && v.dialsW > 0, 3000); out.early[late] = { before, after, back }; await p.close();
 }
 await b.close(); srv.close();
 console.log("__J__" + JSON.stringify(out));`;
@@ -385,6 +398,9 @@ console.log("__J__" + JSON.stringify(out));`;
                 "sat in a display:none wrapper: their own display was block, and a hidden parent does not change " +
                 "an element's computed display. Now they are flex, from a server.html rule, and a box of 0 px is " +
                 "what hidden looks like whichever ancestor did the hiding");
+            const E = r.early["ui/gaugeInfoPanel.js"], T = r.early["ui/panelStage.mjs"], stands = (v) => v.up === "flex" && v.inBody === "stageBody" && v.dials === "none" && v.robot === "none", home = (v) => v.up === "none" && v.dialsW > 0 && v.hidden && v.inBody === "gaugeSections";
+            ok("!! *** a chip pressed before the info tab has loaded: the gauges and the avatar go as soon as it has ***", !E.before.info && E.before.up === "flex" && stands(E.after) && home(E.back), JSON.stringify(E));
+            ok("!! ...and one pressed before the stage has loaded: its panel comes onto the stage as soon as there is one", !T.before.stage && T.before.up === "none" && !T.before.hidden && stands(T.after) && home(T.back), JSON.stringify(T));
         } catch (e) {
             ok("the live drawer click completed", false, String(e.message).slice(0, 200));
         }
