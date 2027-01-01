@@ -8052,3 +8052,10 @@ The checks held: the three files' sha256, 185 cells, the five known counts withi
 **WHAT IT CANNOT SAY.** Nothing about a Li17 whose own answer is not its input's sum: a threshold, a long tail, a delay. Nothing about other inhibition.
 
 **EXPECTED:** NO STRENGTH 75 %, HALF 20 %, A STRENGTH 5 %. DIV's best over SUB's 55 %. FADE's best over SUM's 50 %. The limit at the best is 200 degrees/s, 60 %. s between 8 and 20 degrees, 75 %.
+
+**AMENDED (2027-01-01), after the run of `14d23a3b3` was read: NO STRENGTH DOES IT, the best 0.10.** That run asked one form of Tm4 twice. The registration says the detector that meets T5 uses Kohn's voltage; it does not (Part 200: the set that goes is IMAGED, its Tm4 Arenz's), and the command took the detector's. The gate did not ask whether the two forms differ. So:
+- VOLTAGE is Kohn's Tm4 as fitted in Part 199 (0.606 s, 0.153 s, its ceiling), taken by name. Nothing else changes: no bar, no width, no strength.
+- The round is run again into the same file; the first is in the history at `14d23a3b3`. Its twelve IMAGED arms must come out bit for bit.
+- The command stops when the two forms' pools are the same, and the gate asks that the run's are not.
+
+EXPECTED of it: NO STRENGTH still, 93 %; VOLTAGE, slower and held longer, worse for the fast growths and so no better than IMAGED, 70 %.
