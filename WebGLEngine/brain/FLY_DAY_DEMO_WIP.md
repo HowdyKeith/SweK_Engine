@@ -10097,7 +10097,7 @@ The paired-by-day-pair drop was computed on **days already spent** (stages 20f's
 - **The clock's day, the tone, the band, the jitter, the phases, the read-outs, the trial, the weight, the four windows, the night rise and the depth loss are sections 47 to 52's, unchanged**, and imported rather than written again.
 - **One new measure.** For arms P (the clock arm) and Q, over the six registered days: `pairDrop(P, Q)` is the fifteen values `corr(P_i, P_j) − corr(Q_i, Q_j)` for every i < j, each correlation being that arm's two days' 24 hourly descending rates. A pair is counted positive when the clock arm is the more repeatable of the two **on those same two days**. `corrOf` is section 49's and returns nothing for a list that does not vary; a pair either arm cannot correlate is dropped from the count and the count says so.
 - **The days are 24 to 29** for the arms that carry six, and the first of them for the shorter arms. The seed of an hour is `day * 24 + h`, so the seeds are 576 to 719.
-- **Five arms, 672 hours, about 2 hours 20 minutes**: **WHOLE** six days; **FULL** six days, **DN1pA and DN1pB** silenced; **A** six days, **DN1pA** alone; **FLAT** three days, every clock group at 8.5 mV; **TONE** one day, the tone alone. **DN1pB and DN1a are left out on purpose** to hold the run near two hours; 52.5's single readings of them (5 of 15 each) are unweighed evidence and stay that way.
+- **Five arms, 528 hours, about 1 hour 50 minutes**: **CORRECTED 2027-01-01, before a single hour of this round was run and before any of its code was committed.** This line first said *672 hours, about 2 hours 20 minutes*. Six and six and six and three and one is twenty-two days, which is 528 hours, not 672; I carried stage 20g's twenty-eight-day shape over and mis-added. The arms, days and seeds below are unchanged and are what `planOf` builds -- only the total was wrong, and it is recorded here rather than quietly fixed, because a number in a registration is part of what the registration claims. **WHOLE** six days; **FULL** six days, **DN1pA and DN1pB** silenced; **A** six days, **DN1pA** alone; **FLAT** three days, every clock group at 8.5 mV; **TONE** one day, the tone alone. **DN1pB and DN1a are left out on purpose** to hold the run near two hours; 52.5's single readings of them (5 of 15 each) are unweighed evidence and stay that way.
 
 ### 53.4 The rows, each with its bar and its forecast
 
@@ -10126,3 +10126,41 @@ The paired-by-day-pair drop was computed on **days already spent** (stages 20f's
 - **Nothing here says why.** A cut that raises the night, flattens the depth and loses repeatability may be doing one thing or three; this round separates none of them from the others.
 
 **The order:** this section, then the code, then the run (committed unread), then the read, once. Files: `brain/flyClockRepeat.mjs`, `tools/flyClockRepeatRun.mjs`, `tools/ship/flyClockRepeat-selfcheck.mjs`, `brain/flyDay-stage20h.run.json`.
+
+### 53.5 RESULT (one run, 2027-01-01, `brain/flyDay-stage20h.run.json`, sha256 `85b326efb7bb5d94…`, committed unread at 9889e3366; 528 hours, 8,160 s on three workers)
+
+**SILENCING THE DN1p CELLS MAKES THE DAY LESS REPEATABLE, AND ITS LARGER PART ALONE DOES NOT: SUPPORTED.** All twelve rows came. Brier **0.0615** -- the best in this file, against 0.0820 at stage 20f.
+
+| row | result | what came out | forecast |
+|---|---|---|---|
+| **CELLS** | **CAME** | days 24 to 29, seeds 576 to 719, none of 0 to 575; cuts of 0, 12, 8, 0, 0 cells | 0.96 |
+| **SILENT TONE** | **CAME** | all 24 hours of the tone alone fire 0 spikes | 0.90 |
+| **REACHES** | **CAME** | 144 of 144 hours, median 3.50 Hz a cell | 0.85 |
+| **CALM** | **CAME** | the most 723,122 spikes an hour | 0.85 |
+| **DAY AGAIN** | **CAME** | the clock's day agrees at **0.523** over 15 pairs -- a sixth day set | 0.70 |
+| **CUT AGREES LESS** | **CAME** | the clock arm correlates better on **15 of 15 day-pairs**, the same two days each time | 0.75 |
+| **BY HOW MUCH** | **CAME** | the median of those fifteen drops is **0.291**, of 0.15 | 0.70 |
+| **CUT'S LEVEL IS LOWER** | **CAME** | the cut agrees at **0.199** against the clock arm's 0.523 | 0.85 |
+| **A KEEPS** | **CAME** | DN1pA's eight lose on **9 of 15** pairs, median **0.065** | 0.70 |
+| **A IS NOT THE WHOLE** | **CAME** | A's median drop **0.065** against the full twelve's **0.291** | 0.80 |
+| **NIGHT AGAIN** | **CAME** | the full twelve raise the night on **6 of 6** days, median **+2.18** | 0.85 |
+| **FLAT UNSHAPED** | **CAME** | the flat control agrees at 0.023 | 0.85 |
+
+**What it says**
+
+- **Fifteen of fifteen.** On every single pair of the six days, the clock arm correlates its own two days better than the cut correlates the same two days at the same seeds. The drops run from +0.07 to +0.54, median **+0.291**. That is the strongest sign count anywhere in this file, and it is a paired count, not a pooled number -- which is the whole reason the round was built this way. The pooled figures agree with it and with the two earlier day sets: **0.199 here, 0.243 on stage 20g's days, 0.235 on 20f's, against the clock arm's 0.523, 0.508 and 0.478.** Three day sets, 45 pairs.
+- **And the eight do not do it.** DN1pA alone loses on 9 of 15 pairs with a median of **+0.065** -- about a fifth of the twelve's, and its own pooled agreement (0.423) stays near the clock arm's. So the repeatability loss is a property of the full twelve, as the night rise and the depth loss are, and not of silencing clock cells.
+- **The night effect replicated for the fifth time running: 6 of 6 days, median +2.18.** Across stages 20d, 20e, 20f, 20g and 20h -- five day sets, never re-reading a seed -- the cut's night has been louder than the same day's clock night on **24 of 25 days**.
+
+**A KEEPS CAME AT EXACTLY ITS BAR, AND THAT SHOULD BE READ AS A NARROW PASS AND NOT A CLEAN ONE.** The bar was at most 9 of 15; it came in at 9. One more pair the other way and the row would have missed, and the claim with it. Nine of fifteen is 60%, barely above chance, and the median drop of 0.065 is small -- but "barely above chance" is not the same as "no consistent loss", and I registered the row to mean the latter. On the evidence here the honest statement is weaker than the row: **DN1pA's eight lose far less repeatability than the twelve, and whether they lose any at all this round cannot say.**
+
+**What it cannot say** is 48.4 to 52.4's lists, unchanged, and 53.4's own four, unchanged -- chief among them that the fifteen drops are **not fifteen independent trials**, because each day appears in five of the pairs, so no exact probability is claimed for 15 of 15. Two more from this round's reading.
+
+- **Nothing here separates the three effects.** The same cut raises the night, flattens the depth and loses repeatability, on the same days. This round shows the third is the twelve's and not the eight's; it does not show whether it is a separate thing from the other two or the same thing measured three ways. A night that rises while the rest of the day does not would *by itself* lower a day-to-day correlation, so the repeatability loss may be the night rise seen from another angle. **That is the next question and this round does not touch it.**
+- **"The larger part alone does not" is about DN1pA's eight cells.** DN1pB's four and DN1a's four are not in this run at all.
+
+**Seen after the read (not registered, scores nothing)**
+
+- **DN1pA alone lowered the same-day depth on 6 of 6 days here, median 1.06 -- where stage 20g found 3 of 6 and a median of −0.18, the other direction.** Two day sets disagree about the eight cells' depth effect. By 49.5's lesson that is one day set each and neither is a finding; it is flagged so a later round can settle it, and it is a reminder that the single-type arms are where this file's numbers are least stable.
+- DN1pA alone also raised the night on 6 of 6 days here at +1.03, against 20g's 5 of 6 at +0.71 -- those two agree.
+- Night windows pooled over the six days: clock 1.40, full cut 3.57, DN1pA 2.71, flat control 3.46 Hz a cell.
