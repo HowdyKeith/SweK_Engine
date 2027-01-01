@@ -15,6 +15,7 @@ import path from "node:path";
 import { createHash } from "node:crypto";
 import { fileURLToPath } from "node:url";
 import { trainDockES, FlightPolicy } from "../../brain/rl/dockPolicy.js";
+import { quickly } from "../../brain/rl/quickLives.mjs";   // the same training, sooner (2027-01-01)
 import { HOME, makeVariant, PinballSimV, scriptedOn, playBallV, brainBallV } from "../../brain/pinball/pinballVariant.mjs";
 import { none } from "../../brain/pinball/pinballPlayers.mjs";
 import { TIME_LIMIT, SUB, ACT_EVERY, LANE_X, W, R } from "../../brain/pinball/pinballSim.mjs";
@@ -85,7 +86,7 @@ export function baseline(one) {
 }
 /** One MANY brain, trained from its trainer seed, then played on the validation balls (its return there is its seconds of play). */
 export function trainBrain(seed, recipe = RECIPE) {
-    const out = trainDockES({ ...recipe, envFactory: makeEnv, seed, obsDim: 6, actDim: 3 }), w = Array.from(out.params);
+    const out = trainDockES(quickly({ ...recipe, envFactory: makeEnv, seed, obsDim: 6, actDim: 3 })), w = Array.from(out.params);
     const valid = VALID.map((s, i) => ({ k: validTable(i), ...brainBall(w, makeVariant(validTable(i)), s) })), validReturn = valid.reduce((a, b) => a + b.seconds, 0) / valid.length;
     return { kind: "brain", seed, recipe, simHash: simHash(), weights: w, weightsHash: hashWeights(w), history: out.history, validReturn, valid: valid.map(({ s, k, seconds, points }) => ({ s, k, seconds, points })) };
 }

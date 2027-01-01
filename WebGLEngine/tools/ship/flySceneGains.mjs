@@ -14,6 +14,7 @@
 "use strict";
 import { createHash } from "node:crypto";
 import { trainDockES } from "../../brain/rl/dockPolicy.js";
+import { quickly } from "../../brain/rl/quickLives.mjs";   // the same training, sooner (2027-01-01)
 import { NR } from "../../brain/rl/compassEnv.mjs";
 import { TypedHomeTrainEnv } from "../../brain/rl/typedHomeTrainEnv.mjs";
 import { HomingTrainFly } from "../../brain/rl/homingTrainFly.mjs";
@@ -39,9 +40,9 @@ export function flyOf(s, weights) { const f = new ClassGainFly({ edges: V.edgesO
 /** See the header: a HOMEG training in the 26-type scene and its audits. */
 export function trainOne(s, recipe = RECIPE, audit = AUDIT, course = COURSE_AUDIT, battery = T.batteryOf(s), scene = SCENE) {
     let keptAt = -1, prev = -Infinity;
-    const res = trainDockES({ envFactory: () => new TypedHomeTrainEnv(scene), obsDim: NR + 2, actDim: 1, maxSteps: 1500, iters: recipe.iters, pop: recipe.pop, sigma: recipe.sigma, lr: recipe.lr, trainEps: recipe.trainEps, seed: s,
+    const res = trainDockES(quickly({ envFactory: () => new TypedHomeTrainEnv(scene), obsDim: NR + 2, actDim: 1, maxSteps: 1500, iters: recipe.iters, pop: recipe.pop, sigma: recipe.sigma, lr: recipe.lr, trainEps: recipe.trainEps, seed: s,
         policyFactory: () => new HomingTrainFly(flyOf(s)), ...(recipe.fresh === true ? { freshEpisodes: true } : {}), batteryEps: battery.eps, batteryBase: battery.base,
-        onIter: ({ it, bestScore }) => { if (bestScore > prev) { keptAt = it; prev = bestScore; } } });
+        onIter: ({ it, bestScore }) => { if (bestScore > prev) { keptAt = it; prev = bestScore; } } }));
     return { kind: "draw", arm: "HOMEG", s, recipe: { ...recipe }, battery: { ...battery }, weightCount: res.params.length, weights: packWeights(res.params), weightsHash: hashWeights(res.params), keptAt, gains: flyOf(s, res.params).gains(),
         ...auditOne({ s, weights: packWeights(res.params) }, audit), measures: S.measure(flyOf(s, res.params), course, SCENE), history: res.history.map((h) => ({ it: h.it, ret: h.avgReturn })) };
 }

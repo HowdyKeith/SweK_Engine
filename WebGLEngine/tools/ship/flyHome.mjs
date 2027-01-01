@@ -22,6 +22,7 @@ import { rankSum, unpackWeights } from "./paintingFly.mjs";
 import { signTest } from "./voxelHome.mjs";
 import * as V from "./flyCompass.mjs";
 import * as B from "./flyCompassBalanced.mjs";
+import { quickFly, quickView } from "../../brain/rl/quickLives.mjs";   // the same lives, sooner (2027-01-01)
 
 export const SEEDS = Object.freeze(Array.from({ length: 12 }, (_, k) => k + 1));
 export const ARMS = Object.freeze(["PLASTIC", "FROZEN", "PSHUF", "PSUM", "PEVEN"]), LEAD = "PLASTIC";
@@ -43,7 +44,7 @@ export function policyOf(arm, s) { armOk(arm, s, "policyOf"); return BAL.has(arm
 export function flyOf(arm, s, weights) { return policyOf(arm, s).setParams(Float32Array.from(weights)); }
 /** See the header: the mean of a life's score() over lives, the fly wrapped to keep a home vector (told: its phi set to the true heading before each tick). */
 export function homeScore(fly, lives = AUDIT, told = false) {
-    const env = new HomeEnv(), h = new HomingFly(fly); let sum = 0;
+    const env = quickView(new HomeEnv()), h = new HomingFly(quickFly(fly)); let sum = 0;
     for (const seed of lives) { let o = env.reset(seed), done = false; while (!done) { if (told) h.phi = env.th; const r = env.step(h.act(o)); o = r.obs; done = r.done; } sum += env.score(); }
     return sum / lives.length;
 }

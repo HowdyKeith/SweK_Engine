@@ -20,6 +20,7 @@ import { HomingFly } from "../../brain/rl/homingFly.mjs";
 import * as E from "./flyCompassError.mjs";
 import * as N from "./flyHomeCompassNoise.mjs";
 import * as T from "./flyTrainedHome.mjs";
+import { quickFly, quickView } from "../../brain/rl/quickLives.mjs";   // the same lives, sooner (2027-01-01)
 
 export const SEEDS = E.SEEDS, AUDIT = E.AUDIT, COURSE_AUDIT = E.COURSE_AUDIT, ALPHA = 0.01, ARMS = E.ARMS, SCENES = Object.freeze(["class", "type"]);
 export const RESULTS = "brain/flySceneTypesRound.jsonl", ERROR_SHA256 = "b8c649c2d5946ece9f0fa7ae717ef4a86a177bc9a5d99b66658ca0c2c7cccd8a";
@@ -35,7 +36,7 @@ export const WORDS = Object.freeze({
 const median = (v) => { const w = [...v].sort((a, b) => a - b), n = w.length; return n % 2 ? w[n >> 1] : (w[n / 2 - 1] + w[n / 2]) / 2; };
 /** See the header: flyCompassError.measure's arithmetic, in a scene. */
 export function measure(fly, lives, mode) {
-    const env = new TypedCompassEnv(mode), calm = [], wind = [], shares = []; let sum = 0;
+    fly = quickFly(fly); const env = quickView(new TypedCompassEnv(mode)), calm = [], wind = [], shares = []; let sum = 0;
     for (const seed of lives) {
         let o = env.reset(seed), done = false; const e = [], gusts = [];
         while (!done) { const before = env.th, a = fly.act(o), u = Math.max(-MAX_TURN, Math.min(MAX_TURN, Number.isFinite(a[0]) ? a[0] : 0)), r = env.step(a), g = wrap(env.th - wrap(before + u));
@@ -47,7 +48,7 @@ export function measure(fly, lives, mode) {
     return { calm: E.circSd(calm), wind: E.circSd(wind), share: median(shares), gusts: shares.length, course: sum / lives.length };
 }
 /** See the header. */
-export function homeIn(fly, lives, mode) { const env = new TypedHomeEnv(mode), h = new HomingFly(fly); let sum = 0; for (const seed of lives) { let o = env.reset(seed), done = false; while (!done) { const r = env.step(h.act(o)); o = r.obs; done = r.done; } sum += env.score(); } return sum / lives.length; }
+export function homeIn(fly, lives, mode) { const env = quickView(new TypedHomeEnv(mode)), h = new HomingFly(quickFly(fly)); let sum = 0; for (const seed of lives) { let o = env.reset(seed), done = false; while (!done) { const r = env.step(h.act(o)); o = r.obs; done = r.done; } sum += env.score(); } return sum / lives.length; }
 /** See the header. */
 export function flyOne(arm, s, F, course = COURSE_AUDIT, home = AUDIT) {
     const c = N.committedOf(arm, s, F), fly = () => T.flyOf("HOMEP", s, c.weights), out = { kind: "fly", arm, s, weightsHash: c.weightsHash };

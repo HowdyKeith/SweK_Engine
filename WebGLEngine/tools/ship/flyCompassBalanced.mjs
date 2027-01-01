@@ -16,6 +16,7 @@
 "use strict";
 import { createHash } from "node:crypto";
 import { trainDockES } from "../../brain/rl/dockPolicy.js";
+import { quickly } from "../../brain/rl/quickLives.mjs";   // the same training, sooner (2027-01-01)
 import { CompassEnv, stream, NR } from "../../brain/rl/compassEnv.mjs";
 import { CompassFly, REAL, NE } from "../../brain/rl/compassFly.mjs";
 import { rankSum, hashWeights, packWeights, unpackWeights, hashEdges } from "./paintingFly.mjs";
@@ -63,8 +64,8 @@ export function ratesOff(arm, s, weights) { const w = Float32Array.from(weights)
 /** See the header. */
 export function trainOne(arm, s, recipe = RECIPE, audit = AUDIT) {
     const edges = edgesOf(arm, s);
-    const res = trainDockES({ envFactory: () => new CompassEnv(), obsDim: NR + 2, actDim: 1, maxSteps: 1500, iters: recipe.iters, pop: recipe.pop, sigma: recipe.sigma, lr: recipe.lr, trainEps: recipe.trainEps, seed: s,
-        policyFactory: () => policyOf(arm, s), ...(recipe.fresh === true ? { freshEpisodes: true } : {}), ...(recipe.battery ? { batteryEps: recipe.battery } : {}) });
+    const res = trainDockES(quickly({ envFactory: () => new CompassEnv(), obsDim: NR + 2, actDim: 1, maxSteps: 1500, iters: recipe.iters, pop: recipe.pop, sigma: recipe.sigma, lr: recipe.lr, trainEps: recipe.trainEps, seed: s,
+        policyFactory: () => policyOf(arm, s), ...(recipe.fresh === true ? { freshEpisodes: true } : {}), ...(recipe.battery ? { batteryEps: recipe.battery } : {}) }));
     const fly = policyOf(arm, s).setParams(res.params);
     return { kind: "draw", arm, s, recipe: { ...recipe }, edges: edges.length, edgesHash: hashEdges(edges), weightCount: res.params.length, weights: packWeights(res.params), weightsHash: hashWeights(res.params),
         rates: fly.rates(), ratesOff: C.auditScore(ratesOff(arm, s, res.params), audit), score: C.auditScore(fly, audit), history: res.history.map((h) => ({ it: h.it, ret: h.avgReturn })) };

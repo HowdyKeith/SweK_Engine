@@ -21,6 +21,7 @@ import { spawn } from "node:child_process";
 import { createHash } from "node:crypto";
 import { fileURLToPath } from "node:url";
 import { trainDockES, FlightPolicy } from "../../brain/rl/dockPolicy.js";
+import { quickly } from "../../brain/rl/quickLives.mjs";   // the same training, sooner (2027-01-01)
 import { makeVariantX } from "../../brain/pinball/pinballVariantX.mjs";
 import { PinballSimXR } from "../../brain/pinball/pinballVariantXR.mjs";
 import { scriptedOn } from "../../brain/pinball/pinballVariant.mjs";
@@ -92,7 +93,7 @@ export function validOf(weights) {
     return { validReturn: mean(v.map((b) => b.seconds)), valid: v.map(({ s, k, seconds, points, end }) => ({ s, k, seconds, points, end })) };
 }
 export function trainBrain(seed, recipe = RECIPE) {
-    const t0 = Date.now(), out = trainDockES({ ...recipe, envFactory: makeEnvXR, seed, obsDim: 6, actDim: 3 }), w = Array.from(out.params), trainMs = Date.now() - t0;
+    const t0 = Date.now(), out = trainDockES(quickly({ ...recipe, envFactory: makeEnvXR, seed, obsDim: 6, actDim: 3 })), w = Array.from(out.params), trainMs = Date.now() - t0;
     return { kind: "brain", seed, recipe, limit: LIMIT, simHash: simHash(), weights: w, weightsHash: hashWeights(w), history: out.history, trainMs, ...validOf(w) };
 }
 export function auditOf(brain, balls = auditBalls()) {

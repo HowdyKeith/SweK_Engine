@@ -21,6 +21,7 @@ import { TypedHomeEnv } from "../../brain/rl/typedSceneEnv.mjs";
 import { CorrectingTally } from "../../brain/rl/correctingTally.mjs";
 import { HOME_AT } from "../../brain/rl/homeEnv.mjs";
 import { CLOCK, wrap } from "../../brain/rl/compassEnv.mjs";
+import { quickView } from "../../brain/rl/quickLives.mjs";   // the same lives, sooner (2027-01-01)
 
 export { SO };
 export const SO_SHA256 = "11040ccad322b273737000a35355bb9ecb93418268f775cb32da110d7cacf0d5", RESULTS = "brain/flyGainWayOutRound.jsonl", SEED = 20261205, TAU = SO.TAU, G = 2, RECHECK = 50;
@@ -39,7 +40,7 @@ export class TwinTally extends CorrectingTally {
 export function errorOf(x, y, tx, ty) { return Math.abs(wrap(Math.atan2(y, x) - Math.atan2(ty, tx))); }
 /** See the header. */
 export function turnOf(fly, seed) {
-    const env = new TypedHomeEnv("type"); let o = env.reset(seed);
+    const env = quickView(new TypedHomeEnv("type")); let o = env.reset(seed);
     while (env.t < HOME_AT) o = env.step(fly.act(o)).obs;
     const D = Math.hypot(env.x, env.y), e = (x, y) => r4(errorOf(x, y, env.x, env.y)), l = (x, y) => r4(Math.hypot(x, y) / D);
     return { eO: e(fly.ox, fly.oy), eB: e(fly.hx, fly.hy), lO: l(fly.ox, fly.oy), lB: l(fly.hx, fly.hy) };

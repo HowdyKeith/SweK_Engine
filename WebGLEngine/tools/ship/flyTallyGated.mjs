@@ -22,6 +22,7 @@ import { TypedHomeEnv } from "../../brain/rl/typedSceneEnv.mjs";
 import { HomingFly } from "../../brain/rl/homingFly.mjs";
 import { CorrectingTally } from "../../brain/rl/correctingTally.mjs";
 import { GatedTally } from "../../brain/rl/gatedTally.mjs";
+import { quickView } from "../../brain/rl/quickLives.mjs";   // the same lives, sooner (2027-01-01)
 
 const block = (n, a) => Object.freeze(Array.from({ length: n }, (_, k) => a + 7919 * k));
 export const DEV = block(200, 420000001), H1 = block(1200, 430000001), H2 = block(1200, 440000001), SCOPING = block(150, 410000001);
@@ -36,7 +37,7 @@ export const ARMS = PG.ARMS, SEEDS = PG.SEEDS, fileOf = M.fileOf;
 const J = JSON.stringify, N_LIVES = 1200, meanOf = (v) => v.reduce((a, b) => a + b, 0) / v.length, setName = (k) => `H${k}`;
 
 /** One life's home in the 26-type scene of a homing fly made fresh. */
-export function lifeHome(fly, seed) { const env = new TypedHomeEnv("type"); let o = env.reset(seed), done = false; while (!done) { const r = env.step(fly.act(o)); o = r.obs; done = r.done; } return env.score(); }
+export function lifeHome(fly, seed) { const env = quickView(new TypedHomeEnv("type")); let o = env.reset(seed), done = false; while (!done) { const r = env.step(fly.act(o)); o = r.obs; done = r.done; } return env.score(); }
 const innerOf = (arm, s, F) => { const c = N.committedOf(arm, s, F); return { c, inner: () => T.flyOf("HOMEP", s, c.weights) }; };
 /** See the header: one fly's gated home on DEV at every setting of GRID, and the share of its lives switched to the own. */
 export function devOne(arm, s, F, lives = DEV) {

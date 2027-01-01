@@ -11,6 +11,7 @@
 // The command is tools/ship/takePinball12.mjs. This file edits nothing of rounds 8, 10 or 11: it imports them.
 "use strict";
 import { trainDockES } from "../../brain/rl/dockPolicy.js";
+import { quickly } from "../../brain/rl/quickLives.mjs";   // the same training, sooner (2027-01-01)
 import { HOME, makeVariant } from "../../brain/pinball/pinballVariant.mjs";
 import { LANE_GRACE } from "../../brain/pinball/pinballTable2.mjs";
 import { LANE_X, W, R, SUB, ACT_EVERY } from "../../brain/pinball/pinballSim.mjs";
@@ -56,7 +57,7 @@ export const makeEnvAt = (limit) => (o = {}) => new PinballEnv12({ ...o, limit, 
 
 /** R0: the environment at limit 60 is round 8's, to the bit, over `iters` iterations of trainer seed `seed` (history and parameters). */
 export function sameAsRound8(seed = 1, iters = 3) {
-    const r = { ...P8.RECIPE, iters }, a = trainDockES({ ...r, envFactory: P8.makeEnv, seed, obsDim: 6, actDim: 3 }), b = trainDockES({ ...r, envFactory: makeEnvAt(60), seed, obsDim: 6, actDim: 3 });
+    const r = { ...P8.RECIPE, iters }, a = trainDockES(quickly({ ...r, envFactory: P8.makeEnv, seed, obsDim: 6, actDim: 3 })), b = trainDockES(quickly({ ...r, envFactory: makeEnvAt(60), seed, obsDim: 6, actDim: 3 }));
     const pa = Array.from(a.params), pb = Array.from(b.params);
     return { kind: "r0", seed, iters, same: J(a.history) === J(b.history) && J(pa) === J(pb), round8Hash: hashWeights(pa), newHash: hashWeights(pb), historyLength: a.history.length };
 }
@@ -65,7 +66,7 @@ const mean = (v) => v.reduce((a, b) => a + b, 0) / v.length;
 const validOf = (w, limit = LIMIT) => { const v = VALID.map((s, i) => ({ k: validTable(i), ...brainBallAt(w, makeVariant(validTable(i)), s, limit) })); return { validReturn: mean(v.map((b) => b.seconds)), valid: v.map(({ s, k, seconds, points }) => ({ s, k, seconds, points })) }; };
 /** One brain trained from its trainer seed with round 8's recipe at the lifted limit, then played on the validation balls at the same limit. */
 export function trainBrain(seed, recipe = RECIPE, limit = LIMIT) {
-    const out = trainDockES({ ...recipe, envFactory: makeEnvAt(limit), seed, obsDim: 6, actDim: 3 }), w = Array.from(out.params);
+    const out = trainDockES(quickly({ ...recipe, envFactory: makeEnvAt(limit), seed, obsDim: 6, actDim: 3 })), w = Array.from(out.params);
     return { kind: "brain", seed, recipe, limit, simHash: simHash(), weights: w, weightsHash: hashWeights(w), history: out.history, ...validOf(w, limit) };
 }
 export function auditOf(brain, limit = LIMIT, balls = ballSets()) { return { kind: "audit", seed: brain.seed, weightsHash: brain.weightsHash, balls: balls.map(([s, k]) => ({ k, ...brainBallAt(brain.weights, tableOfK(k), s, limit) })) }; }

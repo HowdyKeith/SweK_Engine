@@ -19,6 +19,7 @@ import { TypedHomeEnv } from "../../brain/rl/typedSceneEnv.mjs";
 import { TurnTally } from "../../brain/rl/turnTally.mjs";
 import { MirrorTally } from "../../brain/rl/mirrorTally.mjs";
 import { mixedLives } from "../../brain/rl/mixedLives.mjs";
+import { quickView } from "../../brain/rl/quickLives.mjs";   // the same lives, sooner (2027-01-01)
 
 export { SO };
 const N_LIVES = 1200;
@@ -33,7 +34,7 @@ export const WORDS = Object.freeze({
 const J = JSON.stringify, meanOf = (v) => v.reduce((a, b) => a + b, 0) / v.length, setName = (k) => `H${k}`;
 
 /** A whole life of a homing fly made fresh, in the 26-type scene: its home. */
-export function lifeOf(fly, seed) { const env = new TypedHomeEnv("type"); let o = env.reset(seed), done = false; while (!done) { const r = env.step(fly.act(o)); o = r.obs; done = r.done; } return env.score(); }
+export function lifeOf(fly, seed) { const env = quickView(new TypedHomeEnv("type")); let o = env.reset(seed), done = false; while (!done) { const r = env.step(fly.act(o)); o = r.obs; done = r.done; } return env.score(); }
 /** One fly on a set's lives (or those given): BEFORE, LEN and MIRROR. */
 export function flyOne(arm, s, k, F, lives = SETS[k]) {
     const c = N.committedOf(arm, s, F), inner = () => T.flyOf("HOMEP", s, c.weights), out = { kind: "fly", arm, s, set: k, weightsHash: c.weightsHash };

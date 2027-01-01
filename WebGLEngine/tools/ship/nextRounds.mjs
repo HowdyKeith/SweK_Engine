@@ -6186,10 +6186,10 @@ export const NEXT_ROUNDS = [
     },
     {
         id: "cpp-other-circuits",
-        blocker: "OPEN -- free for any chat",
-        what: "The same eight-at-once walk for the circuits that do not have it: brain/rl/paintCircuitPolicy.mjs CircuitPolicy and brain/rl/dockPolicy.js FlightPolicy (the home, compass, mushroom body, pinball and docking rounds), and the addon on Windows.",
-        how: "Profile one training of each first: circuitBatch pays where the circuit is most of the time (72% in the escape rounds). Give each a batchOf of its own, held to the bit as tools/ship/circuitBatch-selfcheck.mjs holds this one. On Windows the addon needs clang-cl or MSVC and node.lib; tools/native/circuitNative.mjs says there is no build for it yet, and the WebAssembly is used.",
-        why: "Those rounds' trainings and gates still walk one life at a time.",
+        blocker: "DONE 2027-01-01 -- brain/rl/quickLives.mjs and brain/pinball/pinballQuick.mjs",
+        what: "The home, compass, many-odour and pinball trainings of rounds 8 to XR go through quickly() and end at the same flies to the bit: a whole training, before and after, compass 579 s and 174 s, home 1,386 s and 303 s, odours 452 s and 23 s, pinball 746 s and 94 s, round XR 944 s and 103 s. tools/ship/quickLives-selfcheck.mjs holds them.",
+        how: "Left as they are, because they are short: docking (3 s), one-odour mushroom body (8 s), painting (16 s). pinballX.mjs, pinball rounds 1 to 7 and vpxLoop train the old way: round X's file is pinned by its gate, the others' tables are other classes. The view's cosines and exponentials are now half of a home training, and must stay V8's own to keep the bits.",
+        why: "Those rounds' trainings and gates walked one life at a time in plain JavaScript.",
     },
     {
         id: "terrain-crate-in-the-tree",
