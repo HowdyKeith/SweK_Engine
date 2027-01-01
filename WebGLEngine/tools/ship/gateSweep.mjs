@@ -18777,6 +18777,15 @@ export const SWEEP_SINCE_V4297 = Object.freeze({
         widened: Object.freeze([]),
         verdict: "the garden's fly behind an eye that gets used to light, flown and not taken onto the page; the lifelike fly's first picture in two steps; and the day's clock in the male's wiring, six rounds of it.",
     }),
+    since800: Object.freeze({
+        at: "C++ where it pays (unnumbered, branch claude/native-speedups), 2027-01-01: a fly's training walks eight lives at once through brain/rl/circuitBatch.cpp, as WebAssembly or as an addon built on the machine, and the Rust terrain generator keeps its heights in single precision as the JavaScript does", swept: 1, green: 1, red: 0,
+        added: Object.freeze([
+            "tools/ship/circuitBatch-selfcheck.mjs",
+        ]),
+        redOnArrival: Object.freeze([]),
+        widened: Object.freeze([]),
+        verdict: "round 43's committed flies trained again end at the committed weights, in 43.3 s instead of 96.9 s by WebAssembly and in 27.7 s by the addon, one at a time on a 4-core cloud box; the built terrain crate gives the JavaScript's land voxel for voxel, 1.4 to 1.8 times as fast, and is still not built into the tree.",
+    }),
     since757: Object.freeze({
         at: "2026-12-30 (the large files taken apart: the version notes, and the bridge)", swept: 5, green: 5, red: 0,
         added: Object.freeze([

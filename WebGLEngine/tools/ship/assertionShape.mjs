@@ -1271,8 +1271,9 @@ export const SHAPE_AT_V4480 = Object.freeze({
     // 2027-01-01 (every chat's open work joined for v4956, the rounds since): gates 3593 -> 3594, usesOk 3557 -> 3558, unknownSignature 186 -> 187. Read off the gate, by me, not on Keith's direction.
     // 2027-01-01 (FSR 2's second step, escape round 43, fly stage 20e, a gate brought back): gates 3594 -> 3595, usesOk 3558 -> 3559, definesOk 3387 -> 3388, nameFirst 3270 -> 3271. Read off the gate, by me, not on Keith's direction.
     // 2027-01-01 (v4956: fly stage 20f and FSR 2's locks): gates 3595 -> 3596, usesOk 3559 -> 3560, unknownSignature 187 -> 188. Read off the gate, by me, not on Keith's direction.
-    gates: 3596, usesOk: 3560, definesOk: 3388, importsOk: 0,
-    distinctDefinitions: 107, nameFirst: 3271, condFirst: 101, unknownSignature: 188,
+    // 2027-01-01 (C++ where it pays: circuitBatch's gate): gates 3596 -> 3597, usesOk 3560 -> 3561, definesOk 3388 -> 3389, nameFirst 3271 -> 3272. Read off the gate, by me, not on Keith's direction.
+    gates: 3597, usesOk: 3561, definesOk: 3389, importsOk: 0,
+    distinctDefinitions: 107, nameFirst: 3272, condFirst: 101, unknownSignature: 188,
     suspects: 0,
     // Written three times in three rounds by this session, all caught by reading and none by running.
     writtenThisSession: Object.freeze([

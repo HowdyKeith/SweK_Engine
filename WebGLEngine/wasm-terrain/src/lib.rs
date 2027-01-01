@@ -608,7 +608,10 @@ fn generate_tile(tx: i32, tz: i32, seed: i32, use_worley: bool, chunk_height: i3
     let oz = (tz * TILE_SIZE - PADDING) as f64;
 
     // --- fill (v2799: table-driven, bit-identical to base_height_at) ---
-    let mut heights = fill_base_heights(ox, oz, seed, use_worley, chunk_height, cache);
+    // heights are kept in f32, as the JS Float32Array keeps them: every store rounds, every read widens.
+    // Kept in f64 the erosion drifts away from the JS land (up to 7 voxels), which no last-digit trig slack explains.
+    let mut heights: Vec<f32> = fill_base_heights(ox, oz, seed, use_worley, chunk_height, cache)
+        .into_iter().map(|h| h as f32).collect();
 
     // --- hydraulic (same RNG call order as JS: px, pz per particle) ---
     let mut rng = Lcg::new(hash_str(&format!("hyd_{}_{}", tx, tz)));
@@ -634,10 +637,10 @@ fn generate_tile(tx: i32, tz: i32, seed: i32, use_worley: bool, chunk_height: i3
             let fx = px - cx as f64;
             let fz = pz - cz as f64;
             let i = (cx + cz * PADDED) as usize;
-            let h00 = heights[i];
-            let h10 = heights[i + 1];
-            let h01 = heights[i + w];
-            let h11 = heights[i + w + 1];
+            let h00 = heights[i] as f64;
+            let h10 = heights[i + 1] as f64;
+            let h01 = heights[i + w] as f64;
+            let h11 = heights[i + w + 1] as f64;
 
             let dhdx = (h10 - h00) * (1.0 - fz) + (h11 - h01) * fz;
             let dhdz = (h01 - h00) * (1.0 - fx) + (h11 - h10) * fx;
@@ -663,10 +666,10 @@ fn generate_tile(tx: i32, tz: i32, seed: i32, use_worley: bool, chunk_height: i3
             let nfx = npx - ncx as f64;
             let nfz = npz - ncz as f64;
             let ni = (ncx + ncz * PADDED) as usize;
-            let n00 = heights[ni];
-            let n10 = heights[ni + 1];
-            let n01 = heights[ni + w];
-            let n11 = heights[ni + w + 1];
+            let n00 = heights[ni] as f64;
+            let n10 = heights[ni + 1] as f64;
+            let n01 = heights[ni + w] as f64;
+            let n11 = heights[ni + w + 1] as f64;
             let new_h = n00 * (1.0 - nfx) * (1.0 - nfz)
                 + n10 * nfx * (1.0 - nfz)
                 + n01 * (1.0 - nfx) * nfz
@@ -686,17 +689,17 @@ fn generate_tile(tx: i32, tz: i32, seed: i32, use_worley: bool, chunk_height: i3
                     (sediment - cap) * DEPOSITION_RATE
                 };
                 sediment -= deposit;
-                heights[i] += deposit * (1.0 - fx) * (1.0 - fz);
-                heights[i + 1] += deposit * fx * (1.0 - fz);
-                heights[i + w] += deposit * (1.0 - fx) * fz;
-                heights[i + w + 1] += deposit * fx * fz;
+                heights[i] = (heights[i] as f64 + deposit * (1.0 - fx) * (1.0 - fz)) as f32;
+                heights[i + 1] = (heights[i + 1] as f64 + deposit * fx * (1.0 - fz)) as f32;
+                heights[i + w] = (heights[i + w] as f64 + deposit * (1.0 - fx) * fz) as f32;
+                heights[i + w + 1] = (heights[i + w + 1] as f64 + deposit * fx * fz) as f32;
             } else {
                 let erode = ((cap - sediment) * EROSION_RATE).min(-dh);
                 sediment += erode;
-                heights[i] -= erode * (1.0 - fx) * (1.0 - fz);
-                heights[i + 1] -= erode * fx * (1.0 - fz);
-                heights[i + w] -= erode * (1.0 - fx) * fz;
-                heights[i + w + 1] -= erode * fx * fz;
+                heights[i] = (heights[i] as f64 - erode * (1.0 - fx) * (1.0 - fz)) as f32;
+                heights[i + 1] = (heights[i + 1] as f64 - erode * fx * (1.0 - fz)) as f32;
+                heights[i + w] = (heights[i + w] as f64 - erode * (1.0 - fx) * fz) as f32;
+                heights[i + w + 1] = (heights[i + w + 1] as f64 - erode * fx * fz) as f32;
             }
 
             px = npx;
@@ -713,13 +716,13 @@ fn generate_tile(tx: i32, tz: i32, seed: i32, use_worley: bool, chunk_height: i3
         for z in 1..(w - 1) {
             for x in 1..(w - 1) {
                 let i = x + z * w;
-                let h = heights[i];
+                let h = heights[i] as f64;
                 let mut lowest_h = h;
                 let mut lowest_idx = usize::MAX;
                 let n_idx = [i - 1, i + 1, i - w, i + w];
                 for &ni in &n_idx {
-                    if heights[ni] < lowest_h {
-                        lowest_h = heights[ni];
+                    if (heights[ni] as f64) < lowest_h {
+                        lowest_h = heights[ni] as f64;
                         lowest_idx = ni;
                     }
                 }
@@ -729,8 +732,8 @@ fn generate_tile(tx: i32, tz: i32, seed: i32, use_worley: bool, chunk_height: i3
                 let dh = h - lowest_h;
                 if dh > TALUS_ANGLE {
                     let mv = (dh - TALUS_ANGLE) * THERMAL_TRANSFER * 0.5;
-                    heights[i] -= mv;
-                    heights[lowest_idx] += mv;
+                    heights[i] = (heights[i] as f64 - mv) as f32;
+                    heights[lowest_idx] = (heights[lowest_idx] as f64 + mv) as f32;
                 }
             }
         }
@@ -742,7 +745,7 @@ fn generate_tile(tx: i32, tz: i32, seed: i32, use_worley: bool, chunk_height: i3
     let mut out = vec![0.0f32; ts * ts];
     for z in 0..ts {
         for x in 0..ts {
-            out[x + z * ts] = heights[(x + pad) + (z + pad) * w] as f32;
+            out[x + z * ts] = heights[(x + pad) + (z + pad) * w];
         }
     }
     out
@@ -1141,6 +1144,21 @@ mod tests {
         assert_eq!(v.len(), 16 * 16 * 64);
         let stone = v.iter().filter(|&&m| m == STONE).count();
         assert!(stone > 1000, "expected substantial stone, got {stone}");
+    }
+
+    // 2027-01-01: every voxel of 25 chunks, against the JS path's own land (FNV-1a 64 of world.generateChunk over cx, cz 62..66, seed 1337).
+    // The histograms above allow 60 voxels of drift, which is how heights kept in f64 passed for the JS's f32 and differed by up to 7 voxels.
+    // tools/ship/terrainWasm-selfcheck.mjs takes the same two numbers from the JS and compares them with these, so neither side can move alone.
+    const JS_LAND_LEGACY: u64 = 0x4b377c6232cf18c1;
+    const JS_LAND_WORLEY: u64 = 0x89ae9b4b9a844b4b;
+    #[test]
+    fn chunks_are_the_js_land_voxel_for_voxel() {
+        for (worley, want) in [(false, JS_LAND_LEGACY), (true, JS_LAND_WORLEY)] {
+            let mut g = TerrainGen::new(1337, worley, 16, 64);
+            let mut h: u64 = 0xcbf29ce484222325;
+            for cz in 62..=66 { for cx in 62..=66 { for b in g.generate_chunk(cx, cz) { h = (h ^ b as u64).wrapping_mul(0x100000001b3); } } }
+            assert_eq!(h, want, "worley {worley}: got {h:#x}");
+        }
     }
 
     #[test]

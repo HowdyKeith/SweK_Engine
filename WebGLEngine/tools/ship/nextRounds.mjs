@@ -6178,6 +6178,27 @@ export const NEXT_ROUNDS = [
         why: "A page that teaches a wrong letter does harm, and its gate measures the poses against a chat's own description of each letter: a mistake in that description passes.",
     },
     {
+        id: "cpp-fly-training",
+        blocker: "DONE 2027-01-01 (branch claude/native-speedups): brain/rl/circuitBatch.cpp works out eight lives of one circuit at once, as WebAssembly (43.3 s a training against 96.9 s) or as an addon built on the machine (27.7 s), to the same weights to the bit; flyEscape.trainOne and flyEscapeOn.carryOn use it by themselves. Gate tools/ship/circuitBatch-selfcheck.mjs.",
+        what: "Training a small circuit fly took its time in one loop of JavaScript: the circuit's sums.",
+        how: "Eight lives of one candidate are walked side by side and the circuit is worked out for all of them in one call; the scenes stay JavaScript. NODE_OPTIONS=--import tools/native/useCircuitNative.mjs switches the addon on.",
+        why: "A round trains 100 to 200 flies.",
+    },
+    {
+        id: "cpp-other-circuits",
+        blocker: "none; FREE FOR ANY CHAT",
+        what: "The same eight-at-once walk for the circuits that do not have it: brain/rl/paintCircuitPolicy.mjs CircuitPolicy and brain/rl/dockPolicy.js FlightPolicy (the home, compass, mushroom body, pinball and docking rounds), and the addon on Windows.",
+        how: "Profile one training of each first: circuitBatch pays where the circuit is most of the time (72% in the escape rounds). Give each a batchOf of its own, held to the bit as tools/ship/circuitBatch-selfcheck.mjs holds this one. On Windows the addon needs clang-cl or MSVC and node.lib; tools/native/circuitNative.mjs says there is no build for it yet, and the WebAssembly is used.",
+        why: "Those rounds' trainings and gates still walk one life at a time.",
+    },
+    {
+        id: "terrain-crate-in-the-tree",
+        blocker: "KEITH'S DECISION: whether the built package (66 KB) is committed. The crate builds and agrees since 2027-01-01",
+        what: "The Rust terrain generator (wasm-terrain/) has never been in use unless somebody built it by hand. Built, it gives the same land 1.4 to 1.8 times as fast (medians on a 4-core cloud box: a new 128 x 128 tile 7.4 -> 4.8 ms, with the biome path 11.8 -> 9.0 ms; a chunk 0.15 -> 0.06 ms). Its worker, world/terrainGenWorker.js, is lost, so it runs on the page's own thread.",
+        how: "Commit world/wasm/ or not; tools/ship/wasmTerrainStatus-selfcheck.mjs and terrainWasm-selfcheck.mjs both expect it absent and change with it. The larger gain would be writing the worker again from world/terrainWorkerClient.js's protocol, so that new land costs the page nothing; try it in a browser before deciding.",
+        why: "New land is made on the page's own thread. The JavaScript path already spreads a tile over frames (world/erosion.js prewarm), so the gain on a page may be small: unmeasured.",
+    },
+    {
         id: "libm-twof-over-its-cap",
         blocker: "DONE 2027-01-01 (branch claude/libm-twof-cap): the code was never slower and the cap is as it was. Three trees timed side by side in a 4-core container, twof alone in each: November's 971 s, the tree before d2b118ea2 988 s, today's 460 s, the same rows to the byte; d2b118ea2 (2026-12-26) had already halved it, and December's 24 minutes were the machine. The whole gate then ran in 1,247 s one device at a time with none capped, and in 487 s four at a time (tools/roundhouse/sensitivitySweep.mjs's jobs), its lines the same but for the times. Its one red is prediction 2, row libm-prediction-2-adjoint.",
         what: "tools/roundhouse/libmSensitivity-selfcheck.mjs has a second red beside prediction 2 (row libm-prediction-2-adjoint): the device `twof` is stopped at the 1,200 s cap, so 'the whole lab ran' fails.",

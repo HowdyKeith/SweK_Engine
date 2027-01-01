@@ -25,6 +25,7 @@ import * as P from "../../brain/rl/paintCircuitPolicy.mjs";
 import { rankSum, hashWeights, packWeights, unpackWeights, hashEdges } from "./paintingFly.mjs";
 import { signTest } from "./voxelHome.mjs";
 import { ReflexStart } from "../../brain/rl/reflexStart.mjs";
+import { evaluateEight } from "../../brain/rl/circuitBatch.mjs";
 import { CarryCircuitPolicy } from "../../brain/rl/carryCircuit.mjs";
 
 /** See the header: a round's whole arithmetic for a cfg { results, start: "reflex" (optional), report: "lived" | "return" (optional) }. */
@@ -116,7 +117,9 @@ function auditScore(act, seeds = AUDIT, maxSteps = RECIPE.maxSteps) {
 function trainOne(arm, s, recipe = RECIPE, audit = AUDIT, hooks = null) {   // 2026-12-05 (escape round 16): `hooks` { onPoint, onIter } are handed to the trainer as they are; without them nothing changes
     if (!Number.isInteger(s) || s < 1) throw new Error(`flyEscape.trainOne: a draw is a whole number from 1 (got ${s})`);
     const fly = policyOf(arm, s), circuit = !CUSTOM && arm === "MLP" ? null : circuitOf(arm, s);
-    const res = trainDockES({ envFactory: (o = {}) => new EscapeEnv({ maxSteps: recipe.maxSteps, report: REPORT, ...SCENE, ...o }), obsDim: OBS_DIM, actDim: ACT_DIM, maxSteps: recipe.maxSteps, iters: recipe.iters, pop: recipe.pop, sigma: recipe.sigma, lr: recipe.lr, trainEps: recipe.trainEps, seed: s, policyFactory: factoryOf(arm, s),
+    const envFactory = (o = {}) => new EscapeEnv({ maxSteps: recipe.maxSteps, report: REPORT, ...SCENE, ...o });
+    const eight = hooks && hooks.oneByOne === true ? null : evaluateEight({ envFactory, policy: policyOf(arm, s) });   // 2027-01-01: eight lives at once where the arm's circuit has it (brain/rl/circuitBatch.mjs); the same weights to the bit, and `oneByOne` is the old walk
+    const res = trainDockES({ envFactory, ...(eight ? { evaluateWith: eight } : {}), obsDim: OBS_DIM, actDim: ACT_DIM, maxSteps: recipe.maxSteps, iters: recipe.iters, pop: recipe.pop, sigma: recipe.sigma, lr: recipe.lr, trainEps: recipe.trainEps, seed: s, policyFactory: factoryOf(arm, s),
         ...(recipe.fresh === true ? { freshEpisodes: true } : {}), ...(recipe.battery ? { batteryEps: recipe.battery } : {}), ...(hooks && hooks.onPoint ? { onPoint: hooks.onPoint } : {}), ...(hooks && hooks.onIter ? { onIter: hooks.onIter } : {}) });
     fly.setParams(res.params);
     const a = auditScore((o) => fly.act(o), audit, recipe.maxSteps);
