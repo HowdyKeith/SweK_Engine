@@ -1,7 +1,7 @@
 {
  "built": "deterministic",
  "source": "importers of WebGLEngine/vendor/<name>/, with each one's last commit",
- "head": "737d5cc0e90ee60f1263c51dfc2a5c629316b42c",
+ "head": "faa973673a39a0ea2918b647dd084e8e245e6be6",
  "bodies": {
   "abyssal-garden": [
    {
@@ -1483,8 +1483,8 @@
    },
    {
     "path": "tools/ship/flyMushroomOdours.mjs",
-    "bytes": 17663,
-    "sha": "f098718fc084982ca574e78197538d2df9d1df7e"
+    "bytes": 17773,
+    "sha": "faa973673a39a0ea2918b647dd084e8e245e6be6"
    },
    {
     "path": "tools/ship/flyQuickEye-selfcheck.mjs",
