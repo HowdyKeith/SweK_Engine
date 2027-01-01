@@ -6137,7 +6137,7 @@ export const NEXT_ROUNDS = [
     },
     {
         id: "libm-twof-over-its-cap",
-        blocker: "OPEN -- FREE FOR ANY CHAT; mark the row TAKEN with your branch first. ",
+        blocker: "DONE 2027-01-01 (branch claude/libm-twof-cap): the code was never slower and the cap is as it was. Three trees timed side by side in a 4-core container, twof alone in each: November's 971 s, the tree before d2b118ea2 988 s, today's 460 s, the same rows to the byte; d2b118ea2 (2026-12-26) had already halved it, and December's 24 minutes were the machine. The whole gate then ran in 1,247 s one device at a time with none capped, and in 487 s four at a time (tools/roundhouse/sensitivitySweep.mjs's jobs), its lines the same but for the times. Its one red is prediction 2, row libm-prediction-2-adjoint.",
         what: "tools/roundhouse/libmSensitivity-selfcheck.mjs has a second red beside prediction 2 (row libm-prediction-2-adjoint): the device `twof` is stopped at the 1,200 s cap, so 'the whole lab ran' fails.",
         how: "Seen twice in a 4-core cloud container in the last week of December 2026, once with the machine nearly idle, where twof took about 24 minutes; November's record has it at about 14. The cause is NOT found. Time twof alone on the rig and in a container, then at the commit of November's reading: if the code is as fast as it was then, the machine is slower and the cap needs a measured value for twof; if not, find the commit that slowed it. Do not raise the cap before knowing which.",
         why: "A device that did not finish is left out of every count below it, and a gate that is red for two reasons hides the third.",
