@@ -325,6 +325,12 @@ export const UT_NET_BY_ADAPTER = Object.freeze({ "win32/nvidia/pascal": UTN_NET,
 /** This GPU class's net, from UT_NET_BY_ADAPTER; null for a class with none. */
 export const utNetFor = (key, table = UT_NET_BY_ADAPTER) => (key && Object.hasOwn(table, key) ? table[key] : null);
 /**
+ * Which GPU classes' chains relight their history (round 103), beside the class's own net: the 1080 class, where section 230 found it about 2.5 ms of a 38 ms
+ * frame (Keith said yes on 2027-01-01). Not the Intel class: H103 holds there too (section 229), but it is about 42 ms of 486.
+ */
+export const RELIT_BY_ADAPTER = Object.freeze({ "win32/nvidia/pascal": "section 230", "Windows/nvidia/pascal": "section 230" });
+export const relitFor = (key, table = RELIT_BY_ADAPTER) => !!key && Object.hasOwn(table, key);
+/**
  * SECTION 215's RULE (H97) over a realGpuRun report, off the denoiseUpscaleGPU gate's two section 215 lines (one run): the chain with its history and
  * U_TN (the coalesced pack, the chain's default) against the chain with its history -- h75 is that half's rule -- and U_TN's parity on the device,
  * the packed input's and the image's worst relative errors against the CPU (within 1e-5 and 1e-4). `uth` is the chain with U_TH from the same run's

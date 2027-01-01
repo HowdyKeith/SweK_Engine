@@ -224,6 +224,9 @@
 //   denoiseLearnedUpscaleGPU-selfcheck, F2 one 1080 key on U_TQN -> 3 and 1, F3 ?ut=q running U_TQN -> 5. F4, the page not asking for its class's
 //   net, is driven with the page's key answered as the 1080's and the rig-size rows on, since SwiftShader has no class -> 3. Under the Intel's key run
 //   the gate alone on a small machine: beside two other browser runs its pilot network passes the ladder's 5 s cap and the first row is red.
+// THE 1080 ON THE RELIT HISTORY (section 230's outcome, Keith's yes, 2027-01-01), with the page's key answered as each GPU's and the rig-size rows on at the
+//   pilot's size: green under both keys and under none. R1 an Intel key in the table, R4 a 1080 key out of it -> 1 red each (the source row); R2 the page never
+//   asking the table, under the 1080's key, R3 the page relighting on any class with a net, under the Intel's -> 2 each, one of them the page's own run.
 "use strict";
 import fs from "node:fs";
 import crypto from "node:crypto";
@@ -236,7 +239,7 @@ import { COVERAGE_WGSL, FILL_RING_WGSL, FILL_LEFT_WGSL, FILL_LIST_WGSL, FILL_ARG
 import { fillEmitters, fillEmittersBounded, emitterAwareUpscale, GAMMA } from "./denoiseUpscale.mjs";
 import { emitterRadiance, COVERAGE_GRID } from "./denoiseMask.mjs";
 import { makeScene } from "./denoiseScenes.mjs";
-import { readH100, readH103, utNetFor } from "./learnedUpscaleTemporalGPU.mjs";
+import { readH100, readH103, utNetFor, relitFor } from "./learnedUpscaleTemporalGPU.mjs";
 import { gateReport } from "../tools/ship/gateReport.mjs";
 const REPORT = gateReport("render/denoiseUpscaleGPU-selfcheck.mjs");
 
@@ -738,7 +741,7 @@ console.log("\n4. THE CALLER: denoise.html's \"Time the half-size chain\", at it
               `; the half-size chain with its history and ${NETS[X.ut]} ${X.relit.without.ms.toFixed(3)} ms, relit with the objects moving ${X.relit.objects.ms.toFixed(3)} ms, with everything moving ${X.relit.all.ms.toFixed(3)} ms; with its history ${X.temporal.ms.toFixed(3)} ms on ${X.pageKey || "no key"}`
             : null;
         ok("!! the page timed every step of the chain and both networks at its pilot size -- each a positive time on a named clock, the table shown, no page error",
-            pg.ok && !!st && keys.every((k) => fine(st[k])) && fine(J.networkFull) && fine(J.networkHalf) && !!J.full && !!J.half && !!J.temporal && !!J.halfRing && !!J.temporalRing && !!J.halfTile && !!J.temporalTile && !!J.halfList && !!J.temporalList && !J.halfLTile && !J.temporalLTile && !!J.fullUnbound && !!J.halfUnbound && !!J.temporalUnbound && !J.fullBound && !J.halfBound && !J.temporalBound && J.fill === "listedTile" && J.coverage === "bound" && J.rest === "fused" && !!J.halfTwoPass && !!J.temporalTwoPass && J.accumulation === "tiled" && !!J.temporalUntiled && J.network === "shipped (asked by ?net=)" && J.params === 33329 && pg.result.shown && pg.result.rows === 34 && !pg.pageErrors.length,
+            pg.ok && !!st && keys.every((k) => fine(st[k])) && fine(J.networkFull) && fine(J.networkHalf) && !!J.full && !!J.half && !!J.temporal && !!J.halfRing && !!J.temporalRing && !!J.halfTile && !!J.temporalTile && !!J.halfList && !!J.temporalList && !J.halfLTile && !J.temporalLTile && !!J.fullUnbound && !!J.halfUnbound && !!J.temporalUnbound && !J.fullBound && !J.halfBound && !J.temporalBound && J.fill === "listedTile" && J.coverage === "bound" && J.rest === "fused" && !!J.halfTwoPass && !!J.temporalTwoPass && J.accumulation === "tiled" && !!J.temporalUntiled && J.network === "shipped (asked by ?net=)" && J.params === 33329 && pg.result.shown && pg.result.rows === 35 && !pg.pageErrors.length,
             pg.ok ? (pg.result?.status || "").slice(0, 200) : pg.reason);
         if (st) {
             // the network times are the ladder's rows, w x h then W x H (T4 went 0 RED before this held which was which); today's page
@@ -924,6 +927,8 @@ console.log("\n4. THE CALLER: denoise.html's \"Time the half-size chain\", at it
                 // the page asked nothing runs this GPU class's own net, and none on a class without one
                 ok("!! section 223: at 1920 x 1080, asked nothing, the page's chain ran this GPU class's net from UT_NET_BY_ADAPTER -- none where the class has none",
                     K.ut === utNetFor(K.pageKey), `${K.ut || "no net"} on ${K.pageKey || "no key"}`);
+                ok("!! section 230: ...and with its history relit where RELIT_BY_ADAPTER says, the 1080 class, and nowhere else",
+                    !!K.relit === relitFor(K.pageKey) && (!K.relit || (["without", "objects", "all"].every((k) => K.relit[k]?.ms > 0))), `${K.relit ? "relit" : "not relit"} on ${K.pageKey || "no key"}`);
                 const l222 = packLine(K, "the default"); if (l222) say(l222);   // round 100: where the class's own net is a quarter-size one
             }
             // round 90 (section 199): the rig's size once more with ?ut=q -- U_TQ in the chain on every adapter, the line readH90 reads
@@ -1292,10 +1297,13 @@ console.log("\n6b. SECTION 172: U_TH AFTER THE HISTORY, ON THE DEVICE, AGAINST r
         TG.utNetFor("Linux/google/swiftshader") === null && TG.utNetFor(null) === null && Object.keys(TG.UTH_BY_ADAPTER).every((k) => TG.utNetFor(k) !== null) && Object.keys(TG.UT_NET_BY_ADAPTER).length === 4 && !TG.uthFor("Linux/google/swiftshader") && !TG.uthFor(null) &&
         TG.UTH_NET === "render/upscale-net-r72.json" && Object.keys(TG.UTH_BY_ADAPTER).length === 4);
     const dh = fs.readFileSync(path.join(ENG, "denoise.html"), "utf8");
+    ok("!! section 230 (Keith's yes, 2027-01-01): the history is relit by default on the 1080 class and on no other -- not the Intel's, and only where a class has its own net; the page asks RELIT_BY_ADAPTER beside that net, and ?relit=0 and ?relit=1 overrule it",
+        Object.keys(TG.RELIT_BY_ADAPTER).join() === "win32/nvidia/pascal,Windows/nvidia/pascal" && TG.relitFor("Windows/nvidia/pascal") && !TG.relitFor("Windows/intel/gen-9") && !TG.relitFor("win32/intel/gen-9") && !TG.relitFor("Linux/google/swiftshader") && !TG.relitFor(null) && Object.keys(TG.RELIT_BY_ADAPTER).every((k) => TG.utNetFor(k)) &&
+        dh.includes('useRelit = urlRelit === "1" || (urlRelit !== "0" && useAny && utNet === utNetFor(key) && relitFor(key));') && dh.includes("relit: useRelit ? relightTiming(chainS) : null"));
     ok("  section 200: denoise.html's chain runs the GPU class's net when the learned upscaler is on (utNetFor), U_TQ when ?ut=q asks, U_TH for a class with none",
         // section 215 (round 97) added ?ut=n to this line and UTN_NET to the import, section 219 (round 99) ?ut=qn and UTQN_NET
         /const utNet = askUT === "q" \? UTQ_NET : askUT === "n" \? UTN_NET : askUT === "qn" \? UTQN_NET : askUT === "h" \? UTH_NET : utNetFor\(key\) \|\| UTH_NET, useAny = useUT \|\| askUT === "q" \|\| askUT === "n" \|\| askUT === "qn" \|\| askUT === "h";/.test(dh) &&
-        /import \{ uthFor, UTH_NET, UTQ_NET, UTN_NET, UTQN_NET, utNetFor \} from "\/render\/learnedUpscaleTemporalGPU\.mjs";/.test(dh));
+        /import \{ uthFor, UTH_NET, UTQ_NET, UTN_NET, UTQN_NET, utNetFor, relitFor \} from "\/render\/learnedUpscaleTemporalGPU\.mjs";/.test(dh));
     // section 221: SwiftShader has no GPU class, so ?ut=1 runs U_TH here and the class's net on the rig -- the pilot's U_TH rows were red on both GPUs and
     // green here. So the source is read: the pilot asks for ?ut=h, no drive asks for ?ut=1, and the page's ?ut=h names U_TH whatever the class
     const own = fs.readFileSync(fileURLToPath(import.meta.url), "utf8"), asks = (q) => own.split('", 540000, "' + "&ut=" + q + '")').length - 1;
