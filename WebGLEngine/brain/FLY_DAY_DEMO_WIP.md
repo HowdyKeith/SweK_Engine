@@ -10224,3 +10224,47 @@ Computed on **days already spent** (stages 20f's, 20g's and 20h's recorded runs,
 - **Nothing in this round bears on why any of it happens**, nor on any living fly.
 
 **The order:** this section, then the code, then the run (committed unread), then the read, once. Files: `brain/flyClockOne.mjs`, `tools/flyClockOneRun.mjs`, `tools/ship/flyClockOne-selfcheck.mjs`, `brain/flyDay-stage20i.run.json`.
+
+### 54.5 RESULT (one run, 2027-01-01, `brain/flyDay-stage20i.run.json`, sha256 `8d4696dbea7b0577…`, committed unread at 56440696f; 384 hours, 5,354 s on three workers)
+
+**THE THREE EFFECTS ARE NOT ONE -- THE DEPTH LOSS SURVIVES PUTTING THE NIGHT ASIDE: SUPPORTED.** Ten of thirteen rows came. Brier **0.1421** -- the worst of the last four rounds (0.0615 at 20h, 0.1001 at 20g, 0.0820 at 20f), and the three that missed are all the same row asked three ways.
+
+| row | result | what came out | forecast |
+|---|---|---|---|
+| **CELLS** | **CAME** | days 30 to 35, seeds 720 to 863, 144 distinct, none of 0 to 719; the cut takes 12 cells | 0.96 |
+| **SILENT TONE** | **CAME** | all 24 hours of the tone alone fire 0 spikes | 0.90 |
+| **REACHES** | **CAME** | 144 of 144 hours, median 4.57 Hz a cell | 0.85 |
+| **CALM** | **CAME** | the most 720,262 spikes an hour, of 2,000,000 | 0.85 |
+| **DAY AGAIN** | **CAME** | the clock's day agrees at **0.520** over 15 pairs -- a seventh day set | 0.70 |
+| **NIGHT AGAIN** | **CAME** | the cut raises the night on **6 of 6** days (2.34, 1.85, 0.84, 1.42, 1.47, 1.19), median **+1.45** | 0.85 |
+| **DEPTH AGAIN** | **CAME** | over the whole day the cut flattens it on **6 of 6** days, median **1.31** | 0.80 |
+| **LESS REPEATABLE AGAIN** | **MISSED** | over all 24 hours the clock arm correlates better on **8 of 15** day-pairs, median **0.010**, of 11 | 0.80 |
+| **DEPTH SURVIVES THE NIGHT** | **CAME** | with ZT 18 to 23 left out the cut still flattens the day on **5 of 6** days (0.76, −0.19, 1.44, 2.66, 1.13, 3.86) | 0.75 |
+| **AND IS NOT SMALL** | **CAME** | the median of those day-only depth losses is **1.28**, of 1.0 | 0.70 |
+| **REPEATABILITY SURVIVES THE NIGHT** | **MISSED** | over the 18 hours that are not the night, 8 of 15 pairs, median 0.068, of 11 | 0.35 |
+| **THE NIGHT CARRIES PART OF IT** | **MISSED** | 8 of 15 day-only against 8 of 15 whole-day -- equal, and the row asked for below | 0.80 |
+| **FLAT UNSHAPED** | **CAME** | the flat control agrees at 0.047 over 3 pairs | 0.85 |
+
+**What it says**
+
+- **The question the round was built to ask is answered, and the answer is no: the depth loss is not the night rise wearing a second name.** With the six night hours left out of both arms alike -- no arithmetic done on any recorded number, the window simply dropped -- the cut still flattens the remaining eighteen hours on 5 of 6 days, median **1.28 Hz a cell**, against a bar of 1.0 taken from the weakest of three spent day sets. The depth the arms hold over the three day windows alone is **3.25 for the clock arm and 1.64 for the cut**. By the registered claim rule that is SUPPORTED, and section 51.5's depth finding stands as a second result rather than a restatement of the night finding.
+- **And both whole-day effects replicated yet again on a seventh day set.** The night rise came 6 of 6 (median +1.45), which carries the running count to **30 of 31 days across six day sets, never re-reading a seed**. The whole-day depth loss came 6 of 6 (median 1.31), its third day set in a row.
+
+**SECTION 53's HEADLINE DID NOT REPLICATE, AND THAT IS THE MOST IMPORTANT THING IN THIS ROUND.**
+
+- Stage 20h read **15 of 15 day-pairs, median +0.291**, and I called it "the strongest sign count anywhere in this file". On days 30 to 35 the same measure, the same bar, the same cut reads **8 of 15 pairs, median +0.010** -- chance, to the eye. The pooled form says the same: **the cut's agreement is 0.522 against the clock arm's 0.520**, where the three earlier day sets read 0.199, 0.243 and 0.235 against 0.523, 0.508 and 0.478. That is not a shrunken effect; on this day set it is absent.
+- **So the honest statement about repeatability is now much weaker than 53.5's.** Four day sets have measured the whole-day pair count: **11, 13, 15 and 8 of 15**. Three of them clear section 53's bar of 11 and one falls well under it, and the medians run 0.174ish, 0.391, 0.291 and 0.010. A finding that reads 15 of 15 on one day set and 8 of 15 on the next is not established by either reading; it is a quantity with a spread nobody has measured. **Sections 53.5's "fifteen of fifteen" should be read from here on as one day set's reading of an unstable number, not as a replicated result.**
+- **Nothing is fixed to make this go away.** 53's bar of 11 of 15 was kept unchanged on purpose in 54.2 so that the row could fail, and it failed. The register is untouched, no bar was widened, and the forecast of 0.80 on that row is scored as wrong.
+
+**WHICH MAKES THE TWO DAY-ONLY REPEATABILITY ROWS UNREADABLE, AND THAT IS A DESIGN FAULT OF MINE, NOT A RESULT.** REPEATABILITY SURVIVES THE NIGHT asks whether an effect persists once the night is dropped; THE NIGHT CARRIES PART OF IT asks whether dropping the night shrinks it. Both presuppose the whole-day effect is there to begin with, and on these days it is not. 8 of 15 day-only against 8 of 15 whole-day says nothing about the night's contribution -- it says both columns are at chance. **Their forecasts are scored as registered (both wrong, and they cost 0.42 of the 0.1421 between them), but neither reading may be cited as evidence about the night.** A round of this shape should have made the day-only rows conditional on the whole-day row coming; it did not, and that is why three rows went red for one cause.
+
+**What it cannot say** is 48.4 to 53.4's lists, unchanged, and 54.4's own five, unchanged -- chief among them that "putting the night aside" is not "putting the night back", and that the cut raises the whole day and not only the night (here morning 2.31 → 4.42, middle 5.51 → 5.97, evening 4.60 → 5.15, night 1.47 → 2.99), so "not the night's" does not mean "not the level's". Two more from this reading.
+
+- **The day-only depth loss is far noisier than the whole-day one, and one of the six days went the other way.** Whole-day: 1.69, 1.49, 1.40, 1.05, 1.02, 1.21 -- six readings inside 0.7 of each other. Day-only: 0.76, −0.19, 1.44, 2.66, 1.13, 3.86 -- a twenty-fold spread with a negative in it. Dropping a quarter of the hours costs more precision than the bar of 4 of 6 allows for, and **5 of 6 with that spread is a weaker pass than 6 of 6 with the tight one.**
+- **One day set cannot say which of 11, 13, 15 and 8 is typical.** The right next move is not another six days asking the same question a fifth time, but a round that measures the spread itself -- many day sets, the count as the quantity, no bar on a single reading.
+
+**Seen after the read (not registered, scores nothing)**
+
+- The clock arm's own agreement is the steadiest thing in the file: **0.478, 0.508, 0.523, 0.520** over four day sets. The cut's is the unsteady one: **0.208/0.199, 0.243, 0.235, 0.522.** Whatever varies between day sets varies in the cut, not in the control.
+- The clock's own firing is unchanged by the cut, as always: WHOLE 21.3, FULL 22.9, FLAT 22.3, TONE 0.0 Hz a cell.
+- The flat control came in at 0.047 over three pairs, its lowest yet, and the tone alone fired 0 spikes in all 24 hours for the seventh round running.
