@@ -1,0 +1,9015 @@
+{
+ "note": "brain/FLY_DAY_DEMO_WIP.md section 48 (stage 20c): the clock's read-out cells, by the male-CNS annotation table's own superclass and type fields. No paper names these cells here.",
+ "rules": [
+  {
+   "group": "DN",
+   "field": "superclass",
+   "match": "equals",
+   "value": "descending_neuron"
+  },
+  {
+   "group": "EXR",
+   "field": "type",
+   "match": "starts with",
+   "value": "ExR"
+  },
+  {
+   "group": "PC1",
+   "field": "type",
+   "match": "starts with",
+   "value": "pC1"
+  }
+ ],
+ "sources": {
+  "annotations": "2177e246113e4cfbf1e7772ec37c6da1955ff22e8063d0b1f833101f99a9a3b2"
+ },
+ "counts": {
+  "DN": 1314,
+  "EXR": 26,
+  "PC1": 156
+ },
+ "cells": {
+  "DN": [
+   {
+    "bodyId": 10001,
+    "type": "DNp01",
+    "side": "R",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 10010,
+    "type": "DNp01",
+    "side": "L",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 10026,
+    "type": "DNp18",
+    "side": "R",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 10030,
+    "type": "pIP1",
+    "side": "L",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 10033,
+    "type": "DNg56",
+    "side": "R",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 10038,
+    "type": "pIP1",
+    "side": "R",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 10045,
+    "type": "DNg100",
+    "side": "L",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 10048,
+    "type": "DNp18",
+    "side": "L",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 10054,
+    "type": "DNpe013",
+    "side": "R",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 10056,
+    "type": "DNg100",
+    "side": "R",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 10059,
+    "type": "DNp20",
+    "side": "R",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 10063,
+    "type": "DNp27",
+    "side": "R",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 10065,
+    "type": "DNb05",
+    "side": "R",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 10068,
+    "type": "DNp30",
+    "side": "R",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 10090,
+    "type": "aSP22",
+    "side": "L",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 10091,
+    "type": "DNpe042",
+    "side": "L",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 10104,
+    "type": "aSP22",
+    "side": "R",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 10106,
+    "type": "DNp11",
+    "side": "R",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 10117,
+    "type": "DNp02",
+    "side": "R",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 10118,
+    "type": "DNb05",
+    "side": "L",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 10123,
+    "type": "DNg30",
+    "side": "L",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 10124,
+    "type": "DNg105",
+    "side": "L",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 10131,
+    "type": "DNg74_a",
+    "side": "R",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 10135,
+    "type": "DNge031",
+    "side": "L",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 10141,
+    "type": "DNg15",
+    "side": "L",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 10143,
+    "type": "DNp30",
+    "side": "L",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 10151,
+    "type": "DNge103",
+    "side": "R",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 10160,
+    "type": "DNg90",
+    "side": "L",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 10162,
+    "type": "DNp20",
+    "side": "L",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 10163,
+    "type": "DNge036",
+    "side": "L",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 10177,
+    "type": "DNg16",
+    "side": "L",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 10192,
+    "type": "DNg75",
+    "side": "L",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 10195,
+    "type": "DNp29",
+    "side": "R",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 10197,
+    "type": "DNp02",
+    "side": "L",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 10213,
+    "type": "DNge083",
+    "side": "R",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 10216,
+    "type": "DNge037",
+    "side": "R",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 10218,
+    "type": "DNg35",
+    "side": "R",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 10221,
+    "type": "DNge037",
+    "side": "L",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 10223,
+    "type": "DNpe056",
+    "side": "L",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 10228,
+    "type": "DNp06",
+    "side": "L",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 10234,
+    "type": "DNp35",
+    "side": "L",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 10236,
+    "type": "DNg99",
+    "side": "R",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 10237,
+    "type": "DNg30",
+    "side": "R",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 10244,
+    "type": "DNp55",
+    "side": "L",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 10245,
+    "type": "DNp36",
+    "side": "R",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 10247,
+    "type": "DNg74_a",
+    "side": "L",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 10249,
+    "type": "DNp31",
+    "side": "L",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 10259,
+    "type": "DNp11",
+    "side": "L",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 10264,
+    "type": "DNp31",
+    "side": "R",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 10274,
+    "type": "DNg108",
+    "side": "L",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 10280,
+    "type": "DNp47",
+    "side": "R",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 10281,
+    "type": "DNg108",
+    "side": "R",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 10283,
+    "type": "DNp103",
+    "side": "R",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 10286,
+    "type": "DNpe053",
+    "side": "L",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 10295,
+    "type": "DNg34",
+    "side": "L",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 10296,
+    "type": "DNge054",
+    "side": "R",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 10301,
+    "type": "DNge050",
+    "side": "L",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 10304,
+    "type": "DNge041",
+    "side": "R",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 10313,
+    "type": "DNge031",
+    "side": "R",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 10336,
+    "type": "DNg22",
+    "side": "R",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 10341,
+    "type": "DNp19",
+    "side": "L",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 10342,
+    "type": "DNc02",
+    "side": "R",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 10354,
+    "type": "DNp73",
+    "side": "R",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 10360,
+    "type": "DNa02",
+    "side": "R",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 10361,
+    "type": "DNg40",
+    "side": "L",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 10366,
+    "type": "DNp59",
+    "side": "R",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 10377,
+    "type": "DNge054",
+    "side": "L",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 10379,
+    "type": "DNa10",
+    "side": "R",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 10384,
+    "type": "DNp63",
+    "side": "R",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 10388,
+    "type": "DNp13",
+    "side": "R",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 10394,
+    "type": "DNg98",
+    "side": "L",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 10411,
+    "type": "DNb09",
+    "side": "R",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 10416,
+    "type": "DNde002",
+    "side": "L",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 10417,
+    "type": "DNp103",
+    "side": "L",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 10425,
+    "type": "DNp10",
+    "side": "L",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 10433,
+    "type": "DNp10",
+    "side": "R",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 10440,
+    "type": "DNg16",
+    "side": "R",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 10442,
+    "type": "DNa01",
+    "side": "L",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 10444,
+    "type": "DNge035",
+    "side": "L",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 10446,
+    "type": "DNp73",
+    "side": "L",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 10447,
+    "type": "DNge138",
+    "side": "M",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 10449,
+    "type": "DNpe025",
+    "side": "L",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 10458,
+    "type": "DNp13",
+    "side": "L",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 10460,
+    "type": "DNa09",
+    "side": "R",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 10464,
+    "type": "DNp08",
+    "side": "R",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 10469,
+    "type": "DNbe001",
+    "side": "L",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 10482,
+    "type": "DNg35",
+    "side": "L",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 10499,
+    "type": "DNge039",
+    "side": "R",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 10504,
+    "type": "DNp62",
+    "side": "R",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 10506,
+    "type": "DNg37",
+    "side": "R",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 10520,
+    "type": "DNg74_b",
+    "side": "L",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 10527,
+    "type": "DNpe017",
+    "side": "L",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 10535,
+    "type": "DNg37",
+    "side": "L",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 10536,
+    "type": "DNg29",
+    "side": "L",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 10543,
+    "type": "DNa16",
+    "side": "R",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 10544,
+    "type": "DNg88",
+    "side": "R",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 10548,
+    "type": "DNg80",
+    "side": "R",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 10552,
+    "type": "DNp29",
+    "side": "L",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 10558,
+    "type": "DNp35",
+    "side": "R",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 10562,
+    "type": "DNp26",
+    "side": "L",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 10575,
+    "type": "DNde002",
+    "side": "R",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 10577,
+    "type": "DNg96",
+    "side": "R",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 10578,
+    "type": "DNpe034",
+    "side": "R",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 10580,
+    "type": "DNp70",
+    "side": "L",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 10582,
+    "type": "DNge040",
+    "side": "L",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 10584,
+    "type": "DNp06",
+    "side": "R",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 10587,
+    "type": "DNge011",
+    "side": "L",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 10589,
+    "type": "DNp43",
+    "side": "L",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 10590,
+    "type": "DNpe052",
+    "side": "L",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 10601,
+    "type": "DNpe025",
+    "side": "R",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 10643,
+    "type": "DNge059",
+    "side": "R",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 10649,
+    "type": "DNp38",
+    "side": "L",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 10654,
+    "type": "DNb01",
+    "side": "L",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 10662,
+    "type": "DNge003",
+    "side": "L",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 10664,
+    "type": "DNp33",
+    "side": "R",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 10668,
+    "type": "DNge006",
+    "side": "R",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 10672,
+    "type": "DNae009",
+    "side": "R",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 10674,
+    "type": "DNp59",
+    "side": "L",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 10676,
+    "type": "DNg49",
+    "side": "L",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 10680,
+    "type": "DNp48",
+    "side": "L",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 10686,
+    "type": "DNge132",
+    "side": "L",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 10700,
+    "type": "DNpe001",
+    "side": "L",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 10703,
+    "type": "DNge036",
+    "side": "R",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 10705,
+    "type": "DNc02",
+    "side": "L",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 10710,
+    "type": "DNg102",
+    "side": "R",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 10711,
+    "type": "DNb07",
+    "side": "L",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 10712,
+    "type": "DNp36",
+    "side": "L",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 10713,
+    "type": "DNp42",
+    "side": "L",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 10717,
+    "type": "DNg93",
+    "side": "R",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 10724,
+    "type": "DNp62",
+    "side": "L",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 10727,
+    "type": "DNpe002",
+    "side": "L",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 10732,
+    "type": "DNpe056",
+    "side": "R",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 10734,
+    "type": "DNg93",
+    "side": "L",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 10739,
+    "type": "DNg24",
+    "side": "L",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 10740,
+    "type": "DNge143",
+    "side": "L",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 10752,
+    "type": "DNp03",
+    "side": "L",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 10759,
+    "type": "DNb01",
+    "side": "R",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 10760,
+    "type": "DNa01",
+    "side": "R",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 10763,
+    "type": "MDN",
+    "side": "R",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 10765,
+    "type": "pMP2",
+    "side": "R",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 10770,
+    "type": "DNp23",
+    "side": "L",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 10783,
+    "type": "DNp09",
+    "side": "L",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 10800,
+    "type": "DNbe007",
+    "side": "L",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 10805,
+    "type": "DNb02",
+    "side": "R",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 10810,
+    "type": "DNp66",
+    "side": "L",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 10813,
+    "type": "DNp43",
+    "side": "R",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 10822,
+    "type": "DNge047",
+    "side": "R",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 10823,
+    "type": "DNp48",
+    "side": "R",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 10833,
+    "type": "DNge062",
+    "side": "R",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 10834,
+    "type": "DNpe013",
+    "side": "L",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 10837,
+    "type": "DNa15",
+    "side": "R",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 10838,
+    "type": "DNde005",
+    "side": "R",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 10842,
+    "type": "CB0429",
+    "side": "L",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 10844,
+    "type": "DNge053",
+    "side": "L",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 10846,
+    "type": "DNge107",
+    "side": "R",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 10853,
+    "type": "DNge049",
+    "side": "L",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 10856,
+    "type": "DNge129",
+    "side": "R",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 10873,
+    "type": "DNg39",
+    "side": "R",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 10884,
+    "type": "DNa15",
+    "side": "L",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 10885,
+    "type": "DNg88",
+    "side": "L",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 10888,
+    "type": "DNb06",
+    "side": "L",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 10895,
+    "type": "DNg90",
+    "side": "R",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 10923,
+    "type": "DNg40",
+    "side": "R",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 10924,
+    "type": "DNa04",
+    "side": "R",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 10930,
+    "type": "pMP2",
+    "side": "L",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 10931,
+    "type": "DNpe045",
+    "side": "L",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 10952,
+    "type": "DNge107",
+    "side": "L",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 10957,
+    "type": "DNp69",
+    "side": "R",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 10959,
+    "type": "DNg98",
+    "side": "R",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 10967,
+    "type": "DNg70",
+    "side": "R",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 10968,
+    "type": "DNp34",
+    "side": "L",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 10971,
+    "type": "DNa11",
+    "side": "L",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 10975,
+    "type": "DNa03",
+    "side": "R",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 10976,
+    "type": "DNge146",
+    "side": "R",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 10979,
+    "type": "DNge103",
+    "side": "L",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 10985,
+    "type": "DNbe004",
+    "side": "R",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 10989,
+    "type": "DNp03",
+    "side": "R",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 11002,
+    "type": "DNae002",
+    "side": "L",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 11006,
+    "type": "DNge129",
+    "side": "L",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 11020,
+    "type": "DNp05",
+    "side": "R",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 11028,
+    "type": "DNb09",
+    "side": "L",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 11036,
+    "type": "DNg80",
+    "side": "L",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 11048,
+    "type": "DNge068",
+    "side": "R",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 11057,
+    "type": "DNbe004",
+    "side": "L",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 11063,
+    "type": "DNge032",
+    "side": "L",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 11065,
+    "type": "DNp14",
+    "side": "R",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 11066,
+    "type": "DNa13",
+    "side": "R",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 11067,
+    "type": "DNb06",
+    "side": "R",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 11072,
+    "type": "DNp12",
+    "side": "L",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 11074,
+    "type": "DNg13",
+    "side": "L",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 11075,
+    "type": "DNg99",
+    "side": "L",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 11078,
+    "type": "DNg96",
+    "side": "L",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 11088,
+    "type": "DNp55",
+    "side": "R",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 11097,
+    "type": "DNge067",
+    "side": "L",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 11098,
+    "type": "DNg78",
+    "side": "L",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 11103,
+    "type": "DNge141",
+    "side": "R",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 11111,
+    "type": "DNbe003",
+    "side": "L",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 11116,
+    "type": "pIP10",
+    "side": "R",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 11121,
+    "type": "DNp52",
+    "side": "L",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 11127,
+    "type": "DNge059",
+    "side": "L",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 11131,
+    "type": "DNg70",
+    "side": "L",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 11133,
+    "type": "DNp70",
+    "side": "R",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 11137,
+    "type": "DNp04",
+    "side": "R",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 11158,
+    "type": "DNge026",
+    "side": "R",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 11159,
+    "type": "DNp71",
+    "side": "R",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 11160,
+    "type": "DNd02",
+    "side": "L",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 11172,
+    "type": "DNg32",
+    "side": "R",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 11173,
+    "type": "DNg103",
+    "side": "R",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 11177,
+    "type": "DNp09",
+    "side": "R",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 11179,
+    "type": "DNge051",
+    "side": "R",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 11182,
+    "type": "DNp101",
+    "side": "R",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 11198,
+    "type": "DNg19",
+    "side": "R",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 11201,
+    "type": "DNpe007",
+    "side": "L",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 11204,
+    "type": "DNp49",
+    "side": "L",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 11215,
+    "type": "DNp15",
+    "side": "R",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 11222,
+    "type": "DNg111",
+    "side": "L",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 11223,
+    "type": "DNg79",
+    "side": "L",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 11232,
+    "type": "DNde003",
+    "side": "L",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 11233,
+    "type": "DNa11",
+    "side": "R",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 11241,
+    "type": "DNge143",
+    "side": "R",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 11246,
+    "type": "DNbe006",
+    "side": "L",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 11251,
+    "type": "DNpe043",
+    "side": "L",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 11256,
+    "type": "DNge040",
+    "side": "R",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 11257,
+    "type": "DNp45",
+    "side": "R",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 11258,
+    "type": "DNd05",
+    "side": "L",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 11259,
+    "type": "DNp68",
+    "side": "R",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 11261,
+    "type": "DNp54",
+    "side": "L",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 11288,
+    "type": "MDN",
+    "side": "L",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 11290,
+    "type": "DNp66",
+    "side": "R",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 11297,
+    "type": "DNbe003",
+    "side": "R",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 11298,
+    "type": "DNp49",
+    "side": "R",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 11302,
+    "type": "DNg104",
+    "side": "R",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 11304,
+    "type": "DNge042",
+    "side": "L",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 11310,
+    "type": "DNge048",
+    "side": "R",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 11314,
+    "type": "DNae003",
+    "side": "R",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 11332,
+    "type": "MDN",
+    "side": "R",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 11334,
+    "type": "DNpe045",
+    "side": "R",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 11352,
+    "type": "DNge027",
+    "side": "L",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 11365,
+    "type": "DNbe007",
+    "side": "R",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 11369,
+    "type": "DNc01",
+    "side": "L",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 11373,
+    "type": "DNp102",
+    "side": "R",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 11374,
+    "type": "DNg60",
+    "side": "L",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 11380,
+    "type": "DNp14",
+    "side": "L",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 11392,
+    "type": "DNa08",
+    "side": "R",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 11410,
+    "type": "DNpe023",
+    "side": "L",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 11411,
+    "type": "DNg31",
+    "side": "R",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 11420,
+    "type": "DNge141",
+    "side": "L",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 11421,
+    "type": "DNge048",
+    "side": "L",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 11424,
+    "type": "DNge026",
+    "side": "L",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 11425,
+    "type": "CB0429",
+    "side": "R",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 11427,
+    "type": "DNge101",
+    "side": "R",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 11438,
+    "type": "DNp33",
+    "side": "L",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 11458,
+    "type": "DNge043",
+    "side": "L",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 11459,
+    "type": "DNpe006",
+    "side": "L",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 11466,
+    "type": "DNge149",
+    "side": "M",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 11475,
+    "type": "DNg27",
+    "side": "L",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 11479,
+    "type": "DNb04",
+    "side": "R",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 11482,
+    "type": "DNge065",
+    "side": "R",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 11486,
+    "type": "DNd03",
+    "side": "L",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 11491,
+    "type": "DNde005",
+    "side": "L",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 11500,
+    "type": "DNge043",
+    "side": "R",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 11502,
+    "type": "DNge132",
+    "side": "R",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 11505,
+    "type": "DNp54",
+    "side": "R",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 11513,
+    "type": "DNp07",
+    "side": "R",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 11527,
+    "type": "DNg101",
+    "side": "L",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 11540,
+    "type": "DNge152",
+    "side": "M",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 11554,
+    "type": "DNp63",
+    "side": "L",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 11563,
+    "type": "DNae001",
+    "side": "R",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 11573,
+    "type": "DNpe021",
+    "side": "L",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 11575,
+    "type": "DNge049",
+    "side": "R",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 11596,
+    "type": "DNpe022",
+    "side": "R",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 11598,
+    "type": "DNg31",
+    "side": "L",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 11600,
+    "type": "DNge084",
+    "side": "R",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 11610,
+    "type": "DNae007",
+    "side": "R",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 11613,
+    "type": "DNp45",
+    "side": "L",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 11614,
+    "type": "DNpe032",
+    "side": "L",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 11625,
+    "type": "DNae005",
+    "side": "R",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 11632,
+    "type": "DNpe052",
+    "side": "R",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 11647,
+    "type": "DNpe006",
+    "side": "R",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 11653,
+    "type": "DNg27",
+    "side": "R",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 11657,
+    "type": "DNpe005",
+    "side": "L",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 11662,
+    "type": "DNp24",
+    "side": "L",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 11674,
+    "type": "DNp68",
+    "side": "L",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 11676,
+    "type": "DNg26",
+    "side": "L",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 11687,
+    "type": "DNpe031",
+    "side": "R",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 11693,
+    "type": "DNd03",
+    "side": "R",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 11704,
+    "type": "DNp07",
+    "side": "L",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 11706,
+    "type": "DNg111",
+    "side": "R",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 11713,
+    "type": "DNg101",
+    "side": "R",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 11724,
+    "type": "DNp64",
+    "side": "R",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 11737,
+    "type": "DNge073",
+    "side": "R",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 11739,
+    "type": "DNde007",
+    "side": "R",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 11742,
+    "type": "DNp104",
+    "side": "L",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 11765,
+    "type": "DNge142",
+    "side": "R",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 11770,
+    "type": "DNae010",
+    "side": "R",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 11797,
+    "type": "DNge041",
+    "side": "L",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 11814,
+    "type": "DNa04",
+    "side": "L",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 11820,
+    "type": "DNge123",
+    "side": "L",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 11821,
+    "type": "DNge075",
+    "side": "R",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 11830,
+    "type": "DNa05",
+    "side": "R",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 11846,
+    "type": "DNp102",
+    "side": "L",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 11851,
+    "type": null,
+    "side": "L",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 11859,
+    "type": "DNpe050",
+    "side": "L",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 11872,
+    "type": "DNp22",
+    "side": "R",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 11876,
+    "type": "DNae003",
+    "side": "L",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 11881,
+    "type": "DNge023",
+    "side": "R",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 11889,
+    "type": "DNge065",
+    "side": "L",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 11916,
+    "type": "DNbe005",
+    "side": "R",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 11931,
+    "type": "DNd04",
+    "side": "R",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 11944,
+    "type": "DNpe026",
+    "side": "L",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 11948,
+    "type": "DNge142",
+    "side": "L",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 11951,
+    "type": "DNg38",
+    "side": "R",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 11955,
+    "type": "DNae010",
+    "side": "L",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 11961,
+    "type": "DNp57",
+    "side": "L",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 11965,
+    "type": "DNge053",
+    "side": "R",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 11970,
+    "type": "DNge042",
+    "side": "R",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 11986,
+    "type": "DNge018",
+    "side": "L",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 12000,
+    "type": "DNge099",
+    "side": "L",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 12027,
+    "type": "DNp101",
+    "side": "L",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 12030,
+    "type": "DNg91",
+    "side": "R",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 12038,
+    "type": "DNg38",
+    "side": "L",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 12039,
+    "type": "DNge135",
+    "side": "R",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 12043,
+    "type": "DNg102",
+    "side": "R",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 12044,
+    "type": "DNb08",
+    "side": "R",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 12069,
+    "type": "DNp15",
+    "side": "L",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 12075,
+    "type": "DNb08",
+    "side": "R",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 12085,
+    "type": "DNge136",
+    "side": "L",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 12089,
+    "type": "DNde006",
+    "side": "R",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 12092,
+    "type": "DNge027",
+    "side": "R",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 12102,
+    "type": "DNp38",
+    "side": "R",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 12133,
+    "type": "DNbe005",
+    "side": "L",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 12134,
+    "type": "DNp58",
+    "side": "R",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 12136,
+    "type": "DNg102",
+    "side": "L",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 12151,
+    "type": "DNge138",
+    "side": "M",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 12169,
+    "type": "DNg87",
+    "side": "L",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 12170,
+    "type": "DNge044",
+    "side": "R",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 12175,
+    "type": "DNge099",
+    "side": "R",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 12177,
+    "type": "DNpe050",
+    "side": "R",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 12179,
+    "type": "DNpe031",
+    "side": "R",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 12188,
+    "type": "DNg84",
+    "side": "R",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 12189,
+    "type": "DNb08",
+    "side": "L",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 12210,
+    "type": "DNg68",
+    "side": "R",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 12214,
+    "type": "DNg109",
+    "side": "R",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 12218,
+    "type": "DNpe031",
+    "side": "L",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 12219,
+    "type": "DNg48",
+    "side": "L",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 12222,
+    "type": "DNpe031",
+    "side": "L",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 12223,
+    "type": "DNpe027",
+    "side": "R",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 12224,
+    "type": "DNg14",
+    "side": "R",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 12238,
+    "type": "DNg32",
+    "side": "L",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 12239,
+    "type": "DNbe002",
+    "side": "R",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 12249,
+    "type": "DNg104",
+    "side": "L",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 12256,
+    "type": "DNge056",
+    "side": "R",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 12266,
+    "type": "DNg43",
+    "side": "R",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 12299,
+    "type": "DNg68",
+    "side": "L",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 12306,
+    "type": "DNp22",
+    "side": "L",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 12307,
+    "type": "DNg59",
+    "side": "R",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 12325,
+    "type": "DNp67",
+    "side": "L",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 12348,
+    "type": "MDN",
+    "side": "L",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 12362,
+    "type": "DNpe055",
+    "side": "R",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 12364,
+    "type": "DNge080",
+    "side": "R",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 12374,
+    "type": "DNge140",
+    "side": "R",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 12378,
+    "type": "DNge007",
+    "side": "R",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 12386,
+    "type": "DNg84",
+    "side": "L",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 12389,
+    "type": "DNp60",
+    "side": "L",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 12393,
+    "type": "DNge001",
+    "side": "L",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 12394,
+    "type": "DNge148",
+    "side": "R",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 12405,
+    "type": "DNge150",
+    "side": "M",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 12407,
+    "type": "DNge136",
+    "side": "R",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 12421,
+    "type": "DNpe055",
+    "side": "L",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 12422,
+    "type": "DNge100",
+    "side": "L",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 12435,
+    "type": "DNp67",
+    "side": "R",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 12443,
+    "type": "DNbe002",
+    "side": "L",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 12447,
+    "type": "DNge124",
+    "side": "R",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 12451,
+    "type": "DNge128",
+    "side": "R",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 12453,
+    "type": "DNg50",
+    "side": "R",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 12465,
+    "type": "DNg48",
+    "side": "R",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 12470,
+    "type": "DNge056",
+    "side": "L",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 12480,
+    "type": "DNg26",
+    "side": "R",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 12484,
+    "type": "DNge067",
+    "side": "R",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 12485,
+    "type": "DNge125",
+    "side": "R",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 12490,
+    "type": "DNd04",
+    "side": "L",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 12492,
+    "type": "DNg78",
+    "side": "R",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 12493,
+    "type": "DNge060",
+    "side": "R",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 12512,
+    "type": "DNge010",
+    "side": "R",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 12516,
+    "type": "DNge047",
+    "side": "L",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 12520,
+    "type": "DNge028",
+    "side": "R",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 12550,
+    "type": "DNb08",
+    "side": "L",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 12581,
+    "type": "DNge069",
+    "side": "L",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 12583,
+    "type": "DNg87",
+    "side": "R",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 12587,
+    "type": "DNge004",
+    "side": "R",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 12590,
+    "type": "DNg22",
+    "side": "L",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 12601,
+    "type": "DNge122",
+    "side": "R",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 12610,
+    "type": "DNg102",
+    "side": "L",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 12619,
+    "type": "DNge007",
+    "side": "L",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 12620,
+    "type": "DNp44",
+    "side": "L",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 12621,
+    "type": "DNg56",
+    "side": "L",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 12622,
+    "type": "DNge022",
+    "side": "R",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 12628,
+    "type": "DNpe042",
+    "side": "R",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 12635,
+    "type": "DNg19",
+    "side": "L",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 12647,
+    "type": "DNge125",
+    "side": "L",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 12665,
+    "type": "DNg26",
+    "side": "L",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 12670,
+    "type": "DNg71",
+    "side": "R",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 12675,
+    "type": "DNg103",
+    "side": "L",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 12687,
+    "type": "DNge113",
+    "side": "R",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 12705,
+    "type": "DNge123",
+    "side": "R",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 12707,
+    "type": "DNpe043",
+    "side": "R",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 12714,
+    "type": "DNb07",
+    "side": "R",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 12743,
+    "type": "DNge101",
+    "side": "L",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 12750,
+    "type": "DNge136",
+    "side": "R",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 12752,
+    "type": "DNge080",
+    "side": "L",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 12753,
+    "type": "DNpe003",
+    "side": "R",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 12762,
+    "type": "DNp41",
+    "side": "L",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 12767,
+    "type": "DNb02",
+    "side": "L",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 12771,
+    "type": "DNge135",
+    "side": "L",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 12775,
+    "type": "DNg26",
+    "side": "R",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 12781,
+    "type": "DNge104",
+    "side": "R",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 12787,
+    "type": "DNge033",
+    "side": "R",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 12788,
+    "type": "DNae004",
+    "side": "R",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 12794,
+    "type": "DNg44",
+    "side": "R",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 12801,
+    "type": "DNa05",
+    "side": "L",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 12818,
+    "type": "DNge002",
+    "side": "R",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 12821,
+    "type": "DNg54",
+    "side": "R",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 12831,
+    "type": "DNpe030",
+    "side": "L",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 12843,
+    "type": "DNpe049",
+    "side": "R",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 12850,
+    "type": "DNge070",
+    "side": "L",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 12860,
+    "type": "DNg44",
+    "side": "L",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 12869,
+    "type": "DNge098",
+    "side": "L",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 12874,
+    "type": "DNde001",
+    "side": "L",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 12885,
+    "type": "DNpe020",
+    "side": "M",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 12886,
+    "type": "DNg54",
+    "side": "L",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 12894,
+    "type": "DNge011",
+    "side": "R",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 12941,
+    "type": "DNge137",
+    "side": "R",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 12944,
+    "type": "DNpe001",
+    "side": "R",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 12982,
+    "type": "DNg91",
+    "side": "L",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 12995,
+    "type": "DNde003",
+    "side": "R",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 13006,
+    "type": "DNge076",
+    "side": "L",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 13008,
+    "type": "DNge140",
+    "side": "L",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 13022,
+    "type": "DNge139",
+    "side": "R",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 13030,
+    "type": "DNge006",
+    "side": "L",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 13034,
+    "type": "DNg95",
+    "side": "R",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 13045,
+    "type": "DNge086",
+    "side": "R",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 13047,
+    "type": "DNge133",
+    "side": "L",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 13065,
+    "type": "DNge084",
+    "side": "L",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 13092,
+    "type": "DNp60",
+    "side": "R",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 13096,
+    "type": "DNge018",
+    "side": "R",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 13104,
+    "type": "DNpe030",
+    "side": "R",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 13130,
+    "type": "DNg105",
+    "side": "R",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 13133,
+    "type": "DNge088",
+    "side": "L",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 13135,
+    "type": "DNge122",
+    "side": "L",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 13176,
+    "type": "DNg85",
+    "side": "R",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 13178,
+    "type": "DNge039",
+    "side": "L",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 13186,
+    "type": "DNge028",
+    "side": "L",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 13188,
+    "type": "DNg81",
+    "side": "R",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 13212,
+    "type": "DNp53",
+    "side": "L",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 13218,
+    "type": "DNg95",
+    "side": "L",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 13229,
+    "type": "DNg41",
+    "side": "R",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 13245,
+    "type": "DNp46",
+    "side": "R",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 13249,
+    "type": "DNpe034",
+    "side": "L",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 13254,
+    "type": "DNp51,DNpe019",
+    "side": "L",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 13257,
+    "type": "DNp25",
+    "side": "R",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 13268,
+    "type": "DNg52",
+    "side": "R",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 13277,
+    "type": "DNg86",
+    "side": "R",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 13278,
+    "type": "DNge076",
+    "side": "R",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 13295,
+    "type": "DNge033",
+    "side": "L",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 13317,
+    "type": "DNg33",
+    "side": "L",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 13348,
+    "type": "DNg20",
+    "side": "R",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 13364,
+    "type": "DNge022",
+    "side": "L",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 13366,
+    "type": "DNde001",
+    "side": "R",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 13377,
+    "type": "DNg86",
+    "side": "L",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 13403,
+    "type": "DNp21",
+    "side": "L",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 13410,
+    "type": "DNa14",
+    "side": "R",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 13432,
+    "type": "DNg66",
+    "side": "M",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 13442,
+    "type": "DNg33",
+    "side": "R",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 13443,
+    "type": "DNge096",
+    "side": "L",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 13444,
+    "type": "DNg51",
+    "side": "L",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 13445,
+    "type": "DNge046",
+    "side": "L",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 13492,
+    "type": "DNge019",
+    "side": "L",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 13499,
+    "type": "DNge106",
+    "side": "R",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 13507,
+    "type": "DNg51",
+    "side": "R",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 13508,
+    "type": "DNg17",
+    "side": "R",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 13509,
+    "type": "DNa08",
+    "side": "L",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 13514,
+    "type": "DNae008",
+    "side": "R",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 13525,
+    "type": "DNge096",
+    "side": "R",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 13539,
+    "type": null,
+    "side": "L",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 13568,
+    "type": "DNg41",
+    "side": "L",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 13570,
+    "type": "DNge063",
+    "side": "L",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 13585,
+    "type": "DNg34",
+    "side": "R",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 13586,
+    "type": "DNpe049",
+    "side": "L",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 13615,
+    "type": "DNbe006",
+    "side": "R",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 13622,
+    "type": "DNg73",
+    "side": "L",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 13624,
+    "type": "DNg62",
+    "side": "L",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 13625,
+    "type": "DNge137",
+    "side": "R",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 13627,
+    "type": "DNge082",
+    "side": "R",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 13633,
+    "type": "DNg43",
+    "side": "L",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 13638,
+    "type": "DNge002",
+    "side": "L",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 13649,
+    "type": "DNg79",
+    "side": "R",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 13652,
+    "type": "DNge038",
+    "side": "R",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 13685,
+    "type": "DNge008",
+    "side": "R",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 13700,
+    "type": "DNg51",
+    "side": "L",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 13743,
+    "type": "DNg51",
+    "side": "R",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 13745,
+    "type": "DNpe035",
+    "side": "L",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 13759,
+    "type": "DNge010",
+    "side": "L",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 13795,
+    "type": "DNge100",
+    "side": "R",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 13803,
+    "type": "DNg61",
+    "side": "L",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 13805,
+    "type": "DNg97",
+    "side": "L",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 13815,
+    "type": "DNpe026",
+    "side": "R",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 13826,
+    "type": "DNge137",
+    "side": "L",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 13852,
+    "type": "DNge069",
+    "side": "R",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 13854,
+    "type": "DNg89",
+    "side": "L",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 13857,
+    "type": "DNge139",
+    "side": "L",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 13873,
+    "type": "DNa14",
+    "side": "L",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 13888,
+    "type": "DNge172",
+    "side": "R",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 13891,
+    "type": "DNg106",
+    "side": "R",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 13922,
+    "type": "DNb02",
+    "side": "R",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 13952,
+    "type": "DNg63",
+    "side": "L",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 13964,
+    "type": null,
+    "side": "R",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 13978,
+    "type": "DNg79",
+    "side": "R",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 13994,
+    "type": "DNge172",
+    "side": "R",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 13996,
+    "type": "DNge131",
+    "side": "L",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 14029,
+    "type": "DNp65",
+    "side": "R",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 14046,
+    "type": "DNg42",
+    "side": "L",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 14048,
+    "type": "DNg52",
+    "side": "L",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 14067,
+    "type": "DNpe003",
+    "side": "L",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 14096,
+    "type": "DNpe003",
+    "side": "R",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 14098,
+    "type": "DNge044",
+    "side": "L",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 14114,
+    "type": "DNg69",
+    "side": "R",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 14141,
+    "type": "DNg42",
+    "side": "R",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 14151,
+    "type": "DNp24",
+    "side": "R",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 14152,
+    "type": "DNpe041",
+    "side": "R",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 14154,
+    "type": "DNg76",
+    "side": "R",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 14157,
+    "type": "DNge173",
+    "side": "R",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 14213,
+    "type": "DNge060",
+    "side": "L",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 14214,
+    "type": "DNg106",
+    "side": "L",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 14234,
+    "type": "DNg64",
+    "side": "L",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 14239,
+    "type": "DNae004",
+    "side": "L",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 14247,
+    "type": "DNge127",
+    "side": "R",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 14249,
+    "type": "DNge077",
+    "side": "L",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 14264,
+    "type": "DNde003",
+    "side": "R",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 14265,
+    "type": "DNge133",
+    "side": "R",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 14271,
+    "type": "DNae006",
+    "side": "L",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 14278,
+    "type": "DNg73",
+    "side": "R",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 14306,
+    "type": "DNg89",
+    "side": "R",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 14328,
+    "type": "DNpe040",
+    "side": "L",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 14332,
+    "type": "DNae006",
+    "side": "R",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 14357,
+    "type": "DNg05_a",
+    "side": "R",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 14375,
+    "type": "DNpe003",
+    "side": "L",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 14387,
+    "type": "DNge151",
+    "side": "M",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 14399,
+    "type": "DNpe028",
+    "side": "R",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 14421,
+    "type": "DNge131",
+    "side": "R",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 14432,
+    "type": "DNge113",
+    "side": "R",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 14446,
+    "type": "DNpe014",
+    "side": "R",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 14501,
+    "type": "DNp28",
+    "side": "R",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 14537,
+    "type": "DNge078",
+    "side": "L",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 14554,
+    "type": "DNg72",
+    "side": "L",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 14569,
+    "type": "DNg04",
+    "side": "R",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 14686,
+    "type": "DNg11",
+    "side": "L",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 14793,
+    "type": "DNge121",
+    "side": "R",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 14801,
+    "type": "DNge111",
+    "side": "L",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 14804,
+    "type": "DNg63",
+    "side": "R",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 14832,
+    "type": "DNp51,DNpe019",
+    "side": "R",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 14842,
+    "type": "DNge184",
+    "side": "L",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 14846,
+    "type": "DNp39",
+    "side": "R",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 14854,
+    "type": "DNg72",
+    "side": "R",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 14885,
+    "type": "DNpe040",
+    "side": "R",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 14887,
+    "type": "DNge072",
+    "side": "R",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 14936,
+    "type": "DNge052",
+    "side": "R",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 14952,
+    "type": "DNg09_b",
+    "side": "L",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 14964,
+    "type": "DNge113",
+    "side": "L",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 14970,
+    "type": "DNge052",
+    "side": "L",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 14989,
+    "type": "DNge127",
+    "side": "L",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 15014,
+    "type": "DNge121",
+    "side": "L",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 15024,
+    "type": "DNp21",
+    "side": "R",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 15028,
+    "type": "DNp41",
+    "side": "R",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 15047,
+    "type": "DNge184",
+    "side": "R",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 15063,
+    "type": "DNg50",
+    "side": "L",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 15064,
+    "type": "DNg05_a",
+    "side": "L",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 15065,
+    "type": "DNge016",
+    "side": "R",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 15072,
+    "type": "DNpe004",
+    "side": "L",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 15105,
+    "type": "DNg55",
+    "side": "M",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 15148,
+    "type": "DNg62",
+    "side": "R",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 15156,
+    "type": "DNge147",
+    "side": "R",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 15201,
+    "type": "DNg72",
+    "side": "R",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 15254,
+    "type": "DNge057",
+    "side": "R",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 15286,
+    "type": "DNg47",
+    "side": "R",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 15306,
+    "type": "DNpe020",
+    "side": "M",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 15326,
+    "type": "DNg109",
+    "side": "L",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 15347,
+    "type": "DNge082",
+    "side": "L",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 15394,
+    "type": "DNge147",
+    "side": "L",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 15442,
+    "type": "DNg46",
+    "side": "L",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 15448,
+    "type": "DNge097",
+    "side": "L",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 15450,
+    "type": "DNge057",
+    "side": "L",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 15454,
+    "type": "DNg58",
+    "side": "R",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 15457,
+    "type": "DNpe004",
+    "side": "R",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 15483,
+    "type": "DNge175",
+    "side": "R",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 15485,
+    "type": "DNge145",
+    "side": "L",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 15491,
+    "type": "DNpe028",
+    "side": "L",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 15502,
+    "type": "DNp41",
+    "side": "L",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 15503,
+    "type": "DNge019",
+    "side": "L",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 15509,
+    "type": "DNge091",
+    "side": "R",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 15568,
+    "type": "DNg11",
+    "side": "R",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 15575,
+    "type": "DNge030",
+    "side": "L",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 15653,
+    "type": "DNge012",
+    "side": "L",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 15667,
+    "type": "DNpe014",
+    "side": "R",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 15673,
+    "type": "DNg20",
+    "side": "L",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 15681,
+    "type": "DNge113",
+    "side": "L",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 15705,
+    "type": "DNge081",
+    "side": "L",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 15720,
+    "type": "DNge124",
+    "side": "L",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 15760,
+    "type": "DNg72",
+    "side": "L",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 15796,
+    "type": "DNg106",
+    "side": "R",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 15800,
+    "type": "DNge072",
+    "side": "L",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 15811,
+    "type": "DNg45",
+    "side": "R",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 15821,
+    "type": "DNge081",
+    "side": "R",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 15825,
+    "type": "DNg21",
+    "side": "R",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 15833,
+    "type": "DNp52",
+    "side": "R",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 15835,
+    "type": "DNp25",
+    "side": "L",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 15847,
+    "type": "DNg107",
+    "side": "R",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 15857,
+    "type": "DNge058",
+    "side": "R",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 15939,
+    "type": "DNp41",
+    "side": "R",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 15945,
+    "type": "DNpe035",
+    "side": "R",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 15988,
+    "type": "DNge064",
+    "side": "R",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 15995,
+    "type": "DNge013",
+    "side": "L",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 16078,
+    "type": "DNge181",
+    "side": "R",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 16079,
+    "type": "DNge068",
+    "side": "L",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 16098,
+    "type": "DNge029",
+    "side": "R",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 16118,
+    "type": "DNge145",
+    "side": "R",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 16119,
+    "type": "DNpe014",
+    "side": "L",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 16130,
+    "type": "DNge034",
+    "side": "L",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 16191,
+    "type": "DNb03",
+    "side": "L",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 16221,
+    "type": "DNg21",
+    "side": "L",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 16245,
+    "type": "DNpe033",
+    "side": "R",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 16257,
+    "type": "DNge091",
+    "side": "R",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 16307,
+    "type": "DNge001",
+    "side": "R",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 16369,
+    "type": "DNg01_b",
+    "side": "R",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 16399,
+    "type": "DNg11",
+    "side": "L",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 16471,
+    "type": "DNg106",
+    "side": "L",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 16536,
+    "type": "DNge075",
+    "side": "L",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 16623,
+    "type": "DNge034",
+    "side": "R",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 16701,
+    "type": "DNpe012_a",
+    "side": "R",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 16703,
+    "type": "DNpe033",
+    "side": "L",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 16712,
+    "type": "DNb03",
+    "side": "R",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 16731,
+    "type": "DNg94",
+    "side": "R",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 16741,
+    "type": "DNge019",
+    "side": "R",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 16746,
+    "type": "DNge064",
+    "side": "L",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 16829,
+    "type": "DNb03",
+    "side": "R",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 16850,
+    "type": "DNg23",
+    "side": "L",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 16856,
+    "type": "DNge134",
+    "side": "R",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 16864,
+    "type": "DNg59",
+    "side": "L",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 16878,
+    "type": "DNge019",
+    "side": "R",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 16935,
+    "type": "DNge097",
+    "side": "R",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 16942,
+    "type": "DNge098",
+    "side": "R",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 16994,
+    "type": "DNg17",
+    "side": "L",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 17019,
+    "type": "DNpe004",
+    "side": "R",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 17093,
+    "type": "DNg45",
+    "side": "L",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 17101,
+    "type": "DNg106",
+    "side": "L",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 17120,
+    "type": "DNg82",
+    "side": "R",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 17179,
+    "type": "DNa07",
+    "side": "R",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 17198,
+    "type": "DNge035",
+    "side": "R",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 17199,
+    "type": "DNg82",
+    "side": "L",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 17210,
+    "type": "DNpe036",
+    "side": "L",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 17211,
+    "type": "DNge174",
+    "side": "R",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 17331,
+    "type": "DNg02_d",
+    "side": "R",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 17333,
+    "type": "DNg106",
+    "side": "R",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 17367,
+    "type": "DNp65",
+    "side": "L",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 17373,
+    "type": "DNg58",
+    "side": "L",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 17386,
+    "type": "DNg12_d",
+    "side": "R",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 17471,
+    "type": "DNg09_b",
+    "side": "R",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 17555,
+    "type": "DNxl114",
+    "side": "L",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 17727,
+    "type": "DNg09_a",
+    "side": "L",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 17739,
+    "type": "DNge105",
+    "side": "L",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 17967,
+    "type": "DNde006",
+    "side": "L",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 18072,
+    "type": "DNp16_a",
+    "side": "R",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 18110,
+    "type": "DNge145",
+    "side": "L",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 18122,
+    "type": "DNg77",
+    "side": "L",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 18159,
+    "type": "DNge174",
+    "side": "L",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 18183,
+    "type": "DNg02_f",
+    "side": "R",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 18229,
+    "type": "DNge021",
+    "side": "R",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 18265,
+    "type": "DNge019",
+    "side": "L",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 18532,
+    "type": "DNg09_a",
+    "side": "R",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 18556,
+    "type": "DNg03",
+    "side": "R",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 18562,
+    "type": "DNg11",
+    "side": "R",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 18607,
+    "type": "DNpe037",
+    "side": "R",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 18616,
+    "type": "DNg12_a",
+    "side": "R",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 19030,
+    "type": "DNge091",
+    "side": "L",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 19038,
+    "type": "DNg106",
+    "side": "L",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 19084,
+    "type": "DNge029",
+    "side": "L",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 19214,
+    "type": "DNge019",
+    "side": "L",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 19247,
+    "type": "DNg106",
+    "side": "L",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 19268,
+    "type": "DNg12_c",
+    "side": "R",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 19428,
+    "type": "DNge144",
+    "side": "R",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 19441,
+    "type": "DNg12_a",
+    "side": "L",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 19450,
+    "type": "DNge091",
+    "side": "L",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 19455,
+    "type": "DNg12_h",
+    "side": "L",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 19489,
+    "type": "DNpe010",
+    "side": "R",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 19570,
+    "type": "DNpe010",
+    "side": "L",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 19573,
+    "type": "DNg08",
+    "side": "L",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 19631,
+    "type": "DNg12_h",
+    "side": "R",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 19633,
+    "type": "DNg11",
+    "side": "L",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 19664,
+    "type": "DNge019",
+    "side": "R",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 19691,
+    "type": "DNge110",
+    "side": "R",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 19749,
+    "type": "DNge091",
+    "side": "L",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 19773,
+    "type": "DNg02_g",
+    "side": "L",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 19871,
+    "type": "DNg06",
+    "side": "L",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 19946,
+    "type": "DNg12_c",
+    "side": "R",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 19960,
+    "type": "DNa07",
+    "side": "L",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 19962,
+    "type": "DNge181",
+    "side": "L",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 19994,
+    "type": "DNge091",
+    "side": "R",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 20051,
+    "type": "DNge183",
+    "side": "L",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 20054,
+    "type": "DNge091",
+    "side": "L",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 20102,
+    "type": "DNge178",
+    "side": "L",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 20129,
+    "type": "DNg12_e",
+    "side": "R",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 20131,
+    "type": "DNpe004",
+    "side": "L",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 20185,
+    "type": "DNg36_a",
+    "side": "R",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 20234,
+    "type": "DNge175",
+    "side": "L",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 20288,
+    "type": "DNg12_c",
+    "side": "L",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 20289,
+    "type": "DNg02_g",
+    "side": "R",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 20354,
+    "type": "DNg57",
+    "side": "L",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 20408,
+    "type": "DNge021",
+    "side": "L",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 20414,
+    "type": "DNp16_a",
+    "side": "L",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 20418,
+    "type": "DNpe053",
+    "side": "R",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 20473,
+    "type": "DNg12_c",
+    "side": "R",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 20515,
+    "type": "DNg08",
+    "side": "R",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 20531,
+    "type": "DNg09_a",
+    "side": "L",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 20643,
+    "type": "DNg57",
+    "side": "R",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 20743,
+    "type": "DNge019",
+    "side": "R",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 20745,
+    "type": "DNpe009",
+    "side": "L",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 20753,
+    "type": "DNp16_b",
+    "side": "R",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 20774,
+    "type": "DNg36_a",
+    "side": "R",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 20788,
+    "type": "DNg12_c",
+    "side": "R",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 20821,
+    "type": "DNg08",
+    "side": "R",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 20849,
+    "type": "DNg02_b",
+    "side": "L",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 20886,
+    "type": "DNge025",
+    "side": "R",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 20923,
+    "type": "DNg110",
+    "side": "R",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 20962,
+    "type": "DNg02_f",
+    "side": "L",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 21027,
+    "type": "DNp17",
+    "side": "L",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 21031,
+    "type": "DNp72",
+    "side": "R",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 21122,
+    "type": "DNg02_a",
+    "side": "L",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 21146,
+    "type": "DNge091",
+    "side": "L",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 21149,
+    "type": "DNg107",
+    "side": "L",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 21155,
+    "type": "DNg106",
+    "side": "R",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 21278,
+    "type": "DNg106",
+    "side": "L",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 21403,
+    "type": "DNge183",
+    "side": "R",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 21428,
+    "type": "DNge091",
+    "side": "R",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 21578,
+    "type": "DNg106",
+    "side": "L",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 21581,
+    "type": "DNge178",
+    "side": "R",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 21589,
+    "type": "DNge111",
+    "side": "R",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 21624,
+    "type": "DNg12_a",
+    "side": "L",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 21668,
+    "type": "DNge019",
+    "side": "R",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 21712,
+    "type": "DNp16_b",
+    "side": "L",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 21863,
+    "type": "DNg106",
+    "side": "L",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 22012,
+    "type": "DNxl114",
+    "side": "R",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 22024,
+    "type": "DNge181",
+    "side": "R",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 22033,
+    "type": "DNg12_c",
+    "side": "L",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 22080,
+    "type": "DNg12_g",
+    "side": "R",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 22087,
+    "type": "DNg83",
+    "side": "L",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 22128,
+    "type": "DNg12_g",
+    "side": "L",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 22158,
+    "type": "DNpe012_b",
+    "side": "R",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 22190,
+    "type": "DNg12_e",
+    "side": "L",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 22390,
+    "type": "DNge008",
+    "side": "L",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 22393,
+    "type": "DNg02_a",
+    "side": "R",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 22404,
+    "type": "DNg02_a",
+    "side": "L",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 22462,
+    "type": "DNg02_g",
+    "side": "R",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 22474,
+    "type": "DNg12_e",
+    "side": "R",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 22564,
+    "type": "DNg12_e",
+    "side": "R",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 22596,
+    "type": "DNg12_e",
+    "side": "L",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 22627,
+    "type": "DNge095",
+    "side": "R",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 22645,
+    "type": "DNge087",
+    "side": "L",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 22692,
+    "type": "DNg110",
+    "side": "R",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 22757,
+    "type": "DNge019",
+    "side": "L",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 22758,
+    "type": "DNg67",
+    "side": "R",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 23178,
+    "type": "DNge111",
+    "side": "L",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 23220,
+    "type": "DNge111",
+    "side": "R",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 23341,
+    "type": "DNg110",
+    "side": "L",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 23411,
+    "type": "DNg02_a",
+    "side": "R",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 23412,
+    "type": "DNge181",
+    "side": "L",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 23628,
+    "type": "DNg12_a",
+    "side": "R",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 23667,
+    "type": "DNge087",
+    "side": "R",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 23715,
+    "type": "DNge093",
+    "side": "L",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 23819,
+    "type": "DNge111",
+    "side": "R",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 23882,
+    "type": "DNge015",
+    "side": "R",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 23891,
+    "type": "DNge120",
+    "side": "L",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 23892,
+    "type": "DNge095",
+    "side": "L",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 23953,
+    "type": "DNge091",
+    "side": "R",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 23960,
+    "type": "DNg12_c",
+    "side": "L",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 24038,
+    "type": "DNg08",
+    "side": "L",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 24043,
+    "type": "DNge090",
+    "side": "L",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 24058,
+    "type": "DNge014",
+    "side": "L",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 24184,
+    "type": "DNg110",
+    "side": "L",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 24232,
+    "type": "DNg36_a",
+    "side": "L",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 24350,
+    "type": "DNge114",
+    "side": "R",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 24354,
+    "type": "DNge090",
+    "side": "R",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 24374,
+    "type": "DNg08",
+    "side": "L",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 24466,
+    "type": "DNpe012_b",
+    "side": "R",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 24517,
+    "type": "DNg53",
+    "side": "L",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 24540,
+    "type": "DNge025",
+    "side": "L",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 24619,
+    "type": "DNg12_c",
+    "side": "L",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 24657,
+    "type": "DNge091",
+    "side": "L",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 24666,
+    "type": "DNge117",
+    "side": "R",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 24752,
+    "type": "DNp72",
+    "side": "L",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 24880,
+    "type": "DNg12_f",
+    "side": "R",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 24961,
+    "type": "DNg12_a",
+    "side": "R",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 24987,
+    "type": "DNpe012_b",
+    "side": "L",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 25046,
+    "type": "DNge115",
+    "side": "R",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 25180,
+    "type": "DNg12_a",
+    "side": "L",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 25188,
+    "type": "DNg08",
+    "side": "L",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 25205,
+    "type": "DNg92_b",
+    "side": "L",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 25249,
+    "type": "DNge092",
+    "side": "L",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 25283,
+    "type": "DNg08",
+    "side": "R",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 25357,
+    "type": "DNg02_d",
+    "side": "L",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 25461,
+    "type": "DNg08",
+    "side": "R",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 25465,
+    "type": "DNg07",
+    "side": "R",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 25474,
+    "type": "DNg07",
+    "side": "L",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 25504,
+    "type": "DNge092",
+    "side": "R",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 25535,
+    "type": "DNp17",
+    "side": "R",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 25589,
+    "type": "DNg07",
+    "side": "L",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 25634,
+    "type": "DNge091",
+    "side": "L",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 25802,
+    "type": "DNge092",
+    "side": "R",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 25844,
+    "type": "DNge058",
+    "side": "L",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 25848,
+    "type": "DNg08",
+    "side": "R",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 25852,
+    "type": "DNg02_a",
+    "side": "L",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 25861,
+    "type": "DNge038",
+    "side": "L",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 25876,
+    "type": "DNge108",
+    "side": "L",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 25983,
+    "type": "DNpe009",
+    "side": "L",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 25985,
+    "type": "DNge074",
+    "side": "L",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 26049,
+    "type": "DNg02_a",
+    "side": "R",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 26079,
+    "type": "DNg02_b",
+    "side": "R",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 26182,
+    "type": "DNg08",
+    "side": "L",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 26232,
+    "type": "DNg08",
+    "side": "L",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 26385,
+    "type": "DNge087",
+    "side": "R",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 26413,
+    "type": "DNg07",
+    "side": "L",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 26441,
+    "type": "DNg12_f",
+    "side": "R",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 26452,
+    "type": "DNg07",
+    "side": "L",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 26464,
+    "type": "DNge115",
+    "side": "L",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 26512,
+    "type": "DNg07",
+    "side": "L",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 26587,
+    "type": "DNg08",
+    "side": "R",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 26591,
+    "type": "DNg07",
+    "side": "R",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 26636,
+    "type": "DNp58",
+    "side": "L",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 26644,
+    "type": "DNge094",
+    "side": "R",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 26652,
+    "type": "DNge094",
+    "side": "L",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 26672,
+    "type": "DNpe012_b",
+    "side": "L",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 26743,
+    "type": "DNge094",
+    "side": "L",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 26824,
+    "type": "DNg08",
+    "side": "R",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 26984,
+    "type": "DNge115",
+    "side": "L",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 27001,
+    "type": "DNge094",
+    "side": "L",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 27041,
+    "type": "DNg08",
+    "side": "L",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 27113,
+    "type": "DNge180",
+    "side": "R",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 27118,
+    "type": "DNg08",
+    "side": "L",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 27135,
+    "type": "DNge015",
+    "side": "R",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 27143,
+    "type": "DNg07",
+    "side": "L",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 27144,
+    "type": "DNge092",
+    "side": "L",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 27170,
+    "type": "DNge017",
+    "side": "L",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 27254,
+    "type": "DNg01_c",
+    "side": "R",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 27437,
+    "type": "DNg07",
+    "side": "R",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 27490,
+    "type": "DNge015",
+    "side": "L",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 27525,
+    "type": "DNge094",
+    "side": "L",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 27598,
+    "type": "DNp17",
+    "side": "L",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 27607,
+    "type": "DNge017",
+    "side": "R",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 27615,
+    "type": "DNge115",
+    "side": "R",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 27626,
+    "type": "DNge093",
+    "side": "R",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 27715,
+    "type": "DNg08",
+    "side": "R",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 27735,
+    "type": "DNge110",
+    "side": "L",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 27792,
+    "type": "DNge093",
+    "side": "L",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 27800,
+    "type": "DNpe012_a",
+    "side": "L",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 28000,
+    "type": "DNg07",
+    "side": "L",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 28001,
+    "type": "DNge094",
+    "side": "L",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 28152,
+    "type": "DNge180",
+    "side": "L",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 28414,
+    "type": "DNge116",
+    "side": "L",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 28450,
+    "type": "DNge153",
+    "side": "R",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 28519,
+    "type": "DNg08",
+    "side": "L",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 28579,
+    "type": "DNg01_a",
+    "side": "L",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 28602,
+    "type": "DNg01_b",
+    "side": "L",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 28678,
+    "type": "DNg110",
+    "side": "R",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 28687,
+    "type": "DNge115",
+    "side": "L",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 28756,
+    "type": "DNg08",
+    "side": "L",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 28905,
+    "type": "DNg02_a",
+    "side": "L",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 28940,
+    "type": "DNg94",
+    "side": "L",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 28949,
+    "type": "DNg07",
+    "side": "R",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 28961,
+    "type": "DNge116",
+    "side": "R",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 29059,
+    "type": "DNge115",
+    "side": "L",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 29086,
+    "type": "DNge023",
+    "side": "L",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 29158,
+    "type": "DNge085",
+    "side": "L",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 29188,
+    "type": "DNge108",
+    "side": "R",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 29242,
+    "type": "DNge153",
+    "side": "L",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 29310,
+    "type": "DNg06",
+    "side": "L",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 29509,
+    "type": "DNg07",
+    "side": "R",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 29594,
+    "type": "DNg08",
+    "side": "R",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 29609,
+    "type": "DNg08",
+    "side": "R",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 29639,
+    "type": "DNg05_b",
+    "side": "R",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 29685,
+    "type": "DNp17",
+    "side": "L",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 29854,
+    "type": "DNpe015",
+    "side": "R",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 29934,
+    "type": "DNpe012_a",
+    "side": "L",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 30161,
+    "type": "DNg36_b",
+    "side": "L",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 30228,
+    "type": "DNg02_a",
+    "side": "R",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 30465,
+    "type": "DNge134",
+    "side": "L",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 30503,
+    "type": "DNpe015",
+    "side": "R",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 30827,
+    "type": "DNg36_b",
+    "side": "L",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 30929,
+    "type": "DNge117",
+    "side": "L",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 30957,
+    "type": "DNpe015",
+    "side": "R",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 31059,
+    "type": "DNpe054",
+    "side": "R",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 31264,
+    "type": "DNpe009",
+    "side": "L",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 31298,
+    "type": "DNge009",
+    "side": "R",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 31327,
+    "type": "DNge108",
+    "side": "L",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 31338,
+    "type": "DNge108",
+    "side": "R",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 31381,
+    "type": "DNg08",
+    "side": "L",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 31421,
+    "type": "DNg07",
+    "side": "L",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 31609,
+    "type": "DNge114",
+    "side": "L",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 31641,
+    "type": "DNg02_a",
+    "side": "R",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 31769,
+    "type": "DNge115",
+    "side": "R",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 31790,
+    "type": "DNg18_b",
+    "side": "L",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 31825,
+    "type": "DNge024",
+    "side": "R",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 31932,
+    "type": "DNge009",
+    "side": "L",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 31987,
+    "type": "DNpe015",
+    "side": "L",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 32166,
+    "type": "DNpe012_a",
+    "side": "R",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 32263,
+    "type": "DNpe008",
+    "side": "R",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 32288,
+    "type": "DNpe015",
+    "side": "L",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 32413,
+    "type": "DNg12_f",
+    "side": "L",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 32680,
+    "type": "DNg36_b",
+    "side": "R",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 32832,
+    "type": "DNg05_c",
+    "side": "L",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 32961,
+    "type": "DNpe008",
+    "side": "R",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 33007,
+    "type": "DNp17",
+    "side": "L",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 33037,
+    "type": "DNp69",
+    "side": "L",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 33116,
+    "type": "DNge089",
+    "side": "L",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 33333,
+    "type": "DNg02_g",
+    "side": "L",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 33335,
+    "type": "DNpe024",
+    "side": "L",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 33358,
+    "type": "DNge116",
+    "side": "L",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 33424,
+    "type": "DNg02_b",
+    "side": "L",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 33683,
+    "type": "DNge115",
+    "side": "R",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 33788,
+    "type": "DNpe014",
+    "side": "L",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 33829,
+    "type": "DNg83",
+    "side": "R",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 33851,
+    "type": "DNg05_c",
+    "side": "R",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 33876,
+    "type": "DNge085",
+    "side": "R",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 34023,
+    "type": "DNp17",
+    "side": "R",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 34031,
+    "type": "DNge114",
+    "side": "L",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 34162,
+    "type": "DNge114",
+    "side": "R",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 34292,
+    "type": "DNge087",
+    "side": "L",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 34468,
+    "type": "DNpe015",
+    "side": "L",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 34474,
+    "type": "DNge089",
+    "side": "R",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 34569,
+    "type": "DNpe008",
+    "side": "R",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 34590,
+    "type": "DNge182",
+    "side": "R",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 34649,
+    "type": "DNge179",
+    "side": "L",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 34664,
+    "type": "DNge154",
+    "side": "R",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 34830,
+    "type": "DNg36_b",
+    "side": "R",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 34887,
+    "type": "DNpe015",
+    "side": "L",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 35153,
+    "type": "DNpe054",
+    "side": "L",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 35233,
+    "type": "DNg53",
+    "side": "R",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 35345,
+    "type": "DNge024",
+    "side": "R",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 35398,
+    "type": "DNp17",
+    "side": "L",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 35469,
+    "type": "DNge009",
+    "side": "R",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 35519,
+    "type": "DNpe015",
+    "side": "L",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 35630,
+    "type": "DNp17",
+    "side": "L",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 35899,
+    "type": "DNpe008",
+    "side": "L",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 35988,
+    "type": "DNg02_a",
+    "side": "L",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 36102,
+    "type": "DNge136",
+    "side": "L",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 36172,
+    "type": "DNg06",
+    "side": "R",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 36260,
+    "type": "DNg18_b",
+    "side": "R",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 36263,
+    "type": "DNge116",
+    "side": "R",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 36379,
+    "type": "DNg12_b",
+    "side": "R",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 36541,
+    "type": "DNge078",
+    "side": "R",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 36623,
+    "type": "DNge085",
+    "side": "L",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 36631,
+    "type": "DNg05_b",
+    "side": "R",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 36721,
+    "type": "DNpe054",
+    "side": "L",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 37025,
+    "type": "DNg03",
+    "side": "R",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 37071,
+    "type": "DNge179",
+    "side": "R",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 37098,
+    "type": "DNpe057",
+    "side": "R",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 37135,
+    "type": "DNg02_b",
+    "side": "L",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 37163,
+    "type": "DNpe008",
+    "side": "L",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 37212,
+    "type": "DNpe008",
+    "side": "L",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 37310,
+    "type": "DNpe041",
+    "side": "L",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 37406,
+    "type": "DNge009",
+    "side": "L",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 37683,
+    "type": "DNge114",
+    "side": "L",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 37686,
+    "type": "DNg12_b",
+    "side": "R",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 38064,
+    "type": "DNg07",
+    "side": "R",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 38191,
+    "type": "DNge085",
+    "side": "R",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 38416,
+    "type": "DNpe008",
+    "side": "L",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 38465,
+    "type": "DNge089",
+    "side": "L",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 38731,
+    "type": "DNge179",
+    "side": "L",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 38757,
+    "type": "DNpe008",
+    "side": "R",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 38781,
+    "type": "DNpe029",
+    "side": "R",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 38796,
+    "type": "DNg92_b",
+    "side": "L",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 38848,
+    "type": "DNge089",
+    "side": "R",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 39014,
+    "type": "DNge126",
+    "side": "L",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 39071,
+    "type": "DNge094",
+    "side": "L",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 39130,
+    "type": "DNge071",
+    "side": "R",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 39248,
+    "type": "DNg03",
+    "side": "L",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 39283,
+    "type": "DNg36_b",
+    "side": "L",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 39558,
+    "type": "DNpe057",
+    "side": "L",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 39565,
+    "type": "DNpe029",
+    "side": "L",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 39640,
+    "type": "DNge126",
+    "side": "R",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 39735,
+    "type": "DNg03",
+    "side": "R",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 39774,
+    "type": "DNpe008",
+    "side": "R",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 39852,
+    "type": "DNge020",
+    "side": "R",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 39887,
+    "type": "DNge085",
+    "side": "L",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 40001,
+    "type": "DNge119",
+    "side": "L",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 40157,
+    "type": "DNg03",
+    "side": "L",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 40248,
+    "type": "DNpe008",
+    "side": "R",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 40361,
+    "type": "DNge024",
+    "side": "L",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 40447,
+    "type": "DNg79",
+    "side": "L",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 40549,
+    "type": "DNg03",
+    "side": "R",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 40623,
+    "type": "DNg18_b",
+    "side": "R",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 40683,
+    "type": "DNge102",
+    "side": "R",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 40700,
+    "type": "DNge094",
+    "side": "R",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 40701,
+    "type": "DNg12_b",
+    "side": "L",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 40782,
+    "type": "DNpe008",
+    "side": "L",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 40792,
+    "type": "DNge094",
+    "side": "R",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 40934,
+    "type": "DNpe008",
+    "side": "L",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 40959,
+    "type": "DNge089",
+    "side": "L",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 41319,
+    "type": "DNge085",
+    "side": "R",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 41346,
+    "type": "DNge094",
+    "side": "R",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 41705,
+    "type": "DNpe008",
+    "side": "L",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 41951,
+    "type": "DNpe008",
+    "side": "L",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 41969,
+    "type": "DNge085",
+    "side": "L",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 42002,
+    "type": "DNge176",
+    "side": "R",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 42051,
+    "type": "DNpe054",
+    "side": "L",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 42102,
+    "type": "DNge108",
+    "side": "L",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 42125,
+    "type": "DNpe008",
+    "side": "R",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 42178,
+    "type": "DNg110",
+    "side": "L",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 42206,
+    "type": "DNge179",
+    "side": "L",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 42226,
+    "type": "DNpe008",
+    "side": "L",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 42465,
+    "type": "DNg06",
+    "side": "R",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 42780,
+    "type": "DNpe054",
+    "side": "R",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 42792,
+    "type": "DNge094",
+    "side": "R",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 43730,
+    "type": "DNg10",
+    "side": "L",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 44502,
+    "type": "DNge071",
+    "side": "L",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 44650,
+    "type": "DNg10",
+    "side": "R",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 44659,
+    "type": "DNg10",
+    "side": "R",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 44826,
+    "type": "DNg10",
+    "side": "L",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 44836,
+    "type": "DNg12_b",
+    "side": "R",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 44952,
+    "type": "DNge071",
+    "side": "R",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 44980,
+    "type": "DNg03",
+    "side": "R",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 45757,
+    "type": "DNg92_b",
+    "side": "R",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 45906,
+    "type": "DNg18_b",
+    "side": "R",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 45915,
+    "type": "DNg10",
+    "side": "R",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 46011,
+    "type": "DNge020",
+    "side": "R",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 46228,
+    "type": "DNg10",
+    "side": "L",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 46380,
+    "type": "DNge024",
+    "side": "L",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 46578,
+    "type": "DNg10",
+    "side": "R",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 47102,
+    "type": "DNg12_b",
+    "side": "L",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 47285,
+    "type": "DNg12_b",
+    "side": "R",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 47383,
+    "type": "DNg18_a",
+    "side": "L",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 47402,
+    "type": "DNg10",
+    "side": "L",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 47693,
+    "type": "DNpe036",
+    "side": "R",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 48408,
+    "type": "DNg12_b",
+    "side": "L",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 48535,
+    "type": "DNge071",
+    "side": "R",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 48565,
+    "type": "DNge071",
+    "side": "L",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 48618,
+    "type": "DNp17",
+    "side": "R",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 48924,
+    "type": "DNg10",
+    "side": "R",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 48949,
+    "type": "DNg10",
+    "side": "R",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 49210,
+    "type": "DNpe011",
+    "side": "R",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 49310,
+    "type": "DNge009",
+    "side": "R",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 49624,
+    "type": "DNg03",
+    "side": "L",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 49690,
+    "type": "DNge085",
+    "side": "R",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 49928,
+    "type": "DNge071",
+    "side": "L",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 50664,
+    "type": "DNge071",
+    "side": "R",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 51024,
+    "type": "DNg03",
+    "side": "L",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 51188,
+    "type": "DNg18_a",
+    "side": "R",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 52770,
+    "type": "DNge020",
+    "side": "L",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 53514,
+    "type": "DNpe008",
+    "side": "R",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 53821,
+    "type": "DNge020",
+    "side": "L",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 54021,
+    "type": "DNpe054",
+    "side": "R",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 54278,
+    "type": "DNg03",
+    "side": "L",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 55021,
+    "type": "DNg12_e",
+    "side": "L",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 55370,
+    "type": "DNge045",
+    "side": "L",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 55546,
+    "type": "DNg01_c",
+    "side": "L",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 55579,
+    "type": null,
+    "side": "L",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 55763,
+    "type": "DNpe011",
+    "side": "L",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 56057,
+    "type": "DNpe011",
+    "side": "L",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 56214,
+    "type": "DNg03",
+    "side": "R",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 56587,
+    "type": "DNg36_b",
+    "side": "R",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 57776,
+    "type": "DNge020",
+    "side": "L",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 58581,
+    "type": "DNpe015",
+    "side": "R",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 62405,
+    "type": "DNg39",
+    "side": "L",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 63287,
+    "type": "DNg12_b",
+    "side": "L",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 63701,
+    "type": "DNd02",
+    "side": "R",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 63718,
+    "type": "DNg10",
+    "side": "L",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 66284,
+    "type": "DNg47",
+    "side": "L",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 67107,
+    "type": "DNg18_b",
+    "side": "L",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 67982,
+    "type": "DNge013",
+    "side": "R",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 68005,
+    "type": "DNg82",
+    "side": "L",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 69173,
+    "type": "DNpe018",
+    "side": "L",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 69409,
+    "type": "DNg06",
+    "side": "R",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 71633,
+    "type": "DNpe015",
+    "side": "L",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 71953,
+    "type": "DNg06",
+    "side": "L",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 73541,
+    "type": "DNg18_b",
+    "side": "L",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 78641,
+    "type": "DNpe057",
+    "side": "L",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 79892,
+    "type": "DNg18_a",
+    "side": "L",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 79943,
+    "type": "DNg05_b",
+    "side": "L",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 82411,
+    "type": "DNg06",
+    "side": "R",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 83661,
+    "type": "DNge046",
+    "side": "R",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 90235,
+    "type": "DNp17",
+    "side": "R",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 91201,
+    "type": "DNge071",
+    "side": "R",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 92936,
+    "type": "DNge083",
+    "side": "L",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 94838,
+    "type": "DNg03",
+    "side": "L",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 96106,
+    "type": "DNbe002",
+    "side": "R",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 96166,
+    "type": "DNge176",
+    "side": "L",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 97614,
+    "type": "DNp17",
+    "side": "R",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 97980,
+    "type": "DNpe029",
+    "side": "R",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 98227,
+    "type": "DNpe009",
+    "side": "R",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 99955,
+    "type": "DNpe011",
+    "side": "R",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 101889,
+    "type": "DNge025",
+    "side": "L",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 113166,
+    "type": "DNpe018",
+    "side": "R",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 127742,
+    "type": "DNge179",
+    "side": "R",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 144505,
+    "type": "DNg65",
+    "side": "L",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 149920,
+    "type": "DNg106",
+    "side": "R",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 151406,
+    "type": "DNge117",
+    "side": "R",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 152243,
+    "type": "DNpe057",
+    "side": "R",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 153028,
+    "type": "DNge074",
+    "side": "R",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 161406,
+    "type": "DNp51,DNpe019",
+    "side": "L",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 165031,
+    "type": "DNpe018",
+    "side": "L",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 169746,
+    "type": "DNge114",
+    "side": "L",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 170107,
+    "type": "DNge182",
+    "side": "L",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 173593,
+    "type": "DNpe008",
+    "side": "R",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 177685,
+    "type": "DNg02_e",
+    "side": "L",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 178516,
+    "type": "DNpe029",
+    "side": "L",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 185977,
+    "type": "DNge102",
+    "side": "L",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 186380,
+    "type": "DNge144",
+    "side": "L",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 188933,
+    "type": "DNg92_a",
+    "side": "L",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 188947,
+    "type": "DNg60",
+    "side": "R",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 197252,
+    "type": "DNg92_a",
+    "side": "R",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 199352,
+    "type": "DNge130",
+    "side": "L",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 203146,
+    "type": "DNg06",
+    "side": "R",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 209655,
+    "type": "DNg06",
+    "side": "L",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 217430,
+    "type": "DNg06",
+    "side": "L",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 217516,
+    "type": "DNpe009",
+    "side": "R",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 218845,
+    "type": "DNg06",
+    "side": "L",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 220203,
+    "type": "DNge061",
+    "side": "L",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 223170,
+    "type": "DNge145",
+    "side": "R",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 224753,
+    "type": "DNg05_b",
+    "side": "L",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 225466,
+    "type": "DNg02_c",
+    "side": "R",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 225781,
+    "type": "DNge179",
+    "side": "R",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 226016,
+    "type": "DNge009",
+    "side": "L",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 228714,
+    "type": "DNge061",
+    "side": "R",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 230783,
+    "type": "DNg97",
+    "side": "R",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 233071,
+    "type": "DNg04",
+    "side": "L",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 237936,
+    "type": "DNg09_a",
+    "side": "R",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 238699,
+    "type": "DNg07",
+    "side": "R",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 238896,
+    "type": "DNge071",
+    "side": "L",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 240034,
+    "type": "DNg01_d",
+    "side": "L",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 242405,
+    "type": "DNge046",
+    "side": "R",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 244400,
+    "type": "DNge020",
+    "side": "R",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 248583,
+    "type": "DNge009",
+    "side": "L",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 256420,
+    "type": "DNge050",
+    "side": "R",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 257825,
+    "type": "DNg36_b",
+    "side": "R",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 258513,
+    "type": "DNge093",
+    "side": "R",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 259442,
+    "type": "DNpe015",
+    "side": "R",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 261604,
+    "type": "DNg07",
+    "side": "R",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 262979,
+    "type": "DNg02_b",
+    "side": "R",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 267327,
+    "type": "DNge089",
+    "side": "R",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 268258,
+    "type": "DNge173",
+    "side": "L",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 274021,
+    "type": "DNg01_a",
+    "side": "R",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 293452,
+    "type": "DNg10",
+    "side": "L",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 295340,
+    "type": "DNg02_c",
+    "side": "R",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 302599,
+    "type": "DNg02_c",
+    "side": "L",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 309831,
+    "type": "DNg01_unclear",
+    "side": "L",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 312712,
+    "type": "DNde003",
+    "side": "L",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 322714,
+    "type": "DNg12_b",
+    "side": "L",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 326964,
+    "type": "DNg12_a",
+    "side": "L",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 351504,
+    "type": "DNge094",
+    "side": "R",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 402239,
+    "type": "DNpe048",
+    "side": "R",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 411306,
+    "type": "DNg08",
+    "side": "L",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 482128,
+    "type": "DNg12_b",
+    "side": "R",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 506334,
+    "type": "DNp42",
+    "side": "R",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 512006,
+    "type": "DNg13",
+    "side": "R",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 512037,
+    "type": "DNpe009",
+    "side": "R",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 512048,
+    "type": "DNge061",
+    "side": "R",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 512071,
+    "type": "DNae001",
+    "side": "L",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 512245,
+    "type": "DNc01",
+    "side": "R",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 512461,
+    "type": "DNge172",
+    "side": "R",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 512614,
+    "type": "DNge055",
+    "side": "L",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 512720,
+    "type": "DNge016",
+    "side": "L",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 512751,
+    "type": "DNge105",
+    "side": "R",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 512879,
+    "type": "DNge117",
+    "side": "L",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 512938,
+    "type": "DNd05",
+    "side": "R",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 513052,
+    "type": "DNg15",
+    "side": "R",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 513056,
+    "type": "DNge086",
+    "side": "L",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 513057,
+    "type": "DNge046",
+    "side": "L",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 513079,
+    "type": "DNp44",
+    "side": "R",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 513296,
+    "type": "DNb03",
+    "side": "L",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 513643,
+    "type": "DNpe039",
+    "side": "R",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 513711,
+    "type": "DNa09",
+    "side": "L",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 513783,
+    "type": "DNg01_d",
+    "side": "R",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 513875,
+    "type": "DNge003",
+    "side": "R",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 514021,
+    "type": "DNg04",
+    "side": "R",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 514025,
+    "type": "DNg106",
+    "side": "R",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 514197,
+    "type": "DNge032",
+    "side": "R",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 514333,
+    "type": "DNg61",
+    "side": "R",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 514485,
+    "type": "DNg106",
+    "side": "R",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 514489,
+    "type": "DNg49",
+    "side": "R",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 515029,
+    "type": "DNpe027",
+    "side": "L",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 515575,
+    "type": "DNp26",
+    "side": "R",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 515785,
+    "type": "DNg76",
+    "side": "L",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 515978,
+    "type": "DNg08",
+    "side": "R",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 516170,
+    "type": "DNa13",
+    "side": "R",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 516215,
+    "type": "DNg67",
+    "side": "L",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 516667,
+    "type": "DNg02_e",
+    "side": "R",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 516680,
+    "type": "DNg64",
+    "side": "R",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 516821,
+    "type": "DNge094",
+    "side": "R",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 516904,
+    "type": "DNde007",
+    "side": "L",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 516930,
+    "type": "DNg81",
+    "side": "L",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 516956,
+    "type": "DNge071",
+    "side": "L",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 517654,
+    "type": "DNg23",
+    "side": "R",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 517830,
+    "type": "DNge030",
+    "side": "R",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 517881,
+    "type": "DNg77",
+    "side": "R",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 518177,
+    "type": "DNp08",
+    "side": "L",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 518309,
+    "type": "DNpe007",
+    "side": "R",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 518563,
+    "type": "DNg85",
+    "side": "L",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 519206,
+    "type": "DNp17",
+    "side": "R",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 519228,
+    "type": "DNae005",
+    "side": "L",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 519268,
+    "type": "DNp28",
+    "side": "L",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 519337,
+    "type": "DNge120",
+    "side": "R",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 519400,
+    "type": "DNg04",
+    "side": "L",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 519410,
+    "type": "DNp34",
+    "side": "R",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 519460,
+    "type": "DNa16",
+    "side": "L",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 519538,
+    "type": "DNg24",
+    "side": "R",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 519570,
+    "type": "DNg82",
+    "side": "R",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 519624,
+    "type": "DNa03",
+    "side": "L",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 519715,
+    "type": "DNbe002",
+    "side": "L",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 519771,
+    "type": "DNp71",
+    "side": "L",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 519773,
+    "type": "DNge119",
+    "side": "R",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 519839,
+    "type": "DNge062",
+    "side": "L",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 519872,
+    "type": "DNg09_a",
+    "side": "L",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 519896,
+    "type": "DNa06",
+    "side": "L",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 520118,
+    "type": "DNge148",
+    "side": "L",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 520300,
+    "type": "DNg75",
+    "side": "R",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 520485,
+    "type": "DNpe016",
+    "side": "R",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 520643,
+    "type": "DNp46",
+    "side": "L",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 520898,
+    "type": "DNb04",
+    "side": "L",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 521190,
+    "type": "DNae007",
+    "side": "L",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 521197,
+    "type": "DNp56",
+    "side": "R",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 521262,
+    "type": "DNae002",
+    "side": "R",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 521298,
+    "type": "DNge130",
+    "side": "R",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 521317,
+    "type": "DNp104",
+    "side": "R",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 521377,
+    "type": "DNpe024",
+    "side": "R",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 521445,
+    "type": "DNge063",
+    "side": "R",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 521624,
+    "type": "DNpe023",
+    "side": "R",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 521776,
+    "type": "DNpe048",
+    "side": "L",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 522345,
+    "type": "DNpe037",
+    "side": "L",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 522432,
+    "type": "DNp56",
+    "side": "L",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 522961,
+    "type": "DNp47",
+    "side": "L",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 522969,
+    "type": "DNp53",
+    "side": "R",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 523039,
+    "type": "DNge055",
+    "side": "R",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 523329,
+    "type": "DNa10",
+    "side": "L",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 523378,
+    "type": "DNae008",
+    "side": "L",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 523435,
+    "type": "DNg09_a",
+    "side": "R",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 523679,
+    "type": "DNge051",
+    "side": "L",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 523769,
+    "type": "DNa02",
+    "side": "L",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 523771,
+    "type": "DNge001",
+    "side": "R",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 523773,
+    "type": "DNg52",
+    "side": "L",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 523998,
+    "type": "pIP10",
+    "side": "L",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 524001,
+    "type": "DNp05",
+    "side": "L",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 524141,
+    "type": "DNge091",
+    "side": "R",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 524146,
+    "type": "DNp51,DNpe019",
+    "side": "R",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 524190,
+    "type": "DNge012",
+    "side": "R",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 524225,
+    "type": "DNg14",
+    "side": "L",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 524412,
+    "type": "DNa06",
+    "side": "R",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 524429,
+    "type": "DNg65",
+    "side": "R",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 524470,
+    "type": "DNbe001",
+    "side": "R",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 524968,
+    "type": "DNp32",
+    "side": "R",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 525126,
+    "type": "DNg02_c",
+    "side": "L",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 525407,
+    "type": "DNge128",
+    "side": "L",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 525454,
+    "type": "DNg74_b",
+    "side": "R",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 525595,
+    "type": "DNg52",
+    "side": "R",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 525812,
+    "type": "DNge091",
+    "side": "R",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 525960,
+    "type": "DNa13",
+    "side": "L",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 529488,
+    "type": "DNb02",
+    "side": "L",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 529568,
+    "type": "DNp39",
+    "side": "L",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 530343,
+    "type": "DNpe054",
+    "side": "L",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 531132,
+    "type": "DNge073",
+    "side": "L",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 531434,
+    "type": "DNg12_a",
+    "side": "R",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 531859,
+    "type": "DNpe022",
+    "side": "L",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 531898,
+    "type": "DNp04",
+    "side": "L",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 532050,
+    "type": "DNp23",
+    "side": "R",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 532787,
+    "type": "DNg92_b",
+    "side": "R",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 535963,
+    "type": "DNge014",
+    "side": "R",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 536048,
+    "type": "DNp27",
+    "side": "L",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 539234,
+    "type": "DNge004",
+    "side": "L",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 540462,
+    "type": "DNge154",
+    "side": "L",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 544361,
+    "type": "DNg12_d",
+    "side": "L",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 550221,
+    "type": "DNg69",
+    "side": "L",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 552858,
+    "type": "DNg06",
+    "side": "R",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 555293,
+    "type": "DNge146",
+    "side": "L",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 555457,
+    "type": "DNge079",
+    "side": "R",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 555472,
+    "type": "DNae009",
+    "side": "L",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 555500,
+    "type": "DNg29",
+    "side": "R",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 555726,
+    "type": "DNa13",
+    "side": "L",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 555795,
+    "type": "DNge172",
+    "side": "L",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 555850,
+    "type": "DNge077",
+    "side": "R",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 555871,
+    "type": "DNpe017",
+    "side": "R",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 556286,
+    "type": "DNp32",
+    "side": "L",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 556329,
+    "type": "DNge104",
+    "side": "L",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 556450,
+    "type": "DNge045",
+    "side": "R",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 556793,
+    "type": "DNge111",
+    "side": "L",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 564864,
+    "type": "DNp19",
+    "side": "R",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 564865,
+    "type": "DNge070",
+    "side": "R",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 565022,
+    "type": "DNpe008",
+    "side": "R",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 574147,
+    "type": "DNg36_a",
+    "side": "L",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 575082,
+    "type": "DNpe021",
+    "side": "R",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 575669,
+    "type": "DNg71",
+    "side": "L",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 800099,
+    "type": "DNge079",
+    "side": "L",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 800845,
+    "type": "DNp12",
+    "side": "R",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 800868,
+    "type": "DNpe002",
+    "side": "R",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 801562,
+    "type": "DNge088",
+    "side": "R",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 801976,
+    "type": "DNpe032",
+    "side": "R",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 802893,
+    "type": "DNpe016",
+    "side": "L",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 803433,
+    "type": "DNp57",
+    "side": "R",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 810937,
+    "type": "DNg46",
+    "side": "R",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 812511,
+    "type": "DNge019",
+    "side": "L",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 813443,
+    "type": "DNg106",
+    "side": "L",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 818789,
+    "type": "DNg12_f",
+    "side": "L",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 909558,
+    "type": "DNge061",
+    "side": "L",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 909612,
+    "type": "DNg11",
+    "side": "R",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 923203,
+    "type": "DNpe005",
+    "side": "R",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 924571,
+    "type": "DNp64",
+    "side": "L",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 924718,
+    "type": "DNge095",
+    "side": "R",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 946718,
+    "type": "DNge106",
+    "side": "L",
+    "superclass": "descending_neuron"
+   },
+   {
+    "bodyId": 142338522,
+    "type": "DNpe039",
+    "side": "L",
+    "superclass": "descending_neuron"
+   }
+  ],
+  "EXR": [
+   {
+    "bodyId": 10099,
+    "type": "ExR6",
+    "side": "R",
+    "superclass": "cb_intrinsic"
+   },
+   {
+    "bodyId": 10324,
+    "type": "ExR1",
+    "side": "R",
+    "superclass": "cb_intrinsic"
+   },
+   {
+    "bodyId": 10624,
+    "type": "ExR5",
+    "side": "R",
+    "superclass": "cb_intrinsic"
+   },
+   {
+    "bodyId": 10969,
+    "type": "ExR4",
+    "side": "L",
+    "superclass": "cb_intrinsic"
+   },
+   {
+    "bodyId": 11326,
+    "type": "ExR5",
+    "side": "R",
+    "superclass": "cb_intrinsic"
+   },
+   {
+    "bodyId": 11340,
+    "type": "ExR7",
+    "side": "R",
+    "superclass": "cb_intrinsic"
+   },
+   {
+    "bodyId": 11433,
+    "type": "ExR1",
+    "side": "L",
+    "superclass": "cb_intrinsic"
+   },
+   {
+    "bodyId": 11886,
+    "type": "ExR1",
+    "side": "R",
+    "superclass": "cb_intrinsic"
+   },
+   {
+    "bodyId": 12506,
+    "type": "ExR6",
+    "side": "L",
+    "superclass": "cb_intrinsic"
+   },
+   {
+    "bodyId": 12656,
+    "type": "ExR1",
+    "side": "L",
+    "superclass": "cb_intrinsic"
+   },
+   {
+    "bodyId": 12706,
+    "type": "ExR3",
+    "side": "L",
+    "superclass": "cb_intrinsic"
+   },
+   {
+    "bodyId": 15458,
+    "type": "ExR8",
+    "side": "L",
+    "superclass": "cb_intrinsic"
+   },
+   {
+    "bodyId": 18156,
+    "type": "ExR2",
+    "side": "L",
+    "superclass": "cb_intrinsic"
+   },
+   {
+    "bodyId": 20233,
+    "type": "ExR7",
+    "side": "L",
+    "superclass": "cb_intrinsic"
+   },
+   {
+    "bodyId": 22884,
+    "type": "ExR5",
+    "side": "L",
+    "superclass": "cb_intrinsic"
+   },
+   {
+    "bodyId": 23281,
+    "type": "ExR5",
+    "side": "L",
+    "superclass": "cb_intrinsic"
+   },
+   {
+    "bodyId": 38706,
+    "type": "ExR2",
+    "side": "R",
+    "superclass": "cb_intrinsic"
+   },
+   {
+    "bodyId": 514997,
+    "type": "ExR8",
+    "side": "R",
+    "superclass": "cb_intrinsic"
+   },
+   {
+    "bodyId": 515933,
+    "type": "ExR2",
+    "side": "R",
+    "superclass": "cb_intrinsic"
+   },
+   {
+    "bodyId": 517512,
+    "type": "ExR2",
+    "side": "L",
+    "superclass": "cb_intrinsic"
+   },
+   {
+    "bodyId": 520210,
+    "type": "ExR8",
+    "side": "R",
+    "superclass": "cb_intrinsic"
+   },
+   {
+    "bodyId": 520468,
+    "type": "ExR3",
+    "side": "R",
+    "superclass": "cb_intrinsic"
+   },
+   {
+    "bodyId": 520817,
+    "type": "ExR4",
+    "side": "R",
+    "superclass": "cb_intrinsic"
+   },
+   {
+    "bodyId": 522972,
+    "type": "ExR7",
+    "side": "R",
+    "superclass": "cb_intrinsic"
+   },
+   {
+    "bodyId": 522974,
+    "type": "ExR8",
+    "side": "L",
+    "superclass": "cb_intrinsic"
+   },
+   {
+    "bodyId": 522991,
+    "type": "ExR7",
+    "side": "L",
+    "superclass": "cb_intrinsic"
+   }
+  ],
+  "PC1": [
+   {
+    "bodyId": 10217,
+    "type": "pC1x_b",
+    "side": "L",
+    "superclass": "cb_intrinsic"
+   },
+   {
+    "bodyId": 10666,
+    "type": "pC1x_c",
+    "side": "R",
+    "superclass": "cb_intrinsic"
+   },
+   {
+    "bodyId": 12257,
+    "type": "pC1x_c",
+    "side": "L",
+    "superclass": "cb_intrinsic"
+   },
+   {
+    "bodyId": 12366,
+    "type": "pC1x_a",
+    "side": "R",
+    "superclass": "cb_intrinsic"
+   },
+   {
+    "bodyId": 12442,
+    "type": "pC1_4a",
+    "side": "L",
+    "superclass": "cb_intrinsic"
+   },
+   {
+    "bodyId": 12448,
+    "type": "pC1_18a",
+    "side": "L",
+    "superclass": "cb_intrinsic"
+   },
+   {
+    "bodyId": 12893,
+    "type": "pC1x_d",
+    "side": "L",
+    "superclass": "cb_intrinsic"
+   },
+   {
+    "bodyId": 13266,
+    "type": "pC1_3b",
+    "side": "L",
+    "superclass": "cb_intrinsic"
+   },
+   {
+    "bodyId": 13449,
+    "type": "pC1x_d",
+    "side": "R",
+    "superclass": "cb_intrinsic"
+   },
+   {
+    "bodyId": 13495,
+    "type": "pC1_11a",
+    "side": "R",
+    "superclass": "cb_intrinsic"
+   },
+   {
+    "bodyId": 13562,
+    "type": "pC1_12b",
+    "side": "L",
+    "superclass": "cb_intrinsic"
+   },
+   {
+    "bodyId": 13655,
+    "type": "pC1_11b",
+    "side": "R",
+    "superclass": "cb_intrinsic"
+   },
+   {
+    "bodyId": 15035,
+    "type": "pC1_18b",
+    "side": "R",
+    "superclass": "cb_intrinsic"
+   },
+   {
+    "bodyId": 15208,
+    "type": "pC1_1a",
+    "side": "L",
+    "superclass": "cb_intrinsic"
+   },
+   {
+    "bodyId": 15329,
+    "type": "pC1_2a",
+    "side": "R",
+    "superclass": "cb_intrinsic"
+   },
+   {
+    "bodyId": 15876,
+    "type": "pC1_9a",
+    "side": "L",
+    "superclass": "cb_intrinsic"
+   },
+   {
+    "bodyId": 16262,
+    "type": "pC1_1b",
+    "side": "L",
+    "superclass": "cb_intrinsic"
+   },
+   {
+    "bodyId": 16364,
+    "type": "pC1_9b",
+    "side": "L",
+    "superclass": "cb_intrinsic"
+   },
+   {
+    "bodyId": 16719,
+    "type": "pC1_4b",
+    "side": "R",
+    "superclass": "cb_intrinsic"
+   },
+   {
+    "bodyId": 17089,
+    "type": "pC1_12b",
+    "side": "R",
+    "superclass": "cb_intrinsic"
+   },
+   {
+    "bodyId": 17098,
+    "type": "pC1_6a",
+    "side": "L",
+    "superclass": "cb_intrinsic"
+   },
+   {
+    "bodyId": 17387,
+    "type": "pC1_2a/2b",
+    "side": "R",
+    "superclass": "cb_intrinsic"
+   },
+   {
+    "bodyId": 17434,
+    "type": "pC1_10c",
+    "side": "R",
+    "superclass": "cb_intrinsic"
+   },
+   {
+    "bodyId": 17564,
+    "type": "pC1_2a",
+    "side": "L",
+    "superclass": "cb_intrinsic"
+   },
+   {
+    "bodyId": 17702,
+    "type": "pC1_10c",
+    "side": "R",
+    "superclass": "cb_intrinsic"
+   },
+   {
+    "bodyId": 17851,
+    "type": "pC1_12b",
+    "side": "L",
+    "superclass": "cb_intrinsic"
+   },
+   {
+    "bodyId": 17867,
+    "type": "pC1_4b",
+    "side": "L",
+    "superclass": "cb_intrinsic"
+   },
+   {
+    "bodyId": 18017,
+    "type": "pC1_3c",
+    "side": "L",
+    "superclass": "cb_intrinsic"
+   },
+   {
+    "bodyId": 18276,
+    "type": "pC1_10a",
+    "side": "L",
+    "superclass": "cb_intrinsic"
+   },
+   {
+    "bodyId": 18554,
+    "type": "pC1_12b",
+    "side": "R",
+    "superclass": "cb_intrinsic"
+   },
+   {
+    "bodyId": 18913,
+    "type": "pC1_2b",
+    "side": "L",
+    "superclass": "cb_intrinsic"
+   },
+   {
+    "bodyId": 18934,
+    "type": "pC1_15c",
+    "side": "L",
+    "superclass": "cb_intrinsic"
+   },
+   {
+    "bodyId": 18974,
+    "type": "pC1_3a",
+    "side": "R",
+    "superclass": "cb_intrinsic"
+   },
+   {
+    "bodyId": 18990,
+    "type": "pC1_11a",
+    "side": "L",
+    "superclass": "cb_intrinsic"
+   },
+   {
+    "bodyId": 19085,
+    "type": "pC1_1a",
+    "side": "R",
+    "superclass": "cb_intrinsic"
+   },
+   {
+    "bodyId": 19136,
+    "type": "pC1_3c",
+    "side": "L",
+    "superclass": "cb_intrinsic"
+   },
+   {
+    "bodyId": 19650,
+    "type": "pC1_3a",
+    "side": "L",
+    "superclass": "cb_intrinsic"
+   },
+   {
+    "bodyId": 19672,
+    "type": "pC1_13a",
+    "side": "R",
+    "superclass": "cb_intrinsic"
+   },
+   {
+    "bodyId": 19705,
+    "type": "pC1_2b",
+    "side": "R",
+    "superclass": "cb_intrinsic"
+   },
+   {
+    "bodyId": 19894,
+    "type": "pC1_3c",
+    "side": "R",
+    "superclass": "cb_intrinsic"
+   },
+   {
+    "bodyId": 19948,
+    "type": "pC1_3c",
+    "side": "R",
+    "superclass": "cb_intrinsic"
+   },
+   {
+    "bodyId": 19968,
+    "type": "pC1_10d",
+    "side": "R",
+    "superclass": "cb_intrinsic"
+   },
+   {
+    "bodyId": 20117,
+    "type": "pC1_4a",
+    "side": "R",
+    "superclass": "cb_intrinsic"
+   },
+   {
+    "bodyId": 20255,
+    "type": "pC1_1a",
+    "side": "L",
+    "superclass": "cb_intrinsic"
+   },
+   {
+    "bodyId": 20392,
+    "type": "pC1_2c",
+    "side": "R",
+    "superclass": "cb_intrinsic"
+   },
+   {
+    "bodyId": 20580,
+    "type": "pC1_10d",
+    "side": "L",
+    "superclass": "cb_intrinsic"
+   },
+   {
+    "bodyId": 20597,
+    "type": "pC1_6a",
+    "side": "R",
+    "superclass": "cb_intrinsic"
+   },
+   {
+    "bodyId": 20751,
+    "type": "pC1_16a",
+    "side": "L",
+    "superclass": "cb_intrinsic"
+   },
+   {
+    "bodyId": 20803,
+    "type": "pC1_4a",
+    "side": "R",
+    "superclass": "cb_intrinsic"
+   },
+   {
+    "bodyId": 21507,
+    "type": "pC1_6a",
+    "side": "R",
+    "superclass": "cb_intrinsic"
+   },
+   {
+    "bodyId": 21538,
+    "type": "pC1_13b",
+    "side": "L",
+    "superclass": "cb_intrinsic"
+   },
+   {
+    "bodyId": 22093,
+    "type": "pC1_2c",
+    "side": "L",
+    "superclass": "cb_intrinsic"
+   },
+   {
+    "bodyId": 22818,
+    "type": "pC1_17a",
+    "side": "R",
+    "superclass": "cb_intrinsic"
+   },
+   {
+    "bodyId": 23651,
+    "type": "pC1_17a",
+    "side": "R",
+    "superclass": "cb_intrinsic"
+   },
+   {
+    "bodyId": 23661,
+    "type": "pC1_17b",
+    "side": "L",
+    "superclass": "cb_intrinsic"
+   },
+   {
+    "bodyId": 23695,
+    "type": "pC1_14a",
+    "side": "L",
+    "superclass": "cb_intrinsic"
+   },
+   {
+    "bodyId": 23787,
+    "type": "pC1_13c",
+    "side": "L",
+    "superclass": "cb_intrinsic"
+   },
+   {
+    "bodyId": 23789,
+    "type": "pC1_16a",
+    "side": "L",
+    "superclass": "cb_intrinsic"
+   },
+   {
+    "bodyId": 23924,
+    "type": "pC1_13b",
+    "side": "L",
+    "superclass": "cb_intrinsic"
+   },
+   {
+    "bodyId": 23952,
+    "type": "pC1_16a",
+    "side": "R",
+    "superclass": "cb_intrinsic"
+   },
+   {
+    "bodyId": 23968,
+    "type": "pC1_4a",
+    "side": "R",
+    "superclass": "cb_intrinsic"
+   },
+   {
+    "bodyId": 24623,
+    "type": "pC1_6b",
+    "side": "R",
+    "superclass": "cb_intrinsic"
+   },
+   {
+    "bodyId": 24727,
+    "type": "pC1_8a",
+    "side": "L",
+    "superclass": "cb_intrinsic"
+   },
+   {
+    "bodyId": 25204,
+    "type": "pC1_13a",
+    "side": "L",
+    "superclass": "cb_intrinsic"
+   },
+   {
+    "bodyId": 25345,
+    "type": "pC1_9b",
+    "side": "R",
+    "superclass": "cb_intrinsic"
+   },
+   {
+    "bodyId": 25521,
+    "type": "pC1_8a",
+    "side": "R",
+    "superclass": "cb_intrinsic"
+   },
+   {
+    "bodyId": 25542,
+    "type": "pC1_7a",
+    "side": "R",
+    "superclass": "cb_intrinsic"
+   },
+   {
+    "bodyId": 25690,
+    "type": "pC1_15b",
+    "side": "R",
+    "superclass": "cb_intrinsic"
+   },
+   {
+    "bodyId": 25740,
+    "type": "pC1_14b",
+    "side": "R",
+    "superclass": "cb_intrinsic"
+   },
+   {
+    "bodyId": 25746,
+    "type": "pC1_16b",
+    "side": "R",
+    "superclass": "cb_intrinsic"
+   },
+   {
+    "bodyId": 26153,
+    "type": "pC1_10b",
+    "side": "L",
+    "superclass": "cb_intrinsic"
+   },
+   {
+    "bodyId": 26543,
+    "type": "pC1_6a",
+    "side": "L",
+    "superclass": "cb_intrinsic"
+   },
+   {
+    "bodyId": 26746,
+    "type": "pC1_7b",
+    "side": "R",
+    "superclass": "cb_intrinsic"
+   },
+   {
+    "bodyId": 26833,
+    "type": "pC1_16b",
+    "side": "L",
+    "superclass": "cb_intrinsic"
+   },
+   {
+    "bodyId": 26993,
+    "type": "pC1_1b",
+    "side": "R",
+    "superclass": "cb_intrinsic"
+   },
+   {
+    "bodyId": 28972,
+    "type": "pC1_15b",
+    "side": "L",
+    "superclass": "cb_intrinsic"
+   },
+   {
+    "bodyId": 29043,
+    "type": "pC1_7a",
+    "side": "L",
+    "superclass": "cb_intrinsic"
+   },
+   {
+    "bodyId": 29143,
+    "type": "pC1_5b",
+    "side": "R",
+    "superclass": "cb_intrinsic"
+   },
+   {
+    "bodyId": 29214,
+    "type": "pC1_14a",
+    "side": "R",
+    "superclass": "cb_intrinsic"
+   },
+   {
+    "bodyId": 29280,
+    "type": "pC1_1a",
+    "side": "R",
+    "superclass": "cb_intrinsic"
+   },
+   {
+    "bodyId": 29388,
+    "type": "pC1_15c",
+    "side": "R",
+    "superclass": "cb_intrinsic"
+   },
+   {
+    "bodyId": 29483,
+    "type": "pC1_5b",
+    "side": "R",
+    "superclass": "cb_intrinsic"
+   },
+   {
+    "bodyId": 30391,
+    "type": "pC1_8b",
+    "side": "R",
+    "superclass": "cb_intrinsic"
+   },
+   {
+    "bodyId": 30546,
+    "type": "pC1_10d",
+    "side": "R",
+    "superclass": "cb_intrinsic"
+   },
+   {
+    "bodyId": 30699,
+    "type": "pC1_10b",
+    "side": "R",
+    "superclass": "cb_intrinsic"
+   },
+   {
+    "bodyId": 31309,
+    "type": "pC1_17b",
+    "side": "L",
+    "superclass": "cb_intrinsic"
+   },
+   {
+    "bodyId": 32283,
+    "type": "pC1_16b",
+    "side": "L",
+    "superclass": "cb_intrinsic"
+   },
+   {
+    "bodyId": 32437,
+    "type": "pC1_15a",
+    "side": "R",
+    "superclass": "cb_intrinsic"
+   },
+   {
+    "bodyId": 32788,
+    "type": "pC1_18b",
+    "side": "R",
+    "superclass": "cb_intrinsic"
+   },
+   {
+    "bodyId": 32950,
+    "type": "pC1_5a",
+    "side": "R",
+    "superclass": "cb_intrinsic"
+   },
+   {
+    "bodyId": 33041,
+    "type": "pC1_16b",
+    "side": "R",
+    "superclass": "cb_intrinsic"
+   },
+   {
+    "bodyId": 33553,
+    "type": "pC1_14a",
+    "side": "R",
+    "superclass": "cb_intrinsic"
+   },
+   {
+    "bodyId": 35202,
+    "type": "pC1_17b",
+    "side": "R",
+    "superclass": "cb_intrinsic"
+   },
+   {
+    "bodyId": 36545,
+    "type": "pC1_17b",
+    "side": "R",
+    "superclass": "cb_intrinsic"
+   },
+   {
+    "bodyId": 41427,
+    "type": "pC1_17b",
+    "side": "L",
+    "superclass": "cb_intrinsic"
+   },
+   {
+    "bodyId": 41518,
+    "type": "pC1_8c",
+    "side": "R",
+    "superclass": "cb_intrinsic"
+   },
+   {
+    "bodyId": 43592,
+    "type": "pC1_7b",
+    "side": "R",
+    "superclass": "cb_intrinsic"
+   },
+   {
+    "bodyId": 44515,
+    "type": "pC1_14a",
+    "side": "L",
+    "superclass": "cb_intrinsic"
+   },
+   {
+    "bodyId": 46570,
+    "type": "pC1_14b",
+    "side": "L",
+    "superclass": "cb_intrinsic"
+   },
+   {
+    "bodyId": 47325,
+    "type": "pC1_8c",
+    "side": "L",
+    "superclass": "cb_intrinsic"
+   },
+   {
+    "bodyId": 53355,
+    "type": "pC1_7a",
+    "side": "L",
+    "superclass": "cb_intrinsic"
+   },
+   {
+    "bodyId": 55136,
+    "type": "pC1_10c",
+    "side": "L",
+    "superclass": "cb_intrinsic"
+   },
+   {
+    "bodyId": 55986,
+    "type": "pC1_14a",
+    "side": "L",
+    "superclass": "cb_intrinsic"
+   },
+   {
+    "bodyId": 58786,
+    "type": "pC1_16b",
+    "side": "R",
+    "superclass": "cb_intrinsic"
+   },
+   {
+    "bodyId": 59527,
+    "type": "pC1_16a",
+    "side": "R",
+    "superclass": "cb_intrinsic"
+   },
+   {
+    "bodyId": 66610,
+    "type": "pC1_16b",
+    "side": "R",
+    "superclass": "cb_intrinsic"
+   },
+   {
+    "bodyId": 67624,
+    "type": "pC1_16a",
+    "side": "R",
+    "superclass": "cb_intrinsic"
+   },
+   {
+    "bodyId": 68624,
+    "type": "pC1_19",
+    "side": "L",
+    "superclass": "cb_intrinsic"
+   },
+   {
+    "bodyId": 70011,
+    "type": "pC1_5b",
+    "side": "L",
+    "superclass": "cb_intrinsic"
+   },
+   {
+    "bodyId": 70815,
+    "type": "pC1_17a",
+    "side": "L",
+    "superclass": "cb_intrinsic"
+   },
+   {
+    "bodyId": 71385,
+    "type": "pC1_7a",
+    "side": "R",
+    "superclass": "cb_intrinsic"
+   },
+   {
+    "bodyId": 79642,
+    "type": "pC1_19",
+    "side": "R",
+    "superclass": "cb_intrinsic"
+   },
+   {
+    "bodyId": 87497,
+    "type": "pC1_18b",
+    "side": "L",
+    "superclass": "cb_intrinsic"
+   },
+   {
+    "bodyId": 98113,
+    "type": "pC1_19",
+    "side": "L",
+    "superclass": "cb_intrinsic"
+   },
+   {
+    "bodyId": 102224,
+    "type": "pC1_5a",
+    "side": "L",
+    "superclass": "cb_intrinsic"
+   },
+   {
+    "bodyId": 108816,
+    "type": "pC1_15a",
+    "side": "L",
+    "superclass": "cb_intrinsic"
+   },
+   {
+    "bodyId": 125721,
+    "type": "pC1_19",
+    "side": "R",
+    "superclass": "cb_intrinsic"
+   },
+   {
+    "bodyId": 127881,
+    "type": "pC1_19",
+    "side": "L",
+    "superclass": "cb_intrinsic"
+   },
+   {
+    "bodyId": 156865,
+    "type": "pC1_19",
+    "side": "L",
+    "superclass": "cb_intrinsic"
+   },
+   {
+    "bodyId": 170209,
+    "type": "pC1_19",
+    "side": "R",
+    "superclass": "cb_intrinsic"
+   },
+   {
+    "bodyId": 180724,
+    "type": "pC1_15c",
+    "side": "L",
+    "superclass": "cb_intrinsic"
+   },
+   {
+    "bodyId": 220200,
+    "type": "pC1_13b",
+    "side": "R",
+    "superclass": "cb_intrinsic"
+   },
+   {
+    "bodyId": 267996,
+    "type": "pC1_9a",
+    "side": "R",
+    "superclass": "cb_intrinsic"
+   },
+   {
+    "bodyId": 512011,
+    "type": "pC1_12a",
+    "side": "R",
+    "superclass": "cb_intrinsic"
+   },
+   {
+    "bodyId": 512580,
+    "type": "pC1x_b",
+    "side": "R",
+    "superclass": "cb_intrinsic"
+   },
+   {
+    "bodyId": 513129,
+    "type": "pC1_8b",
+    "side": "L",
+    "superclass": "cb_intrinsic"
+   },
+   {
+    "bodyId": 513650,
+    "type": "pC1_12a",
+    "side": "L",
+    "superclass": "cb_intrinsic"
+   },
+   {
+    "bodyId": 513651,
+    "type": "pC1_7b",
+    "side": "L",
+    "superclass": "cb_intrinsic"
+   },
+   {
+    "bodyId": 513652,
+    "type": "pC1_7b",
+    "side": "L",
+    "superclass": "cb_intrinsic"
+   },
+   {
+    "bodyId": 513654,
+    "type": "pC1_16b",
+    "side": "L",
+    "superclass": "cb_intrinsic"
+   },
+   {
+    "bodyId": 514077,
+    "type": "pC1_11b",
+    "side": "L",
+    "superclass": "cb_intrinsic"
+   },
+   {
+    "bodyId": 514925,
+    "type": "pC1_3b",
+    "side": "R",
+    "superclass": "cb_intrinsic"
+   },
+   {
+    "bodyId": 515977,
+    "type": "pC1_10b",
+    "side": "R",
+    "superclass": "cb_intrinsic"
+   },
+   {
+    "bodyId": 516522,
+    "type": "pC1_14a",
+    "side": "R",
+    "superclass": "cb_intrinsic"
+   },
+   {
+    "bodyId": 517337,
+    "type": "pC1_10a",
+    "side": "R",
+    "superclass": "cb_intrinsic"
+   },
+   {
+    "bodyId": 517519,
+    "type": "pC1_10b",
+    "side": "L",
+    "superclass": "cb_intrinsic"
+   },
+   {
+    "bodyId": 517735,
+    "type": "pC1_6b",
+    "side": "L",
+    "superclass": "cb_intrinsic"
+   },
+   {
+    "bodyId": 518253,
+    "type": "pC1_18b",
+    "side": "L",
+    "superclass": "cb_intrinsic"
+   },
+   {
+    "bodyId": 518589,
+    "type": "pC1_10c",
+    "side": "L",
+    "superclass": "cb_intrinsic"
+   },
+   {
+    "bodyId": 519297,
+    "type": "pC1_2a",
+    "side": "R",
+    "superclass": "cb_intrinsic"
+   },
+   {
+    "bodyId": 519518,
+    "type": "pC1_4a",
+    "side": "L",
+    "superclass": "cb_intrinsic"
+   },
+   {
+    "bodyId": 519914,
+    "type": "pC1_1a",
+    "side": "L",
+    "superclass": "cb_intrinsic"
+   },
+   {
+    "bodyId": 521150,
+    "type": "pC1x_a",
+    "side": "L",
+    "superclass": "cb_intrinsic"
+   },
+   {
+    "bodyId": 521453,
+    "type": "pC1_6a",
+    "side": "L",
+    "superclass": "cb_intrinsic"
+   },
+   {
+    "bodyId": 522419,
+    "type": "pC1_4a",
+    "side": "L",
+    "superclass": "cb_intrinsic"
+   },
+   {
+    "bodyId": 524296,
+    "type": "pC1_1a",
+    "side": "L",
+    "superclass": "cb_intrinsic"
+   },
+   {
+    "bodyId": 524747,
+    "type": "pC1_2a",
+    "side": "L",
+    "superclass": "cb_intrinsic"
+   },
+   {
+    "bodyId": 526918,
+    "type": "pC1_1a",
+    "side": "R",
+    "superclass": "cb_intrinsic"
+   },
+   {
+    "bodyId": 528986,
+    "type": "pC1_6a",
+    "side": "R",
+    "superclass": "cb_intrinsic"
+   },
+   {
+    "bodyId": 532011,
+    "type": "pC1_18a",
+    "side": "R",
+    "superclass": "cb_intrinsic"
+   },
+   {
+    "bodyId": 535835,
+    "type": "pC1_16b",
+    "side": "L",
+    "superclass": "cb_intrinsic"
+   },
+   {
+    "bodyId": 555488,
+    "type": "pC1_9a",
+    "side": "L",
+    "superclass": "cb_intrinsic"
+   },
+   {
+    "bodyId": 555746,
+    "type": "pC1_13b",
+    "side": "R",
+    "superclass": "cb_intrinsic"
+   },
+   {
+    "bodyId": 555747,
+    "type": "pC1_13c",
+    "side": "R",
+    "superclass": "cb_intrinsic"
+   },
+   {
+    "bodyId": 555751,
+    "type": "pC1_9a",
+    "side": "R",
+    "superclass": "cb_intrinsic"
+   },
+   {
+    "bodyId": 557035,
+    "type": "pC1_5b",
+    "side": "L",
+    "superclass": "cb_intrinsic"
+   }
+  ]
+ }
+}
