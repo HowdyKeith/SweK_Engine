@@ -42,4 +42,4 @@ eight, and the script said so (`only 156 of 328 frames were drawn`). It gives th
 `node tools\ship\upscalerCardRun.mjs --from 2`.
 
 What it says so far: on the 1080 both pay where the land is heavy, and FSR 2's picture is the smoothest of the three. On the Intel the passes themselves are dear:
-FSR 1 gives back a third of what the smaller picture saves, and FSR 2 more than all of it on the one view read.
+FSR 1 gives back two fifths of what the smaller picture saves, and FSR 2 more than all of it on the one view read.
