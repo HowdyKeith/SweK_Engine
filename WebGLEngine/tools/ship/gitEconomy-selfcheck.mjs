@@ -46,6 +46,7 @@
 // seed, traders always between bodies that exist, routes that are the best margin at the moment they are
 // chosen, and -- the point -- routes that CHANGE because trading changed the prices.
 "use strict";
+import { until } from "./askPage.mjs";
 import fs from "node:fs";
 import path from "node:path";
 import http from "node:http";
@@ -237,9 +238,10 @@ console.log("\n3. THE PAGE: LIFE ON, THE LOG MOVES, AND THE POINTER NAMES A TRAD
         await new Promise((r) => srv.listen(0, "127.0.0.1", r));
         const br = await pw.chromium.launch({ executablePath: HEADLESS_SHELL, args: [...webglLaunchArgs().args] });
         const pg = await br.newPage({ viewport: { width: 800, height: 600 } }); const errs = []; pg.on("pageerror", (e) => errs.push(String(e).slice(0, 200)));
-        await pg.goto(`http://127.0.0.1:${srv.address().port}/`, { waitUntil: "load" }); await pg.waitForTimeout(2500);
-        const log1 = await pg.evaluate(() => document.getElementById("trade").textContent); await pg.waitForTimeout(2500);
-        const st = await pg.evaluate(() => ({ route: document.getElementById("route").textContent, log: document.getElementById("trade").textContent, drawn: document.getElementById("drawn").textContent }));
+        await pg.goto(`http://127.0.0.1:${srv.address().port}/`, { waitUntil: "load" });
+        // 2027-01-01 (docs/slow-gates-under-the-line.md): two pauses of 2.5 s are now the most that is waited, not what is always waited
+        const log1 = await until(() => pg.evaluate(() => document.getElementById("trade").textContent), (t) => t.length > 20, 2500);
+        const st = await until(() => pg.evaluate(() => ({ route: document.getElementById("route").textContent, log: document.getElementById("trade").textContent, drawn: document.getElementById("drawn").textContent })), (s) => s.log.length > 20 && s.log !== log1 && /traders/.test(s.drawn), 2500);
         // *** v4534 -- THIS SWEPT A 40-PIXEL GRID AND PASSED FOR AS LONG AS SOMETHING HAPPENED TO SIT ON ONE
         // OF ITS 240 POINTS. *** The v4534 orrery re-bake moved every orbit and it named nothing -- with
         // picking working perfectly. Measured before believing it: a 12-pixel in-page scan found traders at
