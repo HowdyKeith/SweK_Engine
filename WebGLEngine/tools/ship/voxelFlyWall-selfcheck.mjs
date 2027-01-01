@@ -1,7 +1,7 @@
 // WebGLEngine/tools/ship/voxelFlyWall-selfcheck.mjs -- 2026-12-31 -- the gate for WHO COMES FROM HALF WAY UP, and so for a fly on a wall: the four tilted views of world/voxelFly.mjs. Registered first: docs/fly-on-a-wall.md.
 // Run: node tools/ship/voxelFlyWall-selfcheck.mjs (about 70 s, no browser). Its rows are the forecasts W1 and W3 to W6; some fly the fly as it was (halfway: false) beside the one there is. W2 said how often that one is touched: 15 or more of the 128 of W1; it was 8, all from 47 and 55 degrees up, so W2 was MISSED and only those two heights are flown again here. voxelFly-selfcheck.mjs holds everything else about this fly.
 // Faults put in one at a time, 2026-12-31, and the rows that went red: no tilted views (W1, W3, W4); none behind (W1); tilted down (W1, W3, W4); tilted views asleep (W1, W3, W4); their up not tilted (W1, W3, W4, W5); the wrong way worked out from a tilted view (W4); one of the dot's sums left out (W1, W3, W5, the side);
-// the straight up view lost (W1, W3). Tilted 20 degrees instead of 45: nothing red, and rightly, for that closes the seam as well.
+// the straight up view lost (W1, W3). Tilted 20 degrees instead of 45: nothing red, and rightly, for that closes the seam as well. Eight tilted views in place of four: nothing red, on a quiet computer too: a look is then still within W6's 1.6 times; sixteen: W6 (2.6 ms a look).
 "use strict";
 import { HALF, U, createVoxelFly, solidOf, toFly } from "../../world/voxelFly.mjs";
 const J = JSON.stringify; let passes = 0, fails = 0;

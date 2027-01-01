@@ -5,7 +5,7 @@
 //   2  and 3  her, and him: in nine states the outline and the moving picture against the full fly; still pictures and the large view to the last bit
 //   4  the early start: a look that was made ready before the parts came draws the same picture and has no program left to make
 //   5  the page itself, told that this box's program is a card: that way is the one a real card takes, and flyRealRun-selfcheck never does. Another choice while the first fly loads; a model that does not come; lists that do not come
-// The card's times are read on the rig by flyRealCost-selfcheck. SABOTAGE LOG at the foot. Run: node tools/ship/flyRealThin-selfcheck.mjs (about 3 minutes without a card)
+// The card's times are read on the rig by flyRealCost-selfcheck. SABOTAGE LOG at the foot. Run: node tools/ship/flyRealThin-selfcheck.mjs (about 100 s without a card)
 "use strict";
 import fs from "node:fs";
 import http from "node:http";
@@ -17,6 +17,7 @@ import { SECURE_HOST } from "./webgpuHarness.mjs";
 import { exitCleanly } from "./headlessGpu.mjs";
 import { growBristles } from "../../render/flyRealMesh.mjs";
 import { THIN, unpackLists, packLists, halfHairs, dotOf } from "../../render/flyRealThin.mjs";
+import { STATES } from "../../render/flyBody.mjs";
 import { cameraOf, VIEWS, canvasOf } from "../../ui/flyRealPace.mjs";
 import { skinOf, bake, OUT } from "./flyRealThinBake.mjs";
 
@@ -26,6 +27,8 @@ const ok = (label, cond, detail) => { if (cond) passes++; else fails++; console.
 const part = async (title, f) => { const rows = [], from = clock(); try { await f((...r) => rows.push(r)); } catch (e) { rows.push(["this part ran to its end", false, String((e && e.stack) || e).split("\n").slice(0, 3).join(" | ").slice(0, 400)]); } console.log(`\n${title}   [${from} to ${clock()} s]`); for (const r of rows) ok(...r); };
 process.on("uncaughtException", (e) => { console.log(`  FAIL  the gate threw before its summary line   ${String((e && e.stack) || e).split("\n").slice(0, 3).join(" | ").slice(0, 300)}`); console.log(`\n${fails + 1} FAIL`); process.exit(1); });
 const only = process.env.SWEK_THIN_PART || "";   // for the planted faults: some of the parts, 5 being 5a and 5b and 6 being 5c and 5d
+// without a card the finished averages of all nine states take a minute and a half more: SWEK_THIN_ALL=1 for that, as docs/fly-real-light.md was read; the rig does it always
+const ALL = process.platform === "win32" || process.env.SWEK_THIN_ALL === "1", FOUR = ["rest", "walk", "sing", "takeoff"];
 const f2 = (x) => x.toFixed(2), bufferOf = (b) => b.buffer.slice(b.byteOffset, b.byteOffset + b.length), says = (f) => { try { f(); return "nothing"; } catch (e) { return String(e.message); } };
 
 const made = skinOf(), { json, fly, skin, meshes } = made, file = fs.readFileSync(path.join(ENG, OUT));
@@ -60,7 +63,7 @@ if (!only || only.includes("1")) await part("1. THE LISTS", async (row) => {
 
 // ---- the page's side ----
 /** One fly in nine states: outlines, moving pictures against the finished average, and what must be the same to the last bit. */
-const FLY = async ({ fly, samples, exact }) => {
+const FLY = async ({ fly, samples, exact, average }) => {
     const { loadParts } = await import("/ui/flyRealStage.mjs"), { createLook } = await import("/render/flyRealLook.mjs"), { makeRig } = await import("/render/flyRealRig.mjs"), { makePoser } = await import("/render/flyRealPose.mjs"), { STATES } = await import("/render/flyBody.mjs"), { cameraOf, VIEWS } = await import("/ui/flyRealPace.mjs");
     const make = async (o) => { const parts = await loadParts({ fly, ...o }), rig = makeRig(parts.rig), canvas = document.body.appendChild(document.createElement("canvas")); return { parts, rig, canvas, lists: JSON.stringify(parts.skin.lists || null), look: createLook({ canvas, parts, bodies: rig.n, wingBodies: { left: rig.index.wing_left, right: rig.index.wing_right } }) }; };
     const [A, B] = await Promise.all([make({}), make({ thin: null })]), poser = makePoser(A.rig), W = 420, H = 230, read = (x, w = W, h = H) => { const gl = x.look.renderer.getContext(), p = new Uint8Array(w * h * 4); gl.readPixels(0, 0, w, h, gl.RGBA, gl.UNSIGNED_BYTE, p); return p; }, apart = (a, b) => { let n = 0; for (let i = 0; i < a.length; i++) if (a[i] !== b[i]) n++; return n; };
@@ -68,8 +71,8 @@ const FLY = async ({ fly, samples, exact }) => {
     for (const x of [A, B]) x.look.renderer.info.autoReset = false; const count = (x, f) => { x.look.renderer.info.reset(); f(); return tris(x); };
     for (const state of STATES) {
         const v = viewOf(state, T[state]); A.look.resize(W, H, 1.5); B.look.resize(W, H, 2); const full = A.look.cover(v), few = A.look.cover(v, { thin: true }), hers = B.look.cover(v); let on = 0; for (const x of full) if (x) on++;
-        let few1, full1; few1 = count(A, () => A.look.live(v)); const thin = A.look.thin; A.look.show(0); const now = read(A); full1 = count(B, () => B.look.live(v)); B.look.show(0); const was = read(B); for (let i = 0; i < samples; i++) B.look.settle(v); B.look.show(1); const best = read(B);
-        const far = (p) => { let s = 0, n = 0; for (let i = 0; i < full.length; i++) if (full[i]) { for (let k = 0; k < 3; k++) s += Math.abs(p[4 * i + k] - best[4 * i + k]); n += 3; } return s / n; }; rows.push({ state, on, off: apart(full, few), same: apart(full, hers), thin, few: few1, full: full1, now: far(now), was: far(was) });
+        let few1, full1; few1 = count(A, () => A.look.live(v)); const thin = A.look.thin; A.look.show(0); const now = read(A); full1 = count(B, () => B.look.live(v)); B.look.show(0); const was = read(B); const best = average.includes(state) ? (() => { for (let i = 0; i < samples; i++) B.look.settle(v); B.look.show(1); return read(B); })() : null;
+        const far = (p) => { let s = 0, n = 0; for (let i = 0; i < full.length; i++) if (full[i]) { for (let k = 0; k < 3; k++) s += Math.abs(p[4 * i + k] - best[4 * i + k]); n += 3; } return s / n; }; rows.push({ state, seen: !!best, on, off: apart(full, few), same: apart(full, hers), thin, few: few1, full: full1, now: best && far(now), was: best && far(was) });
     }
     // to the last bit: a still picture after a thin moving one, one told to be full, and the large view
     const bits = {}; for (const state of exact) { const v = viewOf(state, T[state]); for (const x of [A, B]) { x.look.resize(W, H, 1.5); x.look.live(v); for (let i = 0; i < 4; i++) x.look.settle(v); x.look.show(1); } bits[`${state}, still`] = [apart(read(A), read(B)), A.look.thin]; for (const x of [A, B]) { x.look.live(v, { full: true }); x.look.show(0); } bits[`${state}, moving but told to be full`] = [apart(read(A), read(B)), A.look.thin]; }
@@ -102,11 +105,11 @@ const srv = http.createServer((q, s) => {
 const open = async (url, { gone = "", init = null, w = 420, h = 230 } = {}) => { const ctx = await browser.newContext({ viewport: { width: w, height: h }, ...(gone ? { extraHTTPHeaders: { "x-gone": gone } } : {}) }), page = await ctx.newPage(), wrong = []; page.on("pageerror", (e) => wrong.push(String(e.message).slice(0, 200))); page.setDefaultTimeout(150000); if (init) await page.addInitScript(init); await page.goto(origin + url); return { ctx, page, wrong }; };
 
 const flies = (who, title, n) => part(title, async (row) => {
-    const { ctx, page, wrong } = await open("/lab.html"), r = await page.evaluate(FLY, { fly: who, samples: 12, exact: n === 2 ? ["walk", "groom"] : ["rest"] }), rows = r.rows, share = (x) => (100 * x.off) / x.on, worst = [...rows].sort((a, b) => share(b) - share(a))[0], more = (x) => x.now / x.was - 1, last = [...rows].sort((a, b) => more(b) - more(a))[0], L = JSON.parse(r.lists[0]), saved = (L.full[1] - L.near[1] + 2 * (L.full[1] - L.shade[1])) / 3 + r.hairs / 2, mean = (k) => rows.reduce((s, x) => s + x[k], 0) / rows.length;
+    const { ctx, page, wrong } = await open("/lab.html"), r = await page.evaluate(FLY, { fly: who, samples: 12, average: ALL ? STATES : FOUR, exact: n === 2 ? ["walk", "groom"] : ["rest"] }), rows = r.rows, share = (x) => (100 * x.off) / x.on, worst = [...rows].sort((a, b) => share(b) - share(a))[0], more = (x) => x.now / x.was - 1, read = rows.filter((x) => x.seen), last = [...read].sort((a, b) => more(b) - more(a))[0], L = JSON.parse(r.lists[0]), saved = (L.full[1] - L.near[1] + 2 * (L.full[1] - L.shade[1])) / 3 + r.hairs / 2, mean = (k) => read.reduce((s, x) => s + x[k], 0) / read.length;
     row("the fly's lists are there for the picture that has them and for the other they are not", r.lists[0] === JSON.stringify(unpackLists(bufferOf(file), skin).lists) && r.lists[1] === "null" && r.why === "", r.why);
     row("in nine states the moving fly of the panel is the thin one, and leaves out what the lists say: the eye's difference once, the lamps' twice, and half of the hairs, whatever the wings cost", rows.length === 9 && rows.every((x) => x.thin && x.full - x.few === saved) && Math.min(...rows.map((x) => x.few / x.full)) < 0.4, rows.map((x) => `${x.state} ${x.few} of ${x.full}`).join(", "));
     row("LA3: its outline differs from the full one's in at most 1.5 percent of the fly's dots, in every state, and is not the same one", rows.every((x) => share(x) <= 1.5 && x.off > 0 && x.on > 3000), `worst ${worst.state}: ${worst.off} of ${worst.on}, ${f2(share(worst))} percent; ${rows.map((x) => `${x.state} ${f2(share(x))}`).join(", ")}`);
-    row("LA4: over the nine states the moving picture is at most a tenth further from the finished average than the full fly at twice the size", mean("now") <= 1.1 * mean("was") && mean("was") > 1, `${f2(mean("now"))} against ${f2(mean("was"))} of 255; ${rows.map((x) => `${x.state} ${f2(x.now)}/${f2(x.was)}`).join(", ")}`);
+    row(`LA4: over ${ALL ? "the nine" : "four of the nine"} states the moving picture is at most a tenth further from the finished average than the full fly at twice the size`, mean("now") <= 1.1 * mean("was") && mean("was") > 1 && read.length === (ALL ? 9 : 4), `${f2(mean("now"))} against ${f2(mean("was"))} of 255; ${read.map((x) => `${x.state} ${f2(x.now)}/${f2(x.was)}`).join(", ")}`);
     row("and in no single state is it a quarter further", more(last) <= 0.25, `${last.state}: ${f2(100 * more(last))} percent`);
     row("the outline a gate asks for is that of the full fly, thin lists or none", rows.every((x) => x.same === 0));
     const bits = Object.entries(r.bits).filter(([k]) => k !== "lit"); row("!! LA2 (a hard row): with the thin lists there, a still picture right after a thin moving one, a moving one that is told to be full, and the large view at 1920 x 1080 are to the last bit those of a fly that has only the full list", bits.length === (n === 2 ? 5 : 3) && bits.every(([, [d, thin]]) => d === 0 && thin === false) && r.bits.lit > 20000, bits.map(([k, [d, thin]]) => `${k}: ${d}${thin ? ", thin" : ""}`).join("; "));

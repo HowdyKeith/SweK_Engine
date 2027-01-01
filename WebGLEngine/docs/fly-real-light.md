@@ -60,3 +60,21 @@ Not part of this: a fly in the air at 1920 x 1080 costs about 24 ms (32 blurred 
 * Section 2 says "where a dot of the picture is at least 2 thousandths of a millimetre wide". A dot of the 1920 x 1080 picture is 3.5 wide and would have been thinned too, against the same sentence and against LA2. What is meant and built is **5 thousandths** (the panel's dot is 17, on a finely ruled screen 8).
 * **What "no corner moves by more than" meant.** The tool of section 1's measurement (`thinIndex`, `most`) bounds an average distance to the planes that met in a corner. The new gate's own sum, over single points, found 1 in 100 of the lamps' list 27 thousandths of a millimetre off and one 66, where the text says 4; the eye's worst was 10 where it says 1. As LA1 is worded that would have been a miss. The thinning now looks at every corner that ran into another and at its neighbours' (`near`), and the text is true as it stands: worst 1.00 and 3.99. The lists grew a little: 134,111 triangles for the eye (130,157) and 24,619 for the lamps (21,406), and the file is 0.40 MB.
 * The section on the early start did not say what happens when somebody chooses the other fly meanwhile, or when the model does not come: the look that was made ready goes to the fly that is wanted now, and is let go if none comes. The gate found that letting go of any look threw an error (a name I had removed); mended before anything was pushed.
+
+## 7. What came out
+
+### 7.1 Without a card (2026-12-31, `tools/ship/flyRealThin-selfcheck.mjs`)
+
+| id | | what was read |
+|---|---|---|
+| LA1 | **HELD** | over every 23rd point (and once over every 7th, 18,765 of them) none is further off than 1.00 and 3.99 thousandths of a millimetre; baked again the file is the same. It held only after the thinning was made to look at single corners: section 6 |
+| LA2 | **HELD** | not one number differs, in the panel's finished picture of 32 samples and in the moving one at 1920 x 1080, her and him, against the code as it was at 93a257c5f; the gate holds the same against a fly without the lists |
+| LA3 | **HELD** | worst 1.03 percent of her dots and 0.95 of his, both singing |
+| LA4 | **HELD** | against an average of 12 samples 8.86 of 255 where it was 8.25 (her), 9.13 where it was 8.58 (him): 7 and 6 percent further |
+| LA5 | **HELD** | 2.92 MB |
+
+The gate reads LA4 over four of the nine states where there is no card (all nine take a minute and a half more); the numbers above are of all nine.
+
+### 7.2 On the rig
+
+LB1 to LB6: asked for, not read yet.
