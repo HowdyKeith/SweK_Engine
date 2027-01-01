@@ -8059,3 +8059,28 @@ The checks held: the three files' sha256, 185 cells, the five known counts withi
 - The command stops when the two forms' pools are the same, and the gate asks that the run's are not.
 
 EXPECTED of it: NO STRENGTH still, 93 %; VOLTAGE, slower and held longer, worse for the fast growths and so no better than IMAGED, 70 %.
+
+## Part 210. RESULT: NO STRENGTH DOES IT; Li17 AS ITS INPUT'S SUM IS CLOSED (2027-01-01; Part 209 as amended, run again at `12c6d4096`, 202 s)
+
+`VERDICT: NO STRENGTH DOES IT`
+
+The checks held: with no inhibition SUM and FADE are Part 206's; the twelve IMAGED arms are the first run's bit for bit.
+
+**THE FIELD, from the wiring:** ten right Li17 reach at least three placed LPLC2 cells, 22 each; spread 16.5 degrees an axis, so a bell of 23.4.
+
+| best separation at the measured width (bar 3, fly 6.7) | VOLTAGE | IMAGED | with no inhibition |
+|---|---|---|---|
+| SUM, taken off | 0.10 | 0.08 | 0.11 |
+| SUM, divided | 0.11 | 0.10 | 0.11 |
+| FADE, taken off | 0.01 | 0.01 | 0.01 |
+| FADE, divided | 0.02 | 0.02 | 0.01 |
+
+Half and double width: nothing over 0.11. **On SUM every best is at the weakest strength tried,** 1/32: any inhibition of this kind makes the separation worse. On FADE dividing helps a little and ends at 0.04.
+
+**WHY** (looked at after the run). Li17's drive, in parts of its greatest for the disc growing at 10 degrees/s: a 40 degree disc appearing gives 1.0 by voltage and 3.6 imaged; a growth at 200 degrees/s gives **2.3 and 7.1**. The fast growth ends at 90 degrees and darkens twice the field in the same moment, so an inhibition by darkening comes down twice as hard on the growth LPLC2 answers as on the appearance it ignores. No strength mends that, and neither would a cell of any other width that sums darkening.
+
+**WHAT IT DOES NOT SAY.** Nothing of a Li17 that is not its input's sum (a threshold would favour the larger signal, and that is the growth's; a ceiling could at best make them even). Tm3's third is taken as silent. What is ruled out is that the cell tells LPLC2 a disc has appeared, not that it inhibits it.
+
+**AGAINST WHAT WAS EXPECTED.** Right: NO STRENGTH (75 %), DIV over SUB (55), the limit at 200 degrees/s (60), s between 8 and 20 (75). Level-odds and no: FADE over SUM (50). After the amendment: NO STRENGTH still (93), right; VOLTAGE no better than IMAGED (70), wrong by a hair (0.11 and 0.10).
+
+**WHERE THIS LEAVES THE APPEARANCE.** T5's voltage carries it (Parts 192, 204); no reading of that voltage removes it (202, 206); the one inhibitory cell whose wiring fits cannot (here). What is left is between T5's voltage and what it releases, which was taken as the voltage itself or as T4's step. Backlog `fly-lplc2-t5-calcium`: what is published of T5's own CALCIUM for a flash beside a moving edge. If calcium answers a flash as voltage does, this line should stop and say so.

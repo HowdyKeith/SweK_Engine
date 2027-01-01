@@ -925,6 +925,7 @@ export const DEPENDANTS_AT_V4410 = Object.freeze({
         "tools/ship/takeLplc2Drives.mjs",
         "tools/ship/takeLplc2Eye.mjs",
         "tools/ship/takeLplc2Layout.mjs",
+        "tools/ship/takeLplc2Li17.mjs",   // Part 209, the same day: 97 -> 98
         "tools/ship/takeLplc2Weight.mjs",
     ]),
     // v4936 -- vendor/santon2025 (Santon et al. 2025's crab treadmill data) arrived with no entry, which importPosition-selfcheck's "every vendored body has an entry"

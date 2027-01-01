@@ -1,7 +1,7 @@
 {
  "built": "deterministic",
  "source": "importers of WebGLEngine/vendor/<name>/, with each one's last commit",
- "head": "b9493ab7ecefcf2c531feb3252b9afd84fcfc5bf",
+ "head": "12c6d4096d7359f0411264f87887219db3539c60",
  "bodies": {
   "abyssal-garden": [
    {
@@ -1428,6 +1428,11 @@
     "path": "tools/ship/takeLplc2Layout.mjs",
     "bytes": 17323,
     "sha": "1d430bb62f6cfc2899afd4f064038c5979e7f149"
+   },
+   {
+    "path": "tools/ship/takeLplc2Li17.mjs",
+    "bytes": 7495,
+    "sha": "a1bcc66afe277538fea64c166a0e31bb85c5948f"
    },
    {
     "path": "tools/ship/takeLplc2Population.mjs",

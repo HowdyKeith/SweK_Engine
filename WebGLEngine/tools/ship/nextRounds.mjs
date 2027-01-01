@@ -4897,11 +4897,18 @@ export const NEXT_ROUNDS = [
     },
     {
         id: "fly-lplc2-li17-ceiling",
-        blocker: "OPEN -- FREE FOR ANY CHAT, nothing registered and nothing built for it. Part 208 found one inhibitory cell type whose wiring could tell LPLC2 a disc has appeared, and nothing published on what it answers.",
+        blocker: "CLOSED 2027-01-01 by Parts 209 and 210 (brain/FLY_RETINOTOPY_RF_WIP.md): NO STRENGTH DOES IT. Best separation 0.11 where 3 was asked and the fly has 6.7, no better than with no inhibition: a growth at 200 degrees/s drives Li17 twice as hard as a disc that appears.",
         what: "At any strength at all, can an inhibition wired as Li17 is keep LPLC2 quiet for an appearing disc and let it answer fast growth?",
-        how: "Here, in minutes. Li17's drive from its two inputs as recorded (Tm3 and Tm4, 67 % of it), summed over the field one Li17 covers (read it from the wiring; not a free size), taken off the cell's drive or dividing it. One number free, its strength. Part 205's thirteen numbers and its separation (bar 3), with brain/lplc2SideBySide.mjs. "
-            + "The hard pair: a 40 degree disc appearing (fly 3 %) against a growth at 200 degrees/s (47 %), which darkens as much in a fifth of a second.",
-        why: "If no strength does it, inhibition by this cell is closed without needing a recording, and the question goes back to T5's release. If one does, it is worth looking for the recording.",
+        how: "brain/lplc2Li17.mjs, its gate and `node tools/ship/takeLplc2Li17.mjs --read`.",
+        why: "What is left is fly-lplc2-t5-calcium.",
+    },
+    {
+        id: "fly-lplc2-t5-calcium",
+        blocker: "OPEN -- FREE FOR ANY CHAT, nothing registered and nothing built for it. Parts 202 to 210: T5's voltage answers a disc that appears, no reading of it and no inhibition by darkening takes that away. What T5 releases was taken as its voltage, or as T4's published step.",
+        what: "Does T5's own calcium answer a dark flash as strongly as its voltage does, beside a moving edge of the same contrast?",
+        how: "A look-up first: Wienecke, Leong and Clandinin 2018 (PMC6107374), Fisher, Silies and Clandinin 2015 (PMC4664581), Mishra et al. 2023 (PMC10082464), Arenz et al. 2017, for T5's calcium to flashes and static bars in numbers. "
+            + "Register the ratio that would be needed (from Part 206's numbers) before reading. If calcium is much weaker, fit one step from voltage to calcium on T5's own numbers alone and put it through brain/lplc2SideBySide.mjs; if it is not, close this line.",
+        why: "It is the last stage between T5 and LPLC2 that has not been asked with T5's own recordings. The line has changed nothing in the model since Part 153, so this is meant to end it either way.",
     },
     {
         id: "fly-lplc2-first-growth-weakness",
