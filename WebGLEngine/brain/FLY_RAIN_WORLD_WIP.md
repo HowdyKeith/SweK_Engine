@@ -2493,3 +2493,11 @@ Twelve more sits of ten seconds, gardens 1641-1652, nobody comes, 10 m/s, both h
 | G5 | with the head at most two startles more than without | 0.7 |
 
 Held: the box stays ticked. Missed: the box stays on the page but is not ticked, and its words say why.
+
+**Result (recorded unread at 0c1ac63ed, then read once):**
+
+| id | forecast | still neck | steady head | |
+|---|---|---|---|---|
+| G5 | startles in 120 s with nobody there: at most two more | 0 | 0 | held |
+
+The box stays ticked. All sits together: one startle in 180 s with either. The two early startles of 30.5 fell in the second before an attacker shows, in gardens where the sits say such things are rare; they remain two against none.
