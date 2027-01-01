@@ -18761,7 +18761,7 @@ export const SWEEP_SINCE_V4297 = Object.freeze({
         verdict: "one frame of the pass is its CPU twins; over a small land of triangles, standing, turning, walking and past pillars, four ninths of the pixels come 1.8 to 6.5 dB nearer to 64 samples a pixel than native does; and the running engine draws its scene, and only its scene, from a jittered camera. What moves by itself has no motion vector yet, and what it costs on a real card is not measured.",
     }),
     since799: Object.freeze({
-        at: "An eye that gets used to light and the lifelike fly's first picture, and five gates of the fly life and escape chats that no closing named, 2027-01-01 (brain/FLY_RAIN_WORLD_WIP.md section 27, docs/fly-real-first-picture.md, brain/FLY_DAY_DEMO_WIP.md sections 46 to 49, brain/FLY_ESCAPE_WARY_WIP.md)", swept: 7, green: 7, red: 0,
+        at: "An eye that gets used to light and the lifelike fly's first picture, and four gates of the fly life chat that no closing named, 2027-01-01 (brain/FLY_RAIN_WORLD_WIP.md section 27, docs/fly-real-first-picture.md, brain/FLY_DAY_DEMO_WIP.md sections 46 to 49)", swept: 6, green: 6, red: 0,
         added: Object.freeze([
             "tools/ship/flyAdapt-selfcheck.mjs",
             "tools/ship/flyRealFirst-selfcheck.mjs",
@@ -18769,11 +18769,10 @@ export const SWEEP_SINCE_V4297 = Object.freeze({
             "tools/ship/flyClockShape-selfcheck.mjs",
             "tools/ship/flyClockOut-selfcheck.mjs",
             "tools/ship/flyClockDay-selfcheck.mjs",
-            "tools/ship/flyEscapeWary-selfcheck.mjs",
         ]),
         redOnArrival: Object.freeze([]),
         widened: Object.freeze([]),
-        verdict: "the garden's fly behind an eye that gets used to light, flown and not taken onto the page; the lifelike fly's first picture in two steps; the day's clock in the male's wiring, four rounds of it; and the scene of escape round 43, whose training was still running when this was written.",
+        verdict: "the garden's fly behind an eye that gets used to light, flown and not taken onto the page; the lifelike fly's first picture in two steps; and the day's clock in the male's wiring, four rounds of it.",
     }),
     since757: Object.freeze({
         at: "2026-12-30 (the large files taken apart: the version notes, and the bridge)", swept: 5, green: 5, red: 0,
@@ -18811,13 +18810,13 @@ export const SWEEP_SINCE_V4297 = Object.freeze({
         verdict: "the garden seeds itself by the clock, the same on every page, and never loses what somebody planted; the owner alone is told of the computers, and nothing of them is on the air; a place in the voxel world always has the same plant. Thirty-eight planted faults; three went unseen at first and are caught since the checks were mended.",
     }),
     since796: Object.freeze({
-        at: "2026-12-31 (NeDO's rigid step at equal time, and the LPLC2 cells' decay)", swept: 33, green: 33, red: 0,
+        at: "2026-12-31 (NeDO's rigid step at equal time, and the LPLC2 cells' decay)", swept: 34, green: 34, red: 0,
         added: Object.freeze([
             "brain/lplc2Calcium-selfcheck.mjs",
             "brain/lplc2Decay-selfcheck.mjs",
             "brain/lplc2Limit-selfcheck.mjs",
             "brain/lplc2Weight-selfcheck.mjs",
-            "brain/lplc2Eye-selfcheck.mjs", "brain/lplc2Output-selfcheck.mjs", "brain/lplc2Linger-selfcheck.mjs", "brain/lplc2Bend-selfcheck.mjs", "brain/lplc2Release-selfcheck.mjs", "brain/lplc2Speeds-selfcheck.mjs", "brain/lplc2Inputs-selfcheck.mjs", "brain/lplc2Slow-selfcheck.mjs", "brain/lplc2BySpeed-selfcheck.mjs", "brain/lplc2Both-selfcheck.mjs", "brain/lplc2Beside-selfcheck.mjs", "brain/lplc2Candidates-selfcheck.mjs", "brain/lplc2Layout-selfcheck.mjs", "brain/lplc2Appearance-selfcheck.mjs", "brain/lplc2Flash-selfcheck.mjs", "brain/t5Voltage-selfcheck.mjs", "brain/lplc2OnT5-selfcheck.mjs", "brain/t5LetsGo-selfcheck.mjs", "brain/t5Patched-selfcheck.mjs", "brain/lplc2Ways-selfcheck.mjs", "brain/t5Standing-selfcheck.mjs", "brain/lplc2SideBySide-selfcheck.mjs", "brain/lplc2Drives-selfcheck.mjs", "brain/lplc2Li17-selfcheck.mjs", "tools/ship/flyEscapePounce-selfcheck.mjs", "tools/ship/flyEscapeEvery-selfcheck.mjs", "tools/ship/flyEscapeStalk-selfcheck.mjs",
+            "brain/lplc2Eye-selfcheck.mjs", "brain/lplc2Output-selfcheck.mjs", "brain/lplc2Linger-selfcheck.mjs", "brain/lplc2Bend-selfcheck.mjs", "brain/lplc2Release-selfcheck.mjs", "brain/lplc2Speeds-selfcheck.mjs", "brain/lplc2Inputs-selfcheck.mjs", "brain/lplc2Slow-selfcheck.mjs", "brain/lplc2BySpeed-selfcheck.mjs", "brain/lplc2Both-selfcheck.mjs", "brain/lplc2Beside-selfcheck.mjs", "brain/lplc2Candidates-selfcheck.mjs", "brain/lplc2Layout-selfcheck.mjs", "brain/lplc2Appearance-selfcheck.mjs", "brain/lplc2Flash-selfcheck.mjs", "brain/t5Voltage-selfcheck.mjs", "brain/lplc2OnT5-selfcheck.mjs", "brain/t5LetsGo-selfcheck.mjs", "brain/t5Patched-selfcheck.mjs", "brain/lplc2Ways-selfcheck.mjs", "brain/t5Standing-selfcheck.mjs", "brain/lplc2SideBySide-selfcheck.mjs", "brain/lplc2Drives-selfcheck.mjs", "brain/lplc2Li17-selfcheck.mjs", "tools/ship/flyEscapePounce-selfcheck.mjs", "tools/ship/flyEscapeEvery-selfcheck.mjs", "tools/ship/flyEscapeStalk-selfcheck.mjs", "tools/ship/flyEscapeWary-selfcheck.mjs",
             "tools/ship/headToHead196-selfcheck.mjs",
             "tools/ship/headToHead197-selfcheck.mjs",
         ]),
@@ -18829,7 +18828,7 @@ export const SWEEP_SINCE_V4297 = Object.freeze({
                  "A limit on each local motion signal takes 0.01 off the growths' miss, so that idea is refuted (fly Part 160). " +
                  "The cells' synapses do not favour the middle of their field, and a weight that does fits no better than 12.35 (fly Part 162). " +
                  "The eye's own blur and column spacing make that fit worse, 18.23 against 14.19 (fly Part 164). The fly's three partial growths add up to 149 % of the whole one, and the squared output is too weak on small discs (fly Part 166). The whole growth's own trace speaks for a recording that bends or a cell that tires, not for an output that lingers (fly Part 168). On the model either comes to a miss of 4.8, the tiring cell foretells the whole growth, and both lose the slowest loom (fly Part 170). A measured release power does not bring it back, and neither foretells growths at other speeds (fly Part 172). Fitted to several speeds at once the model still misses, though its detectors like the gratings real ones like (fly Part 174). Detectors made of its measured inputs fit the partial growths and miss the speeds (fly Part 176). The one that answers edges as T5 does fits LPLC2 worst (fly Part 178). The recordings want one curve of size times one of speed, rising where T5 falls (fly Part 180). One such output nearly serves both experiments, and the model falls short of it at the slowest and the fastest edges (fly Part 182). Of twenty-six detectors one nearly has both size and speed, and another every speed (fly Part 184). Under every test neither is better: large discs are the wall (fly Part 186). No layout of the cell moves it, and the best fits lean on an answer to a disc's appearance that the fly does not give (fly Part 188). With that answer counted all eight fits fall and the plain detector is the best again (fly Part 190). T5 itself answers a flash, the three-armed detectors overdo it and the others hardly do it (fly Part 192). A membrane fitted to T5's own recordings answers as its voltage does (fly Part 194), but holds on to a disc that stands, and LPLC2 does worse on it (fly Part 196). T5's input cells let go of what stands still in about two seconds, which does not mend that (fly Part 198). A detector on Arenz's filters that also holds a brief bar as T5 does, input cells as patched described no better, and LPLC2 none the better for it (fly Part 200). Eight ways from T5's voltage to LPLC2, none of which tells an appearing disc from a growing one (fly Part 202). The real T5 answers a standing grating more than a moving one, as the detector foretold (fly Part 204). No reading of T5's voltage alone tells LPLC2 an appearing disc from a growing one (fly Part 206). One inhibitory input could, by its wiring: Li17 (fly Part 208). At no strength does it (fly Part 210). From close by a pounce takes the trained escape circuit and not the model, which jumps while the strike stands (escape round 41). Trained at every speed one circuit copes with slow strikes and fast ones (escape round 40), and not with a pounce or a very slow creep, where the model set for every speed loses nothing (escape round 42). " +
-                 "35, 32, 31, 34, 42, 44, 49, 48, 41, 47, 46, 52, 53, 36, 46, 50, 39, 24, 35 and 28 planted faults: all red by name but two of H197's, which are equivalent and logged.",
+                 "35, 32, 31, 34, 42, 44, 49, 48, 41, 47, 46, 52, 53, 36, 46, 50, 39, 24, 35, 28 and 37 planted faults: all red by name but two of H197's, which are equivalent and logged.",
     }),
     since797: Object.freeze({
         at: "2026-12-31 (fly day stage 18: the male sings back, claude/inspiring-mayer-9mdcut)", swept: 1, green: 1, red: 0,
