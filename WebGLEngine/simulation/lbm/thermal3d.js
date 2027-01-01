@@ -15,6 +15,7 @@
 "use strict";
 import { E3, W3, OPP3, Q3, equilibrium3 } from "./lbm3d.js";
 import { CS2 } from "./lbm2d.js";   // one source of truth for the speed of sound across all three lattices
+import { lattice } from "./lbmStep.mjs";
 
 const _G1 = 1 / CS2, _G2 = 1 / (2 * CS2 * CS2), _G3 = 1 / (2 * CS2);   // derived, never typed (v2455)
 const diffusivityOf3 = (tauG) => CS2 * (tauG - 0.5);
@@ -30,10 +31,10 @@ function makeThermal3D(opts = {}) {
     const gravity = opts.gravity == null ? 0 : opts.gravity, beta = opts.beta == null ? 0 : opts.beta;
     const Thot = opts.Thot == null ? 0.5 : opts.Thot, Tcold = opts.Tcold == null ? -0.5 : opts.Tcold;
     const n = nx * ny * nz;
-    const f = new Float64Array(n * Q3), fp = new Float64Array(n * Q3);
-    const g = new Float64Array(n * Q3), gp = new Float64Array(n * Q3);
-    const solid = new Uint8Array(n), rho = new Float64Array(n);
-    const ux = new Float64Array(n), uy = new Float64Array(n), uz = new Float64Array(n), T = new Float64Array(n);
+    const fast = opts.plain ? null : lattice(3, Q3, n, 3 * nx * ny * Q3, true), room = (m) => new Float64Array(m);
+    const f = fast ? fast.f : room(n * Q3), fp = fast ? null : room(n * Q3);
+    const g = fast ? fast.g : room(n * Q3), gp = fast ? null : room(n * Q3);
+    const solid = fast ? fast.solid : new Uint8Array(n), { rho, ux, uy, uz, T } = fast || { rho: room(n), ux: room(n), uy: room(n), uz: room(n), T: room(n) };
     const idx = (x, y, z) => (z * ny + y) * nx + x;
     // z is up: hot floor at z=0, cold ceiling at z=nz-1. x and y are periodic, so the layer is effectively infinite.
     if (opts.walls !== false) for (let y = 0; y < ny; y++) for (let x = 0; x < nx; x++) { solid[idx(x, y, 0)] = 1; solid[idx(x, y, nz - 1)] = 1; }
@@ -44,7 +45,9 @@ function makeThermal3D(opts = {}) {
         for (let i = 0; i < Q3; i++) { f[k * Q3 + i] = equilibrium3(i, 1, ux[k], uy[k], uz[k]); g[k * Q3 + i] = thermalEq3(i, T[k], ux[k], uy[k], uz[k]); }
     }
     const cf = 1 - 1 / (2 * tau);
+    if (fast) { fast.K.set([tau, cf, _G1, _G2, _G3, 0, 0, 0, ...W3]); fast.K.set([tauG, gravity * beta, Thot, Tcold], 27); fast.back.set(OPP3); fast.back.set(OPP3, Q3); }
     function step() {
+        if (fast) { fast.run.step(nx, ny, nz, opts.periodicZ ? 1 : 0, opts.adiabatic ? 1 : 0); return { rho, ux, uy, uz, T }; }   // the same step to the bit, in WebAssembly (lbmStep.cpp)
         for (let z = 0; z < nz; z++) for (let y = 0; y < ny; y++) for (let x = 0; x < nx; x++) {
             const k = idx(x, y, z), b = k * Q3;
             if (solid[k]) {

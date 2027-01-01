@@ -1,6 +1,6 @@
 // WebGLEngine/simulation/lbm/lbmStep.cpp -- UNNUMBERED (the version is chosen at ship time)
 //
-// ONE STEP OF THE LATTICE, TWO CELLS AT A TIME: what lbm2d.js's and lbm3d.js's plain JavaScript step does, to the same bit, as WebAssembly (carried as text in lbmStep.mjs, which says how to build it).
+// ONE STEP OF THE LATTICE, TWO CELLS AT A TIME: what lbm2d.js's and lbm3d.js's (and with a temperature thermal2d.js's and thermal3d.js's) plain JavaScript step does, to the same bit, as WebAssembly (carried as text in lbmStep.mjs, which says how to build it).
 // The JavaScript stays: it is the reading copy, what a browser without WebAssembly runs, and what tools/ship/sameSolvers-selfcheck.mjs holds this to.
 //
 // Same bit means: every sum in the same order, every product grouped the same way, nothing fused (-ffp-contract=off), nothing left out because it multiplies by nought (an infinity times nought is not nought,
@@ -23,6 +23,8 @@ static const int EX3[19] = {0, 1, -1, 0, 0, 0, 0, 1, -1, 1, -1, 1, -1, 1, -1, 0,
 
 // K, as the JavaScript lays it: tau, cf, 1/cs^2, 1/(2 cs^4), 1/(2 cs^2), the force (x, y, z), then the weights
 struct Const { double tau, cf, c1, c2, c3, g[3], w[19]; };
+// ...and after it, for a lattice with a temperature: the energy's tau, gravity times the thermal expansion, and what the floor and every other wall are held at
+struct Heat { Const k; double tauG, lift, hot, cold; };
 
 static const double BIG = 1e300;
 static inline bool all(int m) { return m != 0; }
@@ -88,7 +90,59 @@ template <class V> static inline void macro2(const Const& K, const double* f, do
     const auto some = r > 0.0; O::put(rho, r); O::put(ux, O::pick(some, mx / r + K.g[0] * 0.5)); O::put(uy, O::pick(some, my / r + K.g[1] * 0.5));
 }
 
+// WITH A TEMPERATURE: a second set of populations, g, carries it, and the warmth of a cell pushes on its momentum, up (y in two dimensions, z in three). Nothing is left out here, so there is nothing to prove.
+template <class V, int Q, bool D3> static inline void collideHeat(const Heat& H, const double* f, const double* g, double* out, double* outG, int wide, double* rho, double* ux, double* uy, double* uz) {
+    const Const& K = H.k; const int* X = D3 ? EX3 : EX2; const int* Y = D3 ? EY3 : EY2; const int* U = D3 ? EZ3 : EY2; typedef Of<V> O;
+    V r = V{}, mx = V{}, my = V{}, mz = V{}, t = V{}, a[Q], b[Q];
+#pragma unroll
+    for (int i = 0; i < Q; i++) { const V fi = a[i] = O::get(f + i, Q); r += fi; mx += fi * (double)X[i]; my += fi * (double)Y[i]; if (D3) mz += fi * (double)EZ3[i]; t += b[i] = O::get(g + i, Q); }
+    const auto some = r > 0.0; const V up = H.lift * t;
+    const V vx = O::pick(some, mx / r), vy = D3 ? O::pick(some, my / r) : O::pick(some, my / r + up * 0.5), vz = D3 ? O::pick(some, mz / r + up * 0.5) : V{}, vu = D3 ? vz : vy;
+    O::put(rho, r); O::put(ux, vx); O::put(uy, vy); if (D3) O::put(uz, vz);
+    V u2 = vx * vx + vy * vy; if (D3) u2 = u2 + vz * vz;
+    const V c3u2 = K.c3 * u2; const double push = D3 ? K.c1 : 3.0, turn = D3 ? K.c2 * 2.0 : 9.0;
+#pragma unroll
+    for (int i = 0; i < Q; i++) {
+        V eu = (double)X[i] * vx + (double)Y[i] * vy; if (D3) eu = eu + (double)EZ3[i] * vz;
+        const V shape = 1.0 + K.c1 * eu + K.c2 * eu * eu - c3u2; const double e = U[i];
+        O::put(out + i * wide, a[i] - (a[i] - K.w[i] * r * shape) / K.tau + K.w[i] * K.cf * r * (push * (e - vu) * up + turn * eu * e * up));
+        O::put(outG + i * wide, b[i] - (b[i] - K.w[i] * t * shape) / H.tauG);
+    }
+}
+// Collide and stream both, then the temperature of every cell that is not a wall. A lattice of two dimensions is layers of one row, and its layers go up in y. back: the wall's for f, then the wall's for g
+template <int Q, bool D3> static void heat(const Heat& H, int nx, int ny, int layers, bool round, bool adiabatic, double* f, double* g, const unsigned char* solid, const int* back, double* strips, double* rho, double* ux, double* uy, double* uz, double* T) {
+    const long cells = (long)nx * ny, row = (long)nx * Q, half = row * ny, n = cells * layers; const int* IN = D3 ? EY3 : 0; const int* UP = D3 ? EZ3 : EY2;
+    auto strip = [&](int l) { return l == 0 ? strips : strips + 2 * half * (1 + (l & 1)); };
+    auto stream = [&](int l) { const double* from = strip(l);
+        for (int i = 0; i < Q; i++) { int tl = l + UP[i]; if (round) tl = (tl + layers) % layers; if (tl < 0 || tl >= layers) continue;   // off the grid: dropped
+            for (int y = 0; y < ny; y++) { const long to = (tl * (long)ny + (D3 ? (y + IN[i] + ny) % ny : 0)) * row, at = y * row + (long)i * nx; land(from + at, f + to, nx, D3 ? EX3[i] : EX2[i], i, Q); land(from + half + at, g + to, nx, D3 ? EX3[i] : EX2[i], i, Q); } } };
+    for (int l = 0; l < layers; l++) {
+        const double held = l == 0 ? H.hot : H.cold; double* to = strip(l);
+        for (int y = 0; y < ny; y++) { const long at = l * cells + (long)y * nx; const double *F = f + at * Q, *G = g + at * Q; double *o = to + y * row, *q = o + half; const unsigned char* s = solid + at;
+            for (int x = 0; x < nx;) {
+                if (s[x]) { for (int i = 0; i < Q; i++) { o[i * nx + x] = F[x * Q + back[i]]; const double b = G[x * Q + back[Q + i]]; q[i * nx + x] = adiabatic ? b : -b + 2.0 * H.k.w[i] * held; } x++; continue; }
+                if (x + 1 < nx && !s[x + 1]) { collideHeat<d2, Q, D3>(H, F + x * Q, G + x * Q, o + x, q + x, nx, rho + at + x, ux + at + x, uy + at + x, uz + at + x); x += 2; continue; }
+                collideHeat<double, Q, D3>(H, F + x * Q, G + x * Q, o + x, q + x, nx, rho + at + x, ux + at + x, uy + at + x, uz + at + x); x++;
+            } }
+        if (l > 1) stream(l - 1);
+    }
+    if (layers > 1) stream(layers - 1);
+    stream(0);
+    for (long k = 0; k < n;) {
+        if (solid[k]) { k++; continue; }
+        if (k + 1 < n && !solid[k + 1]) { d2 t = d2{}; for (int i = 0; i < Q; i++) t += Of<d2>::get(g + k * Q + i, Q); Of<d2>::put(T + k, t); k += 2; }
+        else { double t = 0; for (int i = 0; i < Q; i++) t += g[k * Q + i]; T[k] = t; k++; }
+    }
+}
+
 extern "C" {
+// strips: room for three rows (layers) of both
+void heat2(const Heat* H, int nx, int ny, int periodicY, int adiabatic, double* f, double* g, const unsigned char* solid, const int* back, double* strips, double* rho, double* ux, double* uy, double* T) {
+    heat<9, false>(*H, nx, 1, ny, periodicY, adiabatic, f, g, solid, back, strips, rho, ux, uy, ux, T);
+}
+void heat3(const Heat* H, int nx, int ny, int nz, int periodicZ, int adiabatic, double* f, double* g, const unsigned char* solid, const int* back, double* strips, double* rho, double* ux, double* uy, double* uz, double* T) {
+    heat<19, true>(*H, nx, ny, nz, periodicZ, adiabatic, f, g, solid, back, strips, rho, ux, uy, uz, T);
+}
 // rho, ux and uy of every cell that is not a wall
 void macros2(const Const* K, int nx, int ny, const double* f, const unsigned char* solid, double* rho, double* ux, double* uy) {
     const int n = nx * ny;

@@ -13,7 +13,9 @@
 // SABOTAGE LOG: see the bottom of this file.
 "use strict";
 import fs from "node:fs";
+import os from "node:os";
 import path from "node:path";
+import { Worker } from "node:worker_threads";
 import { fileURLToPath } from "node:url";
 import * as C from "./subShipCoTrain.mjs";
 import * as D from "./subShipDuel.mjs";
@@ -29,6 +31,19 @@ const inB = (th) => C.SHIP_NAMES.every((k) => th[k] >= C.SHIP_BOUNDS[k][0] && th
 const inSub = (th) => SUB_NAMES.every((k) => th[k] >= SUB_BOUNDS[k][0] && th[k] <= SUB_BOUNDS[k][1]);
 const here = path.dirname(fileURLToPath(import.meta.url));
 const ATTACKER = JSON.parse(fs.readFileSync(path.join(here, "subShipAttacker.json"), "utf8"));   // co5 starts from it (2026-12-01)
+
+// THE TABLES OF SECTION 5, SIDE BY SIDE (2027-01-01): a cell of a cross table is one sub against one ship over the held-out seeds, and reads no other cell. Each is crossTable() itself over that one pair, in a worker, the same seeds in
+// the same order and so the same sum; what only the whole table can get wrong -- which way it lies -- is held by the row "cell by cell" below, on two seeds. Begun first, so that they fly while sections 1 to 4 are read.
+const FILES = [["subShipCoTrained.json", "co"], ["subShipCoTrained2.json", "co2"], ["subShipCoTrained3.json", "co3"], ["subShipCoTrained4.json", "co4"], ["subShipCoTrained5.json", "co5"], ["subShipCoTrained6.json", "co6"]];
+const seedsOf = (rec) => Array.from({ length: rec.holdout[1] - rec.holdout[0] + 1 }, (_, i) => rec.holdout[0] + i);
+const tables = (() => {
+    const todo = [], out = new Map(); for (const [file] of FILES) { const g = path.join(here, file); if (!fs.existsSync(g)) continue; const rec = JSON.parse(fs.readFileSync(g, "utf8")), seeds = seedsOf(rec), fights = rec.fights || C.FIGHTS;
+        out.set(file, rec.pairs.map(() => [])); rec.pairs.forEach((p, i) => rec.pairs.forEach((q, j) => todo.push({ file, i, j, pair: { sub: p.sub, ship: q.ship }, seeds, fights }))); }
+    const body = `const { parentPort: P, workerData: W } = require("node:worker_threads"); import(W).then((C) => { P.on("message", (m) => P.postMessage(C.crossTable([m.pair], { seeds: m.seeds, fights: m.fights })[0][0])); P.postMessage(null); });`;
+    const one = () => new Promise((done, fail) => { const w = new Worker(body, { eval: true, workerData: new URL("./subShipCoTrain.mjs", import.meta.url).href }); let job = null;
+        w.on("message", (v) => { if (job) out.get(job.file)[job.i][job.j] = v; job = todo.shift(); if (job) w.postMessage(job); else { w.terminate(); done(); } }); w.on("error", fail); });
+    const all = Promise.all(Array.from({ length: Math.max(1, Math.min(4, os.availableParallelism())) }, one)).then(() => out); all.catch(() => {}); return all;   // what went wrong is thrown where the tables are read
+})();
 
 console.log("1. THE THETA");
 {
@@ -114,11 +129,16 @@ console.log("5. THE RECORDS");
         ok("!! THE TRAINED SHIP: in bounds, its training climbing, and its held-out reading what shipHoldout() recomputes", inB(rec.theta) && rec.history.every((x, i) => i === 0 || x >= rec.history[i - 1]) && Math.abs(h.trained - rec.holdout.trained) < 1e-12 && Math.abs(h.default - rec.holdout.default) < 1e-12 && Math.abs(h.lead.z - rec.holdout.lead.z) < 1e-9,
             `default ${h.default.toFixed(4)}, trained ${h.trained.toFixed(4)}, z ${h.lead.z.toFixed(2)}`);
     }
-    for (const [file, mode] of [["subShipCoTrained.json", "co"], ["subShipCoTrained2.json", "co2"], ["subShipCoTrained3.json", "co3"], ["subShipCoTrained4.json", "co4"], ["subShipCoTrained5.json", "co5"], ["subShipCoTrained6.json", "co6"]]) {
+    {   // a table is its cells: the sub of its row against the ship of its column
+        const three = JSON.parse(fs.readFileSync(path.join(here, "subShipCoTrained3.json"), "utf8")).pairs.slice(0, 3), on = { seeds: [2501, 2502] }, whole = C.crossTable(three, on), cells = three.map((p) => three.map((q) => C.crossTable([{ sub: p.sub, ship: q.ship }], on)[0][0]));
+        ok("!! A CROSS TABLE IS ITS CELLS, CELL BY CELL: row i's sub against column j's ship, which is how the tables below are flown side by side", JSON.stringify(whole) === JSON.stringify(cells) && whole.every((row, i) => row.every((v, j) => v === C.subFitness(three[i].sub, on.seeds, three[j].ship))) && whole.some((row, i) => row.some((v, j) => v !== whole[j][i])));
+    }
+    const flown = await tables;
+    for (const [file, mode] of FILES) {
     const g = path.join(here, file);
     if (!fs.existsSync(g)) ok(`....  not co-trained yet: node brain/subShipCoTrain.mjs ${mode} --out brain/${file}`, true);
     else {
-        const rec = JSON.parse(fs.readFileSync(g, "utf8")), hs = rec.holdout, seeds = Array.from({ length: hs[1] - hs[0] + 1 }, (_, i) => hs[0] + i), t = C.crossTable(rec.pairs, { seeds, fights: rec.fights || C.FIGHTS });
+        const rec = JSON.parse(fs.readFileSync(g, "utf8")), hs = rec.holdout, t = flown.get(file);
         console.log(`  (${file})`);
         ok("!! THE CO-TRAINING: its mode as recorded (co2-co5 pooled, each on its own seeds; co3's, co4's and co5's sub given its 60 steps; co4's and co5's every ship with its K-gun; co5 alone and as a pair); round 0 is the trained sub and the default ship (co5: the attacker and the hard ship); every round's pair in bounds", rec.tool.endsWith(mode) && (mode !== "co") === !!rec.pool && (mode === "co6" ? hs[0] === C.CO6_HOLDOUT[0] && rec.train[0] === C.CO6_TRAIN[0] && rec.poolFromZero === true && JSON.stringify(rec.fights) === JSON.stringify(C.CO5_FIGHTS) && rec.pairs.every((p) => p.ship.kgun === true) : mode === "co5" ? hs[0] === C.CO5_HOLDOUT[0] && rec.train[0] === C.CO5_TRAIN[0] && JSON.stringify(rec.fights) === JSON.stringify(C.CO5_FIGHTS) && rec.pairs.every((p) => p.ship.kgun === true) : mode === "co4" ? hs[0] === C.CO4_HOLDOUT[0] && rec.train[0] === C.CO4_TRAIN[0] && rec.subIterations === C.SUB3_ITERATIONS && rec.kgun === true && rec.pairs.every((p) => p.ship.kgun === true) : mode === "co3" ? hs[0] === C.CO3_HOLDOUT[0] && rec.train[0] === C.CO3_TRAIN[0] && rec.subIterations === C.SUB3_ITERATIONS && rec.iterations === 25 : mode === "co2" ? hs[0] === C.CO2_HOLDOUT[0] && rec.train[0] === C.CO2_TRAIN[0] : hs[0] === C.CO_HOLDOUT[0]) && rec.pairs.length === rec.rounds + 1 && (mode === "co5" || mode === "co6" ? SUB_NAMES.every((k) => rec.pairs[0].sub[k] === ATTACKER.theta[k]) && C.SHIP_NAMES.every((k) => rec.pairs[0].ship[k] === HELM.HEDGEHOG_CREDITED[k]) && rec.pairs[0].ship.kgun === true : SUB_NAMES.every((k) => rec.pairs[0].sub[k] === TRAINED_THETA[k]) && C.SHIP_NAMES.every((k) => rec.pairs[0].ship[k] === C.SHIP_DEFAULT[k]) && (mode === "co4") === (rec.pairs[0].ship.kgun === true)) && rec.pairs.every((p) => inB(p.ship) && inSub(p.sub)));
         ok("!! ITS CROSS TABLE IS WHAT crossTable() RECOMPUTES (every round's sub against every round's ship, held out)", t.every((row, i) => row.every((v, j) => Math.abs(v - rec.table[i][j]) < 1e-12)), t.map((r) => r.map((v) => v.toFixed(3)).join(" ")).join(" | "));
@@ -190,3 +210,8 @@ process.exit(fails === 0 ? 0 : 1);
 //   - co5's fights the old two (alone and escort);
 //   - the pair's mate moved ahead (the recomputed cross table no longer the record's).
 // SABOTAGE LOG (2026-12-02, the sixth co-training's record): 1 mutant, RED: co6 held out on co5's seeds.
+// SABOTAGE LOG (2027-01-01, the tables flown side by side: 801 s to 161 on four threads): 4 mutants, control green, all RED:
+//   - crossTable lying the other way (by the row that flies a table cell by cell);
+//   - a held-out seed short;
+//   - a worker's answer filed in the other cell;
+//   - a worker that dies (the gate ends in its error, and not in a pass).

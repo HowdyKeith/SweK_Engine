@@ -3627,8 +3627,9 @@ export const NEXT_ROUNDS = [
         id: "slow-gates-solvers",
         blocker: "OPEN",
         what: "THE SLOWEST RELEASE CHECKS, AND WHAT THEY SPEND THEIR TIME ON. Begun in another chat on claude/native-speedups (its fly trainings are pushed there; its solver work never was) and done again from its description on 2027-01-01: the lattice in WebAssembly (simulation/lbm/lbmStep.cpp), the SPH pairs found once (physics/sph/sph.js), the 3D water's solve and sampling (fluid/flip3d.mjs), the same to the bit (tools/ship/sameSolvers-selfcheck.mjs). Old tree against new: twof 78 s to 31, kh 4 to 5 times, flip3d 6 to 10, stability 2 to 3.",
-        how: "Next, by where the time still is: (1) simulation/lbm/thermal2d.js's step, 94 % of the thermal device, the same shape as the lattice's; (2) fluid/flip2d.mjs's _project, half of freesurface; (3) kuramoto, xpbd, multigrid3d and lens, not profiled yet; (4) brain/subShipCoTrain-selfcheck.mjs (800 s), whose six tables have cells that do not depend on each other and could be fought side by side with the same seeds. If that chat pushes its own version of the three solvers, keep one: sameSolvers holds either.",
-        why: "responseCensus took 59 minutes (2026-11-28) and libmSensitivity never finished inside its 2000 s; it now ends in 624 s, with the one red that is known (libm-prediction-2-adjoint). Both are these devices run again and again.",
+        progress: "2027-01-01, later: the lattice with a temperature too (thermal2d.js and thermal3d.js, 4 to 5 times; the thermal device 3 to 9), the 2D water (freesurface 1.5), and the cells of brain/subShipCoTrain-selfcheck.mjs's six tables flown side by side (801 s to 161).",
+        how: "Next: kuramoto, xpbd, multigrid3d and lens, not profiled yet; then whatever boxTimings says is dearest. The 2D water's time is spread thin now. If that chat pushes its own version of the three solvers, keep one: sameSolvers holds either.",
+        why: "responseCensus took 59 minutes (2026-11-28) and passed in 18.6 on 2027-01-01, beside other work and before the temperature's turn; libmSensitivity never finished inside its 2000 s; it now ends in 624 s, with the one red that is known (libm-prediction-2-adjoint). Both are these devices run again and again.",
     },
     {
         id: "towns-fsr1",

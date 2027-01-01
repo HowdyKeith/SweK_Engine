@@ -21,6 +21,7 @@
 // can never drift apart.
 "use strict";
 import { E, W, OPP, SPEC, CS2, Q, equilibrium } from "./lbm2d.js";
+import { lattice } from "./lbmStep.mjs";
 
 const diffusivityOf = (tauG) => CS2 * (tauG - 0.5);       // exactly the shape of viscosityOf -- same physics, other field
 // same story here: derive from the shared CS2 rather than retyping the numbers, so the thermal lattice and the
@@ -39,9 +40,10 @@ function makeThermal(opts = {}) {
     const beta = opts.beta == null ? 0 : opts.beta;        // thermal expansion
     const Thot = opts.Thot == null ? 0.5 : opts.Thot, Tcold = opts.Tcold == null ? -0.5 : opts.Tcold;
     const n = nx * ny;
-    const f = new Float64Array(n * Q), fp = new Float64Array(n * Q);
-    const g = new Float64Array(n * Q), gp = new Float64Array(n * Q);
-    const solid = new Uint8Array(n), rho = new Float64Array(n), ux = new Float64Array(n), uy = new Float64Array(n), T = new Float64Array(n);
+    const fast = opts.plain ? null : lattice(2, Q, n, 3 * nx * Q, true), room = (m) => new Float64Array(m);
+    const f = fast ? fast.f : room(n * Q), fp = fast ? null : room(n * Q);
+    const g = fast ? fast.g : room(n * Q), gp = fast ? null : room(n * Q);
+    const solid = fast ? fast.solid : new Uint8Array(n), { rho, ux, uy, T } = fast || { rho: room(n), ux: room(n), uy: room(n), T: room(n) };
     const idx = (x, y) => y * nx + x;
     // Walls by default (hot floor, cold ceiling). Optional doubly-periodic box: a pure-diffusion measurement needs no
     // walls, because walls held at a temperature drain heat vertically and quietly inflate the number being measured.
@@ -52,7 +54,9 @@ function makeThermal(opts = {}) {
         for (let i = 0; i < Q; i++) { f[k * Q + i] = equilibrium(i, rho[k], ux[k], uy[k]); g[k * Q + i] = thermalEq(i, T[k], ux[k], uy[k]); }
     }
     const cf = 1 - 1 / (2 * tau);
+    if (fast) { fast.K.set([tau, cf, _T1, _T2, _T3, 0, 0, 0, ...W]); fast.K.set([tauG, gravity * beta, Thot, Tcold], 27); fast.back.set(OPP, Q); }
     function step() {
+        if (fast) { fast.back.set(opts.slip ? SPEC : OPP); fast.run.step(nx, ny, opts.periodicY ? 1 : 0, opts.adiabatic ? 1 : 0); return { rho, ux, uy, T }; }   // the same step to the bit, in WebAssembly (lbmStep.cpp)
         for (let y = 0; y < ny; y++) for (let x = 0; x < nx; x++) {
             const k = idx(x, y), b = k * Q;
             if (solid[k]) {

@@ -1,10 +1,11 @@
 #!/usr/bin/env node
 // WebGLEngine/tools/ship/sameSolvers-selfcheck.mjs -- UNNUMBERED (the version is chosen at ship time).
 //
-// THREE SOLVERS WERE MADE QUICKER (2027-01-01) AND MAY NOT HAVE CHANGED BY ONE BIT. Most of the roundhouse's hours are the same few steps run again and again, and its records are the numbers those steps gave.
-//   1  THE LATTICE      simulation/lbm/lbm2d.js and lbm3d.js step in WebAssembly (lbmStep.cpp); their own JavaScript step, opts.plain, is the reference
+// FOUR SOLVERS WERE MADE QUICKER (2027-01-01) AND MAY NOT HAVE CHANGED BY ONE BIT. Most of the roundhouse's hours are the same few steps run again and again, and its records are the numbers those steps gave.
+//   1  THE LATTICE      simulation/lbm/lbm2d.js and lbm3d.js, and thermal2d.js and thermal3d.js with a temperature, step in WebAssembly (lbmStep.cpp); their own JavaScript step, opts.plain, is the reference
 //   2  THE PARTICLES    physics/sph/sph.js finds its pairs once a step, in flat arrays; the reference is the walk written out below, as it stood
 //   3  THE 3D WATER     fluid/flip3d.mjs asks a cell's neighbors once a projection; the reference is its solve and its sampling written out below, as they stood
+//   4  THE 2D WATER     fluid/flip2d.mjs, the same way
 // "The same" is Object.is on every number: 0 is not -0. A run that blows up has to blow up the same way; only which not-a-number it is may differ.
 "use strict";
 import fs from "node:fs";
@@ -13,11 +14,14 @@ import { createHash } from "node:crypto";
 import { fileURLToPath } from "node:url";
 import { makeLBM, E as E2, W as W2, OPP, SPEC } from "../../simulation/lbm/lbm2d.js";
 import { makeLBM3D, E3 } from "../../simulation/lbm/lbm3d.js";
+import { makeThermal } from "../../simulation/lbm/thermal2d.js";
+import { makeThermal3D } from "../../simulation/lbm/thermal3d.js";
 import { lattice, SOURCE_SHA } from "../../simulation/lbm/lbmStep.mjs";
 import { createSphWorld, pressureOf } from "../../physics/sph/sph.js";
 import { SpatialGrid } from "../../physics/sph/spatialGrid.js";
 import { poly6, spikyGrad, viscLaplacian } from "../../physics/sph/kernels.js";
 import { Flip3D, FLUID, SOLID } from "../../fluid/flip3d.mjs";
+import { Flip2D } from "../../fluid/flip2d.mjs";
 
 const ENG = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..", ".."), t0 = Date.now();
 let fails = 0;
@@ -59,6 +63,16 @@ head("1. THE LATTICE");
         for (let s = 0; s < 40; s++) { a.step(); b.step(); if (s === 15 && a.solid.length > 3) { a.solid[2] ^= 1; b.solid[2] ^= 1; } for (const k of ["rho", "ux", "uy", "uz"]) if (!same(a[k], b[k])) return `${nx} x ${ny} x ${nz}, step ${s}: ${k}`; }
         return ""; });
     ok("!! 160 lattices of three dimensions, every size from 1 x 1 x 1", !three.length, three.join("; "));
+    // with a temperature: walls that hold one and walls that let none through, walls painted in the middle, a fluid that starts with cells of -0 warmth, and lifts hard enough to blow it up
+    const warmth = { finite: 0, blown: 0, up: 0, held: 0 }, warm = many(420, (t) => {
+        const D3 = t % 3 === 0, nx = 1 + (r() * (D3 ? 7 : 12) | 0), ny = 1 + (r() * (D3 ? 6 : 10) | 0), nz = 1 + (r() * 6 | 0), salt = r() * 1e6, tau = [0.51, 0.7, 1, 0.3, 0.8][r() * 5 | 0], tauG = [0.51, 0.9, 1, 0.3, 0.75][r() * 5 | 0], lift = [0, 1e-3, -2e-2, 3, 1e160][r() * 5 | 0], amp = [0.02, 0.4, 0][r() * 3 | 0];
+        const at = (x, y, z) => { const v = Math.sin(x * 12.9 + y * 78.2 + z * 37.7 + salt) * 43758.5; return v - Math.floor(v); }, go = { slip: t % 4 === 1, adiabatic: t % 5 < 2, periodicY: t % 7 < 3, periodicZ: t % 7 < 3, walls: t % 2 === 0 }, hot = r(), cold = -r();
+        const mk = (plain) => { const o = { plain, nx, ny, nz, tau, tauG, gravity: lift, beta: 0.7, Thot: hot, Tcold: cold, ...go, init: (x, y, z = 0) => ({ T: t % 11 === 0 ? -0 : amp * (at(x, y, z + 5) - 0.5), ux: amp * (at(x, y, z + 6) - 0.5), uy: amp * 0.3, uz: -amp * 0.2 }) }, w = (D3 ? makeThermal3D : makeThermal)(o); w.o = o;
+            for (let k = 0; k < w.solid.length; k++) if (at(k, 1, 9) < 0.15) w.solid[k] = 1; return w; }, a = mk(true), b = mk(false);
+        for (let s = 0; s < 40; s++) { for (const w of [a, b]) { if (s === 20) { w.o.adiabatic = !w.o.adiabatic; w.o.slip = !w.o.slip; w.o.periodicY = !w.o.periodicY; w.o.periodicZ = !w.o.periodicZ; if (w.solid.length > 3) w.solid[2] ^= 1; } w.step(); } for (const k of ["T", "rho", "ux", "uy", ...(D3 ? ["uz"] : [])]) if (!same(a[k], b[k])) return `${D3 ? nx + " x " + ny + " x " + nz : nx + " x " + ny}, lift ${lift}, step ${s}: ${k}`; }
+        warmth[sane(a.T) && sane(a.rho) ? "finite" : "blown"]++; if (lift) warmth.up++; if (!go.adiabatic) warmth.held++; return ""; });
+    ok("!! 420 lattices with a temperature, two in three of them in two dimensions: lifted, held or sealed at the walls, sealed and held the other way round halfway", !warm.length, warm.join("; ") || `${warmth.finite} in numbers to the end, ${warmth.blown} blew up the same way`);
+    ok("   ...and every kind was there", warmth.finite > 150 && warmth.blown > 50 && warmth.up > 200 && warmth.held > 150, JSON.stringify(warmth));
     // The directions are written again in the C++. A single population let go in the middle says which way each one walks.
     const walks = (D) => { const Q = D === 2 ? 9 : 19, L = lattice(D, Q, D === 2 ? 25 : 125, 3 * (D === 2 ? 5 : 25) * Q), e = D === 2 ? E2 : E3; L.solid.fill(1); for (let i = 0; i < Q; i++) { L.back[i] = i; L.f[(D === 2 ? 12 : 62) * Q + i] = i + 1; } L.run.step(5, 5, D === 2 ? 1 : 5, 0);
         return e.every((d, i) => L.f[((D === 2 ? 12 : 62) + d[0] + 5 * d[1] + 25 * (d[2] || 0)) * Q + i] === i + 1); };
@@ -126,6 +140,34 @@ head("3. THE 3D WATER");
     ok("!! 60 boxes of water by all three solvers, with boxes and balls in them", !wrong.length, wrong.join("; "));
     ok("   ...and cells ran dry between steps, which is where last step's pressure could be read by mistake", dried > 100, `${dried} steps`);
 }
+
+head("4. THE 2D WATER");
+{
+    class Plain extends Flip2D {
+        _splat(field, wsum, w, hgt, gx, gy, val, wscale) { const i0 = Math.floor(gx), j0 = Math.floor(gy), fx = gx - i0, fy = gy - j0;
+            for (let dj = 0; dj <= 1; dj++) for (let di = 0; di <= 1; di++) { const i = i0 + di, j = j0 + dj; if (i < 0 || j < 0 || i >= w || j >= hgt) continue; const wt = (di ? fx : 1 - fx) * (dj ? fy : 1 - fy) * wscale, n = i + j * w; field[n] += wt * val; wsum[n] += wt; } }
+        _sample(field, w, hgt, gx, gy) { const i0 = Math.floor(gx), j0 = Math.floor(gy), fx = gx - i0, fy = gy - j0, held = (v, n) => Math.max(0, Math.min(n - 1, v)); let s = 0;
+            for (let dj = 0; dj <= 1; dj++) for (let di = 0; di <= 1; di++) s += (di ? fx : 1 - fx) * (dj ? fy : 1 - fy) * field[held(i0 + di, w) + held(j0 + dj, hgt) * w]; return s; }
+        async _project(dt) {   // as in 3
+            if (this.solver === "mgpcg") return super._project(dt);
+            const { nx, ny } = this, inv = 1.0 / dt, step = [-1, 1, -nx, nx], keep = { iters: this.iters, solver: this.solver }, each = (fn) => { for (let j = 1; j < ny - 1; j++) for (let i = 1; i < nx - 1; i++) fn(this.ci(i, j), (i + j) & 1); };
+            for (let j = 0; j < ny; j++) for (let i = 0; i < nx; i++) { const c = this.ci(i, j); this.div[c] = this.type[c] === FLUID ? this.u[this.ui(i + 1, j)] - this.u[this.ui(i, j)] + this.v[this.vi(i, j + 1)] - this.v[this.vi(i, j)] : 0; }
+            const near = (c) => { let open = 0, sum = 0; for (const d of step) { const t = this.type[c + d]; if (t !== SOLID) { open++; if (t === FLUID) sum += this.p[c + d]; } } return [open, sum]; };
+            if (this.solver === "rbgs") { this.p.fill(0); for (let it = 0; it < this.iters; it++) for (const color of [0, 1]) each((c, of) => { if (of !== color || this.type[c] !== FLUID) return; const [open, sum] = near(c); if (open > 0) { const gs = (sum - this.div[c] * inv) / open; this.p[c] += this.omega * (gs - this.p[c]); } }); }
+            else for (let it = 0; it < this.iters; it++) { each((c) => { if (this.type[c] !== FLUID) { this.pNew[c] = 0; return; } const [open, sum] = near(c); this.pNew[c] = open > 0 ? (sum - this.div[c] * inv) / open * this.overRelax : 0; }); [this.p, this.pNew] = [this.pNew, this.p]; }
+            Object.assign(this, { iters: 0, solver: "jacobi" }); const done = super._project(dt); Object.assign(this, keep); return done;
+        }
+    }
+    const r = dice(4); let dried = 0; const wrong = [];
+    for (let t = 0; t < 120 && wrong.length < 3; t++) {
+        const d = () => 5 + (r() * 22 | 0), [nx, ny] = [d(), d()], o = { solver: t % 7 === 6 ? "mgpcg" : ["jacobi", "rbgs"][t % 2], iters: 1 + (r() * 25 | 0), omega: 1 + r() * 0.8, overRelax: t % 3 ? 1 : 0.9, stflip: t % 5 === 0, stSubsteps: t % 2 ? 4 : 3, gravity: t % 11 === 0 ? -4000 : -9.81, twoWay: t % 4 !== 0 };
+        const mk = (C) => { const f = new C(nx, ny, o); f.fillBlock(1.2, 1 + (t % 3), nx * 0.7, ny - 1.2, 2, dice(t + 1)); if (t % 3 === 0) f.addBox(nx / 2, ny / 2, 1, 1.4, { vx: 1, omega: 0.5 }); if (t % 4 === 0) f.addCircle(nx / 3, ny / 2, 1.2); return f; }, a = mk(Plain), b = mk(Flip2D); let was = null, bad = "";
+        for (let s = 0; s < 30 && !bad; s++) { await a.step(0.03); await b.step(0.03); if (was && was.some((v, c) => v === FLUID && a.type[c] !== FLUID)) dried++; was = a.type.slice(); for (const k of ["p", "u", "v", "type", "div", "px", "py", "pvx", "pvy"]) if (!same(a[k], b[k])) { bad = `#${t} ${o.solver} ${nx} x ${ny}, step ${s}: ${k}`; break; } }
+        if (bad) wrong.push(bad);
+    }
+    ok("!! 120 boxes of water in two dimensions by all three solvers, with boxes and balls in them that the water pushes back", !wrong.length, wrong.join("; "));
+    ok("   ...and cells ran dry between steps", dried > 300, `${dried} steps`);
+}
 console.log(`\n${fails ? fails + " FAILED" : "ALL PASS"}   [${((Date.now() - t0) / 1000).toFixed(0)} s]`);
 process.exitCode = fails ? 1 : 0;
 
@@ -138,3 +180,9 @@ process.exitCode = fails ? 1 : 0;
 //   flip3d.mjs     a cell run dry keeps its pressure (either buffer); a wall counted open; the two colors in the other order; the wet cells of an earlier step; the sample's products grouped otherwise; two corners of the splat swapped; the
 //                  quick sample taken at the low edge
 // The first version left three green: the force's guards, at numbers the lattices of row 1 never reach. The row of the smallest and the largest numbers is for them. One guard, on the velocity, was no use to anybody and went.
+// AND FOR THE TEMPERATURE AND THE 2D WATER, later the same day: 29 more, control green, 28 RED, and the faults of the C++ that both lattices share planted again.
+//   lbmStep.cpp    the floor held at the ceiling's temperature; the energy sent back by the slip wall's rule; sealed walls that hold; the lift left out of the velocity; the one tau for the other; row 0 not held to the end; the energy
+//                  streamed from the momentum's strip; the walls' T written; the lift multiplied in last; T left as it was; never round; two cells at a time over a wall; the wall's term out by one bit
+//   thermal2d, 3d  slip, periodicY, periodicZ and adiabatic each not read every step; the lift without beta
+//   flip2d.mjs     those of flip3d.mjs, overRelax lost, the splat's share of a sub-step lost, and a cell with no open side tried
+// ONE GREEN, AND LEFT SO: the sub-step's share multiplied first. It moves the last bit of a 64-bit product that is added into 32 bits, where nothing of it is left.
