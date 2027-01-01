@@ -25,10 +25,8 @@ export const BLIND_RUNS = Object.freeze({
     below: from(1375, 10), ways: Object.freeze([[0, -30], [60, -45], [0, -45], [-60, -45], [30, -60], [90, -45], [-30, -60], [-90, -45], [120, -30], [-120, -30]]), level: from(1385, 4), sides: Object.freeze([60, -60, 30, -30]), sit: from(1389, 6), frames: 1000, breeze: 5,
 });
 
-/** The last piece of the limb the fly sits on. */
-export function endOf(tree) { const i = S.perchOf(tree); return tree.branches.find((b) => b.pieces.includes(i)).pieces.at(-1); }
-/** The seat at the far end of that piece, as perchFrame gives its own: { eye, forward, up }. */
-export function endFrame(A, t, i = endOf(A.tree)) { const f = S.perchFrame(A, t, i), far = A.tree.wood[i].len / 2; return { ...f, eye: f.eye.map((x, k) => x + f.forward[k] * far) }; }
+/** The last piece of the limb the fly sits on, and the seat at its far end: world/swayTree.mjs has them since section 26. */
+export const endOf = S.limbEnd, endFrame = S.limbEndFrame;
 
 /** The first quick turn of a life from tick `begin` on that is far enough: { first, last (its first and last quick tick), a (how far, radians, left positive), q (how many quick ticks) }. turned(k): the turn of tick k. Quick ticks with no more than `still` + 1 others between them are one turn. */
 export function turnFrom(turned, begin, q = BLIND_RUNS, gap = STEPS.still + 1) {

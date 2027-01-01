@@ -118,6 +118,10 @@ export function perchFrame(W, t, i = perchOf(W.tree)) {
     const s = W.tree.wood[i]; if (!s) throw new Error(`perchFrame: piece ${i} -- one of the tree's ${W.tree.wood.length} pieces of wood`); const { turn, foot, dir } = bent(W, t, i), up = spin(unit(cross(cross(s.dir, Math.abs(s.dir[1]) > 0.99 ? [1, 0, 0] : [0, 1, 0]), s.dir)), turn[i]);
     return { eye: add(add(foot[i], dir[i], s.len / 2), up, (s.r0 + s.r1) / 2 + T.eyeOver), forward: dir[i], up };
 }
+/** The last piece of the limb that perchOf's fly sits on. */
+export function limbEnd(tree) { const i = perchOf(tree); return tree.branches.find((b) => b.pieces.includes(i)).pieces.at(-1); }
+/** The seat at the far end of that piece, given as perchFrame gives its own: { eye, forward, up }. (From brain/flyBlind.mjs; the rain garden's fly sits there since section 26 of brain/FLY_RAIN_WORLD_WIP.md.) */
+export function limbEndFrame(W, t, i = limbEnd(W.tree)) { const f = perchFrame(W, t, i), far = W.tree.wood[i].len / 2; return { ...f, eye: f.eye.map((x, k) => x + f.forward[k] * far) }; }
 
 // ---- how it is seen ---------------------------------------------------------------------------------------------------------------------------------------------
 

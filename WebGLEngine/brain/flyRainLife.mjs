@@ -15,7 +15,7 @@ import { createLateLevel } from "./flyBothEyes.mjs";
 import { HUSH_RULES } from "./flyHush.mjs";
 import { LASTS } from "./flyLasts.mjs";
 import { treeBy, windToward, SWAY_RUNS } from "./flySway.mjs";
-import { windOn, perchOf, perchFrame } from "../world/swayTree.mjs";
+import { windOn, perchOf, perchFrame, limbEnd, limbEndFrame } from "../world/swayTree.mjs";
 import { makeSky, changeSky, skyAtTime } from "../world/cloudSky.mjs";
 import { makePond, pondAtTime } from "../world/pondWater.mjs";
 import { shadeOf } from "../world/ballShadow.mjs";
@@ -27,7 +27,7 @@ import { sunBehind } from "./flyTreeShade.mjs";
 import * as R from "../world/rainGarden.mjs";
 import { flowerParts, withFlowers } from "../world/gardenFlowers.mjs";
 
-export const LIFE = Object.freeze({ step: B.STIM.step, walkSpeed: 2, walkRadius: 20, keep: 600, filmEvery: 5, fade: 0.18, rest: 1.2, ownTurn: 3 * (Math.PI / 180), back: 155, near: 20, settle: 25 });   // cm/s; cm; steps of trace kept; the film is stepped every this many steps; s, a flash held for a person's picture falls by 1/e in this; s, from one strike to the next at the least; radians, a turn a guest makes itself in one step past which its looming cells start afresh; degrees from straight ahead, how far round the last lens of either eye looks; degrees, how wide a predator is when it is noted from where it comes; steps for which nothing counts when sight begins at a new seat or in a new wind, while the calm fly's cells learn what is usual there (section 22 of the note)
+export const LIFE = Object.freeze({ step: B.STIM.step, walkSpeed: 2, walkRadius: 20, keep: 600, filmEvery: 5, fade: 0.18, rest: 1.2, ownTurn: 3 * (Math.PI / 180), back: 155, near: 20, settle: 25, settleEnd: 40 });   // cm/s; cm; steps of trace kept; the film is stepped every this many steps; s, a flash held for a person's picture falls by 1/e in this; s, from one strike to the next at the least; radians, a turn a guest makes itself in one step past which its looming cells start afresh; degrees from straight ahead, how far round the last lens of either eye looks; degrees, how wide a predator is when it is noted from where it comes; steps for which nothing counts when sight begins at a new seat or in a new wind, while the calm fly's cells learn what is usual there (section 22 of the note)
 
 /**
  * The page's clock. due(gone): so many seconds after the last picture, how many steps are taken for this one -- none when none is due yet, `most` at the most. What was taken too soon or not yet is carried over, so the garden
@@ -64,23 +64,25 @@ export function holdEye(shown, v, held, dt = LIFE.step) { if (!shown || !held) r
  * `trees`: world/treeAhead.mjs's createTreeAhead, with a thread of its own on a page; without one the tree is worked out here, step by step.
  * `lasts`: the calm fly's cells also remember for a moment how near their bar they have been (brain/flyLasts.mjs). A fly that does not ask for it goes by section 16's HUSH, as the flights before section 22 do.
  * `settle`: nothing counts for the calm fly in the first LIFE.settle steps at a new seat or in a new wind, while its cells learn what is usual there; without it the first gust may startle it.
- * createRainLife({ units, map, values, wide, left, seed, shadeHere, lasts, settle }) -> { state, setRain(R), send(kind, el, side), setShadow(on), setTreeShade(on), setWide(on), setLeft(on), cells(), setWalk(on), setRings(on), setTree(on), setWind(speed), setCover(share), setPond(on), setPerch(on), setGuest(guest, { flowers }), setCalm(on), strike(storm), skip(seconds), step() }. values({ P, world, opts, held }) gives the eye's cell values for a pose and a world (async allowed): world is render/rainGardenGpu's
+ * `seat`: where on its branch it sits: "limb" (perchFrame's seat, which every flight before section 25 had) or "end", the far end of that limb, where LIFE.settleEnd steps do not count (section 26; the page asks for it).
+ * createRainLife({ units, map, values, wide, left, seed, shadeHere, lasts, settle, seat }) -> { state, setRain(R), send(kind, el, side), setShadow(on), setTreeShade(on), setWide(on), setLeft(on), cells(), setWalk(on), setRings(on), setTree(on), setWind(speed), setCover(share), setPond(on), setPerch(on), setGuest(guest, { flowers }), setCalm(on), strike(storm), skip(seconds), step() }. values({ P, world, opts, held }) gives the eye's cell values for a pose and a world (async allowed): world is render/rainGardenGpu's
  * setWorld argument, opts its views' { t, ball }, held the flash for a person's picture (holdLight's, its channel with finer kinks) or null. step() returns the step's record { k, t, values, active, nAct, v, spikes (the right eye's), left (the other eye's active, nAct, level, v and spikes, or null while it is shut), flight, ball };
  * setGuest(guest, { flowers }) lets another fly model live here: every step its step() gets { values (what its eyes last saw, or null), alarm (which side's Giant Fiber then fired: "right", "left", "both" or null), t, wind } and answers { P (the pose of its eye now, flyEngineView.mjs's makePose), turned (the turn it has just made itself, radians) }; flowers: where flowers stand, [x, z] each, or none.
  * state.log holds every escape with what was in the air when it came and which eye's Giant Fiber set it off; state.missed every predator that came all the way ("loom") with no escape: { t, R, az, el }, where it came from (degrees to the right of straight ahead, and up) as the fly stood when it was LIFE.near degrees wide. `wide` and `left`: the two eyes' wide screens (brain/flyBothEyes.mjs's eyeScreens); the values then are of both eyes' lenses, the right one's first.
  */
-export function createRainLife({ units, map, values, wide = null, left = null, seed = 1, shadeHere = false, lasts = false, settle: settles = false, trees = createTreeAhead() } = {}) {
+export function createRainLife({ units, map, values, wide = null, left = null, seed = 1, shadeHere = false, lasts = false, settle: settles = false, seat = "limb", trees = createTreeAhead() } = {}) {
     if (!Array.isArray(units) || !units.length) throw new Error("createRainLife: units -- the model's LPLC2 units"); if (typeof values !== "function") throw new Error("createRainLife: values -- a function giving the eye's cell values");
-    const own = { units, map, w: map.w, h: map.h }, one = (screen) => ({ screen, level: null, model: null, fiber: createFiber() }), right = one(own), other = one(left), perch = () => perchOf(S.tree); let begun = null, ended = null;
+    if (!["limb", "end"].includes(seat)) throw new Error(`createRainLife: seat ${seat} -- limb or end`); const atEnd = seat === "end", sitting = atEnd ? limbEndFrame : perchFrame;
+    const own = { units, map, w: map.w, h: map.h }, one = (screen) => ({ screen, level: null, model: null, fiber: createFiber() }), right = one(own), other = one(left), perch = () => (atEnd ? limbEnd : perchOf)(S.tree); let begun = null, ended = null;
     // the looming cells of both eyes start afresh; what each eye has got used to stays
     const fresh = () => { for (const e of [right, other]) if (e.screen) e.model = createQuickEye(e.screen, e.level ? { rule: lasts ? LASTS : HUSH_RULES.HUSH, level: e.level } : {}); }; fresh();
     const see = ({ e, model, screen }, v, settling) => { const m = model.step(v), n = settling ? 0 : m.nAct, g = e.fiber.step((n * B.FRAME.w * B.FRAME.h) / screen.units.length); if (settling) m.active.fill(0); return { active: m.active, nAct: n, level: m.level, v: g.v, spikes: g.spikes }; };
     const S = { k: 0, t: 0, R: 0, rain: null, water: R.makeWater(), rings: R.makeRings(), walk: false, walked: 0, ringsOn: true, flight: null, P: V.makePose(), log: [], trace: [], missed: [], ball: null, flash: null, flashFine: null, held: null, strikes: 0, tree: null, blow: null, wind: 0, sky: null, pond: null, shadow: true, net: true, wide: false, left: false, perched: false, calm: false, rest: V.makePose(), guest: null, flowers: null, seen: null, alarm: null, settling: 0 }, home = V.makePose(), toward = windToward(seed);
     const fall = () => { S.rain = S.R > 0 ? R.makeRain(S.R, seed, S.wind ? [100 * S.wind * toward[0], 100 * S.wind * toward[1]] : null) : null; };
     // the calm fly's cells do not count until they have got used to a new place
-    const pause = () => { S.settling = settles && S.calm ? LIFE.settle : 0; };
+    const pause = () => { S.settling = settles && S.calm ? (atEnd && S.perched ? LIFE.settleEnd : LIFE.settle) : 0; };
     // the wind or the seat changed, so the picture jumps: the looming model starts afresh, or it would see the jump as an event
-    const settle = () => { S.blow = S.tree ? windOn(S.tree, { speed: S.wind, toward }) : null; S.rest = S.perched ? V.makePose(perchFrame(windOn(S.tree, { speed: 0, toward }), 0)) : S.walked ? walkPose(S.walked) : home; if (!S.guest) S.P = S.rest; fresh(); pause(); };
+    const settle = () => { S.blow = S.tree ? windOn(S.tree, { speed: S.wind, toward }) : null; S.rest = S.perched ? V.makePose(sitting(windOn(S.tree, { speed: 0, toward }), 0)) : S.walked ? walkPose(S.walked) : home; if (!S.guest) S.P = S.rest; fresh(); pause(); };
     return {
         state: S,
         setRain(rate) { S.R = rate; fall(); },
@@ -134,7 +136,7 @@ export function createRainLife({ units, map, values, wide = null, left = null, s
         let k, t, sky, tree; for (;;) { k = S.k; t = (k + 1) * LIFE.step; const blow = S.blow; sky = S.sky ? skyAtTime(S.sky, t) : null; const sun = S.net ? sunOn(sky) : null; tree = blow && trees.get(blow, [t, (k + 2) * LIFE.step, (k + 3) * LIFE.step], sun); if (!tree || !tree.then) break; const was = S.sky, net = S.net; tree = await tree; if (S.blow === blow && S.sky === was && S.net === net && S.k === k) break; }
         if (S.rain) R.stepRings(S.rings, S.rain, S.t, t); if (k % LIFE.filmEvery === LIFE.filmEvery - 1) R.stepWater(S.water, S.rain, t - LIFE.filmEvery * LIFE.step, t);
         if (S.guest) { const g = S.guest.step({ values: S.seen, alarm: S.alarm, t, wind: S.wind }); S.P = g.P; if (Math.abs(g.turned) > LIFE.ownTurn) fresh(); }
-        else if (S.perched) { if (S.wind > 0) S.P = V.makePose(perchFrame(S.blow, t, perch())); } else if (S.walk) { S.walked += LIFE.walkSpeed * LIFE.step; S.P = walkPose(S.walked); }
+        else if (S.perched) { if (S.wind > 0) S.P = V.makePose(sitting(S.blow, t, perch())); } else if (S.walk) { S.walked += LIFE.walkSpeed * LIFE.step; S.P = walkPose(S.walked); }
         const F = S.flight, row = F ? F.rows[F.i] : null; S.ball = row ? V.bodyAt(S.perched ? { ...S.rest, eye: S.P.eye } : S.guest ? { ...F.from, eye: S.P.eye } : F.from, row.az, row.el, row.dist, B.STIM.r) : null; S.t = t; if (row && !F.came && row.theta >= LIFE.near) F.came = wayTo(S.P, S.ball.c);
         const f = S.flash, lit = f ? lightAt(f, t, t + LIFE.step) : null; S.held = holdLight(S.held, lit); const q = { k, t, F, row, ball: S.ball, f, R: S.R, held: S.held, guest: S.guest, swaying: S.perched && S.wind > 0, settling: S.settling, over: !!F && ++F.i >= F.rows.length, right: { e: right, model: right.model, screen: right.screen }, left: S.left && S.wide ? { e: other, model: other.model, screen: other.screen } : null };
         S.k++; if (S.settling) S.settling--; if (q.over) S.flight = null;

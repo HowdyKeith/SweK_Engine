@@ -6146,10 +6146,10 @@ export const NEXT_ROUNDS = [
     },
     {
         id: "rain-garden-fly-blind-spots",
-        blocker: "OPEN -- TAKEN 2027-01-01 by claude/sweet-lovelace-8leivh. The turn is mended (section 25, 2026-12-31: with small steps 12 of 12 seen in time); the rest is left.",
-        what: "Where the garden's fly still does not see a dark predator in time (brain/FLY_RAIN_WORLD_WIP.md sections 22.6 and 25.8): the sitting fly, from under its own branch and from below at its sides (0 of 10). At the end of its limb it saw 8 of those 10 with no more false alarms, but one of the forecasts that were to decide it missed (4 of 6 at the sides, 5 were asked for), so the page keeps the old seat. Thinly: from behind (one of two missed), and faint ones (a fifth of the contrast: 8 of 14 missed; a tenth: all 14).",
-        how: "The limb's end again in fresh gardens (from 1395), more ways and more flights, with one row that decides and says beforehand how many it wants; the pieces are in the note's section 25 and need no new code. Behind and the faint ones have no idea yet.",
-        why: "What is left is no longer the rule for counting: LASTS was kept for what it could mend, and these two it was not meant to.",
+        blocker: "OPEN -- free for any chat. The turn was mended on 2026-12-31 (section 25: 12 of 12 in time with small steps) and the seat on 2027-01-01 (section 26: at the limb's end 30 of 40 from below in time against 3 of 10, and the page's fly sits there now). What is left has no idea yet.",
+        what: "Where the garden's fly still does not see a dark predator in time (brain/FLY_RAIN_WORLD_WIP.md sections 22.6, 25.8 and 26.4): a quarter of those from below at the limb's end, above all from its right (1 of 4, read after the scoring); thinly, from behind (one of two missed); and faint ones (a fifth of the contrast: 8 of 14 missed; a tenth: all 14).",
+        how: "First look at the missed ones of brain/fly_seat.json from the fly's eye: is the trunk in the way, or do the swaying leaves hold the cells' bar up? Only then an idea, and fresh gardens from 1454 on.",
+        why: "The easy ones are done: the rule for counting, the turn and the seat. These want to be understood before anything is flown again.",
     },
     {
         id: "rain-garden-more-than-one-cell",

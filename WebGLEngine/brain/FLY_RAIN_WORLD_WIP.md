@@ -2269,3 +2269,22 @@ Nothing new is built: the seat, the flights and the calm fly (LASTS) are section
 ### 26.3 What will be done with it
 
 S1 held: the page's fly sits at the limb's end, with a pause of 40 frames there, **unless** S4 or S5 missed, which would mean that the new seat costs what it gains; then it stays. S1 missed: it stays where it sits, and the backlog's entry says that the seat has been tried twice and is not to be tried a third time without a new idea. S2 and S3 decide nothing.
+
+### 26.4 RESULT (2027-01-01; `brain/fly_seat.json`, committed as 187ab0095 before it was read, read once)
+
+| id | forecast | what came | |
+|---|---|---|---|
+| **S1** | 28 of 40 in time from below, at the limb's end (0.68) | **30 of 40** | held |
+| S2 | at the seat as it was: 2 of 10 or fewer (0.9) | 3 of 10 | missed |
+| S3 | from under the branch: 12 of 16 or more (0.7) | 10 of 16 | missed |
+| S4 | level: at most one fewer of 8 (0.8) | 8, against 7 | held |
+| S5 | nobody comes: at most 3 startles more in 110 s (0.7) | 1, against 0 | held |
+
+S1, S4 and S5 held, so **the page's fly sits at the limb's end**, and nothing counts in its first 40 frames there.
+
+* **The gain is real and smaller than section 25 made it look.** Ten flights said 8 against 0; forty and ten say 30 against 3. In S3's rows, from under the branch, where section 25 had 4 of 4, it is 10 of 16: the end of the limb still has its last piece and its leaves below it.
+* By way, four gardens each: both sides ahead (60 and -60 degrees, 45 down) 8 of 8, the left behind (-120) 4 of 4, the left (-90) 4 of 4; straight under (0, 45 down) 3 and (0, 30 down) 2; steep under (30 and -30, 60 down) 2 and 3; the right behind (120) 3; **the right (90) 1 of 4**. Read after the scoring, so no more than a hint: of its three, one was noticed only at 81 degrees wide, one never, and one was noticed in time (62 degrees) but spoilt by an earlier startle of the other eye.
+* Of the ten missed at the limb's end, four were never noticed, one was noticed beyond 70 degrees, and five were spoilt by a startle before the attacker was 10 degrees wide: three in the first frames that counted (40, 40 and 44), two when it was under 6 degrees wide. Four of those five were noticed in time afterwards. The pause is as registered; it was not moved.
+* Nobody was there in 110 seconds and the fly at the limb's end jumped once, 0.24 s after the pause.
+
+In the code: the seat is now `limbEnd` and `limbEndFrame` of `world/swayTree.mjs` (word for word what `brain/flyBlind.mjs` had, which hands them on); `createRainLife` has `seat: "end"`, which only `rain-garden.html` asks for, so every earlier flight sits where it sat.
