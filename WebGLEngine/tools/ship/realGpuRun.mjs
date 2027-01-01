@@ -118,7 +118,7 @@ export function categorize(src) {
 export function parseRows(stdout) {
     const lines = String(stdout).split("\n");
     return { fails: lines.filter((l) => /^\s*FAIL\s/.test(l) && !/^\s*FAIL --/.test(l)).map((l) => l.trim().slice(0, 400)),
-             measured: lines.filter((l) => /^\s*----\s/.test(l)).map((l) => l.trim().replace(/^----\s+/, "").slice(0, 400)),
+             measured: lines.filter((l) => /^\s*----\s/.test(l)).map((l) => l.trim().replace(/^----\s+/, "").slice(0, 2000)   /* 400 cut round 103's timing line, section 229 */),
              skips: lines.filter((l) => /^\s*SKIP\s/.test(l)).map((l) => l.trim().slice(0, 400)),
              green: lines.some((l) => /^ALL GREEN|all (checks )?pass/.test(l.trim())) };
 }

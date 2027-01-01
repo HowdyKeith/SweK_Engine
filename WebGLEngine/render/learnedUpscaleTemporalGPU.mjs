@@ -413,6 +413,13 @@ export function readH103(rep) {
     for (const l of (g && g.measured) || []) {
         const m = l.match(/^section 228: the relit history, (U_T\w+) -- (.*); the half-size chain with its history and U_T\w+ ([\d.]+) ms, relit with the objects moving ([\d.]+) ms, with everything moving ([\d.]+) ms; with its history ([\d.]+) ms on (.*)$/);
         if (m && t.net === null && [3, 4, 5, 6].every((i) => +m[i] > 0)) t = { net: m[1], without: +m[3], objects: +m[4], all: +m[5], chain: +m[6], key: m[7], steps: Object.fromEntries([...m[2].matchAll(/(\w+) ([\d.]+) ms \(/g)].map((x) => [x[1], +x[2]])) };
+        // section 229: realGpuRun kept 400 characters of a line, and at 1920 x 1080 on the Intel that ends before the two relit chains. Each is the class's chain with the
+        // tiled accumulations out and the relight pass and the relit accumulations in (render/denoiseUpscaleGPU-selfcheck.mjs holds the page to it), and all of those were kept.
+        const cut = !m && t.net === null && l.length === 400 && l.match(/^section 228: the relit history, (U_T\w+) -- (.*); the half-size chain with its history and U_T\w+ ([\d.]+) ms, relit/);
+        if (cut) {
+            const s = Object.fromEntries([...cut[2].matchAll(/(\w+) ([\d.]+) ms \(/g)].map((x) => [x[1], +x[2]])), sum = (T) => +cut[3] - s.accumT - s.accumU + s["relit" + T] + s["accumR" + T] + s["accumRU" + T];
+            if (+cut[3] > 0 && sum("O") > 0 && sum("A") > 0) t = { net: cut[1], without: +cut[3], objects: sum("O"), all: sum("A"), chain: null, key: null, steps: s, summed: true };
+        }
         const q = l.match(/^section 228: the relit history's parity -- objects: (.*); all: (.*); still ([\d.e+-]+)$/);
         if (q && par === null) {
             const one = (s) => { const v = s.match(/^bounded ([\d.e+-]+) edge ([\d.]+) ratio ([\d.e+-]+) light ([\d.]+) ([\d.e+-]+) U_TN ([\d.]+) ([\d.e+-]+) U_TQN ([\d.]+) ([\d.e+-]+)$/); return v && { bound: +v[1], edge: +v[2], ratio: +v[3], light: { share: +v[4], mean: +v[5] }, nets: { U_TN: { share: +v[6], mean: +v[7] }, U_TQN: { share: +v[8], mean: +v[9] } } }; };

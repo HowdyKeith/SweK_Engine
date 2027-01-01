@@ -3604,8 +3604,8 @@ export const NEXT_ROUNDS = [
     {
         id: "fsr4-relit-device",
         blocker: "OPEN",
-        what: "Round 103 (section 228), CODED, AWAITING THE RIG: the relit history on the device -- the relight pass plain and bounded, the relit accumulation -- matched to render/relightHistory.mjs on SwiftShader; H103 asks each GPU whether its own chain with it costs at most 1.10 x, with the objects moving and with everything moving.",
-        how: "realGpuRun --only denoise on the GTX 1080 and the Intel: a warm-up w, then a and b (denoise-rig-s228-{w,a,b}-{gtx1080,intel}.json). readH103 and h103 read them; section 229 is the verdict.",
+        what: "Round 103 (section 228), H103 HOLDS ON THE INTEL (section 229: 1.085 and 1.089 x with everything moving, limit 1.10; turning it on is Keith's call), AWAITING THE 1080: the relit history on the device -- the relight pass plain and bounded, the relit accumulation -- matched to render/relightHistory.mjs on SwiftShader; H103 asks each GPU whether its own chain with it costs at most 1.10 x, with the objects moving and with everything moving.",
+        how: "realGpuRun --only denoise on the GTX 1080: a warm-up w, then a and b (denoise-rig-s228-{w,a,b}-gtx1080.json). readH103 and h103 read them; section 230 is held for its verdict. The Intel's three are on file.",
         why: "Section 227: the relit history takes 18 % off U_TN's error and 17 % off U_TQN's when objects move, and its cost on a GPU was unknown. Still open after it: metal movers and their vectors, meshes, and any live page.",
     },
     {
