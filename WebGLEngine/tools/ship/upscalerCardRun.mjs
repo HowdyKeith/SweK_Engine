@@ -6,6 +6,7 @@
 // GPU timer, and a sheet of pictures, every mode standing still and moving. Nothing is installed, sent or changed; what it finds goes to rig-out/.
 //
 //   node tools/ship/upscalerCardRun.mjs              on a card. A software renderer is refused
+//   node tools/ship/upscalerCardRun.mjs --from 2     the second and third views only, into files of their own
 //   node tools/ship/upscalerCardRun.mjs --soft       a small rehearsal without one: its numbers mean nothing
 "use strict";
 import fs from "node:fs";
@@ -17,6 +18,7 @@ import { hardwareLadder, climb, probeRenderer, SOFT } from "./hardwareLadder.mjs
 import { startBridge, ENGINE_PAGE } from "./pageOpen.mjs";
 
 const ENG = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..", ".."), OUT = path.join(ENG, "rig-out"), soft = process.argv.includes("--soft"), t0 = Date.now();
+const FROM = process.argv.includes("--from") ? Number(process.argv[process.argv.indexOf("--from") + 1]) : 1; if (![1, 2, 3].includes(FROM)) { console.log("--from takes 1, 2 or 3"); process.exit(1); }
 const MODES = ["native", "bilinear", "fsr1", "fsr2"], W = soft ? 480 : 1920, H = soft ? 270 : 1080, ROUNDS = soft ? 1 : 6, FRAMES = soft ? 8 : 120;
 const say = (m) => console.log(`[${((Date.now() - t0) / 1000).toFixed(0)} s] ${m}`), stop = (m) => { console.log(`\nSTOPPED: ${m}`); process.exit(1); };
 const at = (a, q) => a.length ? +a.slice().sort((x, y) => x - y)[Math.min(a.length - 1, Math.floor(a.length * q))].toFixed(2) : null;
@@ -27,7 +29,7 @@ if (soft) card = await probeRenderer(chromium, args); else { const c = await cli
 say(`the card: ${card}${soft ? "   (a rehearsal: its numbers mean nothing)" : ""}`);
 fs.mkdirSync(OUT, { recursive: true });
 const bridge = await startBridge(ENG), browser = await chromium.launch({ executablePath: HEADLESS_SHELL, args: [...args, "--disable-frame-rate-limit", "--disable-gpu-vsync"] }), errors = [];
-const report = { at: new Date().toISOString(), card, soft, args, size: [W, H], views: [] }, short = soft ? "rehearsal" : (card.match(/GTX \d+|RTX \d+|Intel|Radeon|Arc/i)?.[0] || "card").replace(/\W+/g, "").toLowerCase(), file = (n) => path.join(OUT, `upscalers-${short}${n}`);
+const report = { at: new Date().toISOString(), card, soft, args, size: [W, H], views: [] }, short = soft ? "rehearsal" : (card.match(/GTX \d+|RTX \d+|Intel|Radeon|Arc/i)?.[0] || "card").replace(/\W+/g, "").toLowerCase(), stem = `upscalers-${short}${FROM > 1 ? `-from${FROM}` : ""}`, file = (n) => path.join(OUT, stem + n);
 let bad = "";
 try {
     const ctx = await browser.newContext({ viewport: { width: W, height: H } });
@@ -50,8 +52,9 @@ try {
     await page.addStyleTag({ content: "body *:not(canvas):not(:has(canvas)){visibility:hidden!important}" });
     const ground = await page.evaluate(() => { let y = 120; while (y > 0 && !window.world.getVoxel(0, y, 0)) y--; return y || 20; });
     const VIEWS = [{ name: "standing on the ground", x: 0.5, y: ground + 3.2, z: 0.5, yaw: 0.6, pitch: -0.05 }, { name: "from a hill", x: 0, y: ground + 25, z: 40, yaw: 0, pitch: -0.25 }, { name: "from high up", x: 0, y: ground + 110, z: 0, yaw: 2.2, pitch: -0.45 }];
-    const use = async (m) => { const got = await page.evaluate((m) => { window.swek.upscaler.set(m); return window.swek.upscaler.get(); }, m); if (got !== m) throw new Error(`${m} was refused: the switch says ${got}`); await page.waitForTimeout(soft ? 300 : 500); };
-    for (const [vi, v] of VIEWS.entries()) {
+    // After five minutes without a hand on the page the engine draws one frame in eight (engine/VisibilityManager.js). The Intel's first run took eight minutes and lost two views to it.
+    const use = async (m) => { const got = await page.evaluate((m) => { window.dispatchEvent(new Event("mousemove")); window.swek.upscaler.set(m); return window.swek.upscaler.get(); }, m); if (got !== m) throw new Error(`${m} was refused: the switch says ${got}`); await page.waitForTimeout(soft ? 300 : 500); };
+    for (const [vi, v] of VIEWS.entries()) { if (vi + 1 < FROM) continue;
         await page.evaluate((v) => Object.assign(window.__upRun, { view: v, move: false }), v);
         let left; for (const t = Date.now(); ;) { await page.waitForTimeout(500); left = await page.evaluate(() => { let k = 0; for (const [id] of window.world.chunks) if (!window.renderer.meshes.has(id)) k++; const s = window.distantHills.state(); return k + (s.shown ? s.waiting : 0); }); if (!left && Date.now() - t > 3000 || Date.now() - t > (soft ? 25000 : 60000)) break; }
         const ms = Object.fromEntries(MODES.map((m) => [m, { all: [], pass: [], gpu: [], drawn: 0, rounds: [], scene: null }]));
@@ -76,5 +79,5 @@ try {
 } catch (e) { bad = String(e.message || e).split("\n")[0]; }
 report.errors = [...new Set(errors)].slice(0, 5); report.trouble = bad || null; report.seconds = Math.round((Date.now() - t0) / 1000); fs.writeFileSync(file(".json"), JSON.stringify(report, null, 1));
 await Promise.race([browser.close(), new Promise((r) => setTimeout(r, 5000))]); await bridge.stop();
-console.log(`\n${bad ? "TROUBLE: " + bad : "DONE"}. Send back these files from ${OUT}:`); for (const f of fs.readdirSync(OUT).filter((f) => f.startsWith(`upscalers-${short}`))) console.log("   " + f);
+console.log(`\n${bad ? "TROUBLE: " + bad : "DONE"}. Send back these files from ${OUT}:`); for (const f of fs.readdirSync(OUT).filter((f) => f === `${stem}.json` || f.startsWith(`${stem}-view`))) console.log("   " + f);
 process.exit(bad ? 1 : 0);
