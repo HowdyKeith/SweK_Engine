@@ -3,6 +3,8 @@
 // It holds: the registered numbers; the mark and the four ways by hand; a ring that appears against one that grows; the maker against its own parts, its memory and its two paths; the eleven detectors, two of them Part 201's own;
 // the thirteen numbers of made-up courses, the calcium at nought when the growth starts; the fly's thirteen; the separation, its limit, its words and the verdict each way; the side by side; the report; the committed run; every export.
 //
+// SABOTAGED in scratch worktrees (2027-01-01, before the run was there): 62 breaks of the library beside four UNBROKEN controls. The first time three went through (another way's mark, a fade not the one asked, one path's marks for both); 3f was written
+// for them and all 62 are red by name, check 11 not counted, the controls green. A sixty-third, PLACES built on another of Part 201's ways, changes nothing (they share one detector) and was taken off the list.
 "use strict";
 import fs from "node:fs";
 import * as B from "./lplc2SideBySide.mjs";
@@ -35,6 +37,10 @@ part("3", () => {
     const b = B.maker205(d0, { d: 10, t: 0.3 }, W, 5); b(sigOf(ring(4))); const back = b(sigOf(ring(-6))); ok("3c going the other way it counts against", back.dh[on(-5, 0)] < 0 && back.q === null && near(back.dh[on(-5, 0)], -v * v * Math.exp(-0.005 / 0.3)));
     const up = B.maker205(d0, { d: 10, t: 1 }, W); up(sigOf((x, y) => Math.abs(x) < 3 && y >= -6 && y < -2)); const u = up(sigOf((x, y) => Math.abs(x) < 3 && y >= 4 && y < 8)); ok("3d the other axis by itself", u.dv[on(0, 5)] > 0 && u.dh.every((x) => x === 0));
     const two = { ...d0, paths: ["off", "on"] }, both = (f) => { const s = sigOf(f); for (const k of Object.keys(s)) s[k].on.set(s[k].off); return s; }, q = B.maker205(two, { d: 10, t: 0.3 }, W, 5), one = B.maker205(d0, { d: 10, t: 0.3 }, W, 5); q(both(ring(-6))); one(sigOf(ring(-6))); const a = q(both(ring(4))), c = one(sigOf(ring(4))); ok("3e two light paths add, each with its own marks", near(a.dh[on(5, 0)], 2 * c.dh[on(5, 0)]));
+    // uneven signals on both paths, two readings 5 ms apart: put together here from the voltages, each way and each path with its own mark, t 1 s
+    const mix = (R) => Object.fromEntries(Object.keys(under.filters).map((k, i) => [k, Object.fromEntries(["off", "on"].map((s, e) => [s, Float64Array.from({ length: W * W }, (_, q) => ((q * (7 + i) + R * 13 + e * 5) % 11) / 11)]))])), s1 = mix(1), s2 = mix(4), M = B.maker205(two, { d: 5, t: 1 }, W, 5); M(s1); const got = M(s2), want = { dh: new Float64Array(W * W), dv: new Float64Array(W * W) };
+    for (const s of ["off", "on"]) { const a = V.volts201(d0, s1, s, W), b = V.volts201(d0, s2, s, W), o = B.places205(b, b.map((m, k) => m.map((x, q) => Math.max(x, a[k][q] * Math.exp(-0.005)))), 5, W); for (let q = 0; q < W * W; q++) { want.dh[q] += o[0][q] - o[1][q]; want.dv[q] += o[2][q] - o[3][q]; } }
+    ok("3f uneven signals: each way and each path has its own mark, fading as asked", sum(got) > 1 && got.dh.every((v, q) => near(v, want.dh[q])) && got.dv.every((v, q) => near(v, want.dv[q])));
 });
 part("4", () => {
     const same = (a, b) => { const x = a.maker(W, 5), y = b.maker(W, 5), f = (R) => Object.fromEntries(Object.keys(under.filters).map((k, i) => [k, { off: Float64Array.from({ length: W * W }, (_, q) => ((q * (7 + i) + R * 13) % 11) / 11), on: new Float64Array(W * W) }])); let good = true; for (const R of [1, 2, 5]) { const p = x(f(R)), q = y(f(R)); good &&= p.dh.every((v, i) => v === q.dh[i]) && sum(p) > 0; } return good; };
