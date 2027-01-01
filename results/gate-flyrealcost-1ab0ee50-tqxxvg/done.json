@@ -1,0 +1,13 @@
+{
+ "id": "gate-flyrealcost-1ab0ee50-tqxxvg",
+ "peer": "Greener",
+ "status": "ok",
+ "exit": 0,
+ "seconds": 114.988,
+ "files": [
+  "peerjob.log"
+ ],
+ "skipped": [],
+ "finished": "2027-01-01T03:09:17.163Z",
+ "note": ""
+}
