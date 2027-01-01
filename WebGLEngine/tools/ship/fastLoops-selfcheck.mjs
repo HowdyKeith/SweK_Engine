@@ -8,7 +8,8 @@ import * as C from "../../physics/control/cartPole.mjs";
 import * as B from "../../physics/quantum/bell.mjs";
 import { CoactReflex } from "../../brain/rl/coactReflex.mjs";
 
-let fails = 0, passes = 0; const ok = (n, c, d = "") => { c ? passes++ : fails++; console.log(`  ${c ? "PASS" : "FAIL"}  ${n}${d ? "   " + d : ""}`); };
+let fails = 0, passes = 0;
+const ok = (n, c, d = "") => { c ? passes++ : fails++; console.log(`  ${c ? "PASS" : "FAIL"}  ${n}${d ? "   " + d : ""}`); };
 /** Every number of two answers, in their order, the same to the bit. */
 const nums = (x, out = []) => { if (typeof x === "number" || x === null || typeof x === "string") out.push(x); else for (const v of ArrayBuffer.isView(x) ? [...x] : Object.values(x)) nums(v, out); return out; }, same = (x, y) => { const a = nums(x), b = nums(y); return a.length === b.length && a.length > 0 && a.every((v, i) => Object.is(v, b[i])); };
 console.log("fastLoops-selfcheck -- the faster loops give the slower ones' numbers");

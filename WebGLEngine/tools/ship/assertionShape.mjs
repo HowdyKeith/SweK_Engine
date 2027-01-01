@@ -1218,8 +1218,9 @@ export const SHAPE_AT_V4480 = Object.freeze({
     // 2026-12-31 (the list of the land's tiles): +1 gate, tileList, the shared spelling: gates 3518 -> 3519, usesOk 3483 -> 3484, definesOk 3323 -> 3324, nameFirst 3206 -> 3207. Read off the gate.
     // 2026-12-31 (the little robot in layers of its own): +1 gate, robotLayers, the shared spelling: gates 3519 -> 3520, usesOk 3484 -> 3485, definesOk 3324 -> 3325, nameFirst 3207 -> 3208. Read off the gate.
     // 2026-12-31 (the fly on a wall, the garden's blind spots, where the lifelike fly's time goes, the lighter fly): +4 gates: gates 3520 -> 3524, usesOk 3485 -> 3489, definesOk 3325 -> 3327, nameFirst 3208 -> 3210, unknownSignature 176 -> 178. Read off the gate. Recorded by me, not on Keith's direction.
-    gates: 3524, usesOk: 3489, definesOk: 3327, importsOk: 0,
-    distinctDefinitions: 98, nameFirst: 3210, condFirst: 101, unknownSignature: 178,
+    // 2027-01-01 (the flying lifelike fly's wing layer, the garden fly's seat again, slow gates): +4 gates: gates 3524 -> 3528, usesOk 3489 -> 3492, definesOk 3327 -> 3330, distinctDefinitions 98 -> 100, nameFirst 3210 -> 3213. Read off the gate. Recorded by me, not on Keith's direction.
+    gates: 3528, usesOk: 3492, definesOk: 3330, importsOk: 0,
+    distinctDefinitions: 100, nameFirst: 3213, condFirst: 101, unknownSignature: 178,
     suspects: 0,
     // Written three times in three rounds by this session, all caught by reading and none by running.
     writtenThisSession: Object.freeze([

@@ -4,7 +4,8 @@
 "use strict";
 import { until, framesOf } from "./askPage.mjs";
 
-let fails = 0, passes = 0; const ok = (n, c, d = "") => { c ? passes++ : fails++; console.log(`  ${c ? "PASS" : "FAIL"}  ${n}${d ? "   " + d : ""}`); };
+let fails = 0, passes = 0;
+const ok = (n, c, d = "") => { c ? passes++ : fails++; console.log(`  ${c ? "PASS" : "FAIL"}  ${n}${d ? "   " + d : ""}`); };
 console.log("askPage-selfcheck -- asking instead of waiting");
 /** A page whose reading is f(ms since the start), each reading taking `cost` ms, with a clock of its own. */
 const page = (f, cost = 0) => { const P = { t: 1000, reads: 0, slept: [] }; P.spent = () => P.t - 1000; return Object.assign(P, { read: async () => { P.t += cost; P.reads++; return f(P.t - 1000); }, clock: { now: () => P.t, sleep: async (ms) => { P.slept.push(ms); P.t += ms; } }, }); };

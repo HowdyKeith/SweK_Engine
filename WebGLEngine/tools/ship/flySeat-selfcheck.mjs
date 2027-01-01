@@ -6,7 +6,8 @@ import fs from "node:fs";
 import { SEAT_RUNS as Q, SEAT_BOUNDS, seatJobs, scoreSeat, seatTaken } from "../../brain/flySeat.mjs";
 import { blindJobs } from "../../brain/flyBlind.mjs";
 
-let fails = 0, passes = 0; const ok = (n, c, d = "") => { c ? passes++ : fails++; console.log(`  ${c ? "PASS" : "FAIL"}  ${n}${d ? "   " + d : ""}`); }, J = JSON.stringify;
+let fails = 0, passes = 0;
+const ok = (n, c, d = "") => { c ? passes++ : fails++; console.log(`  ${c ? "PASS" : "FAIL"}  ${n}${d ? "   " + d : ""}`); }, J = JSON.stringify;
 console.log("flySeat-selfcheck -- the seat at the limb's end, again"); const note = fs.readFileSync(new URL("../../brain/FLY_RAIN_WORLD_WIP.md", import.meta.url), "utf8"), s26 = note.slice(note.indexOf("\n## 26. ")), jobs = seatJobs(), of = (set, seat) => jobs.filter((j) => j.set === set && j.seat === seat);
 ok("the flights are 26.1's: 40 and 10 from below, 8 and 8 level, 11 and 11 with nobody", jobs.length === 88 && /88 flights, gardens 1395 to 1453/.test(s26) && J(["BELOW", "LEVEL", "SIT"].map((s) => ["end", "limb"].map((k) => of(s, k).length))) === "[[40,10],[8,8],[11,11]]");
 ok("their gardens are 1395 to 1453, each of one set only, and none flew in section 25", J([...new Set(jobs.map((j) => j.seed))].sort((a, b) => a - b)) === J(Array.from({ length: 59 }, (_, i) => 1395 + i)) && !jobs.some((j) => blindJobs().some((b) => b.seed === j.seed)));

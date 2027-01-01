@@ -264,6 +264,8 @@ console.log(`\n  ${pure} gates assume NOTHING outside their own arithmetic.\n`);
         "tools/ship/flyRealRun-selfcheck.mjs", "tools/ship/flyRealCost-selfcheck.mjs",
         // 2026-12-31 (docs/fly-real-light.md): the same fly drawn from thin lists: where its time goes, and its pictures against the full one's, both in Chromium's WebGL2.
         "tools/ship/flyRealSplit-selfcheck.mjs", "tools/ship/flyRealThin-selfcheck.mjs",
+        // 2027-01-01 (docs/fly-real-flight.md): its wings in a layer of half the size, the pictures with and without it read back in Chromium's WebGL2.
+        "tools/ship/flyRealHaze-selfcheck.mjs",
     ]);
     const gpuNow = [...byGate.entries()].filter(([, h]) => h.includes("gpu")).map(([f]) => f).sort();
     const arrived = gpuNow.filter((g) => !GPU_GATES.includes(g));

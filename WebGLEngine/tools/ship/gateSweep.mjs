@@ -18577,6 +18577,18 @@ export const SWEEP_SINCE_V4297 = Object.freeze({
         widened: Object.freeze([]),
         verdict: "a voxel fly on a wall sees who comes from half way up; the garden's roaming fly turns in small steps, so that it sees who comes while it turns (45 faults planted); where the card's time goes in the lifelike fly, a measurement; and that fly drawn from thin lists while it moves in the panel, with the card made ready while the model loads (43 faults planted, eight unseen at first and the rows mended).",
     }),
+    since793: Object.freeze({
+        at: "The flying lifelike fly's wings at half size, the garden fly's seat again, and slow gates under the line, 2027-01-01 (docs/fly-real-flight.md, brain/FLY_RAIN_WORLD_WIP.md section 26, docs/slow-gates-under-the-line.md; claude/sweet-lovelace-8leivh)", swept: 4, green: 4, red: 0,
+        added: Object.freeze([
+            "tools/ship/flyRealHaze-selfcheck.mjs",
+            "tools/ship/flySeat-selfcheck.mjs",
+            "tools/ship/askPage-selfcheck.mjs",
+            "tools/ship/fastLoops-selfcheck.mjs",
+        ]),
+        redOnArrival: Object.freeze([]),
+        widened: Object.freeze([]),
+        verdict: "a flying lifelike fly's wings in a layer of half the size in the large picture, and the model's worker begun before the card (26 faults planted, three of them without effect); which flights try the garden fly's seat again, and how they are scored; a helper that asks a page instead of pausing; and seven loops written out for speed, held to the old ones to the bit.",
+    }),
     since757: Object.freeze({
         at: "2026-12-30 (the large files taken apart: the version notes, and the bridge)", swept: 5, green: 5, red: 0,
         added: Object.freeze([
