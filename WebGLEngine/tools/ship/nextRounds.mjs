@@ -7720,6 +7720,12 @@ export const NEXT_ROUNDS = [
         why: "Keith (2026-12-31): \"register and run stage 18 after the four checks fix.\" The row in the backlog asks for two brains in one scene, and the page half was left out of the registration on purpose.",
     },
     {
+        id: "fly-day-is-the-day-carved",
+        title: "Is the day carved by the DN1p cells? The inhibition finding, with a matched control",
+        why: "Section 49.5 found that cutting the DN1p cells does not merely raise his output but destroys the day -- the window ratio falls from 7.91 to 1.33, the night stops being quiet, and the days stop agreeing (-0.039, the flat control's number). No row weighed it, so it is worth nothing yet. This round registers it, and adds a matched control that could refute it: a fourth arm silences the s-LNv and LNd_b cells, exactly the twelve of DN1pA plus DN1pB, and the claim requires that arm to keep its shape.",
+        blocker: "DONE 2027-01-01 -- section 50 of brain/FLY_DAY_DEMO_WIP.md, read in 50.5: REFUTED by its own REFUTED branch, Brier 0.1341. On claude/inspiring-mayer-9mdcut. The round refuted an unregistered finding of mine: section 49.5 said cutting the DN1p cells made the days stop agreeing (-0.039, from three days and therefore three pairs); on four fresh days they agree at +0.495, above the clock arm own 0.474. What replicated across both day sets is narrower: those cells set the day depth and its night floor, halving the window ratio (3.89 to 2.30 here, 7.91 to 1.33 there) and raising the night (1.26 to 2.60, 0.61 to 4.25). They shallow the day, they do not carve it. The matched control held at the lowest forecast in the file: silencing twelve cholinergic cells instead left the day deeper (ratio 6.89) with a quieter night. Two lessons for any later round: never report an agreement over three pairs as a finding, and remember the depth measure varies between day sets (the same clock arm read 7.91 and 3.89), so a bar set from one set is set from a noisy number.",
+    },
+    {
         id: "fly-day-the-clocks-day-measured",
         title: "The clock's day measured properly: between-day agreement and window means, on days never run",
         why: "Section 48.5 established that the clock reaches his descending neurons but could not show the shape was the clock's, because its rule compared the busiest single hour to the quietest and the flat control swung 71 to 77 times too. Two measures computed after that read told the arms apart at once, and this round registers them as rows.",

@@ -9816,3 +9816,81 @@ None beyond 48.2's, which stands. The per-hour cost is read off the recorded run
 - **Silencing the DN1p cells does not merely raise his output. It destroys the day.** With them cut, the descending cells' window ratio falls from **7.91 to 1.33**, the night stops being quiet (4.25 against the clock arm's 0.61), and the days stop agreeing with each other altogether: the cut arm's between-day agreement is **−0.039**, which is the flat control's number, not the clock's. The registered row asked only whether the cut raises the day, and it does, by 1.39 to 1.93 times. What the cut arm actually shows is that **the shape of his output is carved by the DN1p cells' inhibition, not by the clock's excitation** -- take the inhibition away and the output is loud, high and shapeless.
 - That is a claim no row of this stage weighed, and it should be registered and tested on its own days before it is believed.
 - The ExR cells follow the descending cells closely (6.8 to 59.4 Hz a cell over the clock's day) and the pC1 cells weakly but in the same direction (0.06 to 0.72). The clock's own firing is nearly flat all day, as section 47.5 found.
+
+## 50. STAGE 20e -- IS THE DAY CARVED BY THE DN1p CELLS? (registered 2027-01-01, before any of its code is written)
+
+**Why.** Section 49.5 found the largest thing in the series by accident and weighed it with no row. Cutting the DN1p cells does not merely raise his output: with them silenced the descending neurons' window ratio fell from 7.91 to **1.33**, the night stopped being quiet (4.25 against 0.61 Hz a cell) and the days stopped agreeing with one another at all (**−0.039**, the flat control's number). That says the shape of what leaves him is carved by inhibition rather than made by the clock's excitation. It was not registered, so it is worth nothing yet. This stage registers it.
+
+### 50.1 What makes it a test and not a restatement
+
+Two things, and both are rows below.
+
+1. **New days again.** Stage 20c spent seeds 0 to 71, stage 20d spent 72 to 191. This stage runs **days 8 to 11, seeds 192 to 287**, which no stage has run, and a row refuses the run if any seed is one of the 0 to 191 already spent.
+2. **A matched control that could refute it.** If silencing any twelve clock cells flattened his output, the finding would be about silencing rather than about the DN1p cells. So a fourth arm silences **the s-LNv and LNd_b cells -- eight plus four, exactly the twelve of DN1pA plus DN1pB** -- and the claim requires that arm to **keep** the day's shape. Those twelve are cholinergic where the DN1p cells are glutamatergic, so the contrast is between silencing twelve cells that push and twelve that hold back. If the matched arm loses its shape too, the claim is undecided and the round says the effect is not specific.
+
+### 50.2 The practice, which scores nothing
+
+None beyond 48.2's and 49.2's. No new measurement was taken before this section was written; the numbers in "Why" are 49.5's, already published in this file.
+
+### 50.3 The fixed choices
+
+- **The clock's day, the tone, the band, the jitter, the phases, the read-outs, the trial and the weight are sections 47, 48 and 49's, unchanged.** The two measures are 49's: an arm's **agreement** is the mean correlation over every pair of its days, of the 24 hourly descending rates; an arm's **window ratio** is its busiest six-hour window mean over its quietest, pooled over its days.
+- **The days are 8, 9, 10 and 11** for the arms that carry four, and the first of them for the shorter arms. The seed of an hour is `day * 24 + h`, so the seeds are 192 to 287.
+- **Five arms, 384 hours, about 90 minutes**: **WHOLE** four days, the clock's day over the tone; **CUT** four days, the same with **DN1pA and DN1pB** silenced; **OTHER** four days, the same with **s-LNv and LNd_b** silenced -- the matched twelve; **FLAT** three days, every clock group at 8.5 mV; **TONE** one day, the tone alone. Four days give six pairs for an agreement.
+- The windows are 49's six-hour quarters: morning ZT 0 to 5, middle 6 to 11, evening 12 to 17, night 18 to 23.
+
+### 50.4 The rows, each with its bar and its forecast
+
+| row | what has to happen | forecast |
+|---|---|---|
+| **CELLS** | the arms, days, hours and counts as registered, **every seed in 192 to 287 and none in 0 to 191** | 0.96 |
+| **SILENT TONE** | the TONE day fires 0 spikes in all 24 of its hours | 0.90 |
+| **REACHES** | the descending cells fire in every one of WHOLE's 96 hours, median over 1.0 Hz a cell | 0.85 |
+| **CALM** | no hour of any arm is over 2,000,000 spikes | 0.85 |
+| **DAY AGAIN** | WHOLE's agreement is at least **0.40** and its window ratio at least **3.0** -- a third set of days | 0.75 |
+| **CUT UNSHAPES** | CUT's window ratio is under **2.0** | 0.70 |
+| **CUT DISAGREES** | CUT's agreement is under **0.20** | 0.65 |
+| **CUT'S LOUD NIGHT** | CUT's night window is at least **2.0 times** WHOLE's night window | 0.75 |
+| **OTHER KEEPS** | OTHER's agreement is at least **0.40** and its window ratio at least **3.0** | 0.50 |
+| **CUT LIFTS** | the cut raises the descending cells' day on 4 of 4 days | 0.80 |
+| **FLAT UNSHAPED** | FLAT's ratio is under 2.0 and its agreement under 0.20 | 0.85 |
+
+**The claim. THE DAY'S SHAPE IS CARVED BY THE DN1p CELLS' INHIBITION: SUPPORTED** only if CELLS, SILENT TONE and CALM all come, and **DAY AGAIN, CUT UNSHAPES, CUT DISAGREES and OTHER KEEPS** all come. **REFUTED** if CELLS, SILENT TONE, CALM and DAY AGAIN come and **CUT UNSHAPES** misses -- that is, the day survives the cut. **UNDECIDED** otherwise, and in particular if OTHER loses its shape as well, which would mean the effect is not the DN1p cells' but silencing's. Forecast **0.45**, lower than section 49's 0.60 because OTHER KEEPS is a genuine unknown and nothing in this file bears on it.
+
+**What it cannot say.** Everything 48.4 and 49.4 list, unchanged. Three things more. **The matched arm is matched in number, not in wiring**: the twelve cholinergic cells it silences do not make the same synapses as the twelve glutamatergic ones, and no pair of real cell types ever would, so OTHER KEEPS coming is evidence of specificity and not proof of it. **Silencing is not the same as the animal's own regulation** -- these cells are switched off for a whole hour, which nothing in a fly does. And **"carved" means only what the two measures say**: that the hourly profile repeats and spans, not that the fly rests, sleeps or moves.
+
+**The order:** this section, then the code, then the run (committed unread), then the read, once. Files: `brain/flyClockCarve.mjs`, `tools/flyClockCarveRun.mjs`, `tools/ship/flyClockCarve-selfcheck.mjs`, `brain/flyDay-stage20e.run.json`.
+
+### 50.5 RESULT (one run, 2027-01-01, `brain/flyDay-stage20e.run.json`, sha256 `26e39a32f7e90655…`, committed unread at 53f5618a2; 384 hours, 4,710 s on three workers)
+
+**THE DAY'S SHAPE IS CARVED BY THE DN1p CELLS' INHIBITION: REFUTED**, by the claim rule's own REFUTED branch -- DAY AGAIN came and **CUT UNSHAPES missed**. The day survives the cut. Brier **0.1341**. Nine rows of eleven came.
+
+| row | result | what came out | forecast |
+|---|---|---|---|
+| **CELLS** | **CAME** | days 8 to 11, seeds 192 to 287, none of 0 to 191; each cut 12 cells | 0.96 |
+| **SILENT TONE** | **CAME** | all 24 hours of the tone alone fire 0 spikes | 0.90 |
+| **REACHES** | **CAME** | 96 of 96 hours, median 3.96 Hz a cell | 0.85 |
+| **CALM** | **CAME** | the most 710,960 spikes an hour | 0.85 |
+| **DAY AGAIN** | **CAME** | agreement **0.474** over 6 pairs, window ratio **3.89** | 0.75 |
+| **CUT UNSHAPES** | **MISSED** | with the DN1p cells cut the ratio is **2.30**, and the bar was under 2.0 | 0.70 |
+| **CUT DISAGREES** | **MISSED** | **the cut's days agree at 0.495** -- more than the clock arm's own 0.474 | 0.65 |
+| **CUT'S LOUD NIGHT** | **CAME** | the cut's night is **2.07 times** the clock's (2.60 against 1.26 Hz a cell) | 0.75 |
+| **OTHER KEEPS** | **CAME** | the matched twelve cut: agreement **0.622**, ratio **6.89** | 0.50 |
+| **CUT LIFTS** | **CAME** | 4 of 4 days, by 1.35, 1.62, 1.36 and 1.39 times | 0.80 |
+| **FLAT UNSHAPED** | **CAME** | the flat control: agreement −0.018, ratio 1.46 | 0.85 |
+
+**What it says, and the first thing is about me**
+
+- **My own unregistered finding did not replicate, and that is the whole reason this round existed.** Section 49.5 reported, as seen after its read, that cutting the DN1p cells made the days stop agreeing altogether: **−0.039**, the flat control's number. On four fresh days it is **+0.495** -- higher than the clock arm's own 0.474. The 49.5 number came from **three days, which is three pairs**; this one is six pairs. A dramatic number from three pairs was noise, I wrote it up as the largest thing in the round, and the registered test says it was not there. **This is what registering is for, and it caught me rather than the fly.**
+- **What did replicate is narrower and real: the DN1p cells set the day's depth and its night floor.** The window ratio falls from 3.89 to 2.30 here, and fell from 7.91 to 1.33 on stage 20d's days -- roughly halved in both. The night window rises from 1.26 to 2.60 Hz a cell here, and from 0.61 to 4.25 there. So silencing them fills in the quiet part of the day without flattening the order of the rest. **"Shallows the day" is supported twice; "destroys it" is refuted.**
+- **The specificity holds, and it is the row I had least faith in.** Silencing the matched twelve cholinergic cells -- s-LNv 8 plus LNd_b 4, against DN1pA 8 plus DN1pB 4 -- left the day **deeper** than the clock arm's own (ratio 6.89 against 3.89), with a quieter night (0.77 against 1.26) and days that agree at 0.622. At a forecast of 0.50 it was the least confident row in the file, and it came. Whatever the DN1p cells do to the depth is not what silencing any twelve clock cells does.
+- **The depth measure itself is noisy between day sets, and the rows sat near its bars because of that.** The clock arm's own pooled ratio was 7.91 on stage 20d's five days and **3.89** on these four; per day it ranges 2.6 to 14.1 here and 2.6 to 95.4 there. CUT UNSHAPES asked for under 2.0 and got 2.30: on stage 20d's days that same arm read 1.33 and would have come. **A bar set from one day set is a bar set from a noisy number**, and I set it from one.
+
+**What it cannot say** is 48.4's, 49.4's and 50.4's lists, unchanged. And one thing more, which this round earned: **a single arm's agreement over three pairs should not be reported as a finding at all**, however large it looks. Section 49.5's write-up of it was a mistake of mine, and 49.5 stands in this file with that paragraph in it, corrected here rather than quietly edited.
+
+**Seen after the read (not registered, scores nothing)**
+
+- Over the whole day the arms sit at 3.34 (clock), **4.72** (cut), 3.28 (matched twelve) and 3.33 (flat control) Hz a cell: the cut is the only arm that raises the mean, by about 40 per cent, and it does it by filling the night.
+- The clock's own firing hardly differs by arm -- 21.4, 22.9, 21.3 and 22.2 Hz a cell -- so none of this is the clock being driven harder.
+- The flat control's pooled ratio was 1.46 here against 1.20 on stage 20d's days, and its agreement −0.018 against +0.028. Two day sets, the same answer: a day with no clock in it has no shape and does not repeat.
+- The tone-only arm has one day and so no pairs at all; the reader prints its window ratio as `Infinity` because every window is nought. That is a reading artefact of an arm that fires nothing, not a measurement.
