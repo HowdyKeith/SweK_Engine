@@ -9623,3 +9623,36 @@ Sections 46.1 and 46.2 in full: the five papers, the oscillator and where its pa
 **What it cannot say.** Everything 46.4 listed still holds: the oscillator is a 1995 model of per in one cell with parameters from a secondary source, the phases are hand-set and not fitted, there is no DN2 or DN3 group, no light enters, a steady current is not a sodium leak, and the activity is the clock cells' own firing and not behaviour -- 46.2 found the clock reaches DNa02 in no two steps. **And the jitter is not noise in a fly**: it is a stand-in for everything else going on in a brain, chosen at 0.4 mV because 47.2 showed that much changes a day. A day that rests because of the jitter is not a day that rests because of the clock, which is what FLAT and CLOCKED are there to catch.
 
 **The order:** this section, then the code, then the run (committed unread), then the read, once. Files: `brain/flyClockShape.mjs` (the band, the jitter, the phases, the arms, the rows), `tools/flyClockShapeRun.mjs` (runs and reads), `tools/ship/flyClockShape-selfcheck.mjs`, `brain/flyDay-stage20b.run.json`. Section 46's own code is not touched: its run stands as read.
+
+### 47.5 RESULT (one run, 2027-01-01, `brain/flyDay-stage20b.run.json`, sha256 `13793d19a79677d2…`, committed unread at cb581e07c; 720 hours, 1,016 s on three workers)
+
+**THE MENDED DAY RESTS AT MIDDAY: REFUTED** by the rule set before the run. Brier **0.1806** over nine weighed rows and the claim.
+
+| row | result | what came out | forecast |
+|---|---|---|---|
+| **CELLS** | **CAME** | 30 days of 24 hours, the counts, band and phases as registered | 0.96 |
+| **DIFFER** | **CAME** | all 9 other days differ from day 0 (29,053 spikes) | 0.95 |
+| **GRADED** | **CAME** | no group is silent in any hour of any day | 0.80 |
+| **CALM** | **CAME** | the most 1,707 spikes an hour | 0.92 |
+| **TWO PEAKS** | **MISSED** | 6 of 10 days | 0.70 |
+| **EVENING** | **MISSED** | the evening beats the middle on 0 of 10 days (median evening 23.28 Hz, middle 25.04) | 0.55 |
+| **SIESTA** | **MISSED** | 0 of 10 days; the middle over the lower peak, median 1.07 | 0.40 |
+| **CLOCKED** | **MISSED** | **the flat control has a peak hour in both windows on 9 of 10 days** | 0.80 |
+| **HOLDS** | **NOT WEIGHED** | SIESTA missed. The cut's ratio is higher on 10 of 10 days | 0.55 |
+| **E-HELD** | **CAME** | the cut's E firing is at least 1.25 times the whole's on 10 of 10 days, median 1.83 | 0.80 |
+
+**What it says**
+
+- **All three mends work, and none of them was the cause.** The ten days now differ (29,053 to 29,255 spikes), no group is ever silent, every hour is calm, and the groups move smoothly across the band. The day still has no rest.
+- **CLOCKED is the finding of this round, and it condemns a row of section 46's as well.** The flat control, every group held at 8.5 mV all day, fires between 23.8 and 24.2 Hz a cell -- as flat as a day can be -- and **the peak-hour rule found "a peak in both windows" on 9 of its 10 days.** A peak hour was "an hour above both its neighbours", which in a jittered flat day is a coin toss won somewhere in any five-hour window. **So TWO PEAKS measured noise, here and in 46.5, where it came on 10 of 10 days and was read as the day having a shape.** 46.5's "TWO PEAKS came on the letter of its rule" was charitable by half: the rule was empty.
+- **The mean over all 52 cells cannot show a siesta, by construction.** The clock's firing runs 19.8 to 25.7 Hz over the whole day, a range of 1.30 times, while its groups swing far more (the M cells 13.6 to 36.8 Hz, the E cells 6.5 to 22.7, the DN1p cells 11.9 to 34.8). The groups are anti-phased on purpose, so their sum is nearly constant: **what the day's read-out adds up, it also cancels.** A day that rests needs a read-out weighted by what each group drives, and this round does not have one, because 46.2 found the clock reaches no descending neuron in two steps.
+- **The DN1p inhibition is real, broad and steady.** Silencing those cells raises the clock's firing in every hour of the day (26.5 against 24.3 at ZT 0, 31.7 against 25.4 at ZT 6) and frees the E cells by **1.83 times** over the day on all ten days -- 46.5 saw 1.65 at the old band. It is the one thing in this stage that his wiring does and a flat control does not.
+- **The E cells' firing peaks at ZT 11, about an hour after their current does**, and the M cells' at ZT 0 with their own. Liang et al.'s 4 h lag between the calcium peak and the behaviour is not in this model and was never claimed to be.
+
+**What it cannot say** is 47.4's list, and all of it stands, with one addition earned here: **a peak-counting rule must be shown against a flat control before it is believed**, and that is what the FLAT arm was for.
+
+**Seen after the read (not registered, scores nothing)**
+
+- The flat day's total is 29,872 to 30,044 spikes, slightly **above** the clock day's 28,975 to 29,255: the oscillator's day costs a little firing rather than adding it, because the cells it pushes high are the ones the DN1p cells hold back hardest.
+- The l-LNv and LPN cells, held flat, fire 27.4 and 31.4 Hz a cell all day with a spread under 1 Hz: they are a third of the clock's cells and a third of the read-out that cannot move.
+- The cut's ratio is higher than the whole's on all ten days (1.11 to 1.14 against 1.06 to 1.09), so HOLDS would have come had there been a rest to deepen. It goes unweighed, as registered.
