@@ -7461,6 +7461,12 @@ export const NEXT_ROUNDS = [
         why: "Keith (2026-12-31): \"register and run stage 18 after the four checks fix.\" The row in the backlog asks for two brains in one scene, and the page half was left out of the registration on purpose.",
     },
     {
+        id: "fly-day-is-the-day-carved",
+        title: "Is the day carved by the DN1p cells? The inhibition finding, with a matched control",
+        why: "Section 49.5 found that cutting the DN1p cells does not merely raise his output but destroys the day -- the window ratio falls from 7.91 to 1.33, the night stops being quiet, and the days stop agreeing (-0.039, the flat control's number). No row weighed it, so it is worth nothing yet. This round registers it, and adds a matched control that could refute it: a fourth arm silences the s-LNv and LNd_b cells, exactly the twelve of DN1pA plus DN1pB, and the claim requires that arm to keep its shape.",
+        blocker: "OPEN -- registered 2027-01-01 as section 50 of brain/FLY_DAY_DEMO_WIP.md, on claude/inspiring-mayer-9mdcut; not built when this row was written. Days 8 to 11, seeds 192 to 287; stages 20c and 20d spent 0 to 191 and a row refuses any of them.",
+    },
+    {
         id: "fly-day-the-clocks-day-measured",
         title: "The clock's day measured properly: between-day agreement and window means, on days never run",
         why: "Section 48.5 established that the clock reaches his descending neurons but could not show the shape was the clock's, because its rule compared the busiest single hour to the quietest and the flat control swung 71 to 77 times too. Two measures computed after that read told the arms apart at once, and this round registers them as rows.",
