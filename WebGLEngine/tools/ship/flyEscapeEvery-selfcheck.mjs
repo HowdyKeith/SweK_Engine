@@ -16,6 +16,8 @@
 //   first's speeds (1); E15 lives the wrong way (3); E16 a question on another part (2); E17 alpha 0.05 (2); E18 the cut not asked (4); E19 the first try asked for again (1); E20 flights before the practice (1);
 //   E21 a broken repeat let through (1); E22 a try's speeds not checked (1); E23 another round 38 file let in (2); E24 a fly that never jumps counted (1); E25 the command prints a return (1); E26 the registration's
 //   lives (1); E27 a word of the registration (1); E28 the tries out of order (1).
+//   The verdict's (7; UNBROKEN 0): V1 the results a record short (3); V2 a space more in them (1); V3 a caught count altered (3); V4 a word of the result (1); V5 the result section gone (1); V6 the reading printed to
+//   other places (2); V7 draw 9's fly flown again at 0.2 (1).
 "use strict";
 import fs from "node:fs";
 import path from "node:path";
@@ -140,6 +142,18 @@ section(() => {
     ok("!! the command is this round's: whatever is due, one at a time to a worker, the three files as committed, nothing printed of what a job found", /import \* as EV from "\.\/flyEscapeEvery\.mjs"/.test(c) && jobs.every((x) => c.includes(x)) && /EV\.dueOf\(have\)\.find\(\(a\) => !busy\.has\(a\.join\(" "\)\)\)/.test(c) && /f\.r35sha !== EV\.OE\.EC\.ON\.C35_SHA256 \|\| f\.r36sha !== EV\.OE\.EC\.R36_SHA256 \|\| f\.r38sha !== EV\.SP\.R38_SHA256\) throw/.test(c) && logged.every((x) => !/flight|own\.|history|\brecs\b|argv\.join|argv\[1\]|caught/.test(x)), jobs.filter((x) => !c.includes(x)).join("; "));
     const me = src("tools/ship/flyEscapeEvery-selfcheck.mjs").split("// ==" + "= THE VERDICT")[0].replace(/\/\/.*$/gm, "").split("const me = ")[0];
     ok("!! BEFORE THE VERDICT THIS GATE FLIES NONE ON THE ROUND'S LIVES, READS NO RECORD OF THE ROUND, and starts no process", !/flightOf\([^\n]*C\.livesOf|ENG, C\.RESULTS|src\(C\.RESULTS\)/.test(me) && !/node:child_process/.test(me) && !/C\.(tryJob\(\d, \d\)|practiceJob\(\d, files\)|finerJob\(\d, lines\)|drawJob\([^\n]*files\))/.test(me.replace(/throws\([^\n]*/g, "")));
+});
+
+// === THE VERDICT (brain/FLY_ESCAPE_EVERY_WIP.md section 7): the only reads of the round's records are below this line
+console.log("\n6. THE VERDICT (the whole results file was committed at 4997e0e87 before it was read, and is read here from the file)");
+section(() => {
+    const bytes = fs.readFileSync(path.join(ENG, C.RESULTS)), lines = bytes.toString("utf8").split("\n").filter(Boolean).map((l) => JSON.parse(l)), R = C.reading(lines, files), sha = (b) => createHash("sha256").update(b).digest("hex"), w = (way, i) => R.ways[way][i], note = src("brain/FLY_ESCAPE_EVERY_WIP.md").split("## 7. ")[1] || "";
+    ok("!! the results file is the one the run wrote: 274 records, sha256 140b8c10f360...", lines.length === 274 && sha(bytes) === "140b8c10f36034fc6b42ef9b265f8a3f58c2abd39138545e07db6e48ac36df87");
+    ok("!! THE CHECKS HOLD, and the reading prints as it did when read once", R.checks.length === 0 && sha(C.readingLines(R).join("\n")) === "303f466ffac0f1f127270e65dc94b45de0116568cfbd9fe4c337910e1e242604");
+    ok("!! the ten words: BETTER, FEWER, WORSE, BETTER, BETTER; CANNOT, BETTER, CANNOT, MORE, LATER, and the note says each", Object.values(R.tests).map((t) => t.i).join("") === "0010020211" && Object.values(R.tests).every((t) => note.includes("`" + t.word + "`")));
+    ok("!! *** TRAINED AT EVERY SPEED ONE CIRCUIT COPES WITH BOTH ENDS ***: under 1 in 100 of the slow strikes lost where the old training loses 7 in 10, and under 1 in 10,000 of the fast", w("WIDE2", 2).share < 0.01 && w("OPEN2", 2).share > 0.7 && w("WIDE2", 3).share < 1e-4 && w("WIDE2", 1).caught === 0, J([w("WIDE2", 2).share, w("OPEN2", 2).share, w("WIDE2", 3).share]));
+    ok("!! *** PRACTICE AFTER THE LESSON BRINGS THE SLOW WEAKNESS BACK, ON 17 DRAWS OF 64 ***", w("SHOWN", 2).caught === 0 && w("PRACTISED", 2).losing === 17 && w("PRACTISED", 2).share > 0.1, J(w("PRACTISED", 2)));
+    const at = (kind) => lines.find((r) => r.kind === kind && r.k === 9), f = at("finer"), again = pick(flightOf(actOf(f.s, unpackWeights(f.weights)), C.livesOf(9, 2), { ...OPEN, speeds: [0.15, 0.15] })); ok("... and draw 9's fly, flown again at 0.15, is the one in the file", J(again) === J(at("draw").flights.WIDE2[2]), J(again));
 });
 
 console.log(`\nflyEscapeEvery-selfcheck: ${fails === 0 ? "all checks pass" : fails + " FAILURE(S)"}`);
