@@ -1,0 +1,19 @@
+{
+ "version": 1,
+ "id": "gate-flyrealcost-fdda3744-tqxpk5",
+ "kind": "gate",
+ "gate": "tools/ship/flyRealCost-selfcheck.mjs",
+ "target": {
+  "gpu": "any",
+  "peers": [
+   "Greener",
+   "greener"
+  ],
+  "platform": "win32"
+ },
+ "created": "2027-01-01T00:04:53Z",
+ "commit": "fdda3744f18e2eb6b385214f630b03e75b1b8f68",
+ "by": "vm",
+ "timeoutS": 600,
+ "note": "The lighter lifelike fly on your card: ms a moving picture and time to the first picture (about 2 minutes, a browser opens)"
+}
