@@ -9656,3 +9656,51 @@ Sections 46.1 and 46.2 in full: the five papers, the oscillator and where its pa
 - The flat day's total is 29,872 to 30,044 spikes, slightly **above** the clock day's 28,975 to 29,255: the oscillator's day costs a little firing rather than adding it, because the cells it pushes high are the ones the DN1p cells hold back hardest.
 - The l-LNv and LPN cells, held flat, fire 27.4 and 31.4 Hz a cell all day with a spread under 1 Hz: they are a third of the clock's cells and a third of the read-out that cannot move.
 - The cut's ratio is higher than the whole's on all ten days (1.11 to 1.14 against 1.06 to 1.09), so HOLDS would have come had there been a rest to deepen. It goes unweighed, as registered.
+
+## 48. STAGE 20c -- THE CLOCK'S READ-OUT (registered 2027-01-01, before any of its code is written)
+
+**Why.** Section 47.5 refuted the mended day, and the reason was not the clock: it was the read-out. The mean firing over all 52 clock cells cannot show a day's shape, because the groups are anti-phased on purpose and their sum cancels. Worse, in sections 46 and 47 the clock's signal never left the clock at all -- 20 to 45 cells of 166,700 fired in an hour, all of them clock cells -- so there was nothing downstream to read. This stage asks whether his wiring carries the clock's day to cells that could act on it, and whether what arrives there has the shape the clock's own mean could not show.
+
+### 48.1 What was read, and from where
+
+The clock's output targets are taken from the same male-CNS release as everything else in this file (`vendor/male-cns/PROVENANCE.md`), by the superclass and type fields of the annotation table, not from any paper: the **descending neurons** (superclass `descending_neuron`), the **ExR** cells of the ellipsoid body, and the **pC1** cells. No paper is cited for what these cells do here, and none is needed: the claim below is about firing in this model, not about behaviour.
+
+### 48.2 The practice, which scores nothing (try-out seeds 9401 to 9423, declared in full)
+
+Three things were measured before this section was written, and all three shaped it.
+
+1. **What the clock reaches.** Its 52 cells make **477 synapses over 149 edges** directly onto descending neurons (DNpe048 291, DNp27 121, DNp48 83), **421** onto pC1 cells, and **−551** onto TuBu cells; two steps out it reaches the ExR cells at −92.6 by the two-step measure of section 24. So a read-out exists in his wiring.
+2. **A silent brain relays nothing, and a quiet one relays everything.** With only the clock driven, no cell outside the clock fires in an hour. Given every other cell a steady **4.0 mV** tone, 19,141 cells fire, the descending neurons at 2.3 Hz a cell, and the clock's own rate is unchanged (24.5 against 25.5 Hz). **The tone alone fires nothing: 0 spikes in an hour with the clock's drive taken away.** It is below threshold, which section 47.2 put between 7.00 and 7.25 mV, so every spike outside the clock in this stage is caused by the clock.
+3. **Four hours of one day were sampled** -- ZT 3, 9, 15 and 21 -- and the descending rate read 2.32, 2.54, **4.19** and 2.36 Hz a cell, the ExR cells 24.6, 26.2, **43.0** and 25.0. I have therefore seen that the evening hour of one day was the busiest of four sampled, and the forecasts below are set knowing it. The cut was sampled once as well (ZT 3, 2.80 against 2.32).
+
+A trial costs about 40 s, against 4.7 s without the tone.
+
+### 48.3 The fixed choices
+
+- **The clock's day is section 47's, unchanged**: the band 7.25 to 9.75 mV, the jitter `0.4 * (2 * hash3(seed, 777, i) / 2^32 - 1)`, M at ZT 0, DN1A at ZT 0, DN1P at ZT 7, E at ZT 10, and the l-LNv and LPN cells held flat at 8.5 mV. The oscillator, the cells, the groups and the weight m = 1/k are section 46's.
+- **The tone is 4.0 mV on every cell that is not a clock cell**, steady, with no jitter of its own.
+- **The read-outs are three**, taken by the extract tool and committed as `vendor/male-cns/readout-cells.json`: **DN** the descending neurons, **EXR** the ExR cells, **PC1** the pC1 cells. Their counts are fixed at whatever the extract holds and checked against the run.
+- **Four arms, three days each, 24 hours each: 288 hours.** **WHOLE** the clock's day over the tone; **CUT** the same with the DN1p cells silenced; **FLAT** every clock group held at 8.5 mV over the tone; **TONE** the tone alone, the clock's drive taken away. The seed of an hour is `day * 24 + h`, as in section 47.
+- A day's **morning** is ZT 0 to 5, its **middle** ZT 6 to 11, its **evening** ZT 12 to 17, by the clock's own hours.
+
+### 48.4 The rows, each with its bar and its forecast
+
+| row | what has to happen | forecast |
+|---|---|---|
+| **CELLS** | 4 arms of 3 days of 24 hours, the read-out counts, the band, the phases, the tone and the oscillator as registered | 0.96 |
+| **SILENT TONE** | the TONE arm fires **0 spikes** in all 72 of its hours | 0.85 |
+| **REACHES** | in the WHOLE arm the descending neurons fire in every one of its 72 hours, at a median over 1.0 Hz a cell | 0.80 |
+| **CALM** | no hour of any arm is over **2,000,000 spikes** | 0.80 |
+| **MOVES** | in the WHOLE arm the descending cells' busiest hour is at least **1.5 times** their quietest, on 3 of 3 days | 0.75 |
+| **EVENING** | the descending cells' busiest hour falls in ZT 12 to 17, on 3 of 3 days | 0.60 |
+| **NOT FLAT** | the FLAT arm's descending swing is under **1.25** on 3 of 3 days, while the WHOLE arm's is over 1.5 | 0.70 |
+| **CUT LIFTS** | silencing the DN1p cells raises the descending cells' firing over the whole day, on 3 of 3 days | 0.70 |
+| **SHAPED** | the ExR and pC1 cells' busiest hours fall in the same window as the descending cells', both read-outs, 3 of 3 days | 0.45 |
+
+**The claim. THE CLOCK SHAPES WHAT LEAVES HIM: SUPPORTED** only if CELLS, SILENT TONE and CALM all come, and REACHES, MOVES, EVENING and NOT FLAT all come. **REFUTED** if CELLS, SILENT TONE and CALM come and REACHES or MOVES misses. **UNDECIDED** otherwise. Forecast **0.45**. SHAPED and CUT LIFTS are weighed but do not decide it.
+
+**Why the rows are shaped this way.** Section 47.5 found that a peak-counting rule ("an hour above both its neighbours") is passed by a flat day with jitter on 9 days of 10, so **no row here counts peaks**. MOVES and NOT FLAT are amplitude ratios, EVENING names the hour of the single maximum, and the FLAT arm is there to be compared against -- a shape that the FLAT arm also has is not the clock's.
+
+**What it cannot say.** Nothing about a living fly's behaviour; nothing about sleep, since nothing here rests or moves. Nothing about whether 4.0 mV is the tone a real brain sits at -- it is the lowest value that let the brain relay at all, and it was chosen for that and for nothing else. Nothing about the firing of cells whose input in the real animal comes from outside this graph. The descending cells' rate is a mean over all of them, which is the same kind of sum 47.5 warned about, so a flat mean would not prove the individual cells flat. The TONE arm proves the tone sub-threshold in this model only, at this weight and this second.
+
+**The order:** this section, then the extract, then the code, then the run (committed unread), then the read, once. Files: `tools/flyClockOutCells.py`, `vendor/male-cns/readout-cells.json`, `brain/flyClockOut.mjs`, `tools/flyClockOutRun.mjs`, `tools/ship/flyClockOut-selfcheck.mjs`, `brain/flyDay-stage20c.run.json`.

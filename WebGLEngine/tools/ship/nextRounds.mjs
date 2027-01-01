@@ -7461,6 +7461,12 @@ export const NEXT_ROUNDS = [
         why: "Keith (2026-12-31): \"register and run stage 18 after the four checks fix.\" The row in the backlog asks for two brains in one scene, and the page half was left out of the registration on purpose.",
     },
     {
+        id: "fly-day-the-clocks-read-out",
+        title: "The clock's read-out: does his wiring carry the day to cells that could act on it?",
+        why: "Section 47.5 refuted the mended day and named the read-out as the cause: a mean over 52 anti-phased clock cells cancels what it adds, and in sections 46 and 47 nothing outside the clock fired at all. This round gives every non-clock cell a 4.0 mV tone, which fires nothing on its own, and reads the descending neurons, the ExR cells and the pC1 cells.",
+        blocker: "OPEN -- registered 2027-01-01 as section 48 of brain/FLY_DAY_DEMO_WIP.md, on claude/inspiring-mayer-9mdcut; not built when this row was written. That branch has it.",
+    },
+    {
         id: "fly-day-the-days-shape",
         blocker: "DONE 2027-01-01 -- section 47 of brain/FLY_DAY_DEMO_WIP.md, read in 47.5: REFUTED (four rows came, four missed, Brier 0.1806). On claude/inspiring-mayer-9mdcut. Three things a next round should take from it. The flat control passed the two-peak test on 9 of its 10 days, so a peak-counting rule measures jitter unless it is shown against such a control -- section 46.5 read that row as a shape and should not have. The mean firing over all 52 clock cells cannot show a rest, because the groups are anti-phased and their sum barely moves (19.8 to 25.7 Hz over a day, against the M cells own 13.6 to 36.8), so a day needs a read-out weighted by what each group drives, which needs a path out of the clock that 46.2 could not find within two steps. And what does hold: silencing the DN1p cells frees the E cells 1.83 times over the day, on all ten days, at the registered weight.",
         what: "Stage 20b of the fly day: the day's shape, after stage 20 came out UNDECIDED. It mends the three faults section 46.5 named in its own registration -- nothing random, so ten seeded days were one day; a band from 6.0 mV whose floor is under the firing threshold, so groups were switched on and off rather than graded; and a dawn phase given to the DN1a, l-LNv and LPN cells that no paper had measured, which loaded four of six groups into the morning.",
