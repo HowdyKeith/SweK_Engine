@@ -16,5 +16,6 @@
  "shipVersion": "v4956",
  "afterVerdict": true,
  "freshClone": true,
- "note": "v4956 again: the four escape-fly checks that were red on Node 24 are mended."
+ "note": "v4956 again: the four escape-fly checks that were red on Node 24 are mended.",
+ "sig": "4d118e410a3267efa65d55c8d8b66617c2bbc92a68e06fddf8e98ba77e6c03e0"
 }
