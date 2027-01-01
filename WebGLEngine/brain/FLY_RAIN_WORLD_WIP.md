@@ -2396,3 +2396,21 @@ Each stretch of section 17's life (STEADY, the page's clouds, 4 m/s) is flown on
 | A3 | in no frame of any stretch does the compass read another sky with the plants | 0.8 |
 
 A1 and A2 held: the page's words on the option say that the fly was tested with them. Either missed: the words say what they cost. The option is there either way, and off.
+
+## 29. Why the fly on its branch misses some from below (read 2027-01-01; nothing forecast, so it decides nothing)
+
+Sections 26 and 27 together had 12 of 24 attackers from below on the right missed, and 1 of 24 on the left. But each garden there had met only one attacker, from one way. So twelve gardens of section 26 (1395-1406) were drawn again, each with all six ways, and every picture was read more than once (pause 40, the page's rule).
+
+| from | right, in time | left, in time |
+|---|---|---|
+| 30 degrees aside, 60 below | 6 of 12 | 9 of 12 |
+| 90 aside, 45 below | 10 of 12 | 9 of 12 |
+| 120 aside, 30 below | 11 of 12 | 9 of 12 |
+| all | **27 of 36** | **27 of 36** |
+
+- **The right side is not worse.** With the same gardens on both sides they come out equal. Most of the difference was which gardens each side had met. At 30 aside and 60 below the right may still be a little worse (6 against 9 of 12); so few flights cannot say.
+- **Not the eye or its wiring:** the same pictures given to the other side's cells gave 28 of 36 for the right's and 29 of 36 for the left's.
+- **Not the pond**, which was my guess (it lies to the fly's right, and dark water might hide a dark predator): with the pond taken out, the right side's 36 came out the same one by one.
+- **Its own swaying.** With the branch, the leaves and the light held as they were when the attack began, and only the attacker moving, the same cells saw **72 of 72** in time. In the wind (10 m/s) the whole view moves, the cells turn themselves down for it, and an attacker from below is now and then lost in that. Without the turning down the fly is never at rest (section 5), so that cannot simply go.
+
+Nothing in the code was wrong, and the fly stays as it is. What could help is what a real fly does: hold its gaze still while its body is carried about. The view then moves less and the cells stay awake. That is a round of its own, with fresh gardens from 1617 on.

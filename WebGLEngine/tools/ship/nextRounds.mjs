@@ -6217,9 +6217,9 @@ export const NEXT_ROUNDS = [
     },
     {
         id: "rain-garden-fly-blind-spots",
-        blocker: "OPEN -- free for any chat. The turn was mended on 2026-12-31 (section 25: 12 of 12 in time with small steps) and the seat on 2027-01-01 (section 26: at the limb's end 30 of 40 from below in time against 3 of 10, and the page's fly sits there now). An eye that gets used to light was tried for the rest (section 27): 34 of 40 against 32, too little by its own rule, and not on the page.",
-        what: "Where the garden's fly still does not see a dark predator in time (brain/FLY_RAIN_WORLD_WIP.md sections 22.6, 25.8 and 26.4): a quarter of those from below at the limb's end, above all from its right (1 of 4 in section 26 and 1 of 4 in section 27 from 30 degrees to the right and 60 below, 2 of 4 from 90 and 45; none of 8 missed from the same places on its left; read after the scoring); thinly, from behind (one of two missed); and faint ones (a fifth of the contrast: 8 of 14 missed; a tenth: all 14).",
-        how: "Draw the missed ones of brain/fly_seat.json and brain/fly_adapt.json as the right eye sees them, next to the same attack from the left: what stands on that side of the limb's end? Only then an idea, and fresh gardens from 1599 on.",
+        blocker: "OPEN -- free for any chat. The turn was mended on 2026-12-31 (section 25: 12 of 12 in time with small steps) and the seat on 2027-01-01 (section 26: at the limb's end 30 of 40 from below in time against 3 of 10, and the page's fly sits there now). An eye that gets used to light was tried for the rest (section 27): 34 of 40 against 32, too little by its own rule, and not on the page. Why it misses was read the same day (section 29): its own swaying, on both sides alike; not the eye, the wiring or the pond.",
+        what: "Where the garden's fly still does not see a dark predator in time (brain/FLY_RAIN_WORLD_WIP.md sections 22.6, 25.8 and 26.4): a quarter of those from below at the limb's end, on either side (27 of 36 in time from the right and 27 of 36 from the left, in the same gardens; all 72 with the branch and the leaves held still); thinly, from behind (one of two missed); and faint ones (a fifth of the contrast: 8 of 14 missed; a tenth: all 14).",
+        how: "Steady its gaze as a real fly does: the head turns against the branch's swing, as far and as fast as published measurements of flies allow, so that the view moves less and the cells stay awake. Register it first, with sits for false alarms, and fresh gardens from 1617 on.",
         why: "The easy ones are done: the rule for counting, the turn and the seat. These want to be understood before anything is flown again.",
     },
     {
@@ -7693,7 +7693,7 @@ export const NEXT_ROUNDS = [
     },
     {
         id: "start-page-early-chip",
-        blocker: "OPEN",
+        blocker: "DONE 2027-01-01 (claude/sweet-lovelace-8leivh): the page looks again once the info tab and the stage have loaded; two rows of ui/stageInfo-selfcheck.mjs press before each. Looking for the same elsewhere found five old pages whose buttons did nothing at all; they are mended and tools/ship/pageHandlers-selfcheck.mjs reads every page for it.",
         what: "On the start page a drawer chip pressed in the first instant, before the info tab has loaded, brings up its panel but leaves the gauges and the avatar standing beside it. Found 2027-01-01 by a gate that no longer pauses (docs/slow-gates-part-two.md).",
         how: "Where the info tab has loaded, lock it at once if a panel is already on the stage; a row that presses the chip before it.",
         why: "Small, but a quick visitor sees it, and pressing again does not put it right until the panel is closed.",

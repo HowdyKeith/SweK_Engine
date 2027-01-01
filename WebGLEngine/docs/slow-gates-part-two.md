@@ -64,5 +64,5 @@ Medians in ms: the shared record, old and new here, and what the record should s
 
 * Two gained nothing (`firewallBanner`, `avatarBodies`) and are as they were. In three no pause could go: `demoChrome` and `mpmGpuPage` give a page time to throw, `flyBrainPage` watches a paused fly stand still.
 * The pages were broken six ways to see the gates still go red: five did. In the sixth, `economyLockstep` with its clock stopped at tick 40, nothing went red, and the old gate's rows would not have either: they ask for more than 20.
-* **Found on the way, in the start page and not mended here:** a drawer chip pressed in the first instant, before the info tab has loaded, brings up its panel but leaves the gauges and the avatar standing beside it. `stageInfo` used to pause past that; it now waits for the info tab by name.
+* **Found on the way, in the start page and not mended here:** a drawer chip pressed in the first instant, before the info tab has loaded, brings up its panel but leaves the gauges and the avatar standing beside it. `stageInfo` used to pause past that; it now waits for the info tab by name. Mended the same day (backlog: start-page-early-chip).
 * What is left over the line by pauses alone is used up: the sixteen now spend their time on real work. This line of work is finished.
