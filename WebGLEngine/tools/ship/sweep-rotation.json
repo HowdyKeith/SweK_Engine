@@ -1,7 +1,7 @@
 {
  "generatedFrom": "tools/ship/sweepRotation.mjs",
  "note": "The over-budget gates this rotation re-timed SERIALLY, with the reading that had evicted each. Written only by tools/ship/sweepRotation.mjs -- sweep-timings.json has a different owner. MERGED BY GATE (v4535): `at` on the file is the LAST run, `at` on a row is the run that measured that row, and a row survives until its own gate is re-timed. `poolAt` (v4725) is the last UNFILTERED stalest-first run -- --gate, --band and --killed do not move it. `poolHorizon` (v4816) is the stamp of the first pool entry that run did NOT take: it reached every entry stamped earlier and none stamped at or after it.",
- "at": "2026-12-31T17:24:46.785Z",
+ "at": "2027-01-01T08:01:26.738Z",
  "poolAt": "2026-12-31T01:42:31.560Z",
  "poolHorizon": "2026-11-27T17:58:53.294Z",
  "budgetMs": 3000,
@@ -5058,6 +5058,12 @@
    "at": "2026-09-09T12:57:13.333Z"
   },
   {
+   "gate": "tools/ship/askPage-selfcheck.mjs",
+   "ms": 33,
+   "code": 0,
+   "at": "2027-01-01T07:49:31.935Z"
+  },
+  {
    "gate": "tools/ship/assertionShape-selfcheck.mjs",
    "ms": 4350,
    "code": 0,
@@ -6437,6 +6443,12 @@
    "at": "2026-09-20T15:35:50.126Z"
   },
   {
+   "gate": "tools/ship/fastLoops-selfcheck.mjs",
+   "ms": 337,
+   "code": 0,
+   "at": "2027-01-01T07:49:32.438Z"
+  },
+  {
    "gate": "tools/ship/fbxIngest-selfcheck.mjs",
    "ms": 2863,
    "code": 0,
@@ -6539,6 +6551,12 @@
    "at": "2026-09-09T17:59:42.840Z"
   },
   {
+   "gate": "tools/ship/flyAdapt-selfcheck.mjs",
+   "ms": 9360,
+   "code": 0,
+   "at": "2027-01-01T07:49:41.967Z"
+  },
+  {
    "gate": "tools/ship/flyApart-selfcheck.mjs",
    "ms": 29889,
    "code": 0,
@@ -6600,6 +6618,12 @@
    "ms": 44006,
    "code": 0,
    "at": "2026-12-27T00:34:50.092Z"
+  },
+  {
+   "gate": "tools/ship/flyBlind-selfcheck.mjs",
+   "ms": 73500,
+   "code": 0,
+   "at": "2027-01-01T07:51:15.718Z"
   },
   {
    "gate": "tools/ship/flyBothEyes-selfcheck.mjs",
@@ -6721,6 +6745,36 @@
    "code": 0,
    "priorMs": 20015,
    "at": "2026-12-30T20:37:34.344Z"
+  },
+  {
+   "gate": "tools/ship/flyClock-selfcheck.mjs",
+   "ms": 527,
+   "code": 0,
+   "at": "2027-01-01T07:51:16.413Z"
+  },
+  {
+   "gate": "tools/ship/flyClockCarve-selfcheck.mjs",
+   "ms": 327,
+   "code": 0,
+   "at": "2027-01-01T07:51:16.908Z"
+  },
+  {
+   "gate": "tools/ship/flyClockDay-selfcheck.mjs",
+   "ms": 72,
+   "code": 0,
+   "at": "2027-01-01T07:51:17.140Z"
+  },
+  {
+   "gate": "tools/ship/flyClockOut-selfcheck.mjs",
+   "ms": 519,
+   "code": 0,
+   "at": "2027-01-01T07:51:17.847Z"
+  },
+  {
+   "gate": "tools/ship/flyClockShape-selfcheck.mjs",
+   "ms": 600,
+   "code": 0,
+   "at": "2027-01-01T07:51:18.625Z"
   },
   {
    "gate": "tools/ship/flyClouds-selfcheck.mjs",
@@ -7290,10 +7344,10 @@
   },
   {
    "gate": "tools/ship/flyMany-selfcheck.mjs",
-   "ms": 92543,
+   "ms": 105706,
    "code": 0,
-   "priorMs": 20017,
-   "at": "2026-12-18T16:32:29.372Z"
+   "priorMs": 92543,
+   "at": "2027-01-01T08:01:26.738Z"
   },
   {
    "gate": "tools/ship/flyMirror-selfcheck.mjs",
@@ -7402,6 +7456,18 @@
    "at": "2026-12-24T20:35:33.086Z"
   },
   {
+   "gate": "tools/ship/flyRealFirst-selfcheck.mjs",
+   "ms": 22914,
+   "code": 0,
+   "at": "2027-01-01T07:52:01.813Z"
+  },
+  {
+   "gate": "tools/ship/flyRealHaze-selfcheck.mjs",
+   "ms": 87500,
+   "code": 1,
+   "at": "2027-01-01T07:53:49.679Z"
+  },
+  {
    "gate": "tools/ship/flyRealMale-selfcheck.mjs",
    "ms": 10932,
    "code": 0,
@@ -7413,6 +7479,18 @@
    "code": 0,
    "priorMs": 107792,
    "at": "2026-12-25T06:19:07.769Z"
+  },
+  {
+   "gate": "tools/ship/flyRealSplit-selfcheck.mjs",
+   "ms": 42871,
+   "code": 0,
+   "at": "2027-01-01T07:54:52.808Z"
+  },
+  {
+   "gate": "tools/ship/flyRealThin-selfcheck.mjs",
+   "ms": 82933,
+   "code": 0,
+   "at": "2027-01-01T07:56:36.022Z"
   },
   {
    "gate": "tools/ship/flyRide-selfcheck.mjs",
@@ -7441,11 +7519,23 @@
    "at": "2026-12-25T23:15:52.827Z"
   },
   {
+   "gate": "tools/ship/flyRoamMany-selfcheck.mjs",
+   "ms": 25565,
+   "code": 0,
+   "at": "2027-01-01T07:57:21.850Z"
+  },
+  {
    "gate": "tools/ship/flySched-selfcheck.mjs",
    "ms": 200395,
    "code": 0,
    "priorMs": 20020,
    "at": "2026-12-18T16:41:06.819Z"
+  },
+  {
+   "gate": "tools/ship/flySeat-selfcheck.mjs",
+   "ms": 89,
+   "code": 0,
+   "at": "2027-01-01T07:57:22.104Z"
   },
   {
    "gate": "tools/ship/flyShadow-selfcheck.mjs",
@@ -10194,6 +10284,12 @@
    "at": "2026-12-26T10:50:21.536Z"
   },
   {
+   "gate": "tools/ship/robotLayers-selfcheck.mjs",
+   "ms": 18268,
+   "code": 0,
+   "at": "2027-01-01T07:57:40.543Z"
+  },
+  {
    "gate": "tools/ship/rockNavStrongStudy-selfcheck.mjs",
    "ms": 5723,
    "code": 0,
@@ -11960,6 +12056,12 @@
    "at": "2026-12-27T14:51:36.144Z"
   },
   {
+   "gate": "tools/ship/tileList-selfcheck.mjs",
+   "ms": 1935,
+   "code": 0,
+   "at": "2027-01-01T07:57:42.687Z"
+  },
+  {
    "gate": "tools/ship/timingKind-selfcheck.mjs",
    "ms": 177,
    "code": 0,
@@ -12504,6 +12606,12 @@
    "code": 0,
    "priorMs": 74329,
    "at": "2026-12-30T21:18:09.487Z"
+  },
+  {
+   "gate": "tools/ship/voxelFlyWall-selfcheck.mjs",
+   "ms": 77804,
+   "code": 0,
+   "at": "2027-01-01T07:59:20.771Z"
   },
   {
    "gate": "tools/ship/voxelHome-selfcheck.mjs",
