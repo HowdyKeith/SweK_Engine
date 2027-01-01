@@ -7,6 +7,8 @@
 //
 //   node tools/ship/upscalerCardRun.mjs              on a card. A software renderer is refused
 //   node tools/ship/upscalerCardRun.mjs --from 2     the second and third views only, into files of their own
+//   node tools/ship/upscalerCardRun.mjs --movers     one view, with 18 creatures walking and 6 capes in it (render/fsr2Movers.js): FSR 2 told where they were, and not told ("fsr2untold"). In its
+//                                                    pictures "standing still" is the camera: they walk on
 //   node tools/ship/upscalerCardRun.mjs --soft       a small rehearsal without one: its numbers mean nothing
 "use strict";
 import fs from "node:fs";
@@ -19,7 +21,7 @@ import { startBridge, ENGINE_PAGE } from "./pageOpen.mjs";
 
 const ENG = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..", ".."), OUT = path.join(ENG, "rig-out"), soft = process.argv.includes("--soft"), t0 = Date.now();
 const FROM = process.argv.includes("--from") ? Number(process.argv[process.argv.indexOf("--from") + 1]) : 1; if (![1, 2, 3].includes(FROM)) { console.log("--from takes 1, 2 or 3"); process.exit(1); }
-const MODES = ["native", "bilinear", "fsr1", "fsr2"], W = soft ? 480 : 1920, H = soft ? 270 : 1080, ROUNDS = soft ? 1 : 6, FRAMES = soft ? 8 : 120;
+const MOVERS = process.argv.includes("--movers"), MODES = ["native", "bilinear", MOVERS ? "fsr2untold" : "fsr1", "fsr2"], W = soft ? 480 : 1920, H = soft ? 270 : 1080, ROUNDS = soft ? 1 : 6, FRAMES = soft ? 8 : 120;
 const say = (m) => console.log(`[${((Date.now() - t0) / 1000).toFixed(0)} s] ${m}`), stop = (m) => { console.log(`\nSTOPPED: ${m}`); process.exit(1); };
 const at = (a, q) => a.length ? +a.slice().sort((x, y) => x - y)[Math.min(a.length - 1, Math.floor(a.length * q))].toFixed(2) : null;
 
@@ -29,7 +31,7 @@ if (soft) card = await probeRenderer(chromium, args); else { const c = await cli
 say(`the card: ${card}${soft ? "   (a rehearsal: its numbers mean nothing)" : ""}`);
 fs.mkdirSync(OUT, { recursive: true });
 const bridge = await startBridge(ENG), browser = await chromium.launch({ executablePath: HEADLESS_SHELL, args: [...args, "--disable-frame-rate-limit", "--disable-gpu-vsync"] }), errors = [];
-const report = { at: new Date().toISOString(), card, soft, args, size: [W, H], views: [] }, short = soft ? "rehearsal" : (card.match(/GTX \d+|RTX \d+|Intel|Radeon|Arc/i)?.[0] || "card").replace(/\W+/g, "").toLowerCase(), stem = `upscalers-${short}${FROM > 1 ? `-from${FROM}` : ""}`, file = (n) => path.join(OUT, stem + n);
+const report = { at: new Date().toISOString(), card, soft, args, size: [W, H], views: [] }, short = soft ? "rehearsal" : (card.match(/GTX \d+|RTX \d+|Intel|Radeon|Arc/i)?.[0] || "card").replace(/\W+/g, "").toLowerCase(), stem = `upscalers-${short}${MOVERS ? "-movers" : FROM > 1 ? `-from${FROM}` : ""}`, file = (n) => path.join(OUT, stem + n);
 let bad = "";
 try {
     const ctx = await browser.newContext({ viewport: { width: W, height: H } });
@@ -43,6 +45,7 @@ try {
         const [{ Fsr2Pass }, { Fsr1Pass }] = await Promise.all(["/render/fsr2Pass.js", "/render/fsr1Pass.js"].map((u) => import(u))), gl = w.renderer.gl, R = w.__upRun = { ms: [], pass: [], gpu: [], drawn: 0, view: null, move: false, on: false };
         // the page's own GPU timer (render/gpuTimerAuto.js, in index.html) keeps one query open all the time, and there can be only one: the two passes are named to it
         const T = w.__gpuTimerAuto; let seen = null; for (const [name, C] of [["fsr1", Fsr1Pass], ["fsr2", Fsr2Pass]]) { const was = C.prototype.render; C.prototype.render = function (...a) { return T ? T.time(name, () => was.apply(this, a)) : was.apply(this, a); }; }
+        const { Movers } = await import("/render/fsr2Movers.js"), told = Movers.prototype.moved; Movers.prototype.moved = function (...a) { const out = R.untold ? [null, 0] : told.apply(this, a); R.boxes = out[1]; return out; };
         const draw = w.renderer.render; w.renderer.render = function (...a) { if (a[1] === w.camera) R.drawn++; return draw.apply(this, a); };
         // one loop of its own: it stands the camera where it belongs (and sways it, when it should move), and holds the card to finishing each frame
         const px = new Uint8Array(4); let last = 0, n = 0; const loop = () => { if (R.on) { gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, px); const t = performance.now(); if (last) R.ms.push(t - last); last = t; if (T && T.lastLabels && T.lastLabels !== seen) { seen = T.lastLabels; if (R.ms.length > 4) { R.gpu.push(T.last); const d = seen[w.swek.upscaler.get()]; if (d) R.pass.push(d); } } } else last = 0;
@@ -52,8 +55,17 @@ try {
     await page.addStyleTag({ content: "body *:not(canvas):not(:has(canvas)){visibility:hidden!important}" });
     const ground = await page.evaluate(() => { let y = 120; while (y > 0 && !window.world.getVoxel(0, y, 0)) y--; return y || 20; });
     const VIEWS = [{ name: "standing on the ground", x: 0.5, y: ground + 3.2, z: 0.5, yaw: 0.6, pitch: -0.05 }, { name: "from a hill", x: 0, y: ground + 25, z: 40, yaw: 0, pitch: -0.25 }, { name: "from high up", x: 0, y: ground + 110, z: 0, yaw: 2.2, pitch: -0.45 }];
+    if (MOVERS) {
+        const v = { name: "creatures and capes", x: 0, y: ground + 25, z: 40, yaw: 0, pitch: -0.25 }; VIEWS.splice(0, 3, v);
+        await page.evaluate(async (v) => {
+            const w = window, R = w.__upRun; (await import("/gpu/proceduralTestRig.js")).registerProceduralTestRig(w.entityMeshRenderer.assetLoader);
+            R.herd = () => Array.from({ length: 18 }, (_, i) => { const t = performance.now() / 1000 + i, c = i % 6 - 2.5, far = 9 + 4 * (i / 6 | 0); return { id: "walker" + i, kind: "prop", assetId: "test_rig", animClip: ["walk", "attack"][i % 2], x: v.x + c * far * 0.22 + Math.cos(t), y: v.y - 1.2 - far * 0.25, z: v.z - far + Math.sin(t), yaw: -t, scaleX: 2, scaleY: 2.5, scaleZ: 2 }; });
+            w._renderBridge.getVisibleEntities = R.herd; for (let i = 0; i < 6; i++) w.capeShield.spawn(v.x + (i - 2.5) * 5, v.y - 4, v.z - 26, { lifetimeSec: 1e6 });
+        }, v);
+        await page.waitForFunction(() => window.entityMeshRenderer._animators.has("walker17"), null, { timeout: 60000, polling: 100 });
+    }
     // After five minutes without a hand on the page the engine draws one frame in eight (engine/VisibilityManager.js). The Intel's first run took eight minutes and lost two views to it.
-    const use = async (m) => { const got = await page.evaluate((m) => { window.dispatchEvent(new Event("mousemove")); window.swek.upscaler.set(m); return window.swek.upscaler.get(); }, m); if (got !== m) throw new Error(`${m} was refused: the switch says ${got}`); await page.waitForTimeout(soft ? 300 : 500); };
+    const use = async (m) => { const got = await page.evaluate((m) => { window.dispatchEvent(new Event("mousemove")); window.__upRun.untold = m === "fsr2untold"; window.swek.upscaler.set(m.replace("untold", "")); return window.swek.upscaler.get(); }, m); if (got !== m.replace("untold", "")) throw new Error(`${m} was refused: the switch says ${got}`); await page.waitForTimeout(soft ? 300 : 500); };
     for (const [vi, v] of VIEWS.entries()) { if (vi + 1 < FROM) continue;
         await page.evaluate((v) => Object.assign(window.__upRun, { view: v, move: false }), v);
         let left; for (const t = Date.now(); ;) { await page.waitForTimeout(500); left = await page.evaluate(() => { let k = 0; for (const [id] of window.world.chunks) if (!window.renderer.meshes.has(id)) k++; const s = window.distantHills.state(); return k + (s.shown ? s.waiting : 0); }); if (!left && Date.now() - t > 3000 || Date.now() - t > (soft ? 25000 : 60000)) break; }
@@ -61,10 +73,12 @@ try {
         for (let r = 0; r < ROUNDS; r++) for (const m of r % 2 ? [...MODES].reverse() : MODES) {
             await use(m); await page.evaluate(() => Object.assign(window.__upRun, { ms: [], pass: [], gpu: [], drawn: 0, move: true, on: true }));
             await page.waitForFunction(([n, t0]) => window.__upRun.ms.length >= n || window.__upRun.ms.length >= 30 && performance.now() - t0 > 4000, [FRAMES, await page.evaluate(() => performance.now())], { timeout: 120000, polling: 50 });
-            const g = await page.evaluate(() => { const R = window.__upRun, gl = window.renderer.gl; R.on = R.move = false; return { ms: R.ms, pass: R.pass, gpu: R.gpu, drawn: R.drawn, scene: gl.swekSceneSize || [gl.drawingBufferWidth, gl.drawingBufferHeight] }; });
-            ms[m].all.push(...g.ms); ms[m].pass.push(...g.pass); ms[m].gpu.push(...g.gpu); ms[m].drawn += g.drawn; ms[m].scene = [...g.scene]; ms[m].rounds.push(at(g.ms, 0.5));
+            const g = await page.evaluate(() => { const R = window.__upRun, gl = window.renderer.gl; R.on = R.move = false; return { boxes: R.boxes, ms: R.ms, pass: R.pass, gpu: R.gpu, drawn: R.drawn, scene: gl.swekSceneSize || [gl.drawingBufferWidth, gl.drawingBufferHeight] }; });
+            ms[m].all.push(...g.ms); ms[m].pass.push(...g.pass); ms[m].gpu.push(...g.gpu); ms[m].drawn += g.drawn; ms[m].boxes = /^fsr2/.test(m) ? g.boxes : undefined; ms[m].scene = [...g.scene]; ms[m].rounds.push(at(g.ms, 0.5));
         }
-        const row = { view: v.name, unbuilt: left }; for (const m of MODES) { const q = ms[m]; row[m] = { scene: q.scene, half: at(q.all, 0.5), threeIn4: at(q.all, 0.75), slowest: at(q.all, 0.98), frames: q.all.length, drawn: q.drawn, rounds: q.rounds, passMs: at(q.pass, 0.5), passRead: q.pass.length, cardMs: at(q.gpu, 0.5), cardRead: q.gpu.length }; }
+        const row = { view: v.name, unbuilt: left }; for (const m of MODES) { const q = ms[m]; row[m] = { scene: q.scene, boxes: q.boxes, half: at(q.all, 0.5), threeIn4: at(q.all, 0.75), slowest: at(q.all, 0.98), frames: q.all.length, drawn: q.drawn, rounds: q.rounds, passMs: at(q.pass, 0.5), passRead: q.pass.length, cardMs: at(q.gpu, 0.5), cardRead: q.gpu.length }; }
+        // what the processor spends on the boxes, which is the same told or not
+        if (MOVERS) { row.boxesCpuMs = await page.evaluate(async () => { const w = window, { Movers, seeScene, seeMore, bonesIn } = await import("/render/fsr2Movers.js"), m = new Movers(), all = w.__upRun.herd(), t = performance.now(); for (let i = 0; i < 300; i++) { seeScene(m, { entities: all, boundsOf: (e) => w.entityMeshRenderer.assetVAOs.get(e.assetId)?.mesh.bounds, bonesOf: bonesIn(w.entityMeshRenderer) }); seeMore(m, { cloths: w.capeShieldManager.shields }); m.turn(); } return +((performance.now() - t) / 300).toFixed(3); }); say(`FSR 2 was told ${row.fsr2.boxes} boxes, and not told ${row.fsr2untold.boxes}; the processor makes them in ${row.boxesCpuMs} ms a frame`); if (!(row.fsr2.boxes > 50) || row.fsr2untold.boxes) bad = `FSR 2 was told ${row.fsr2.boxes} boxes, and not told ${row.fsr2untold.boxes}`; }
         report.views.push(row); fs.writeFileSync(file(".json"), JSON.stringify(report, null, 1));
         say(`${v.name}${left ? ` (${left} pieces of ground were still being built)` : ""}`); for (const m of MODES) { const q = row[m]; console.log(`        ${m.padEnd(9)} ${String(q.half).padStart(7)} ms a frame, ${(1000 / q.half).toFixed(0).padStart(4)} a second, ${m === "native" ? "               " : ((q.half / row.native.half - 1) * 100).toFixed(0).padStart(4) + " % of time"}   3 in 4 within ${q.threeIn4}${q.cardMs !== null ? `   on the card ${q.cardMs} ms` : ""}${q.passMs !== null ? `, ${q.passMs} of it the upscaler` : ""}`); }
         // the pictures: the middle of the screen, two screen pixels for each
@@ -75,7 +89,7 @@ try {
     }
     const flat = report.views.flatMap((r) => MODES.map((m) => [r.view, m, r[m]]));
     const idle = flat.find(([, , q]) => q.drawn < q.frames * 0.9), wrong = flat.find(([, m, q]) => Math.abs(q.scene[0] - (m === "native" ? W : W * 2 / 3)) > 1);
-    if (idle) bad = `${idle[1]} ${idle[0]}: only ${idle[2].drawn} of ${idle[2].frames} frames were drawn`; else if (wrong) bad = `${wrong[1]} ${wrong[0]} drew the scene at ${wrong[2].scene.join(" x ")}`; else if (errors.length) bad = `the page raised an error: ${errors[0]}`;
+    if (bad) { /* said */ } else if (idle) bad = `${idle[1]} ${idle[0]}: only ${idle[2].drawn} of ${idle[2].frames} frames were drawn`; else if (wrong) bad = `${wrong[1]} ${wrong[0]} drew the scene at ${wrong[2].scene.join(" x ")}`; else if (errors.length) bad = `the page raised an error: ${errors[0]}`;
 } catch (e) { bad = String(e.message || e).split("\n")[0]; }
 report.errors = [...new Set(errors)].slice(0, 5); report.trouble = bad || null; report.seconds = Math.round((Date.now() - t0) / 1000); fs.writeFileSync(file(".json"), JSON.stringify(report, null, 1));
 await Promise.race([browser.close(), new Promise((r) => setTimeout(r, 5000))]); await bridge.stop();

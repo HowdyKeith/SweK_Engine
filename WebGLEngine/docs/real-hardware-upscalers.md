@@ -25,6 +25,10 @@ It ends with `DONE` and names the files to send back, all in `WebGLEngine\rig-ou
 
 When both are in, the folder can be deleted.
 
+**With things that move in view:** `node tools\ship\upscalerCardRun.mjs --movers`. One view, with 18 creatures walking and 6 capes, and FSR 2 twice: told where each bone and
+each square of cloth was a frame ago (`render/fsr2Movers.js`, 216 boxes), and not told (`fsr2untold`). The difference in its pass is what the boxes cost the card; what they
+cost the processor is said beside it, and is in both. In its pictures "standing still" is the camera: the creatures walk on. It leaves one `.json` and one `.jpg`. Not run on a card yet.
+
 ## The first runs (2027-01-01, commit a85efb2f)
 
 `render/upscalers-rig-gtx1080.json` and `render/upscalers-rig-intel.json`, as they came. Half the frames were this fast or faster, in milliseconds:
