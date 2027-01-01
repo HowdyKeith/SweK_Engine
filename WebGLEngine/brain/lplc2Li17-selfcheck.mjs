@@ -63,7 +63,7 @@ part("10", () => {
 });
 part("12", () => {
     const file = new URL("./lplc2Li17Run.json", import.meta.url); if (!fs.existsSync(file)) { ok("12 the committed run is there", false, "brain/lplc2Li17Run.json does not exist"); return; }
-    const run = read("lplc2Li17Run.json"), arms = Object.values(run.arms), was = read("lplc2SideBySideRun.json").numbers; ok("12 the committed run: 83 cells, 24 arms, its strengths the registered ones, k 0 Part 206's", run.counted === 83 && arms.length === 24 && arms.every((a) => a.rows.length <= 25 && a.rows.every((q) => r.ks.includes(q.k) && q.separations.length === 3)) && r.bases.every((b) => near(B.separation205(run.alone[b]), B.separation205(was[b][0]))) && near(run.sigma, Math.SQRT2 * run.field.s), L.report209(run, fly).at(-1));
+    const run = read("lplc2Li17Run.json"), arms = Object.values(run.arms), was = read("lplc2SideBySideRun.json").numbers; ok("12 the committed run: 83 cells, 24 arms, its strengths the registered ones, its two forms not one, k 0 Part 206's", run.counted === 83 && arms.length === 24 && arms.every((a) => a.rows.length <= 25 && a.rows.every((q) => r.ks.includes(q.k) && q.separations.length === 3)) && r.bases.every((b) => near(B.separation205(run.alone[b]), B.separation205(was[b][0]))) && near(run.sigma, Math.SQRT2 * run.field.s) && Object.entries(run.arms).filter(([, a]) => a.form === "VOLTAGE").every(([n, a]) => js(a.rows) !== js(run.arms[n.replace("VOLTAGE", "IMAGED")].rows)), L.report209(run, fly).at(-1));
 });
 part("13", () => { const mine = fs.readFileSync(new URL(import.meta.url), "utf8"), names = Object.keys(L); ok("13 every export is asked", names.every((n) => mine.includes(`L.${n}`)), `${names.length}`); });
 

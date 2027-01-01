@@ -33,7 +33,7 @@ function cells() {
 const JOBS = {
     walk({ kind, of, sigmas }) {
         const u = under(), ways = V.detectors201(u), d = B.detectors205(ways).filter((x) => R.bases.includes(x.name)), used = new Set(d.flatMap((x) => [x.arr.X, x.arr.Y, x.arr.Z])), stim = () => (kind === "growth" ? D.stimulus155(of) : X.stimulus171(of)), every = kind === "growth" ? S5.every.growth : S5.every[of] ?? 1;
-        const got = Z.walk195(stim(), cells(), { filters: Object.fromEntries(Object.entries(u.filters).filter(([k]) => used.has(k))), detectors: d, every }); return { got, pools: L.pool209(stim(), { filters: { VOLTAGE: u.filters[d[0].arr.Y], IMAGED: table().control.Tm4 }, sigmas, every }) };
+        const got = Z.walk195(stim(), cells(), { filters: Object.fromEntries(Object.entries(u.filters).filter(([k]) => used.has(k))), detectors: d, every }); return { got, pools: L.pool209(stim(), { filters: { VOLTAGE: Q.patched199(table(), read("kohn2021TmFlash.json").cells).control.Tm4, IMAGED: table().control.Tm4 }, sigmas, every }) };
     },
     scan: ({ layer, pools, way }) => L.scan209(layer, pools, way, fly()),
 };
@@ -49,6 +49,7 @@ async function write() {
     const stims = [...[2.5, 5, 10, 50, 100, 200].map((of) => ({ kind: "speed", of })), { kind: "growth", of: "grow" }, ...O.STEPS151.map((of) => ({ kind: "growth", of }))], walked = await pool(stims.map((args) => ({ job: "walk", args: { ...args, sigmas } }))), of = (s) => walked[stims.findIndex((x) => x.of === s)]; console.log(`${SAY} every stimulus walked (${lap()} s)`);
     const shape = (f) => ({ grow: f(of("grow")), growths: O.STEPS151.map((s) => f(of(s))), speeds: Object.fromEntries([S5.ref, ...S5.speeds].map((v) => [v, f(of(v))])) }), layers = Object.fromEntries(R.bases.map((b) => [b, shape((w) => w.got[b])])), was = read("lplc2SideBySideRun.json").numbers, flat = (x) => [...x.appear, ...x.grow, ...x.speed], alone = {};
     for (const b of R.bases) { alone[b] = B.numbers205(layers[b], S5.taus[0]); if (flat(alone[b]).some((v, i) => !(Math.abs(v - flat(was[b][0])[i]) <= R.repeats * Math.max(1, v)))) stop(`${b} alone is not Part 206's`); }
+    if (of("grow").pools.VOLTAGE[0].every((v, k) => v === of("grow").pools.IMAGED[0][k])) stop("the two forms of Tm4 are one");
     const arms = R.widths.flatMap((width, i) => R.bases.flatMap((base) => R.forms.flatMap((form) => R.ways.map((way) => ({ base, form, way, width, i }))))), rows = await pool(arms.map((a) => ({ job: "scan", args: { layer: layers[a.base], pools: shape((w) => w.pools[a.form][a.i]), way: a.way } })));
     if (!rows.flat().every((q) => q.separations.every(Number.isFinite) && flat(q.numbers).every(Number.isFinite))) stop("a number is not finite");
     fs.writeFileSync(at(OUT), JSON.stringify({ schema: 1, registered: "brain/FLY_RETINOTOPY_RF_WIP.md Part 209", counted: layers.SUM.grow.s.length, seconds: lap(), field, sigma, alone, arms: Object.fromEntries(arms.map(({ i, ...a }, j) => [`${a.base} ${a.way} ${a.form} x${a.width}`, { ...a, rows: rows[j] }])) }) + "\n"); console.log(`${SAY} wrote brain/${OUT}; the checks held; commit it unread (${lap()} s)`);
