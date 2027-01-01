@@ -10268,3 +10268,73 @@ Computed on **days already spent** (stages 20f's, 20g's and 20h's recorded runs,
 - The clock arm's own agreement is the steadiest thing in the file: **0.478, 0.508, 0.523, 0.520** over four day sets. The cut's is the unsteady one: **0.208/0.199, 0.243, 0.235, 0.522.** Whatever varies between day sets varies in the cut, not in the control.
 - The clock's own firing is unchanged by the cut, as always: WHOLE 21.3, FULL 22.9, FLAT 22.3, TONE 0.0 Hz a cell.
 - The flat control came in at 0.047 over three pairs, its lowest yet, and the tone alone fired 0 spikes in all 24 hours for the seventh round running.
+
+## 55. STAGE 20j -- HOW WIDE IS THE DAY-PAIR COUNT? (registered 2027-01-01, before any of its code is written)
+
+**Why.** Section 53.5 read the day-pair repeatability count at **15 of 15** and called it "the strongest sign count anywhere in this file". Section 54.5, on the very next six days, read **8 of 15** at a median of 0.010 -- chance, to the eye -- and the pooled form agreed: the cut's own agreement came in at 0.522 against the clock arm's 0.520, where three earlier day sets had read 0.199, 0.243 and 0.235 against 0.523, 0.508 and 0.478. **A number that reads 15 of 15 once and 8 of 15 next is not established by either reading.** Every round so far has tested ONE reading of this count against a bar, which is the wrong instrument for a quantity that moves this much. This round makes the spread itself the measurement: **three fresh, disjoint six-day sets, each read with the same measure at the same bar, and the three counts reported as the result.**
+
+### 55.1 What makes it a test and not a restatement
+
+1. **New days again, and three sets that share no day with each other.** Stages 20c to 20i spent seeds 0 to 863. This stage runs **days 36 to 53, seeds 864 to 1295**. Set **A** is days 36 to 41, set **B** days 42 to 47, set **C** days 48 to 53. No day appears in two sets, so the three counts are independent in the one way this file has always cared about -- the pairs *within* a set still share days, and that limitation is unchanged and restated in "what it cannot say". A row refuses the run if any seed is one of the 864 already spent.
+2. **THE COUNT IS THE MEASUREMENT, NOT A ROW WITH A BAR ON ONE READING.** The rows below ask about the *three counts together*: whether they straddle section 53's bar, how far apart they are, and whether the effect is still there when all 45 fresh pairs are counted at once. No row asks whether a single reading clears 11 of 15, because that is the question this round exists to show cannot be answered from a single reading.
+3. **The four spent readings are declared here, before any hour runs, with their values and where they came from.** They are 55.2's practice, they score nothing as fresh evidence, and no registered row turns on them -- but because they are written down in advance they cannot be reselected or re-weighted after the three fresh counts are known. That is the guard 50.5 and 52.5 were each caught for the want of.
+4. **54.5's OWN DESIGN FAULT IS THE RULE THIS ROUND KEEPS.** Stage 20i registered two rows that presupposed a third row's effect existing, and when that effect was absent all three went red for one cause and the two dependent readings said nothing at all. **No row in 55.4 presupposes the outcome of another row**, and the claim rule turns only on rows that can be read whatever the counts come out as.
+
+### 55.2 The practice, which scores nothing
+
+Recomputed on **days already spent and already read** (stages 20d to 20i's recorded runs, seeds 0 to 863) before this section was written, from those runs' own arms with section 53's `pairDropOf` unchanged. It weighs nothing, and it is written here so the rows below cannot be set to suit the fresh data.
+
+| day set | days | the count | median drop | clock arm agrees | the cut agrees |
+|---|---|---|---|---|---|
+| stage 20d | 5 | 3 of 3 | 0.373 | 0.458 | -0.039 |
+| stage 20e | 4 | **2 of 6** | **-0.110** | 0.474 | 0.495 |
+| stage 20f | 6 | 11 of 15 | 0.221 | 0.478 | 0.235 |
+| stage 20g | 6 | 13 of 15 | 0.278 | 0.508 | 0.243 |
+| stage 20h | 6 | **15 of 15** | 0.291 | 0.523 | 0.199 |
+| stage 20i | 6 | **8 of 15** | 0.010 | 0.520 | 0.522 |
+
+- **The four six-day sets are the size-comparable ones: 11, 13, 15 and 8 of 15.** Only those four are quoted as readings of the same quantity; 20d's three pairs and 20e's six are at a different size and are shown for completeness, not for comparison.
+- **And they are not the only low readings.** 20e's four days read **2 of 6 with a negative median**, below chance in the other direction. Counting it, the known readings of this measure run from a third of the pairs to all of them.
+- **THE CONTROL IS THE STEADY ONE AND THE CUT IS THE UNSTEADY ONE, AND THAT IS THE CLEANEST THING IN THIS TABLE.** Over six day sets the clock arm's own agreement sits in **0.458 to 0.523, a range of 0.065**. The cut's runs **-0.039 to 0.522, a range of 0.561** -- nearly nine times wider. Whatever varies between day sets is varying in the arm with twelve cells silenced, not in the control.
+- The steadiness of the control is what sets the CONTROL IS STEADY bar below, at **0.40 to 0.60 for all three fresh sets**, which every one of the six spent readings satisfies.
+
+### 55.3 The fixed choices
+
+- **The clock's day, the tone, the band, the jitter, the phases, the read-outs, the trial, the weight, the four windows, the night rise, the depth loss, the day-pair drop and the day-only restrictions are sections 47 to 54's, unchanged**, and imported rather than written again. **No new measure is defined in this round at all** -- that is deliberate: a round about the spread of an existing number must not change the number.
+- **The cut is the same twelve cells**, DN1pA's eight and DN1pB's four, silenced together.
+- **The days are 36 to 53**; the seed of an hour is `day * 24 + h`, so the seeds are 864 to 1295. **FLAT takes days 36 to 38 and TONE day 36**, as every round's short arms take the first days of the run.
+- **Eight arms, 960 hours, about 3 hours 45 minutes** -- the longest run in this file, against stage 20g's 816. The arithmetic, spelled out because 53.3's hour count was wrong and had to be corrected in place: **WHOLE_A 6, FULL_A 6, WHOLE_B 6, FULL_B 6, WHOLE_C 6, FULL_C 6** is six arms of six days, **36 arm-days**; plus **FLAT 3** and **TONE 1** is **40 arm-days**; 40 times 24 is **960 hours**. The distinct days are 18 and the distinct seeds 432, because each set's clock and cut arms run **the same days at the same seeds** -- which is what makes the drop a paired difference. At the last two rounds' rates (12.9 and 13.9 s an hour on three workers) that is **3 h 27 m to 3 h 42 m**, and a row will refuse the run if `planOf` does not build exactly 960 hours.
+- **No single-type arm and no matched-kind arm.** This round asks nothing about which cells do it; 53.5 settled that the effect is the twelve's and not the eight's, and adding arms here would cost an hour each for a question already answered.
+
+### 55.4 The rows, each with its bar and its forecast
+
+| row | what has to happen | forecast |
+|---|---|---|
+| **CELLS** | the arms, days, hours and counts as registered, **every seed in 864 to 1295 and none in 0 to 863**, `planOf` building exactly 960 hours, the three sets sharing no day; the cut takes 12 cells | 0.96 |
+| **SILENT TONE** | the TONE day fires 0 spikes in all 24 of its hours | 0.90 |
+| **REACHES** | the descending cells fire in every one of the three clock sets' 432 hours, median over 1.0 Hz a cell | 0.85 |
+| **CALM** | no hour of any arm is over 2,000,000 spikes | 0.85 |
+| **DAY AGAIN** | **each** of the three clock sets agrees at least **0.40** over its own fifteen pairs | 0.70 |
+| **THE CONTROL IS STEADY** | **each** of the three clock sets' agreements is within **0.40 to 0.60** -- the band every one of the six spent readings sits in | 0.80 |
+| **NOT ALL FIFTEEN** | **at least one** of the three fresh counts is **below 15 of 15** | 0.90 |
+| **THE COUNT STRADDLES** | **at least one** fresh count is **at or above 11 of 15** and **at least one is below it** -- the same registered test passing and failing on equally valid day sets | 0.55 |
+| **THE RANGE IS AT LEAST FOUR** | the largest fresh count minus the smallest is **at least 4 pairs** | 0.50 |
+| **STILL UP OVERALL** | over all **45** fresh pairs counted together, the clock arm correlates better on **at least 27** -- the effect surviving as an average even if no single reading is reliable | 0.65 |
+| **NIGHT AGAIN** | the cut raises the night on **at least 16 of the 18 days** | 0.85 |
+| **DEPTH AGAIN** | the cut lowers the same day's whole-day depth on **at least 16 of the 18 days** | 0.80 |
+| **FLAT UNSHAPED** | FLAT's agreement is under 0.20 | 0.85 |
+
+**The claim. ONE SIX-DAY READING CANNOT SETTLE THE DAY-PAIR COUNT: SUPPORTED** only if CELLS, SILENT TONE and CALM all come, and **DAY AGAIN, THE CONTROL IS STEADY and THE COUNT STRADDLES** all come -- three fresh day sets, measured identically, with the same registered test coming out both ways among them. **REFUTED** if CELLS, SILENT TONE, CALM, DAY AGAIN and THE CONTROL IS STEADY come and **all three fresh counts are at or above 11 of 15** -- section 53's bar would then have held on three more independent day sets, stage 20i's 8 of 15 would be the outlier rather than the rule, and a single six-day reading would be a good deal more trustworthy than 54.5 says. **UNDECIDED** otherwise. Forecast **0.55**.
+
+**AND THE THIRD OUTCOME IS THE INTERESTING ONE AND THE CLAIM RULE DELIBERATELY DOES NOT CLAIM IT.** If **all three fresh counts come in below 11 of 15**, the rule above reads UNDECIDED -- but that outcome would say something sharper than either verdict: that 53.5's 15 of 15 and 52.5's 13 were the lucky readings, that the repeatability effect is weaker than any round has claimed, and that four of seven disjoint day sets fail the bar section 53 set. The rule is kept narrow because a claim that is SUPPORTED by two opposite outcomes claims nothing; the reading will be written up as the third case in its own right, and **54.5's statement that the count is a quantity with an unmeasured spread would stand either way.**
+
+**What it cannot say.** Everything 48.4 to 54.4 list, unchanged. Six things this round's own design owes.
+
+- **THREE READINGS ARE NOT A DISTRIBUTION.** A range taken from three numbers is itself a very noisy statistic, no confidence interval is computed for it, and nothing here estimates how often a six-day reading would clear 11 of 15 in the long run. The round measures that the count moves and roughly how far; it does not measure its law.
+- **The fifteen pairs inside a set are still not fifteen independent trials**, each day appearing in five of them. Three disjoint sets fix the between-set independence and leave the within-set dependence exactly where sections 53.4 and 54.4 left it.
+- **Nothing here says why the count varies.** Day-set variation could be the oscillator's phase at those seeds, the Poisson draws, something in the graph the arms land on differently, or the measure's own noise. No arm in this round separates them, and the one clear asymmetry in 55.2 -- the control steady and the cut wild -- is a fact about where the variation lives, not about its cause.
+- **The four spent readings are declared, not fresh.** They are already read and already written up in 51.5 to 54.5; registering their values here stops them being reselected, but it does not make them new evidence, and every row above scores only the three fresh sets.
+- **"One reading cannot settle it" is a statement about this file's method, not about the fly.** SUPPORTED here would mean the instrument is too coarse for the question as asked, which is a finding about how the next rounds should be built.
+- **Nothing in this round bears on any living fly**, nor on behaviour, rest, or a fly doing the same thing twice.
+
+**The order:** this section, then the code, then the run (committed unread), then the read, once. Files: `brain/flyClockSpread.mjs`, `tools/flyClockSpreadRun.mjs`, `tools/ship/flyClockSpread-selfcheck.mjs`, `brain/flyDay-stage20j.run.json`.
