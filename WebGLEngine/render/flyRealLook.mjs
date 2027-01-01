@@ -3,7 +3,7 @@
 // THE REAL FLY'S PICTURE, with the vendored three.js on WebGL2 (registered first: docs/fly-real.md).
 //
 //   graphicsCard(canvas?)          { webgl2, renderer, software }: can this browser draw it, and is the "card" really a program
-//   createLook({ canvas, parts, bodies, wingBodies })   the scene; parts is what render/flyRealWorker.mjs hands over
+//   createLook({ canvas, parts, bodies, wingBodies })   the scene; parts is what render/flyRealWorker.mjs hands over; `mist: false` draws every wing at full size, for the gates
 //     look.resize(w, h, scale)     the picture's size in device pixels; scale is how much finer the moving picture is drawn before it is brought down
 //     look.live(view)              one picture of a moving fly: two lights with soft shadows, reflections, and the sky each point was found to see
 //     look.settle(view)            one more light sample of a fly that stands still; the picture is the average so far, and look.samples says of how many
@@ -126,10 +126,10 @@ const ROOM_HIGH = 1024;   // how high PMREMGenerator.fromScene's picture is: the
 const blank = () => ({ position: new Float32Array(12), normal: new Int8Array(16), paint: new Uint8Array(16), shine: new Uint8Array(16), meta: new Uint8Array(16), round: new Int8Array(16), index: new Uint16Array(6), split: 1 });   // a fly of two triangles without a size
 
 /** parts: what the worker made (loadParts), or nothing yet: then `rehearse` can make the card ready meanwhile, and `fill` hands the parts over when they are there. */
-export function createLook({ canvas, parts = null, bodies, wingBodies }) {
+export function createLook({ canvas, parts = null, bodies, wingBodies, mist: misty = true }) {
     const rd = new T.WebGLRenderer({ canvas, antialias: false, alpha: false, powerPreference: "default", preserveDrawingBuffer: false });
     rd.toneMapping = T.NoToneMapping; rd.outputColorSpace = T.LinearSRGBColorSpace; rd.shadowMap.enabled = true; rd.shadowMap.type = T.BasicShadowMap; rd.setPixelRatio(1); rd.autoClear = true; rd.setClearColor(0x000000, 1);
-    const scene = new T.Scene(), fly = new T.Group(), camera = new T.PerspectiveCamera(12, 1, 1, 80), BEATS = 32; scene.add(fly); scene.background = new T.Color(...NIGHT); camera.up.set(0, 0, 1);
+    const scene = new T.Scene(), fly = new T.Group(), camera = new T.PerspectiveCamera(12, 1, 1, 80), BEATS = 32, MIST_FROM = 0.9e6; scene.add(fly); scene.background = new T.Color(...NIGHT); camera.up.set(0, 0, 1);
 
     // ---- the bones: three texels a body, then two rows (left, right) for every beat of a blurred wing stroke
     const boneTex = new T.DataTexture(new Float32Array((bodies + BEATS * 2) * 12), 3, bodies + BEATS * 2, T.RGBAFormat, T.FloatType); boneTex.magFilter = boneTex.minFilter = T.NearestFilter; boneTex.generateMipmaps = false;
@@ -188,7 +188,7 @@ export function createLook({ canvas, parts = null, bodies, wingBodies }) {
 
     // ---- the pictures: a finer one for a moving fly, and a running average for a still one
     const target = (w, h, type, samples = 0) => new T.WebGLRenderTarget(w, h, { type, minFilter: samples ? T.LinearFilter : T.NearestFilter, magFilter: samples ? T.LinearFilter : T.NearestFilter, depthBuffer: true, samples });
-    let W = 2, H = 2, fine = null, one = null, sum = null, spare = null, count = 0, drawn = 0; const canFloat = !!rd.extensions.get("EXT_color_buffer_float");
+    let W = 2, H = 2, fine = null, laid = null, mist = null, layered = false, one = null, sum = null, spare = null, count = 0, drawn = 0; const canFloat = !!rd.extensions.get("EXT_color_buffer_float");
     const flat = new T.Scene(), flatCam = new T.OrthographicCamera(-1, 1, 1, -1, 0, 1), sheet = new T.Mesh(new T.PlaneGeometry(2, 2)); sheet.frustumCulled = false; flat.add(sheet);
     const FLAT = "varying vec2 v; void main() { v = uv; gl_Position = vec4(position.xy, 0.0, 1.0); }";
     const addM = new T.ShaderMaterial({ uniforms: { p: { value: null }, c: { value: null }, k: { value: 1 } }, vertexShader: FLAT, depthTest: false, depthWrite: false, fragmentShader: "uniform sampler2D p, c; uniform float k; varying vec2 v; void main() { gl_FragColor = vec4(mix(texture2D(p, v).rgb, min(texture2D(c, v).rgb, vec3(24.0)), k), 1.0); }" });
@@ -205,12 +205,34 @@ void main() {
   c *= fade; c = mix(c * 12.92, 1.055 * pow(max(c, vec3(1e-6)), vec3(1.0 / 2.4)) - 0.055, step(0.0031308, c));
   gl_FragColor = vec4(max(c, vec3(5.0, 7.0, 13.0) / 255.0), 1.0);
 }` });
+    // ---- the haze of wings in full beat, in a large picture: thirty-two see-through copies over a third of it are most of what a flying fly costs, and there is nothing sharp in them. So they are drawn at half the size
+    // (docs/fly-real-flight.md, part A): first the fly's own depth, one dot of each four, in turn the nearest and the furthest; then the copies against it; then the layer over the sharp picture, where every dot takes
+    // the haze from those of its four neighbours that lie as deep as it does, so that none of it spills over the fly's edge.
+    const DEPTHS = `uniform vec2 uNear; float deep(float d) { return uNear.x * uNear.y / (uNear.y - (uNear.y - uNear.x) * d); }`;
+    const downM = new T.ShaderMaterial({ uniforms: { z: { value: null } }, vertexShader: FLAT, depthFunc: T.AlwaysDepth, depthTest: true, depthWrite: true, fragmentShader: `uniform highp sampler2D z; void main() {
+  ivec2 p = ivec2(gl_FragCoord.xy), q = p * 2, top = textureSize(z, 0) - 1; float a = texelFetch(z, min(q, top), 0).r, b = texelFetch(z, min(q + ivec2(1, 0), top), 0).r, c = texelFetch(z, min(q + ivec2(0, 1), top), 0).r, d = texelFetch(z, min(q + ivec2(1, 1), top), 0).r;
+  gl_FragDepth = ((p.x + p.y) & 1) == 0 ? min(min(a, b), min(c, d)) : max(max(a, b), max(c, d)); gl_FragColor = vec4(0.0);
+}` });
+    const overM = new T.ShaderMaterial({ uniforms: { a: { value: null }, z: { value: null }, m: { value: null }, mz: { value: null }, uNear: { value: new T.Vector2(1, 80) } }, vertexShader: FLAT, depthTest: false, depthWrite: false, fragmentShader: `uniform sampler2D a, m; uniform highp sampler2D z, mz; ${DEPTHS}
+float depthAt(ivec2 p) { return deep(texelFetch(z, clamp(p, ivec2(0), textureSize(z, 0) - 1), 0).r); }
+vec4 hazeAt(float here) {
+  ivec2 top = textureSize(m, 0) - 1; vec2 at = gl_FragCoord.xy * 0.5 - 0.5, f = fract(at); ivec2 q = ivec2(floor(at)); vec4 h = vec4(0.0); float all = 0.0;
+  for (int i = 0; i < 4; i++) { ivec2 o = ivec2(i & 1, i >> 1), t = clamp(q + o, ivec2(0), top); vec2 w2 = mix(1.0 - f, f, vec2(o)); float off = (deep(texelFetch(mz, t, 0).r) - here) / 0.06, w = (w2.x * w2.y + 1e-3) / (1.0 + off * off * off * off); h += w * texelFetch(m, t, 0); all += w; }
+  return h / all;
+}
+void main() {
+  ivec2 p = ivec2(gl_FragCoord.xy); float here = depthAt(p), l = depthAt(p - ivec2(1, 0)), r = depthAt(p + ivec2(1, 0)), d = depthAt(p - ivec2(0, 1)), u = depthAt(p + ivec2(0, 1)); vec4 h = hazeAt(here);
+  // a dot on the rim is part fly and part what is behind it, and its depth is that of one of its four samples: there it takes half of its haze from its neighbours
+  if (max(max(abs(l - here), abs(r - here)), max(abs(d - here), abs(u - here))) > 0.3) h = 0.5 * h + 0.125 * (hazeAt(l) + hazeAt(r) + hazeAt(d) + hazeAt(u));
+  gl_FragColor = vec4(texelFetch(a, p, 0).rgb * (1.0 - h.a) + h.rgb, 1.0);
+}` });
     const pass = (m, to) => { sheet.material = m; rd.setRenderTarget(to); rd.render(flat, flatCam); };
 
     function resize(w, h, scale = 1) {
         w = Math.max(2, Math.round(w)); h = Math.max(2, Math.round(h)); const fw = Math.round(w * scale), fh = Math.round(h * scale);
         if (w !== W || h !== H || !one) { W = w; H = h; rd.setSize(W, H, false); for (const t of [one, sum, spare]) if (t) t.dispose(); one = target(W, H, T.HalfFloatType); sum = target(W, H, canFloat ? T.FloatType : T.HalfFloatType); spare = target(W, H, canFloat ? T.FloatType : T.HalfFloatType); outM.uniforms.px.value.set(1 / W, 1 / H); outM.uniforms.glow.value = Math.max(1, H / 260); count = 0; }
-        if (!fine || fine.width !== fw || fine.height !== fh) { if (fine) fine.dispose(); fine = target(fw, fh, T.HalfFloatType, 4); }
+        if (!fine || fine.width !== fw || fine.height !== fh) { for (const t of [fine, laid, mist]) if (t) t.dispose(); fine = target(fw, fh, T.HalfFloatType, 4); laid = mist = null; layered = false;
+            if (misty && fw * fh >= MIST_FROM) { const deep = (w, h) => { const d = new T.DepthTexture(w, h, T.UnsignedIntType); d.minFilter = d.magFilter = T.NearestFilter; return d; }, hw = Math.ceil(fw / 2), hh = Math.ceil(fh / 2); fine.depthTexture = deep(fw, fh); laid = new T.WebGLRenderTarget(fw, fh, { type: T.HalfFloatType, minFilter: T.LinearFilter, magFilter: T.LinearFilter, depthBuffer: false }); mist = target(hw, hh, T.HalfFloatType); mist.depthTexture = deep(hw, hh); } }
     }
 
     // ---- one view: the pose, the camera, where the lamps look
@@ -230,7 +252,13 @@ void main() {
         const k = DEEP / (2 * wide); U.uSoft.value.set(Math.tan(KEY.wide * Math.PI / 180) * k, Math.tan(RIM.wide * Math.PI / 180) * k, -1, 0);
         aim(lamps[0], new T.Vector3(...KEY.dir).normalize(), KEY.power, centre, wide, 0); aim(lamps[1], new T.Vector3(...RIM.dir).normalize(), RIM.power, centre, wide, 1); aim(lamps[2], new T.Vector3(0, 0.02, 1).normalize(), 0, centre, wide, 2);
         for (const l of lamps) l.shadow.bias = -0.0002; for (const l of lamps) l.shadow.normalBias = 0.004;
-        hair.castShadow = false; rd.setRenderTarget(fine); rd.render(scene, camera); drawn++; count = 0;
+        hair.castShadow = false; layered = !!mist && !full && view.beats > 1 && view.fan === 1; if (layered) clear.visible = false; rd.setRenderTarget(fine); rd.render(scene, camera); if (layered) haze(); drawn++; count = 0;
+    }
+    /** The wings alone, at half the size and against the depth of the picture just drawn, and then that over it. */
+    function haze() {
+        const back = scene.background, solid = [skin, hair, ground], was = solid.map((o) => o.visible); downM.uniforms.z.value = fine.depthTexture; pass(downM, mist);
+        scene.background = null; for (const o of solid) o.visible = false; clear.visible = true; rd.autoClear = false; rd.setRenderTarget(mist); rd.render(scene, camera); rd.autoClear = true; scene.background = back; solid.forEach((o, i) => { o.visible = was[i]; });
+        Object.assign(overM.uniforms, { a: { value: fine.texture }, z: { value: fine.depthTexture }, m: { value: mist.texture }, mz: { value: mist.depthTexture } }); overM.uniforms.uNear.value.set(camera.near, camera.far); pass(overM, laid);
     }
     function settle(view, { lens = 0, fine: dense = true } = {}) {
         if (count === 0) { pose(view); choose(false); beatShadow(view); } const i = ++count, h = (b) => halton(i, b), wide = view.spread; U.uLive.value = 0; U.uSoft.value.set(0, 0, 0, 0);
@@ -244,7 +272,7 @@ void main() {
         rd.setRenderTarget(one); rd.render(scene, camera); addM.uniforms.p.value = sum.texture; addM.uniforms.c.value = one.texture; addM.uniforms.k.value = 1 / i; pass(addM, spare); [sum, spare] = [spare, sum]; drawn++;
         return count;
     }
-    function show(share = 0, fade = 1) { outM.uniforms.a.value = fine.texture; outM.uniforms.b.value = sum.texture; outM.uniforms.share.value = count ? share : 0; outM.uniforms.fade.value = fade; pass(outM, null); }
+    function show(share = 0, fade = 1) { outM.uniforms.a.value = layered ? laid.texture : fine.texture; outM.uniforms.b.value = sum.texture; outM.uniforms.share.value = count ? share : 0; outM.uniforms.fade.value = fade; pass(outM, null); }
     /** Where the fly is in this view: one byte a pixel, bottom row first, 255 where its solid body (or, with `wings`, any of it) covers the pixel's middle. For the gates; `thin`: from the thin lists. */
     function cover(view, { wings: all = false, thin: few = false } = {}) {
         pose(view); choose(few); const back = scene.background, was = [ground.visible, clear.visible, veins.visible]; scene.background = new T.Color(0, 0, 0); ground.visible = false; clear.visible = all; veins.visible = all && view.fan < 1; U.uFlat.value = 1;
@@ -257,13 +285,13 @@ void main() {
     const mark = (what) => { try { performance.mark("fly:" + what); } catch { /* only a clock */ } };
     /** Makes the card ready before the fly is there: asks for the programs, draws the room that shines back while the driver works on them, and then draws one picture of nothing, in which the lamps' and the last pass's programs are made too. */
     async function rehearse(view) {
-        const hold = new T.Texture({ width: 768, height: ROOM_HIGH }); hold.mapping = T.CubeUVReflectionMapping; scene.environment = hold; const programs = ready(view); mark("asked"); shine(); mark("room"); await programs; mark("programs"); live(view); show(0, 0); mark("rehearsed");
+        const hold = new T.Texture({ width: 768, height: ROOM_HIGH }); hold.mapping = T.CubeUVReflectionMapping; scene.environment = hold; const programs = ready(view); mark("asked"); shine(); mark("room"); await programs; mark("programs"); live(view); show(0, 0); if (mist) { live({ ...view, beats: BEATS, open: 1, fan: 1, wingRows: new Float32Array(BEATS * 24) }); show(0, 0); } mark("rehearsed");
     }
     if (parts) { fill(parts); shine(); }
 
     return {
-        renderer: rd, scene, camera, resize, live, settle, show, cover, ready, rehearse, fill, get thin() { return thin; }, get lit() { return !!scene.environment; }, restart() { count = 0; }, get samples() { return count; }, get drawn() { return drawn; }, get size() { return [W, H, fine ? fine.width : 0, fine ? fine.height : 0]; },
+        renderer: rd, scene, camera, resize, live, settle, show, cover, ready, rehearse, fill, get thin() { return thin; }, get layered() { return layered; }, get lit() { return !!scene.environment; }, restart() { count = 0; }, get samples() { return count; }, get drawn() { return drawn; }, get size() { return [W, H, fine ? fine.width : 0, fine ? fine.height : 0]; },
         bristles(on) { small = on; hair.visible = hairs && on; }, get info() { return { calls: rd.info.render.calls, triangles: rd.info.render.triangles, programs: rd.info.programs ? rd.info.programs.length : 0 }; },
-        dispose() { for (const t of [fine, one, sum, spare]) if (t) t.dispose(); boneTex.dispose(); U.noiseBlock.value.dispose(); rd.dispose(); rd.forceContextLoss(); },   // a page that changes flies would otherwise keep a context for each
+        dispose() { for (const t of [fine, laid, mist, one, sum, spare]) if (t) t.dispose(); boneTex.dispose(); U.noiseBlock.value.dispose(); rd.dispose(); rd.forceContextLoss(); },   // a page that changes flies would otherwise keep a context for each
     };
 }

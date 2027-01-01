@@ -5,12 +5,13 @@
 //
 //   in:   { json, bin, bristles, fly }  the two addresses, how the bristles are grown (growBristles's options, or false for none), and "male" for him (render/flyRealMale.mjs, asked for only then)
 //         and `thin`, the address of the thin lists of triangles (render/flyRealThin.bin), or nothing for the full ones alone; a fly whose lists do not come is drawn from the full ones
-//   out:  { ok: true, rig, skin, wings, hair, noise, ms }   or   { ok: false, why }
+//   out:  { begun: true } at once, and then { ok: true, rig, skin, wings, hair, noise, ms }   or   { ok: false, why }
 import { decodeFly, buildSkin, buildWings, growBristles, noiseBlock } from "./flyRealMesh.mjs";
 import { unpackLists, halfHairs } from "./flyRealThin.mjs";
 
 const get = async (url, how) => { const r = await fetch(url); if (!r.ok) throw new Error(`${url}: ${r.status}`); return r[how](); };
 self.onmessage = async ({ data }) => {
+    self.postMessage({ begun: true });   // a page that is about to be busy waits for this: a browser starts a worker with the page's own thread
     try {
         const t0 = performance.now(), few = data.thin ? get(data.thin, "arrayBuffer").catch(() => null) : null, [json, buffer] = await Promise.all([get(data.json, "json"), get(data.bin, "arrayBuffer")]), t1 = performance.now(), hers = decodeFly(json, buffer), who = data.fly === "male" ? (await import("./flyRealMale.mjs")).maleOf(json, hers) : { json, fly: hers };
         const skin = buildSkin(who.json, who.fly, { surface: who.surface }), wings = buildWings(who.json, who.fly), hair = data.bristles === false ? null : growBristles(who.json, who.fly, { ...(data.bristles || {}), extra: who.extra }), noise = noiseBlock(), lists = await few; let why = data.thin && !lists ? "the thin lists did not come" : "";

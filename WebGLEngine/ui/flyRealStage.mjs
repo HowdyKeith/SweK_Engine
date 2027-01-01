@@ -23,10 +23,10 @@ import { createPace, createStretch, finenessOf, canvasOf, cameraOf, VIEWS } from
 
 export const POLL_MS = 120, LOAD_MS = 30000, SOFT_BEATS = 8;
 
-export function loadParts({ base = "/vendor/flybody/", bristles = {}, worker = "/render/flyRealWorker.mjs", fly = "female", thin = "/render/flyRealThin.bin", limit = LOAD_MS } = {}) {
+export function loadParts({ base = "/vendor/flybody/", bristles = {}, begun = () => {}, worker = "/render/flyRealWorker.mjs", fly = "female", thin = "/render/flyRealThin.bin", limit = LOAD_MS } = {}) {
     return new Promise((done, fail) => {
         const w = new Worker(worker, { type: "module" }), end = (f, x) => { clearTimeout(late); w.terminate(); f(x); }, late = setTimeout(() => end(fail, new Error("the model took too long to load")), limit);
-        w.onmessage = ({ data }) => (performance.mark("fly:model"), data.ok ? end(done, data) : end(fail, new Error(data.why))); w.onerror = (e) => end(fail, new Error(e.message || "the worker did not start"));
+        w.onmessage = ({ data }) => (data.begun ? begun() : (performance.mark("fly:model"), data.ok) ? end(done, data) : end(fail, new Error(data.why))); w.onerror = (e) => end(fail, new Error(e.message || "the worker did not start"));
         w.postMessage({ json: base + "fly.json", bin: base + "fly.bin", bristles, fly, thin });
     });
 }
@@ -45,7 +45,7 @@ export async function createStage({ canvas, parts, look: ahead = null, soft = fa
     if (ahead) { await ahead.made; performance.mark("fly:made"); ahead.fill(parts); performance.mark("fly:filled"); } const look = ahead || createLook({ canvas, parts, bodies: rig.n, wingBodies: wings });
     const pace = createPace({ fixed: soft ? 2 : null }), stretch = createStretch(), out = {}; let W = 2, H = 2, cam = { ...view }, drawn = null, camDrawn = null, raf = 0, timer = 0, dead = false, resting = false, shown = null, compiled = false, fence = null, before = 0;
     const soon = soft ? (f) => setTimeout(() => f(performance.now()), 6) : requestAnimationFrame.bind(globalThis), drop = soft ? clearTimeout : cancelAnimationFrame;
-    const stats = { ready: false, shown: false, pictures: 0, live: 0, settled: 0, samples: 0, level: 0, scale: 1, hair: true, thin: false, state: "", source: "", tick: -1, gait: 1, t: 0, still: false, asleep: false, wakes: 0, busyMs: 0, lastLiveMs: 0, width: 0, height: 0, lift: 0 };
+    const stats = { ready: false, shown: false, pictures: 0, live: 0, settled: 0, samples: 0, level: 0, scale: 1, hair: true, thin: false, layered: false, state: "", source: "", tick: -1, gait: 1, t: 0, still: false, asleep: false, wakes: 0, busyMs: 0, lastLiveMs: 0, width: 0, height: 0, lift: 0 };
 
     const same = (a, b) => { if (!a || !b || a.slide !== b.slide || a.beats.length !== b.beats.length) return false; for (let i = 0; i < a.q.length; i++) if (a.q[i] !== b.q[i]) return false; for (let k = 0; k < 3; k++) if (a.root.p[k] !== b.root.p[k]) return false; for (let k = 0; k < 4; k++) if (a.root.q[k] !== b.root.q[k]) return false; return a.beats.every((x, i) => x.every((v, j) => v === b.beats[i][j])); };
     const sameCam = (a, b) => a && b && a.az === b.az && a.el === b.el && a.fov === b.fov && a.follow === b.follow && a.at.every((x, i) => x === b.at[i]);
@@ -66,7 +66,7 @@ export async function createStage({ canvas, parts, look: ahead = null, soft = fa
         if (drawn && !sameCam(cam, camDrawn)) drawn = null;
         const step = pace.next(now, !same(pose, drawn)); stats.still = step.draw === "settle" || step.draw === "none";
         if (soft && step.draw !== "none") look.bristles(step.draw === "settle");
-        if (step.draw === "live") { if (!soft || look.size[0] !== W || look.size[1] !== H) size(step.level); shown = viewOf(pose); look.live(shown); look.show(0); stats.thin = look.thin; drawn = pose; camDrawn = { ...cam }; stats.pictures++; stats.live++; stats.lastLiveMs = now; }
+        if (step.draw === "live") { if (!soft || look.size[0] !== W || look.size[1] !== H) size(step.level); shown = viewOf(pose); look.live(shown); look.show(0); stats.thin = look.thin; stats.layered = look.layered; drawn = pose; camDrawn = { ...cam }; stats.pictures++; stats.live++; stats.lastLiveMs = now; }
         else if (step.draw === "settle") { look.settle(shown, { fine: !soft }); look.show(step.share); stats.pictures++; stats.settled++; }
         stats.samples = pace.samples; if (step.draw !== "wait" && !stats.ready) stats.ready = true; if ((soft || !stats.shown) && (step.draw === "live" || step.draw === "settle")) mark();
         stats.busyMs += performance.now() - t0;

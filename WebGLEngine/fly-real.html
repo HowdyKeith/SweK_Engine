@@ -107,7 +107,8 @@ async function startReplay({ kind, seed }) {
 }
 real.replayNow = (kind, seed) => startReplay({ kind, seed }); real.hold = (state) => { wish++; held = state ? { state, t0: performance.now() } : null; if (stage) stage.wake(); }; real.send = hear;
 
-const loaded = {}, partsOf = (fly, limit) => (loaded[fly] ||= loadParts({ fly, limit }).catch((e) => { delete loaded[fly]; throw e; }));
+const loaded = {}, partsOf = (fly, limit, begun) => (loaded[fly] ||= loadParts({ fly, limit, begun }).catch((e) => { delete loaded[fly]; throw e; }));
+const BEGIN_MS = 250;   // how long the card's side waits for the model's worker to begin: it cannot while the page is busy (docs/fly-real-flight.md, part B)
 let ahead = null, taken = false;   // the card's side of a fly that is still loading; whether this canvas has had a picture of its own
 /** A canvas whose card was let go cannot draw again: another one in its place. */
 function fresh() { const c = canvas.cloneNode(false); canvas.replaceWith(c); canvas = c; taken = false; if (!embed) hands(); }
@@ -120,7 +121,7 @@ async function begin() {
         if (mine === 1) performance.mark("fly:script"); real.card = graphicsCard(); if (mine === 1) performance.mark("fly:card"); if (!real.card.webgl2) return standIn("This browser cannot draw the fly: it has no WebGL2."); if (real.card.software && !soft) return standIn(SLOW);
         if (old && soft) { old.rest(true); say(`Loading the ${FLY_WORDS[fly]}`); }
         // the card is made ready for the first fly while its model loads (without a card that would only keep the machine from the model); another choice meanwhile takes it over
-        const loading = partsOf(fly, old ? 4 * LOAD_MS : LOAD_MS); loading.catch(() => {}); if (!old && taken) fresh(); if (!old && !soft && !ahead) ahead = lookAhead({ canvas, view: embed ? VIEWS.panel : VIEWS.whole });
+        let go; const begun = new Promise((r) => { go = r; }), loading = partsOf(fly, old ? 4 * LOAD_MS : LOAD_MS, go); loading.catch(() => {}); if (!old && taken) fresh(); if (!old && !soft && !ahead) { await Promise.race([begun, loading.catch(() => {}), new Promise((r) => setTimeout(r, BEGIN_MS))]); if (late()) return; performance.mark("fly:begun"); ahead ||= lookAhead({ canvas, view: embed ? VIEWS.panel : VIEWS.whole }); }
         const parts = await loading; if (late()) return; const loadMs = performance.now() - t0;
         if (old) { sheet = canvas.cloneNode(false); canvas.before(sheet); } else sheet = canvas; sheet.setAttribute("aria-label", `A lifelike fruit fly, ${FLY_WORDS[fly]}${embed ? ". Opens the larger view." : ""}`);
         if (!old) { used = ahead; ahead = null; taken = true; }
