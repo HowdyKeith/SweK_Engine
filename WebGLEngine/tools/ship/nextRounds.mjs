@@ -7672,7 +7672,7 @@ export const NEXT_ROUNDS = [
     },
     {
         id: "alien-plants-rain-garden",
-        blocker: "OPEN -- WAITS FOR THE CHAT THAT BUILT THE RAIN GARDEN: its fly was trained and measured with what stands there now.",
+        blocker: "DONE 2027-01-01 (claude/sweet-lovelace-8leivh): world/gardenAliens.mjs, a tick box on rain-garden.html, off unless asked for. The fly minds them no more than its flowers (brain/FLY_RAIN_WORLD_WIP.md section 28). They do not glow in the dark.",
         what: "Alien plants in the rain garden for its fly to find.",
         how: "world/plantForge.mjs grows one as plain arrays and world/plantMesh.mjs makes it a three.js mesh. Off unless asked for, so that the measured garden stays what it was.",
         why: "The last third of alien-plants-elsewhere; Keith on 2026-12-31: \"2, 4, 5, 7, and backlog the other items for later\".",

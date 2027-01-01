@@ -23,7 +23,7 @@ import { runInEngineOrigin } from "./webgpuHarness.mjs";
 import { PRESENT_ARGS } from "./presentArgs.mjs";
 
 const ENG = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..", ".."), PART = Sw.PART; let failed = 0;
-async function ok(name, test) { let r; try { r = await test(); } catch (e) { r = e.stack.split("\n").slice(0, 2).join(" "); } if (r !== true) failed++; console.log(`  ${r === true ? "PASS" : "FAIL"}  ${name}${r === true ? "" : "  -- " + r}`); }
+const ok = async (what, f) => { let r = false, e = ""; try { r = await f(); } catch (x) { e = " -- threw: " + String(x.message).slice(0, 200); } if (r === true) console.log("  pass  " + what); else { failed++; console.log("  FAIL  " + what + (e || (r === false ? "" : " -- " + r))); } };
 const near = (a, b, e = 1e-6) => Math.abs(a - b) <= e, part = (p, i) => Array.from(p.slice(PART * i, PART * (i + 1))), dot = (a, b) => a.reduce((s, x, i) => s + x * b[i], 0), html = fs.readFileSync(path.join(ENG, "rain-garden.html"), "utf8");
 /** A plant by hand: corners, triangles, one colour and its own light. */
 const byHand = (pos, index, color = [0.5, 0.2, 0.1], lit = [0, 0, 0]) => ({ position: Float32Array.from(pos.flat()), index: Uint16Array.from(index), color: Float32Array.from(pos.flatMap(() => color)), lit: Float32Array.from(pos.flatMap(() => lit)) });

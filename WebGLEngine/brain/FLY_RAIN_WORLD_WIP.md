@@ -2397,6 +2397,20 @@ Each stretch of section 17's life (STEADY, the page's clouds, 4 m/s) is flown on
 
 A1 and A2 held: the page's words on the option say that the fly was tested with them. Either missed: the words say what they cost. The option is there either way, and off.
 
+### 28.4 RESULT (2027-01-01): all three forecasts held
+
+18 stretches, each drawn with the flowers and with the plants, 1,220 s beside other work; committed unread (`brain/garden_aliens.json`), then read once.
+
+| id | flowers | plants | |
+|---|---|---|---|
+| A1 startles in 10 stretches with nobody there | 2 | 2 | held: the same two frames of one stretch, neither plant near |
+| A2 predators fled from in time, of 8 | 7 | 7 | held |
+| A3 frames in which the compass reads another sky, of 5,656 | | 0 | held |
+
+In eleven of the 18 the fly came within 1.5 cm of a plant, in five of them closer than a millimetre. The one predator missed with both came from 30 degrees to the left: a startle when it was still 3 degrees wide came first, so the count is not its being seen. The page's words on the option say what was measured.
+
+The plants do not glow in the dark: the garden's picture has no light of its own for a part, and the town's glow was made for a night the garden does not have.
+
 ## 29. Why the fly on its branch misses some from below (read 2027-01-01; nothing forecast, so it decides nothing)
 
 Sections 26 and 27 together had 12 of 24 attackers from below on the right missed, and 1 of 24 on the left. But each garden there had met only one attacker, from one way. So twelve gardens of section 26 (1395-1406) were drawn again, each with all six ways, and every picture was read more than once (pause 40, the page's rule).
