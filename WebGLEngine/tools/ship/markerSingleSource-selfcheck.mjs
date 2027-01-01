@@ -72,6 +72,7 @@ for (const name of MARKERS) {
         // is not a declaration of one, and scanning raw HTML would be the prose-as-code mistake this file's own
         // header spends two paragraphs on.
         let raw = ""; try { raw = fs.readFileSync(f, "utf8"); } catch { return false; }
+        if (!raw.includes(name)) return false;   // the declaration holds the name, and codeOnly only takes characters away: a file without it cannot pass
         if (/\.html$/.test(f)) raw = [...raw.matchAll(/<script\b[^>]*>([\s\S]*?)<\/script>/gi)].map((m) => m[1]).join("\n");
         const src = codeOnly(raw);
         return re.test(src);

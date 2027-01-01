@@ -26,6 +26,7 @@ import { fileURLToPath } from "node:url";
 import { codeOnly, noComments } from "./sourceScan.mjs";
 import { resolvePlaywright, browserSkipReason, HEADLESS_SHELL, webglLaunchArgs } from "./playwrightResolve.mjs";
 import { KEEPIN_U235, GEN_LWR, totalBeta, fromDollars, dominantRoot } from "../../physics/nuclear/kinetics.mjs";
+import { until } from "./askPage.mjs";
 
 const require_ = createRequire(import.meta.url);
 const ENG = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
@@ -129,7 +130,7 @@ console.log("\n4. *** THE REAL BROWSER: SOURCE TEXT CANNOT TELL A RUNNING REACTO
         });
         await pg.setViewportSize({ width: 1100, height: 760 });
         await pg.goto("http://localhost:8787/reactor.html", { waitUntil: "load" }).catch(() => {});
-        await pg.waitForTimeout(700);
+        await pg.waitForTimeout(700);   // kept: the next row says that nothing drifts, and that takes time
 
         const read = () => pg.evaluate(() => ({
             rho: document.getElementById("rho").textContent,
@@ -150,9 +151,8 @@ console.log("\n4. *** THE REAL BROWSER: SOURCE TEXT CANNOT TELL A RUNNING REACTO
 
         // pull rods and check the on-screen period against the MODULE, not against a remembered number
         await pg.evaluate(() => { const r = document.getElementById("rod"); r.value = 20; r.dispatchEvent(new Event("input")); });
-        await pg.waitForTimeout(900);
-        const up = await read();
         const wantPeriod = 1 / dominantRoot(fromDollars(0.2, KEEPIN_U235), GEN_LWR, KEEPIN_U235);
+        const up = await until(read, (r) => Math.abs(parseFloat(r.per) - wantPeriod) / wantPeriod < 0.02 && r.pow > 110, 900);
         const shown = parseFloat(up.per);
         ok("!! at +$0.20 the displayed period matches the module's inhour solve",
             Math.abs(shown - wantPeriod) / wantPeriod < 0.02,
@@ -162,9 +162,8 @@ console.log("\n4. *** THE REAL BROWSER: SOURCE TEXT CANNOT TELL A RUNNING REACTO
 
         // THE EXTERNAL KEY, ON SCREEN: a scram cannot beat the longest-lived precursor
         await pg.click("#scram");
-        await pg.waitForTimeout(1200);
-        const dn = await read();
         const floor = -1 / KEEPIN_U235.lambda[0];   // -80.6 s
+        const dn = await until(read, (r) => parseFloat(r.per) < 0 && parseFloat(r.per) < floor && r.pow < 60, 1200);
         const shownDn = parseFloat(dn.per);
         ok("!! *** AFTER A SCRAM THE PERIOD RESPECTS THE 56-SECOND PRECURSOR FLOOR ***",
             shownDn < 0 && shownDn < floor,
@@ -173,8 +172,7 @@ console.log("\n4. *** THE REAL BROWSER: SOURCE TEXT CANNOT TELL A RUNNING REACTO
 
         // xenon panel comes up and reports a negative worth
         await pg.click("#xe");
-        await pg.waitForTimeout(900);
-        const xestat = await pg.textContent("#xestat");
+        const xestat = await until(() => pg.textContent("#xestat"), (t) => /-\d+\.\d+\$/.test(t) && /11\.\d\s*h/.test(t), 900);
         ok("!! the xenon panel reports a NEGATIVE reactivity worth and the 11h peak limit",
             /-\d+\.\d+\$/.test(xestat) && /11\.\d\s*h/.test(xestat), xestat.trim());
 

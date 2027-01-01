@@ -20,6 +20,7 @@ import path from "node:path";
 import { createRequire } from "node:module";
 import { fileURLToPath } from "node:url";
 import { resolvePlaywright, browserSkipReason, HEADLESS_SHELL } from "./playwrightResolve.mjs";
+import { until } from "./askPage.mjs";
 
 const require_ = createRequire(import.meta.url);
 const ENG = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..", "..");
@@ -77,8 +78,9 @@ async function mount(withCanvas) {
             return r.fulfill({ status: 200, contentType: "text/javascript", body: fs.readFileSync(p) });
         return r.fulfill({ status: 404, body: "nope" });
     });
-    await page.goto("http://t/page.html", { waitUntil: "networkidle", timeout: 20000 });
-    await page.waitForTimeout(500);
+    // where the button must come, wait for it (askPage.mjs); where it must NOT come, the quiet network and the 500 ms stay: nothing else says "it did not"
+    await page.goto("http://t/page.html", { waitUntil: withCanvas ? "load" : "networkidle", timeout: 20000 });
+    if (withCanvas) await until(() => page.$("#swekRecFloat"), (b) => !!b, 1000); else await page.waitForTimeout(500);
     return { page, errs };
 }
 {
@@ -90,13 +92,14 @@ async function mount(withCanvas) {
     ok("!! clicking it REALLY starts a recording, not just a label change",
         await A.page.evaluate(async () => {
             document.getElementById("swekRecFloat").click();
-            await new Promise((r) => setTimeout(r, 250));
-            return !!(window.swekRecord && window.swekRecord.recording && window.swekRecord.recording());
+            const on = () => !!(window.swekRecord && window.swekRecord.recording && window.swekRecord.recording());
+            for (let i = 0; i < 25 && !on(); i++) await new Promise((r) => setTimeout(r, 10));
+            return on();
         }),
         "driven against a real MediaRecorder in headless chromium -- a button whose only proof is its own caption " +
         "is the decoration this file refuses to be");
     ok("!! ...and the caption follows the RECORDER, not the click",
-        /^Stop/.test(((await A.page.textContent("#swekRecFloat")) || "").trim()),
+        /^Stop/.test(await until(async () => ((await A.page.textContent("#swekRecFloat")) || "").trim(), (t) => /^Stop/.test(t), 250)),
         "the recorder can stop on its own, so the label is polled from recording() -- a button reading Stop over " +
         "a finished take is the lying flag one layer in");
     ok("no page errors", A.errs.length === 0, A.errs.join(" | "));
@@ -110,7 +113,7 @@ async function mount(withCanvas) {
         'render-qa quotes this tree\'s own rule for it: "v2579 A flag that lies is worse than no flag."');
     ok("...and no page errors from staying away", B.errs.length === 0, B.errs.join(" | "));
     await B.page.evaluate(() => { const c = document.createElement("canvas"); c.width = 64; c.height = 64; document.body.appendChild(c); });
-    await B.page.waitForTimeout(500);
+    await until(() => B.page.$("#swekRecFloat"), (b) => !!b, 500);
     ok("!! a canvas built AFTER load still gets the button -- the WebGL case, which is most of them",
         !!(await B.page.$("#swekRecFloat")),
         "these pages create their canvas in JS, sometimes after an await; a single check at load would find " +

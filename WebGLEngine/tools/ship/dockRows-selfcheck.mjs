@@ -36,6 +36,7 @@ import { resolvePlaywright, browserSkipReason, HEADLESS_SHELL } from "./playwrig
 // FOURTH TIME THIS SPECIES BIT TODAY (gateWalk, artifactSize, patchBase, here). The rule is simple and I keep
 // having to relearn it: searching for a string wants noComments, searching for a shape wants codeOnly.
 import { codeOnly, noComments } from "./sourceScan.mjs";
+import { until } from "./askPage.mjs";
 
 const require_ = createRequire(import.meta.url);
 const ENG = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..", "..");
@@ -178,8 +179,9 @@ console.log("\n5. *** AND IT ACTUALLY RENDERS FOUR ROWS IN A REAL BROWSER ***");
         const page = await browser.newPage();
         const errs = [];
         page.on("pageerror", (e) => errs.push(String(e)));
-        await page.goto("http://127.0.0.1:" + srv.address().port + "/", { waitUntil: "networkidle" });
-        await page.waitForTimeout(1800);
+        await page.goto("http://127.0.0.1:" + srv.address().port + "/", { waitUntil: "load" });
+        const dials = () => page.evaluate(() => [...document.querySelectorAll("#h > div > div")].map((c) => c.textContent.trim()).slice(6, 8)), reads = (l) => /3/.test(l[0]) && /2/.test(l[1]), blank = (l) => /–|-/.test(l[0]) && !/^0/.test(l[0]) && !/^0/.test(l[1]);
+        await until(dials, reads, 2300);   // askPage.mjs: until the fleet dials show the bridge's numbers, which is the last thing the block draws
 
         const shape = await page.evaluate(() => {
             const grid = document.querySelector("#h > div");
@@ -192,21 +194,18 @@ console.log("\n5. *** AND IT ACTUALLY RENDERS FOUR ROWS IN A REAL BROWSER ***");
             shape.cells + " cells, " + shape.cols + " columns => " + Math.ceil(shape.cells / 3) + " rows");
         ok("!! ...and six of them are real buttons (record, mp4, clip; to TV, live TV, TV off)", shape.buttons === 6, shape.buttons + " buttons");
 
-        const live = await page.evaluate(() =>
-            [...document.querySelectorAll("#h > div > div")].map((c) => c.textContent.trim()).slice(6, 8));
+        const live = await dials();
         ok("!! *** THE FLEET DIALS READ THE BRIDGE'S REAL NUMBERS ***",
-            /3/.test(live[0]) && /2/.test(live[1]),
+            reads(live),
             JSON.stringify(live) + " from {registeredBrains:3, brainsBusy:2}");
 
         // *** THE ONE THAT MATTERS MOST: UNREACHABLE IS NOT ZERO. *** v3237/v3258's rule, which this same file
         // has now had to learn three times. A fleet that cannot be reached and a fleet with no brains are
         // different facts and only one of them should look alarming.
         health = null;
-        await page.waitForTimeout(1400);
-        const dead = await page.evaluate(() =>
-            [...document.querySelectorAll("#h > div > div")].map((c) => c.textContent.trim()).slice(6, 8));
+        const dead = await until(dials, blank, 1400);
         ok("!! *** AND AN UNREACHABLE BRIDGE READS '-', NEVER 0 ***",
-            /–|-/.test(dead[0]) && !/^0/.test(dead[0]) && !/^0/.test(dead[1]),
+            blank(dead),
             JSON.stringify(dead) + " -- a dial reading 0 on an unreachable fleet is a convincing nothing");
 
         ok("!! no page errors", errs.length === 0, errs.length ? errs.slice(0, 2).join(" | ") : "clean");

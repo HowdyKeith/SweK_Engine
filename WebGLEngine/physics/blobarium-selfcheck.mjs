@@ -29,6 +29,7 @@
 // v2595 shipped `blobsToBodies` passing `half: b.r` -- THE FIELD RADIUS AS THE COLLISION RADIUS. Its gate passed,
 // because that gate used a STAND-IN WORLD WITH NO COLLISION. IT COULD NOT HAVE CAUGHT THIS. Only real box3d
 // could, and real box3d had never been asked.
+import { until } from "../tools/ship/askPage.mjs";
 import fs from "node:fs";
 import path from "node:path";
 import { createRequire } from "node:module";
@@ -187,8 +188,8 @@ try {
     {
         const errs = [];
         page.on("pageerror", (e) => errs.push(e.message));
-        await page.goto("http://swek.local/blobarium.html", { waitUntil: "networkidle" }).catch(() => {});
-        await page.waitForTimeout(1200);
+        await page.goto("http://swek.local/blobarium.html", { waitUntil: "load" }).catch(() => {});
+        await until(() => page.textContent("#stat"), (t) => /box3d ready/.test(t), 1700);
         ok("!! THE BLOBARIUM OPENS WITH NO PAGE ERRORS", errs.length === 0,
            errs.length ? errs[0].slice(0, 80) : "blobarium.html loads real box3d.wasm, real blobPhantom, real blobThermal, real blobCut, IN A REAL BROWSER. NOT A CLAIM ABOUT THE PAGE -- THE PAGE SAID SO.");
 
@@ -197,9 +198,8 @@ try {
            JSON.stringify(booted.slice(0, 70)) + ". THE PAGE HAS NO FALLBACK ON PURPOSE: if box3d is missing it says so in red and DISABLES RUN, because A BLOBARIUM WITH FAKE PHYSICS IS A SCREENSAVER.");
 
         await page.click("#run");
-        await page.waitForTimeout(1800);
-        const ran = await page.textContent("#stat");
-        const m = ran.match(/step (\d+) .* peak ([\d.]+) \(min possible ([\d.]+), (above|BELOW)/);
+        const told = (t) => t.match(/step (\d+) .* peak ([\d.]+) \(min possible ([\d.]+), (above|BELOW)/), ran = await until(() => page.textContent("#stat"), (t) => Number(told(t)[1]) > 30, 1800);
+        const m = told(ran);
         ok("!! ...AND IT RUNS: REAL box3d STEPS, AND HE STAYS ABOVE THE FLOOR", !!m && Number(m[1]) > 30 && m[4] === "above",
            m ? m[1] + " steps, peak " + m[2] + " vs floor " + m[3] + " -- " + m[4] +
                ". THE FLOOR IS NOT DECORATION: at the tallest lump's own centre u = 1, so it contributes EXACTLY its amplitude and everything else only ADDS. HE CANNOT FALL THROUGH IT, AND THE PAGE CHECKS EVERY FRAME." : "status did not parse: " + ran.slice(0, 60));

@@ -8,6 +8,7 @@
 // front door can fail without failing its own physics gate: it derives its own copy of something the module
 // already owns, or it renders something that never actually runs.
 "use strict";
+import { until, framesOf } from "./askPage.mjs";
 import fs from "node:fs";
 import path from "node:path";
 import { createRequire } from "node:module";
@@ -121,8 +122,6 @@ console.log("\n5. *** THE REAL BROWSER: DOES THE INVARIANT ACTUALLY HOLD ON SCRE
         });
         await pg.setViewportSize({ width: 1100, height: 700 });
         await pg.goto("http://localhost:8787/lensing.html", { waitUntil: "load" }).catch(() => {});
-        await pg.waitForTimeout(700);
-
         const read = () => pg.evaluate(() => ({
             inv: document.getElementById("inv").textContent,
             ut: parseFloat(document.getElementById("ut").textContent),
@@ -132,7 +131,8 @@ console.log("\n5. *** THE REAL BROWSER: DOES THE INVARIANT ACTUALLY HOLD ON SCRE
             curveCW: document.getElementById("curve").clientWidth,
         }));
 
-        const r1 = await read();
+        const fits = (r) => rel(r.ip, imagePositions(r.ut).plus) < 5e-3;
+        const r1 = await until(read, (r) => r.inv === "1.000000" && fits(r) && r.skyCW > 400 && r.skyBW > 400 && r.curveCW > 300, 700);
         ok("!! the page loads with no script error", errs.length === 0, errs.join(" | "));
         ok("!! the invariant reads EXACTLY 1.000000 on screen", r1.inv === "1.000000", "inv=" + r1.inv);
         ok("...and the displayed image radii match the module's own imagePositions(u) at that u",
@@ -142,15 +142,14 @@ console.log("\n5. *** THE REAL BROWSER: DOES THE INVARIANT ACTUALLY HOLD ON SCRE
             r1.skyCW > 400 && r1.skyBW > 400 && r1.curveCW > 300, `sky ${r1.skyCW}/${r1.skyBW}  curve ${r1.curveCW}`);
 
         // advance time and re-check the invariant still holds at a DIFFERENT u -- not a coincidence of t=0
-        await pg.waitForTimeout(3000);
-        const r2 = await read();
+        const r2 = await until(read, (r) => Math.abs(r.ut - r1.ut) > 0.01 && r.inv === "1.000000", 3000);
         ok("!! after the source has moved, u is genuinely different and the invariant STILL reads 1.000000",
             Math.abs(r2.ut - r1.ut) > 0.01 && r2.inv === "1.000000",
             `u: ${r1.ut} -> ${r2.ut}, inv=${r2.inv}`);
 
         // tighten alignment live and check the images approach +-1 theta_E together
         await pg.evaluate(() => { const s = document.getElementById("u0"); s.value = 2; s.dispatchEvent(new Event("input")); });
-        await pg.waitForTimeout(400);
+        await framesOf(pg, 6, 400);   // not until it fits: it fits before the slider moves too
         const r3 = await read();
         ok("!! tightening u0 to 0.02 live moves the images toward +-1 theta_E, matching the module",
             rel(r3.ip, imagePositions(r3.ut).plus) < 5e-3, `page + =${r3.ip} at u=${r3.ut}`);

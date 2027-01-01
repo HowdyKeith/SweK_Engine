@@ -41,10 +41,9 @@ export function yangMagnetisation(T) {
 }
 
 // Small deterministic PRNG (mulberry32) so a measurement is reproducible.
-function rng(seed) {
-    let a = seed >>> 0;
+function rng(seed, state = { a: seed >>> 0 }) {
     return function () {
-        a = (a + 0x6D2B79F5) >>> 0;
+        const a = state.a = (state.a + 0x6D2B79F5) >>> 0;
         let t = Math.imul(a ^ (a >>> 15), 1 | a);
         t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
         return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
@@ -62,20 +61,29 @@ function rng(seed) {
 export function makeIsing({ L = 32, T = 2.0, seed = 12345, cold = false, bondFactor = 2 } = {}) {
     const N = L * L;
     const s = new Int8Array(N);
-    const rand = rng(seed);
+    const state = { a: seed >>> 0 }, rand = rng(seed, state);
     for (let i = 0; i < N; i++) s[i] = cold ? 1 : (rand() < 0.5 ? -1 : 1);
     const idx = (x, y) => ((y + L) % L) * L + ((x + L) % L);
 
     // One sweep = N attempted single-spin flips. Metropolis: flip if it lowers the energy, else flip with
     // probability exp(-dE/T). That rule is the whole physics -- the transition is not written anywhere.
+    // SPEED, NOT A CHANGE OF RESULT (held to the old loop, bit for bit, by tools/ship/fastLoops-selfcheck.mjs): the generator is written into the loop on a local number, and exp(-dE/T), of which a lattice has only five, is looked up by the
+    // spin times its neighbours' sum (-4 to 4) and worked out once for a given T.
+    const odds = new Float64Array(9);
     function sweep() {
+        for (let q = -4; q <= 4; q++) odds[q + 4] = Math.exp(-(bondFactor * q) / T);
+        let a = state.a;
         for (let n = 0; n < N; n++) {
-            const x = (rand() * L) | 0, y = (rand() * L) | 0;
+            a = (a + 0x6D2B79F5) >>> 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; const x = (((t ^ (t >>> 14)) >>> 0) / 4294967296 * L) | 0;
+            a = (a + 0x6D2B79F5) >>> 0; t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; const y = (((t ^ (t >>> 14)) >>> 0) / 4294967296 * L) | 0;
             // the four neighbours of site i, the lattice's edges wrapped by a test (idx's remainders give the same sites, at eight divisions a flip)
             const i = y * L + x, west = x === 0 ? i + L - 1 : i - 1, east = x === L - 1 ? i - L + 1 : i + 1, north = y === 0 ? i + N - L : i - L, south = y === L - 1 ? i - N + L : i + L;
-            const dE = bondFactor * s[i] * (s[east] + s[west] + s[south] + s[north]);
-            if (dE <= 0 || rand() < Math.exp(-dE / T)) s[i] = -s[i];
+            const q = s[i] * (s[east] + s[west] + s[south] + s[north]);
+            if (bondFactor * q <= 0) { s[i] = -s[i]; continue; }
+            a = (a + 0x6D2B79F5) >>> 0; t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+            if (((t ^ (t >>> 14)) >>> 0) / 4294967296 < odds[q + 4]) s[i] = -s[i];
         }
+        state.a = a;
     }
 
     function magnetisation() { let m = 0; for (let i = 0; i < N; i++) m += s[i]; return m / N; }

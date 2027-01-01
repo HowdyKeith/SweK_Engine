@@ -66,10 +66,8 @@ export function eigvec(theta, sign) {
 /** Kronecker (tensor) product of two square matrices. */
 export function kron(A, B) {
     const n = A.length, m = B.length;
-    const out = Array.from({ length: n * m }, () => new Array(n * m).fill(0));
-    for (let i = 0; i < n; i++) for (let j = 0; j < n; j++) for (let k = 0; k < m; k++) for (let l = 0; l < m; l++) {
-        out[i * m + k][j * m + l] = A[i][j] * B[k][l];
-    }
+    const out = [];
+    for (let i = 0; i < n; i++) for (let k = 0; k < m; k++) { const row = [], Ai = A[i], Bk = B[k]; for (let j = 0; j < n; j++) for (let l = 0; l < m; l++) row.push(Ai[j] * Bk[l]); out.push(row); }
     return out;
 }
 const matVec = (M, v) => M.map((row) => row.reduce((s, x, i) => s + x * v[i], 0));
@@ -114,14 +112,18 @@ export function mulberry32(seed) {
 }
 
 /** One simulated measurement event: sample (sA, sB) from the exact Born-rule distribution. */
+// SPEED, NOT A CHANGE OF RESULT: an experiment samples one pair of settings thousands of times, so the four running sums of the last settings are kept. The settings and all four numbers of the state are compared, not the array: a state
+// changed in place is a new one. Held to the long way by tools/ship/fastLoops-selfcheck.mjs.
+const KEPT = { a: NaN, b: NaN, s: new Float64Array(4), cum: new Float64Array(4) }, SIDES = [[1, 1], [1, -1], [-1, 1], [-1, -1]];
 export function sampleMeasurement(a, b, rng, state = SINGLET) {
-    const p = jointProbabilities(a, b, state);
-    const r = rng();
-    let cum = 0;
-    for (const key of Object.keys(p)) {
-        cum += p[key];
-        if (r < cum) { const [sA, sB] = key.split(",").map(Number); return { sA, sB }; }
+    const s = KEPT.s, c = KEPT.cum;
+    if (!(a === KEPT.a && b === KEPT.b && state.length === 4 && state[0] === s[0] && state[1] === s[1] && state[2] === s[2] && state[3] === s[3])) {
+        const p = jointProbabilities(a, b, state); let cum = 0;
+        SIDES.forEach(([x, y], i) => { cum += p[x + "," + y]; c[i] = cum; });
+        KEPT.a = state.length === 4 ? a : NaN; KEPT.b = b; for (let i = 0; i < 4; i++) s[i] = state[i];
     }
+    const r = rng();
+    for (let i = 0; i < 4; i++) if (r < c[i]) return { sA: SIDES[i][0], sB: SIDES[i][1] };
     return { sA: -1, sB: -1 };   // floating-point edge: cumulative sum landed a hair under 1
 }
 

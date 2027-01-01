@@ -21,6 +21,7 @@ import { fileURLToPath } from "node:url";
 import { noComments } from "./sourceScan.mjs";
 import { resolvePlaywright, browserSkipReason, HEADLESS_SHELL, webglLaunchArgs } from "./playwrightResolve.mjs";
 import { solve, EXACT_XI1 } from "../../physics/stellar/laneEmden.mjs";
+import { until } from "./askPage.mjs";
 
 const require_ = createRequire(import.meta.url);
 const ENG = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
@@ -113,8 +114,6 @@ console.log("\n4. *** THE REAL BROWSER: DOES IT AGREE WITH THE MODULE, INCLUDING
         });
         await pg.setViewportSize({ width: 1180, height: 720 });
         await pg.goto("http://localhost:8787/stellar.html", { waitUntil: "load" }).catch(() => {});
-        await pg.waitForTimeout(700);
-
         const read = () => pg.evaluate(() => ({
             xi1: document.getElementById("xi1").textContent,
             mass: document.getElementById("mass").textContent,
@@ -123,15 +122,15 @@ console.log("\n4. *** THE REAL BROWSER: DOES IT AGREE WITH THE MODULE, INCLUDING
             starCw: document.getElementById("star").clientWidth,
         }));
 
-        const r0 = await read();
+        const r0 = await until(read, (r) => r.cw > 400 && r.bw > 400 && r.starCw > 300 && Number.isFinite(parseFloat(r.xi1)), 700);   // askPage.mjs: what the rows ask for, or the 700 ms this used to wait
         ok("!! the page loads with no script error", errs.length === 0, errs.join(" | "));
         ok("...and both canvases really fill their boxes, not the intrinsic 300x150",
             r0.cw > 400 && r0.bw > 400 && r0.starCw > 300, `prof ${r0.cw}/${r0.bw} star ${r0.starCw}`);
 
         // the two indices with a finite closed form: the page must land on them
         for (const [btn, idx] of [["#p0", 0], ["#p1", 1]]) {
-            await pg.click(btn); await pg.waitForTimeout(350);
-            const r = await read();
+            await pg.click(btn);
+            const r = await until(read, (q) => rel(parseFloat(q.xi1), EXACT_XI1[idx]) < 1e-5 && /matches the closed form/.test(q.verdict), 350);
             ok(`!! n=${idx}: the page's surface matches the exact ${EXACT_XI1[idx].toFixed(6)}`,
                 rel(parseFloat(r.xi1), EXACT_XI1[idx]) < 1e-5, "screen " + r.xi1);
             ok(`...and it says so rather than staying silent`, /matches the closed form/.test(r.verdict), r.verdict);
@@ -143,16 +142,16 @@ console.log("\n4. *** THE REAL BROWSER: DOES IT AGREE WITH THE MODULE, INCLUDING
         // A first draft used a 1e-6 RELATIVE tolerance and failed here on 6.8968 against 6.89684862, which is
         // a rounding artefact of the display and not a disagreement about any physics.
         const DISPLAY_TOL = 5e-5;   // half the last digit of toFixed(4)
-        await pg.click("#p3"); await pg.waitForTimeout(350);
-        const r3 = await read();
+        await pg.click("#p3");
         const mod3 = solve(3, { dxi: 1e-3, maxXi: 24 }).xi1;
+        const r3 = await until(read, (q) => Math.abs(parseFloat(q.xi1) - mod3) <= DISPLAY_TOL, 350);
         ok("!! n=3: the page agrees with the module's own integration at the same step",
             Math.abs(parseFloat(r3.xi1) - mod3) <= DISPLAY_TOL,
             `screen ${r3.xi1} module ${mod3.toFixed(8)} -- diff ${Math.abs(parseFloat(r3.xi1) - mod3).toExponential(2)}, display floor ${DISPLAY_TOL}`);
 
         // *** THE CASE THE WHOLE GATE EXISTS FOR ***
-        await pg.click("#p5"); await pg.waitForTimeout(400);
-        const r5 = await read();
+        await pg.click("#p5");
+        const r5 = await until(read, (q) => /none/i.test(q.xi1) && /INFINITE RADIUS/.test(q.verdict), 400);
         ok("!! *** n=5: THE PAGE REPORTS NO SURFACE, RATHER THAN A NUMBER WHERE THE CURVE RAN OUT ***",
             /none/i.test(r5.xi1), "surface field reads: " + r5.xi1);
         ok("!! ...and states the physical consequence in words", /INFINITE RADIUS/.test(r5.verdict), r5.verdict);
@@ -162,8 +161,8 @@ console.log("\n4. *** THE REAL BROWSER: DOES IT AGREE WITH THE MODULE, INCLUDING
                "draw the same picture, and only one of them says so");
 
         // and back to a finite index, to prove the null state is not sticky
-        await pg.click("#p1"); await pg.waitForTimeout(350);
-        const rBack = await read();
+        await pg.click("#p1");
+        const rBack = await until(read, (q) => rel(parseFloat(q.xi1), Math.PI) < 1e-5, 350);
         ok("!! returning to n=1 restores a real surface -- the no-surface state is not sticky",
             rel(parseFloat(rBack.xi1), Math.PI) < 1e-5, "screen " + rBack.xi1);
 

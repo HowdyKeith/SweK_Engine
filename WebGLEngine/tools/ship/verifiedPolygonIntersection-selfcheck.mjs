@@ -161,8 +161,8 @@ const serverSrc = bridgeText(path.join(ENG, "ai-bridge", "server.js"));
             startRes.ok && startRes.started);
 
         let job = null;
-        for (let i = 0; i < 40 && !(job && job.job && job.job.done); i++) {
-            await new Promise((r) => setTimeout(r, 1000));
+        for (let i = 0; i < 800 && !(job && job.job && job.job.done); i++) {   // 40 s as before, asked twenty times as often
+            await new Promise((r) => setTimeout(r, 50));
             job = bridge.installStatus();
         }
         ok("!! *** install job actually finished (4 real network fetches) within budget ***",
@@ -207,7 +207,7 @@ const serverSrc = bridgeText(path.join(ENG, "ai-bridge", "server.js"));
         const srv = spawn(process.execPath, [path.join(ENG, "ai-bridge", "server.js")], { env, stdio: ["ignore", "pipe", "pipe"] });
         let port = null, buf = "";
         srv.stdout.on("data", (d) => { buf += d.toString(); if (buf.includes(":" + GATE_PORT)) port = GATE_PORT; });
-        for (let i = 0; i < 40 && !port; i++) await new Promise((r) => setTimeout(r, 250));
+        for (let i = 0; i < 400 && !port; i++) await new Promise((r) => setTimeout(r, 25));
 
         if (!port) {
             report("SKIPPED -- could not determine the port server.js bound to");
@@ -218,8 +218,8 @@ const serverSrc = bridgeText(path.join(ENG, "ai-bridge", "server.js"));
             let installOk = false;
             try { const r = await fetch(base + "/vpi/install", { method: "POST" }); installOk = (await r.json()).ok; } catch {}
             let built = false;
-            for (let i = 0; i < 40 && !built; i++) {
-                await new Promise((r) => setTimeout(r, 1000));
+            for (let i = 0; i < 400 && !built; i++) {
+                await new Promise((r) => setTimeout(r, 100));
                 try { const s = await (await fetch(base + "/vpi/status")).json(); built = s.built; } catch {}
             }
             ok("!! install triggered over the real HTTP route, and finishes within budget", installOk && built);

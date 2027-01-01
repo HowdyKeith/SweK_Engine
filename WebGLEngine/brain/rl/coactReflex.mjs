@@ -35,7 +35,7 @@ export class CoactReflex {
     /** The two rates the first two weights give: { a, b }. */
     rates() { return { a: A_SCALE * Math.max(0, this.pa), b: B_SCALE * Math.max(0, this.pb) }; }
     /** The mean efficacy of the connections onto the read cells. */
-    mean() { let m = 0; for (const v of this.g) m += v; return m / this.g.length; }
+    mean() { const g = this.g, n = g.length; let m = 0; for (let i = 0; i < n; i++) m += g[i]; return m / n; }   // counted, not walked by an iterator: it is asked every step, and was most of a step's time; the same sum
     act(obs) {
         if (obs[this.clock] === 0) this.g.fill(1);
         const m = this.mean(), W = this.inner.Wrec, P = this.plastic, g = this.g, save = this._save;

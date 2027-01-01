@@ -296,6 +296,29 @@ export function gainMarginLower(A, B, K, { lo = 1e-3, hi = 1, iters = 60 } = {})
 export const optimalCost = (P, x0) => matMul(matMul([x0], P), transpose([x0]))[0][0];
 
 /**
+ * SPEED, NOT A CHANGE OF RESULT: simulateCost's loop for a state of four, without the two dozen small arrays a step. The same products and sums in the same order (a reduce from 0 begins with 0 + its first term, and so does this); held to
+ * the general loop, bit for bit, by tools/ship/fastLoops-selfcheck.mjs.
+ */
+function costOfFour({ A, B, K, Q, R, s, dt, steps, nonlinear, p, downward }) {
+    const [k0, k1, k2, k3] = K[0], a = Float64Array.from(A.flat()), b = B.map((r) => r[0]), q = [0, 1, 2, 3].map((j) => Q[j][j]), r0 = R[0][0], half = dt / 2, sixth = dt / 6, D = new Float64Array(16), y = Float64Array.from(s), z = new Float64Array(4);
+    const slope = (v, o) => {
+        const u = -(0 + k0 * v[0] + k1 * v[1] + k2 * v[2] + k3 * v[3]);
+        if (nonlinear) { const d = nonlinearDerivative(v, u, p, downward); D[o] = d[0]; D[o + 1] = d[1]; D[o + 2] = d[2]; D[o + 3] = d[3]; return; }
+        for (let i = 0, j = 0; i < 4; i++, j += 4) D[o + i] = 0 + a[j] * v[0] + a[j + 1] * v[1] + a[j + 2] * v[2] + a[j + 3] * v[3] + b[i] * u;
+    };
+    const moved = (o, h) => { for (let i = 0; i < 4; i++) z[i] = y[i] + h * D[o + i]; return z; };
+    const running = (v) => { const u = -(0 + k0 * v[0] + k1 * v[1] + k2 * v[2] + k3 * v[3]); return 0 + v[0] * q[0] * v[0] + v[1] * q[1] * v[1] + v[2] * q[2] * v[2] + v[3] * q[3] * v[3] + r0 * u * u; };
+    let J = 0, blewUp = null, gPrev = running(y);
+    for (let i = 0; i < steps; i++) {
+        slope(y, 0); slope(moved(0, half), 4); slope(moved(4, half), 8); slope(moved(8, dt), 12);
+        for (let j = 0; j < 4; j++) y[j] = y[j] + sixth * (D[j] + 2 * D[4 + j] + 2 * D[8 + j] + D[12 + j]);
+        if (!(Number.isFinite(y[0]) && Number.isFinite(y[1]) && Number.isFinite(y[2]) && Number.isFinite(y[3])) || Math.abs(y[2]) > Math.PI / 2) { blewUp = i * dt; break; }
+        const gNow = running(y); J += (gPrev + gNow) / 2 * dt; gPrev = gNow;
+    }
+    return { cost: J, finalState: [...y], blewUp, maxAngle: Math.abs(y[2]) };
+}
+
+/**
  * The measurement: simulate the closed loop and integrate x'Qx + u'Ru along it. Shares nothing with the
  * prediction but the gain -- and `nonlinear` runs the REAL cart-pole rather than the linear model, which is how
  * the two are made to disagree on purpose.
@@ -303,6 +326,7 @@ export const optimalCost = (P, x0) => matMul(matMul([x0], P), transpose([x0]))[0
 export function simulateCost({ A, B, K, Q, R, x0, dt = 1e-4, horizon = 60, nonlinear = false, p = PARAMS, downward = false } = {}) {
     let s = x0.slice(), J = 0, blewUp = null;
     const steps = Math.round(horizon / dt);
+    if (s.length === 4) return costOfFour({ A, B, K, Q, R, s, dt, steps, nonlinear, p, downward });   // the cart-pole's own size, on plain numbers; any other goes the long way below
     const f = (st) => {
         const u = -K[0].reduce((a, k, j) => a + k * st[j], 0);
         if (nonlinear) return nonlinearDerivative(st, u, p, downward);

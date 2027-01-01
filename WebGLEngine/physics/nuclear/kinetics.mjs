@@ -147,27 +147,30 @@ export function derivative(state, rho, gen = GEN_LWR, groups = KEEPIN_U235) {
 }
 
 /**
+ * SPEED, NOT A CHANGE OF RESULT: one RK4 step of the seven ODEs on two flat arrays of k and one of the state, where integrate and measuredRate used to make seventeen small arrays a step. y = [n, C0..]; the same products and sums
+ * in the same order as derivative() and the sums that stood here; held to them, bit for bit, by tools/ship/fastLoops-selfcheck.mjs.
+ */
+function stepper(rho, dt, gen, groups) {
+    const m = groups.beta.length, L = Float64Array.from(groups.lambda), B = Float64Array.from(groups.beta, (b) => b / gen), a = (rho - totalBeta(groups)) / gen, k = [0, 1, 2, 3].map(() => new Float64Array(m + 1)), z = new Float64Array(m + 1);
+    const slope = (y, o) => { const n = y[0]; let dn = a * n; for (let i = 0; i < m; i++) { const c = y[i + 1]; dn += L[i] * c; o[i + 1] = B[i] * n - L[i] * c; } o[0] = dn; }, moved = (y, q, h) => { for (let i = 0; i <= m; i++) z[i] = y[i] + h * q[i]; return z; }, [k1, k2, k3, k4] = k, w = dt / 6;
+    return (y) => { slope(y, k1); slope(moved(y, k1, dt / 2), k2); slope(moved(y, k2, dt / 2), k3); slope(moved(y, k3, dt), k4); for (let i = 0; i <= m; i++) y[i] = y[i] + w * (k1[i] + 2 * k2[i] + 2 * k3[i] + k4[i]); };
+}
+const flat = (st) => Float64Array.from([st.n, ...st.C]);
+
+/**
  * RK4 on the seven ODEs. DELIBERATELY SHARES NOTHING WITH inhourRoots -- decay.mjs's batemanIntegrated exists
  * for the same reason and this mirrors it. `dt` must resolve the fastest root: the prompt mode is ~ -1/GEN, so
  * dt of a few hundred microseconds is the ceiling for GEN = 2e-5, and the gate measures rather than assumes it.
  */
 export function integrate(rho, { t = 100, dt = 4e-4, gen = GEN_LWR, groups = KEEPIN_U235, n0 = 1, sample = 0 } = {}) {
-    let st = steadyState(n0, gen, groups);
+    const y = flat(steadyState(n0, gen, groups)), step = stepper(rho, dt, gen, groups);
     const steps = Math.max(1, Math.round(t / dt));
     const trace = [];
-    const add = (a, k, h) => ({ n: a.n + h * k.n, C: a.C.map((c, i) => c + h * k.C[i]) });
     for (let s = 0; s < steps; s++) {
-        const k1 = derivative(st, rho, gen, groups);
-        const k2 = derivative(add(st, k1, dt / 2), rho, gen, groups);
-        const k3 = derivative(add(st, k2, dt / 2), rho, gen, groups);
-        const k4 = derivative(add(st, k3, dt), rho, gen, groups);
-        st = {
-            n: st.n + dt / 6 * (k1.n + 2 * k2.n + 2 * k3.n + k4.n),
-            C: st.C.map((c, i) => c + dt / 6 * (k1.C[i] + 2 * k2.C[i] + 2 * k3.C[i] + k4.C[i])),
-        };
-        if (sample && s % sample === 0) trace.push([(s + 1) * dt, st.n]);
+        step(y);
+        if (sample && s % sample === 0) trace.push([(s + 1) * dt, y[0]]);
     }
-    return { ...st, trace };
+    return { n: y[0], C: [...y.subarray(1)], trace };
 }
 
 /**
@@ -175,23 +178,15 @@ export function integrate(rho, { t = 100, dt = 4e-4, gen = GEN_LWR, groups = KEE
  * This is the quantity that must equal the dominant inhour root, and the two calculations share no line.
  */
 export function measuredRate(rho, { t = 100, dt = 4e-4, gen = GEN_LWR, groups = KEEPIN_U235, tailFrac = 0.3 } = {}) {
-    let st = steadyState(1, gen, groups);
+    const y = flat(steadyState(1, gen, groups)), step = stepper(rho, dt, gen, groups);
     const steps = Math.max(2, Math.round(t / dt));
     const from = Math.floor(steps * (1 - tailFrac));
     let N = 0, sx = 0, sy = 0, sxx = 0, sxy = 0;
-    const add = (a, k, h) => ({ n: a.n + h * k.n, C: a.C.map((c, i) => c + h * k.C[i]) });
     for (let s = 0; s < steps; s++) {
-        const k1 = derivative(st, rho, gen, groups);
-        const k2 = derivative(add(st, k1, dt / 2), rho, gen, groups);
-        const k3 = derivative(add(st, k2, dt / 2), rho, gen, groups);
-        const k4 = derivative(add(st, k3, dt), rho, gen, groups);
-        st = {
-            n: st.n + dt / 6 * (k1.n + 2 * k2.n + 2 * k3.n + k4.n),
-            C: st.C.map((c, i) => c + dt / 6 * (k1.C[i] + 2 * k2.C[i] + 2 * k3.C[i] + k4.C[i])),
-        };
-        if (s >= from && st.n > 0) {
-            const x = (s + 1) * dt, y = Math.log(st.n);
-            N++; sx += x; sy += y; sxx += x * x; sxy += x * y;
+        step(y);
+        if (s >= from && y[0] > 0) {
+            const x = (s + 1) * dt, v = Math.log(y[0]);
+            N++; sx += x; sy += v; sxx += x * x; sxy += x * v;
         }
     }
     return N > 1 ? (N * sxy - sx * sy) / (N * sxx - sx * sx) : NaN;
