@@ -1,0 +1,11 @@
+{
+ "id": "gate-flyrealsplit-d46829c7-tqy1nr",
+ "peer": "Greener",
+ "status": "failed",
+ "exit": -1,
+ "seconds": 97.781,
+ "files": [],
+ "skipped": [],
+ "finished": "2027-01-01T05:30:27.148Z",
+ "note": "failed 3 times: git worktree add failed: fatal: packed object cc444832595bdc9dc45e35701a656fc793bc778b (stored in C:/Swek_Src/v4955/.git/objects/pack/pack-ba08c98eaf2"
+}
