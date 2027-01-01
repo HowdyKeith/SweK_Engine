@@ -1,11 +1,11 @@
 {
  "generatedFrom": "tools/ship/sweepRotation.mjs",
  "note": "The over-budget gates this rotation re-timed SERIALLY, with the reading that had evicted each. Written only by tools/ship/sweepRotation.mjs -- sweep-timings.json has a different owner. MERGED BY GATE (v4535): `at` on the file is the LAST run, `at` on a row is the run that measured that row, and a row survives until its own gate is re-timed. `poolAt` (v4725) is the last UNFILTERED stalest-first run -- --gate, --band and --killed do not move it. `poolHorizon` (v4816) is the stamp of the first pool entry that run did NOT take: it reached every entry stamped earlier and none stamped at or after it.",
- "at": "2027-01-01T08:40:17.242Z",
+ "at": "2027-01-01T09:41:01.634Z",
  "poolAt": "2027-01-01T08:40:17.242Z",
  "poolHorizon": "2026-11-27T19:57:44.612Z",
  "budgetMs": 3000,
- "lastRun": 27,
+ "lastRun": 1,
  "heldOutliers": {
   "tools/ship/pageSections-selfcheck.mjs": {
    "ms": 10180,
@@ -7367,9 +7367,10 @@
   },
   {
    "gate": "tools/ship/flyRealHaze-selfcheck.mjs",
-   "ms": 87500,
-   "code": 1,
-   "at": "2027-01-01T07:53:49.679Z"
+   "ms": 89001,
+   "code": 0,
+   "priorMs": 87929,
+   "at": "2027-01-01T09:40:43.194Z"
   },
   {
    "gate": "tools/ship/flyRealMale-selfcheck.mjs",
@@ -10189,9 +10190,10 @@
   },
   {
    "gate": "tools/ship/robotLayers-selfcheck.mjs",
-   "ms": 18268,
+   "ms": 18239,
    "code": 0,
-   "at": "2027-01-01T07:57:40.543Z"
+   "priorMs": 18268,
+   "at": "2027-01-01T09:41:01.634Z"
   },
   {
    "gate": "tools/ship/rockNavStrongStudy-selfcheck.mjs",

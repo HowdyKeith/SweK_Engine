@@ -405,10 +405,8 @@ export const RECORDED = Object.freeze({
         // 2026-12-24 (the real fly, docs/fly-real.md) -- ONE ARRIVED, read off this gate in the round's afterVerdict: tools/ship/flyRealBake.mjs, the hand-run COMMAND that packs the published fly model from a clone of its repository (which stays outside this tree)
         // into vendor/flybody. Only its gate and prose name it, as flyAvatarBake's were. Recorded by name, by me, not on Keith's direction, and NOT wired. The five the gate reads as paid down (the bomber line's) are left for their own chat's re-take.
         "tools/ship/flyRealBake.mjs",
-        // 2026-12-31 (docs/fly-real-light.md) -- ONE ARRIVED: tools/ship/flyRealThinBake.mjs, the hand-run COMMAND that makes the thin lists of that model (render/flyRealThin.bin). Its gate imports it and bakes again; no page and no other module does, as with the one above. Recorded by name, by me, not on Keith's direction, and NOT wired.
-        "tools/ship/flyRealThinBake.mjs",
-        // 2027-01-01 (docs/fly-real-first-picture.md) -- ONE ARRIVED: tools/ship/flyRealRoomBake.mjs, the hand-run COMMAND that bakes that model's room light, as the one above. Recorded by name, by me, not on Keith's direction, and NOT wired.
-        "tools/ship/flyRealRoomBake.mjs",
+        // 2027-01-01 (v4956) -- TWO PAID DOWN: tools/ship/flyRealThinBake.mjs and flyRealRoomBake.mjs have a row each in the tools panel (tools/ship/reportingTools.mjs). ONE ARRIVED: tools/ship/askPage.mjs, the page gates' shared helper that asks a page instead of pausing; 31 gates import it and nothing else should. Recorded by name, by me, not on Keith's direction.
+        "tools/ship/askPage.mjs",
         // 2026-12-23 (seven chat branches merged into the work branch) -- RE-TAKEN FROM THE GATE'S OWN READING, nothing hand-adjusted: 239 -> 259, 22 ARRIVED and 2 PAID DOWN. ARRIVED: hand-run COMMANDS whose only callers are their gates and prose (the fly day's, the ear's and the plume's run, fetch and aggregate commands; pinball XR and the VPX loop's rounds T to BB): the shape of flyChainDelta.mjs above. NOT wired.
         // PAID DOWN: physics/render/conductorFresnel.mjs (the path tracer reads it since brain/METAL_FRESNEL_WIP.md) and tools/ship/flyAvatarBake.mjs. Recorded by me, not on Keith's direction.
         "tools/flyDayChaseRun.mjs",
