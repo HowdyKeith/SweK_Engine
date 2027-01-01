@@ -3624,6 +3624,13 @@ export const NEXT_ROUNDS = [
         why: "Keith agreed it comes after FSR 1. Frame generation stays out of the live engine for now, because it adds input delay.",
     },
     {
+        id: "slow-gates-solvers",
+        blocker: "OPEN",
+        what: "THE SLOWEST RELEASE CHECKS, AND WHAT THEY SPEND THEIR TIME ON. Begun in another chat on claude/native-speedups (its fly trainings are pushed there; its solver work never was) and done again from its description on 2027-01-01: the lattice in WebAssembly (simulation/lbm/lbmStep.cpp), the SPH pairs found once (physics/sph/sph.js), the 3D water's solve and sampling (fluid/flip3d.mjs), the same to the bit (tools/ship/sameSolvers-selfcheck.mjs). Old tree against new: twof 78 s to 31, kh 4 to 5 times, flip3d 6 to 10, stability 2 to 3.",
+        how: "Next, by where the time still is: (1) simulation/lbm/thermal2d.js's step, 94 % of the thermal device, the same shape as the lattice's; (2) fluid/flip2d.mjs's _project, half of freesurface; (3) kuramoto, xpbd, multigrid3d and lens, not profiled yet; (4) brain/subShipCoTrain-selfcheck.mjs (800 s), whose six tables have cells that do not depend on each other and could be fought side by side with the same seeds. If that chat pushes its own version of the three solvers, keep one: sameSolvers holds either.",
+        why: "responseCensus takes an hour and libmSensitivity half of one, and both are these devices run again and again.",
+    },
+    {
         id: "towns-fsr1",
         blocker: "UPSTREAM",
         what: "FSR 1 IN AVATAR TOWN AND MY-TOWN. Waits for the release of branch claude/focused-allen-haxlqm, which changes avatar-town.html, my-town.html and many ui/ and world/ files.",
