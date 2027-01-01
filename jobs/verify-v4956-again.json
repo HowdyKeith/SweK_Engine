@@ -1,0 +1,19 @@
+{
+ "version": 1,
+ "id": "verify-v4956-again",
+ "kind": "verify",
+ "target": {
+  "gpu": "any",
+  "peers": [
+   "Greener"
+  ],
+  "platform": "win32"
+ },
+ "created": "2027-01-01T13:48:57Z",
+ "commit": "737d5cc0e90ee60f1263c51dfc2a5c629316b42c",
+ "by": "Greener",
+ "shipVersion": "v4956",
+ "afterVerdict": true,
+ "freshClone": true,
+ "sig": "5b3a02ec15d93bce4403864902a1d034150aa45b6727caeb7d4b6a8e785d1bb4"
+}
