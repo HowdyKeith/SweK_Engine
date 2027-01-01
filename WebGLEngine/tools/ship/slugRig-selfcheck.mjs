@@ -101,7 +101,7 @@ else {
     const br = await pw.chromium.launch({ executablePath: HEADLESS_SHELL, args: [...webglLaunchArgs().args] });
     const pg = await br.newPage({ viewport: { width: 1100, height: 700 } }); const errs = []; pg.on("pageerror", (e) => errs.push(String(e).slice(0, 200)));
     await pg.goto(`http://127.0.0.1:${srv.address().port}/?webgl=1&quick=1`, { waitUntil: "load" });
-    let json = null; for (let i = 0; i < 180 && !json; i++) { await pg.waitForTimeout(1000); const v = await pg.evaluate(() => document.getElementById("json").value); if (v) { try { json = JSON.parse(v); } catch (e) { json = null; } } }
+    let json = null; for (let i = 0; i < 1800 && !json; i++) { await pg.waitForTimeout(100); const v = await pg.evaluate(() => document.getElementById("json").value); if (v) { try { json = JSON.parse(v); } catch (e) { json = null; } } }
     const text = await pg.evaluate(() => document.getElementById("out").textContent);
     await br.close(); srv.close();
     ok(json && !json.failed && json.backend === "webgl2" && json.language === "glsl", "the page ran on WebGL2 and says so, with GLSL as the language it compiled", json ? (json.failed || json.backend) : "no JSON");

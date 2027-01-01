@@ -290,6 +290,7 @@ import { createRequire } from "node:module";
 import http from "node:http"; import fs from "node:fs"; import path from "node:path";
 const { chromium } = createRequire(${JSON.stringify(PW)})(${JSON.stringify(PW)});
 const ROOT = ${JSON.stringify(ROOT)};
+const { until } = await import(${JSON.stringify(new URL("../tools/ship/askPage.mjs", import.meta.url).href)});
 const MIME = { ".html":"text/html", ".mjs":"text/javascript", ".js":"text/javascript", ".json":"application/json" };
 const srv = http.createServer((req,res)=>{
   const f = path.join(ROOT, decodeURIComponent(req.url.split("?")[0]));
@@ -304,10 +305,12 @@ for (const vw of [1280, 1920]) {
   const p = await b.newPage({ viewport: { width: vw, height: 900 } });
   p.on("pageerror", e => out.errs.push(String(e).split("\\n")[0]));
   await p.goto("http://127.0.0.1:8751/server.html", { waitUntil: "domcontentloaded" });
-  await p.waitForTimeout(1600);
-  await p.evaluate(() => document.querySelector('#gaugeTabBar .gtab[data-tab="render"]')?.click());
-  await p.waitForTimeout(700);
-  const r = await p.evaluate(() => {
+  // asked, not waited for: the chip is pressed until the panel is up, and a reading counts when it came three times running (the layout stands still)
+  const shown = () => p.evaluate(() => getComputedStyle(document.getElementById("panelStage")).display !== "none");
+  const steady = (read, good) => { let was = null, n = 0; return until(async () => { const v = await read(), s = JSON.stringify(v); n = s === was ? n + 1 : 0; was = s; return v; }, (v) => n >= 2 && good(v), 700, { every: 50 }); };
+  await until(() => p.evaluate(() => !!window._gaugeInfo), (v) => v, 1600);   // a chip pressed before the info tab is there leaves the gauges beside the panel: see docs/slow-gates-part-two.md
+  await until(async () => { if (await shown()) return true; await p.evaluate(() => document.querySelector('#gaugeTabBar .gtab[data-tab="render"]')?.click()); return shown(); }, (v) => v, 1600, { every: 100 });
+  const r = await steady(() => p.evaluate(() => {
     const g = id => document.getElementById(id), cs = e => e ? getComputedStyle(e) : null;
     const body = g("stageBody"), info = g("stageInfo"), rail = g("dialsRow");
     const panel = document.querySelector('.gpanel[data-panel="render"]');
@@ -317,19 +320,18 @@ for (const vw of [1280, 1920]) {
              dials: cs(g("dials")).display, robot: cs(g("dialsRobot")).display,
              layoutW: body.offsetWidth, infoW: info.offsetWidth, gap: Math.round(ib.left - bb.right),
              stage: cs(g("panelStage")).display };
-  });
+  }), (v) => v.panelInBody && v.railInInfo && v.stage === "flex" && v.dials === "none" && v.robot === "none");
   out.widths[vw] = r;
   if (vw === 1280) {
     await p.evaluate(() => document.getElementById("stageBack")?.click());
-    await p.waitForTimeout(700);
-    out.back = await p.evaluate(() => {
+    out.back = await steady(() => p.evaluate(() => {
       const g = id => document.getElementById(id), cs = e => e ? getComputedStyle(e) : null;
       const panel = document.querySelector('.gpanel[data-panel="render"]');
       return { stage: cs(g("panelStage")).display, railHome: g("dialsRow").parentElement.id,
                dials: cs(g("dials")).display, robot: cs(g("dialsRobot")).display,
                dialsW: g("dials").offsetWidth, robotW: g("dialsRobot").offsetWidth,
                panelHome: panel.parentElement.id };
-    });
+    }), (v) => v.stage === "none" && v.dials !== "none" && v.robot !== "none");
   }
   await p.close();
 }

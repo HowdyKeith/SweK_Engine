@@ -39,6 +39,7 @@ import crypto from "node:crypto";
 import { performance } from "node:perf_hooks";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { exitCleanly } from "./headlessGpu.mjs";
+import { until } from "./askPage.mjs";
 
 const T_START = performance.now();
 const HERE = path.dirname(fileURLToPath(import.meta.url)), ENG = path.resolve(HERE, "..", ".."), CMD = path.join(HERE, "flyBridgeCold.mjs");
@@ -246,10 +247,10 @@ sec("7. THE COMMAND: THE OPTIONS, THE KEY PATH ONCE, EACH CONDITION'S CHILDREN W
         ok("!! THE FIRST REAL CHILD (index 0, under --no-opt, started as the command starts it): exit 0, one COLDCHILD_JSON line, index 0, the order reference > tuned > delta, and the flags it reads back are exactly --no-opt",
             r0.status === 0 && !!j0 && j0.index === 0 && eq(j0.order, ["reference", "tuned", "delta"]) && eq(j0.execArgv, ["--no-opt"]) && j0.node === process.version, `exit ${r0.status}; ${String(r0.stderr).slice(0, 120)}`);
         const sibs = X.realSiblings(2), pids = sibs.pids, up = sibs.alive();
-        const left = sibs.stop(), aliveAtOnce = sibs.alive(); await new Promise((r) => setTimeout(r, 600));   // stop() looks for its own effect (a zombie is not counted: see alive); the pause is for the loop to reap them
+        const left = sibs.stop(), aliveAtOnce = sibs.alive(), ended = (list) => until(() => list.filter((pid) => { try { process.kill(pid, 0); return true; } catch (e) { return false; } }).length, (k) => k === 0, 600); await ended(pids);   // stop() looks for its own effect (a zombie is not counted: see alive); the pause is for the loop to reap them
         ok("!! realSiblings(2) starts two spinning processes that are found alive by pid, and stop() ends them and SAYS SO: it returns 0 still running, and none is alive the moment it returns (nothing is left spinning); realSiblings(0) starts none", pids.length === 2 && up === 2 && left === 0 && aliveAtOnce === 0 && sibs.alive() === 0 && X.realSiblings(0).pids.length === 0 && X.realSiblings(0).alive() === 0);
         const sibs2 = X.realSiblings(2); process.kill(sibs2.pids[0], "SIGKILL"); Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, 400);   // the event loop is blocked, as it is while a child runs: the killed one is a zombie on linux, and must not be counted alive
-        const aliveBlocked = sibs2.alive(); sibs2.stop(); await new Promise((r) => setTimeout(r, 600));
+        const aliveBlocked = sibs2.alive(); sibs2.stop(); await ended(sibs2.pids);
         ok("!! a sibling killed while the event loop is blocked (as it is while a child runs) is not counted alive, on linux where it stays a zombie until the loop runs", aliveBlocked === 1, `${aliveBlocked} of 2 counted alive`);
         const read = fs.readFileSync(CMD, "utf8");
         ok("!! the siblings are started in a try/finally with their stop, and looked up by pid (the event loop is blocked while a child runs); nothing starts them on import", /try \{\s*sib = K\.startSiblings\(n\);[\s\S]*\} finally \{\s*if \(sib\) \{\s*const left = Number\(sib\.stop\(\)\) \|\| 0;/.test(read) && /process\.kill\(pid, 0\)/.test(read) && /\["-e", "for\(;;\)\{\}"\]/.test(read));

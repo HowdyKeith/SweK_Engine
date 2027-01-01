@@ -36,6 +36,7 @@ import * as CV from "./compassView.mjs";
 import * as A from "./subAquariumSim.mjs";
 import * as S from "../physics/mechanics/subModel6dof.mjs";
 import { resolvePlaywright, browserSkipReason, HEADLESS_SHELL, webglLaunchArgs } from "../tools/ship/playwrightResolve.mjs";
+import { until } from "../tools/ship/askPage.mjs";
 
 const require_ = createRequire(import.meta.url);
 const ENG = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
@@ -176,9 +177,8 @@ console.log("\n5. THE PAGE");
             await pg.waitForFunction(() => document.querySelectorAll("#list .row").length === 2, null, { timeout: 8000 }).catch(() => {});
             const ink = () => pg.evaluate(() => { const c = document.getElementById("compassView"), d = c.getContext("2d").getImageData(0, 0, c.width, c.height).data; let n = 0; for (let i = 3; i < d.length; i += 4) if (d[i] > 0) n++; return n; });
             const before = await ink();
-            await pg.selectOption("#speedSel", "10"); await pg.click("#compassBtn"); await pg.waitForTimeout(1500);
-            const msg = await pg.$eval("#msg", (e) => e.textContent), after = await ink();
-            const lines = await pg.evaluate(() => [...document.querySelectorAll(".tk")].map((e) => e.textContent));
+            await pg.selectOption("#speedSel", "10"); await pg.click("#compassBtn");
+            const [msg, after, lines] = await until(async () => [await pg.$eval("#msg", (e) => e.textContent), await ink(), await pg.evaluate(() => [...document.querySelectorAll(".tk")].map((e) => e.textContent))], ([m, k, l]) => /on the plain autopilot/.test(m) && k > 20000 && l.length === 2 && l.every((t) => /compass/.test(t)), 1500);
             ok("!! the compass test names who is on what, draws the dials (" + after + " inked pixels, empty faces were " + before + ") and puts a compass line on each list row", /Pike on the plain autopilot, Murmur on the navigator/.test(msg) && after > 20000 && before > 20000 && lines.length === 2 && /^PLAIN AUTOPILOT · compass/.test(lines[0]) && /^NAVIGATOR · compass/.test(lines[1]), JSON.stringify(lines).slice(0, 160));
             // v4901 -- WAIT FOR THE STATE, NOT FOR THE CLOCK: the page steps the tank per frame, so a slower box has simulated less than ten seconds after 9 s of wall time (the rig read 'compass ok' there). 2026-12-23 -- AND READ IT IN THE SAME LOOK: the
             // window is 16 s long, 1.6 s of wall time at 10x, and a fixed 500 ms after the first DARK read past its end on a faster box (red 3 of 3; the page's own trace: dark at 1.0 s, light at 2.6 s, every 4 s). So each frame is asked, and the lines are
@@ -186,8 +186,8 @@ console.log("\n5. THE PAGE");
             const rows = () => pg.evaluate(() => [...document.querySelectorAll(".tk")].map((e) => e.textContent));
             const dark = await pg.waitForFunction(() => { const t = [...document.querySelectorAll(".tk")].map((e) => e.textContent), m = /compass DARK · heading error (\d+)/.exec(t[0] || ""); return m && Number(m[1]) > 2 ? t : null; }, null, { timeout: 60000, polling: "raf" }).then((h) => h.jsonValue(), rows);
             ok("!! ten seconds in (the 10 s window has opened at 10x speed) the plain row reads DARK with a heading error and the navigator's stays under 2 degrees", Number((/compass DARK · heading error (\d+)/.exec(dark[0]) || [])[1]) > 2 && /compass DARK · heading error [0-1]°/.test(dark[1]), JSON.stringify(dark).slice(0, 200));
-            await pg.click("#compassBtn"); await pg.waitForTimeout(400);
-            const end = await pg.evaluate(() => [[...document.querySelectorAll(".tk")].map((e) => e.textContent).join(""), document.getElementById("msg").textContent]);
+            await pg.click("#compassBtn");
+            const end = await until(() => pg.evaluate(() => [[...document.querySelectorAll(".tk")].map((e) => e.textContent).join(""), document.getElementById("msg").textContent]), (v) => v[0] === "" && /ended/.test(v[1]), 400);
             ok("!! pressing it again ends both: the lines are empty and the page says so", end[0] === "" && /ended/.test(end[1]), JSON.stringify(end).slice(0, 160));
             // v4904 -- the two estimator events, live: the buttons come alive when the circuit has loaded, one starts on the SELECTED sub, the list row says so, and once its compass is dark the plan view carries the amber ring
             await pg.waitForFunction(() => { const b = document.getElementById("flyEstBtn"); return b && !b.disabled; }, null, { timeout: 20000 }).catch(() => {});
@@ -195,8 +195,7 @@ console.log("\n5. THE PAGE");
             await pg.click("#list .row"); await pg.click("#flyEstBtn");
             const msg2 = await pg.$eval("#msg", (e) => e.textContent);
             await pg.waitForFunction(() => { const t = document.querySelectorAll(".tk"); return t.length > 0 && /FLY ESTIMATOR · compass DARK/.test(t[0].textContent); }, null, { timeout: 60000, polling: 250 }).catch(() => {});
-            await pg.waitForTimeout(300);
-            const amber = await pg.evaluate(() => { const c = document.getElementById("plan"), d = c.getContext("2d").getImageData(0, 0, c.width, c.height).data; let n = 0; for (let i = 0; i < d.length; i += 4) if (d[i] > 220 && d[i + 1] > 140 && d[i + 1] < 190 && d[i + 2] < 70 && d[i + 3] > 200) n++; return n; });
+            const amber = await until(() => pg.evaluate(() => { const c = document.getElementById("plan"), d = c.getContext("2d").getImageData(0, 0, c.width, c.height).data; let n = 0; for (let i = 0; i < d.length; i += 4) if (d[i] > 220 && d[i + 1] > 140 && d[i + 1] < 190 && d[i + 2] < 70 && d[i + 3] > 200) n++; return n; }), (n) => n > 80, 300);
             const row1 = await pg.evaluate(() => document.querySelector(".tk") && document.querySelector(".tk").textContent);
             ok("!! the estimator buttons come alive with the circuit, the fly estimator starts on the selected sub, its list row reads FLY ESTIMATOR with the compass DARK, and the plan view carries the amber ring and ghost line (" + amber + " amber pixels)", enabled[0] && enabled[1] && /fly-estimator on the selected sub/.test(msg2) && /FLY ESTIMATOR · compass DARK/.test(row1 || "") && amber > 80, JSON.stringify({ enabled, msg2, row1, amber }).slice(0, 220));
             await pg.click("#clearBtn");

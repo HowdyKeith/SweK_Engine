@@ -27,6 +27,7 @@ import * as SS from "./seaStyles.mjs";
 import { CALM_OPTIONS } from "./seaThree.mjs";
 import { createSurface, defaultComponents } from "../physics/ocean/oceanSurface.mjs";
 import { resolvePlaywright, browserSkipReason, HEADLESS_SHELL, webglLaunchArgs } from "../tools/ship/playwrightResolve.mjs";
+import { until } from "../tools/ship/askPage.mjs";
 
 const require_ = createRequire(import.meta.url);
 const ENG = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
@@ -128,12 +129,12 @@ console.log("\n3. THE VIEW");
             const pg2 = await (await br.newContext()).newPage(); const errs2 = [];
             const gardenErrs = [];   // the garden frame's own errors are held apart and checked below: with no adapter it is RIGHT for it to say so
             pg2.on("pageerror", (e) => errs2.push(String(e.message))); pg2.on("console", (m) => { if (m.type() === "error" && !/Failed to load resource/.test(m.text())) ((m.location() && /\/garden-host\.html/.test(m.location().url || "")) ? gardenErrs : errs2).push(m.text()); });
-            await pg2.goto(base + "/sub-aquarium.html", { waitUntil: "load" }); await pg2.waitForTimeout(800);
-            const opts = await pg2.evaluate(() => [...document.querySelectorAll("#seaSel option")].map((o) => o.value).join());
+            await pg2.goto(base + "/sub-aquarium.html", { waitUntil: "load" });
+            const opts = await until(() => pg2.evaluate(() => [...document.querySelectorAll("#seaSel option")].map((o) => o.value).join()), (v) => v === "calm,default,rough,gpu,garden", 800);
             ok("!! the page offers the five seas -- the four of render/seaStyles.mjs LABELS and the abyssal garden after them -- calm first and selected", opts === [...Object.keys(SS.LABELS), SS.GARDEN].join() && opts === "calm,default,rough,gpu,garden", opts);
-            await pg2.selectOption("#seaSel", "rough"); await pg2.waitForTimeout(300);
-            const saved = await pg2.evaluate(() => localStorage.getItem("subAquarium.sea"));
-            ok("!! choosing a physics sea is remembered, and a reload comes back to it", saved === "rough" && (await (async () => { await pg2.reload({ waitUntil: "load" }); await pg2.waitForTimeout(500); return pg2.evaluate(() => document.getElementById("seaSel").value); })()) === "rough");
+            await pg2.selectOption("#seaSel", "rough");
+            const saved = await until(() => pg2.evaluate(() => localStorage.getItem("subAquarium.sea")), (v) => v === "rough", 300);
+            ok("!! choosing a physics sea is remembered, and a reload comes back to it", saved === "rough" && (await (async () => { await pg2.reload({ waitUntil: "load" }); return until(() => pg2.evaluate(() => document.getElementById("seaSel").value), (v) => v === "rough", 500); })()) === "rough");
             // *** v4919 -- WAIT FOR THE PAGE TO SETTLE, NOT FOR 900 ms. *** The page writes its state line from a 500 ms
             // interval, and this read it after a fixed 900. On linux-x64-4c-16gb-142c0d on 2026-11-16 the read came back
             // {sel: "gpu", state: "", frame: "block"} -- the frame shown and the first tick not yet run -- three runs of

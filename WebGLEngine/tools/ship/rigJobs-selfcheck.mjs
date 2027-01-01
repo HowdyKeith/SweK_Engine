@@ -43,6 +43,7 @@ import { webgpuSkipReason } from "./webgpuHarness.mjs";
 import { prose } from "./sourceScan.mjs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import { until } from "./askPage.mjs";
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const ENG = path.join(HERE, "..", "..");
@@ -65,16 +66,16 @@ async function renderedPanel(file, stub) {
     });
     await new Promise((r) => srv.listen(0, "127.0.0.1", r));
     const br = await pw.chromium.launch({ executablePath: HEADLESS_SHELL, args: [...webglLaunchArgs().args] });
-    const read = async () => { const pg = await br.newPage({ viewport: { width: 900, height: 700 } });
-        await pg.goto(`http://127.0.0.1:${srv.address().port}/`, { waitUntil: "load" }); await pg.waitForTimeout(2500);
-        return pg.evaluate(() => { const el = document.getElementById("rigOnlyList");
+    const read = async (good) => { const pg = await br.newPage({ viewport: { width: 900, height: 700 } });
+        await pg.goto(`http://127.0.0.1:${srv.address().port}/`, { waitUntil: "load" });
+        return until(() => pg.evaluate(() => { const el = document.getElementById("rigOnlyList");
             if (!el) return { titles: 0, whys: 0, hows: 0, text: "" };
             const html = el.innerHTML || "";
             const count = (re) => (html.match(re) || []).length;
-            return { titles: count(/font-weight:600/g), whys: count(/Unblocks:<\/b>/g), hows: count(/How:<\/b>/g), text: el.textContent || "" }; }); };
-    const filled = await read();
+            return { titles: count(/font-weight:600/g), whys: count(/Unblocks:<\/b>/g), hows: count(/How:<\/b>/g), text: el.textContent || "" }; }), good, 2500); };
+    const filled = await read((v) => v.titles > 0);
     answer = false;
-    const silent = await read();
+    const silent = await read((v) => /bridge is not running/.test(v.text));
     await br.close(); srv.close();
     return { ok: true, ...filled, silentText: silent.text };
 }

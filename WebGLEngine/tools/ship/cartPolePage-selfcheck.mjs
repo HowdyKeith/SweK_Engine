@@ -25,6 +25,7 @@ import { fileURLToPath } from "node:url";
 import { noComments } from "./sourceScan.mjs";
 import { resolvePlaywright, browserSkipReason, HEADLESS_SHELL, webglLaunchArgs } from "./playwrightResolve.mjs";
 import { PARAMS, linearize, lqrGain, gainMarginLower } from "../../physics/control/cartPole.mjs";
+import { until } from "./askPage.mjs";
 
 const require_ = createRequire(import.meta.url);
 const ENG = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
@@ -156,8 +157,8 @@ console.log("\n4. *** THE REAL BROWSER ***");
         report("that is the infinite gain margin, live: |1+L| >= 1 keeps the Nyquist plot out of the unit disc " +
                "around -1, so no amount of extra gain can destabilise the loop");
 
-        await setK(0); await reset(); await pg.waitForTimeout(3000);        // 10^(-2) = 0.01x, far below the margin
-        const lo = await read();
+        await setK(0); await reset();        // 10^(-2) = 0.01x, far below the margin
+        const lo = await until(read, (v) => /FELL/.test(v.verdict), 3000);
         ok("!! ...and far BELOW the margin it falls, so the page is really integrating rather than posing",
             /FELL/.test(lo.verdict), `kappa on screen = ${lo.kv} -- ${lo.verdict}`);
 
@@ -167,8 +168,8 @@ console.log("\n4. *** THE REAL BROWSER ***");
 
         // ---- 6. THE CHECK THE DEVICE EXISTS FOR --------------------------------------------------------
         console.log("\n6. *** THE PLANTED CONTROLLER'S OWN NUMBERS STAY FINE WHILE THE POLE FALLS ***");
-        await pg.click("#plant"); await pg.waitForTimeout(3000);
-        const p = await read();
+        await pg.click("#plant");
+        const p = await until(read, (v) => /FELL/.test(v.verdict), 3000);
         ok("!! the planted design still reports a small ARE residual", parseFloat(p.res) < 1e-8, p.res);
         ok("!! ...still satisfies the Kalman inequality on its own loop", parseFloat(p.kal) >= 1, p.kal);
         ok("!! ...and still reports itself STABLE ON ITS OWN MODEL", /OWN model: yes/.test(p.design),

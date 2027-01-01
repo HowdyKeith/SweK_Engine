@@ -72,11 +72,12 @@ const SCRIPT = `async ({ plain, draco }) => {
     const procHidden = (g) => g.children.filter((c) => c.name !== "planeModel").every((c) => !c.visible), procShown = (g) => g.children.every((c) => c.visible);
     const pmOf = (g) => g.userData.planeModel || null;   // an aircraft left undressed reads as no model, so the rows say so by name
     const colourOf = (g) => { if (!pmOf(g)) return null; const m = pmOf(g).meshes[0].material, c = m.color.getRGB({ r: 0, g: 0, b: 0 }, THREE.SRGBColorSpace); return [c.r, c.g, c.b].map((v) => +v.toFixed(4)); };
+    const ask = async (read, good, ms) => { const end = performance.now() + ms; for (;;) { const v = read(); if (good(v) || performance.now() >= end) return v; await wait(20); } };   // asks again until it is so, or as long as the pause was
     const settle = async () => { await M.host.settled(); await wait(50); };
-    await wait(600);
+    await ask(() => [JSON.stringify(status()), sel("pm_attr").textContent], ([s, a]) => s === '["procedural","procedural"]' && /no model assigned/.test(a), 600);
     out.boot = { craft: D.craft(), status: status(), hull: local(M.meshes()[0], M.meshes()[0].userData.hull), attr: sel("pm_attr").textContent };
 
-    out.trMsg = form("trainer", urlOf(plain), { name: "plain-plane" }); await settle(); await wait(600);
+    out.trMsg = form("trainer", urlOf(plain), { name: "plain-plane" }); await settle(); await ask(() => [JSON.stringify(status()), sel("pm_attr").textContent], ([s, a]) => s === '["model","model"]' && !/no model assigned/.test(a), 600);
     const [a, b] = M.meshes();
     out.tr = { status: status(), hidden: [a, b].map(procHidden), box: pmOf(a) ? local(a, pmOf(a).meshes) : null, colA: colourOf(a), colB: colourOf(b), wrapParent: !!pmOf(a) && pmOf(a).wrap.parent === a, hullHas: !!pmOf(a) && pmOf(a).meshes.every((m) => a.userData.hull.includes(m)), attr: sel("pm_attr").textContent };
     sel("pm_keep").checked = true; sel("pm_keep").dispatchEvent(new win.Event("change"));
@@ -100,11 +101,11 @@ const SCRIPT = `async ({ plain, draco }) => {
     const j = M.meshes()[0];
     out.jet = { status: status(), scale: D.meshScale(0), box: j.userData.planeModel ? local(j, j.userData.planeModel.meshes) : null, name: j.userData.planeModel ? j.userData.planeModel.entry.name : "" };
 
-    out.badMsg = form("jet", "/no/such/plane.glb"); await settle(); await wait(600);
+    out.badMsg = form("jet", "/no/such/plane.glb"); await settle(); await ask(() => [M.meshes().every(procShown), sel("pm_warn").textContent], ([p, w]) => p && w.length > 0, 600);
     out.bad = { status: status(), shown: M.meshes().map(procShown), warn: sel("pm_warn").textContent };
 
     clear("jet"); await settle(); const jetCleared = status();
-    D.setCraft("trainer"); await wait(100); const trBefore = status(); clear("trainer"); await settle(); await wait(600);
+    D.setCraft("trainer"); await wait(100); const trBefore = status(); clear("trainer"); await settle(); await ask(() => [JSON.stringify(status()), sel("pm_attr").textContent], ([s, a]) => s === '["procedural","procedural"]' && /no model assigned/.test(a), 600);
     out.clear = { jet: jetCleared, trBefore, tr: status(), shown: M.meshes().map(procShown), attr: sel("pm_attr").textContent };
     return out;
 }`;

@@ -23,6 +23,7 @@ import path from "node:path";
 import { createRequire } from "node:module";
 import { fileURLToPath } from "node:url";
 import { resolvePlaywright, HEADLESS_SHELL } from "./playwrightResolve.mjs";
+import { until } from "./askPage.mjs";
 
 const require = createRequire(import.meta.url), ENG = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..", "..");
 let fails = 0;
@@ -46,16 +47,16 @@ try {
     const fresh = {};
     for (const [w, h] of [[1900, 1000], [1400, 1000], [1100, 700]]) {
         const p = await browser.newPage({ viewport: { width: w, height: h } });
-        await p.goto(url); await wait(600); fresh[w] = await read(p); await p.close();
+        await p.goto(url); fresh[w] = await until(() => read(p), (v) => v === { 1900: "100%", 1400: "90%", 1100: "80%" }[w], 600); if (w === 1900) { await wait(600); fresh[w] = await read(p); } await p.close();   // the page's own HTML says 100%, so that one is given its time
     }
     ok("the fresh loads are the three automatic scales (the yardstick the resize rows are read against)",
        fresh[1900] === "100%" && fresh[1400] === "90%" && fresh[1100] === "80%", JSON.stringify(fresh));
 
     const p = await browser.newPage({ viewport: { width: 1900, height: 1000 } });
-    await p.goto(url); await wait(600);
+    await p.goto(url); await wait(600);   // the same: 100% says nothing about whether the page is listening yet
     const seen = [await read(p)];
-    await p.setViewportSize({ width: 1400, height: 1000 }); await wait(settle); seen.push(await read(p));
-    await p.setViewportSize({ width: 1100, height: 700 }); await wait(settle); seen.push(await read(p));
+    await p.setViewportSize({ width: 1400, height: 1000 }); seen.push(await until(() => read(p), (v) => v === fresh[1400], settle));
+    await p.setViewportSize({ width: 1100, height: 700 }); seen.push(await until(() => read(p), (v) => v === fresh[1100], settle));
     ok("!! 1. a resize gives the scale a fresh load at that size gives: 1900 -> 1400 -> 1100x700",
        seen.join(",") === [fresh[1900], fresh[1400], fresh[1100]].join(","), seen.join(" -> ") + " (fresh: " + [fresh[1900], fresh[1400], fresh[1100]].join(", ") + ")");
 
