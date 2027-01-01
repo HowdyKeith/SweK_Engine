@@ -92,6 +92,7 @@ function tick() {
   }
   draw(); requestAnimationFrame(tick);
 }
+Object.assign(window, { train, resetPolicy });   // the page's buttons call these by name, and a module keeps its names to itself
 tick();
 </script>
 </body>

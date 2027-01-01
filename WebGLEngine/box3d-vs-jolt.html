@@ -81,6 +81,7 @@ function tick() {
   document.getElementById("diff").innerHTML = (wA && wB) ? ("pixel diff <b>" + (pct * 100).toFixed(1) + "%</b> &middot; different solvers drift apart over time") : (wB ? "Jolt running; box3d WASM absent -> no cross-diff here (run on a rig)" : "no backend");
   requestAnimationFrame(tick);
 }
+Object.assign(window, { restart });   // the page's buttons call these by name, and a module keeps its names to itself
 init(); tick();
 </script>
 </body>
