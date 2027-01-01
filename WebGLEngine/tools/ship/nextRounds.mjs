@@ -430,52 +430,17 @@ export const NEXT_ROUNDS = [
     },
     {
         id: "rigid-equal-time-curve",
-        title: "the equal-time half of the rigid question: NeDO's step on the card against a cost curve that reaches it",
-        what: "H194 asked whether NeDO's rigid step is nearer the exact answer than L-BFGS given at least the same milliseconds, and could answer it "
-            + "in ONE cell at ONE count: its L-BFGS cost curve stops at 160 iterations, and on Greener 160 iterations cost 3.237 ms on CHAIN, 1.833 "
-            + "on HEAP and 15.897 on CHAIN48, against NeDO device steps of 3.94 / 7.77 / 16.43 (CHAIN), 4.16 / 8.38 / 16.51 (HEAP) and 8.54 / 17.91 "
-            + "/ 35.92 (CHAIN48) at 5, 10 and 20 iterations. So only CHAIN48 at 5 had a count that cost enough (112 iterations, 10.58 ms). HEAP's "
-            + "curve FLATTENS -- 1.79 ms at 112 iterations and 1.83 at 160 -- because the solve stalls whatever count is asked, so no extension of "
-            + "it can ever reach 4.16 ms, and that is itself the answer there rather than a gap in the measurement.",
-        how: "A short rig job on Greener. Extend the curve until it reaches each cell's NeDO time or demonstrably flattens: CHAIN needs roughly 250 "
-            + "iterations for the 5-iteration arm, 500 for 10 and 800 for 20; CHAIN48 needs past 160 for 10 and 20. Register BEFORE the run what a "
-            + "flattened curve means, so that 'L-BFGS finishes before NeDO's step costs what it costs' is a recorded outcome and not a reading taken "
-            + "afterwards. Use the reference the settled round lands on, since a gap measured against a stalled answer is what left H194 unweighed.",
-        why: "It is the only part of H194's registered question still unanswered, and the one the round was built for.",
-        where: "Greener, a short job; the curve is CPU work on that same machine so the two times are comparable",
-        blocker: "OPEN -- FREE FOR ANY CHAT, but best AFTER rigid-settled-reference, whose reference it should use. H194's recorded curve and device "
-            + "times are in brain/rig-results/head-to-head194.json (cells.KEY.curve and cells.KEY.times), its equal-time helpers around() and "
-            + "curveOf() are exported from tools/ship/headToHead193.mjs and re-exported by headToHead194.mjs, and the rig job shape to copy is the "
-            + "H194 entry in tools/ship/rigOrder.json. Needs Keith to sign the job on the rig, as every GPU round does.",
-    },
-    {
-        id: "rigid-settled-reference",
-        title: "a rigid convergence test that needs no floor arithmetic, and the re-grade H194 is still waiting for",
-        what: "H195 measured, over 120 graded steps of CHAIN, HEAP and CHAIN48, that H178's rigid reference is ON its minimum: patient passes from "
-            + "three starts taking 0 to 2,272 iterations find nothing lower, the largest fall being 7.75e-12 of the energy and the largest rise "
-            + "9.29e-14, against a bar of 1e-9. So the reference is sound and only its CONVERGENCE TEST is wrong. H195's own proposal, "
-            + "max(accept, 20 x sqrt(2 eps |E| k)), is not the fix: it reads 21.33 at one step of CHAIN48 (past its own 20), and on cloth it is loose "
-            + "by four orders -- DRAPE's floor computes as 6.20e-8 while DRAPE converges at 8.29e-11. The formula uses the TOTAL energy and the "
-            + "LARGEST diagonal curvature, where what matters is the energy's varying part along the direction still being walked. H195 also came "
-            + "back NOT WEIGHED on a clause it had added itself hours earlier: at least one patient pass must take an iteration, which fails on the "
-            + "six HEAP steps that are already solved exactly (free flight, energy 3.8e-30, gradient 2.9e-13) -- the clause cannot tell 'nothing was "
-            + "tested' from 'there was nothing to test'.",
-        how: "Register a round whose convergence test IS the settled one, since that is what H195 showed works and it needs no curvature estimate at "
-            + "all: a step counts as solved when a patient pass from an independent start finds no lower energy than the reference, by more than a "
-            + "bar fixed before the run. Carry the qualification H195's clause lacked: a step where the reference itself took 0 iterations and the "
-            + "gradient is already at 1e-12 is solved, not untested, and the check must say so in those words rather than demand an iteration. Then "
-            + "re-grade H194 under it -- its gaps are already recorded and were measured against this same reference, so only the check changes -- "
-            + "and re-grade H178, H187 and H191, whose gaps are all distances from an answer nothing has been able to better.",
-        why: "H194 is still NOT WEIGHED, and so now is H195. Both failed on convergence tests rather than on anything either round set out to measure, "
-            + "while the thing both needed -- that the reference is at the minimum -- is now measured and holds.",
-        where: "here on the CPU; the equal-time half is its own entry, rigid-equal-time-curve",
-        blocker: "OPEN -- FREE FOR ANY CHAT, nothing registered and nothing built for it. Everything it needs is already in main (v4953): "
-            + "H195's library tools/ship/headToHead195.mjs holds readStep, readCell and fellOf, which run the three patient starts and the fall, and "
-            + "its result brain/rig-results/head-to-head195.json holds all 120 graded steps with each step's three patient passes, energies, "
-            + "gradients and curvatures, so the settled test can be written and tried against that record before a single step is re-run. H194's "
-            + "gaps are in brain/rig-results/head-to-head194.json and were measured against this same reference, so re-grading it changes only the "
-            + "check. The reference is H194's own referenceOf (tools/ship/headToHead194.mjs), the cells are CHAIN, HEAP and CHAIN48 at a stride of 6 "
-            + "over 240 steps, and H195's run took 58 s on this box. Register the next free H-number first; H195 is the newest taken.",
+        title: "NeDO's rigid step against L-BFGS given no more time, times and gaps from one run",
+        what: "H194 timed it on Greener and could not grade it; H196 (2026-12-30) found why -- H194's reference skipped the gradient-judged finishing pass "
+            + "H178, H187 and H191 all use, and with it every one of the 120 graded steps converges under 1e-8 -- so those three need no re-grade, and H195's "
+            + "reading that the bar is out of reach was wrong. H196 itself is NOT WEIGHED: it matched its run to Greener's by NeDO's single-step gaps, which no "
+            + "two runs reproduce (rounding grows in NeDO's history; only its medians hold). Unweighed, 160 L-BFGS iterations cost less than NeDO's 5 on six "
+            + "bodies and end about ten orders nearer the answer.",
+        how: "H197 is registered, built, gated and in tools/ship/rigOrder.json: node tools/ship/headToHead197Cmd.mjs read, about 10 minutes on Greener. Import "
+            + "head-to-head197.json and its rig-timings line, write the result, and say on the lab's rigid page what it means for equal time.",
+        why: "It is the last open question of the rigid line, and it decides whether NeDO's rigid step is worth running for anything but its look.",
+        where: "Greener (a real GPU)",
+        blocker: "CLOSED 2026-12-31 by H197 (brain/HEAD_TO_HEAD.md, run on Greener, WEIGHED): L-BFGS ahead at equal time on CHAIN, HEAP and CHAIN48, by 750 times at the least and ten orders on six bodies; the lab's rigid text says so.",
     },
     {
         id: "rigid-reference-that-converges",

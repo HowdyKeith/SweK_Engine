@@ -108,7 +108,7 @@ export const SCENE_TRIAGE = [
     { scene: "rigid", knob: "iters", instrument: null, eligible: "candidate", provenance: PROVENANCE.MEASURED, responds: "yes",
       key: "H178'S STEP GAP on a chain of six hinged links (240 steps) and three loose boxes (150 steps), against a converged reference of the same energy. " +
            "MEASURED (H178, median at 5 / 10 / 20 iterations): chain 0.0860 / 0.0297 / 0.00964, boxes 0.00174 / 2.14e-5 / 8.23e-9.",
-      caution: "on the loose boxes plain L-BFGS is the closer of the two at every count, so a search here should be allowed to pick the solver as well as the count" },
+      caution: "on the loose boxes plain L-BFGS is the closer of the two at every count, so a search here should be allowed to pick the solver as well as the count; and these are equal ITERATIONS: at equal time L-BFGS is closer on hinged links too (H197)" },
     { scene: "swirl", knob: "strength", eligible: "refused", provenance: PROVENANCE.ASSESSED, responds: "n/a",
       key: null, reason: "a sampled vector field advects particles correctly by construction; there is nothing " +
            "for a knob search to be right or wrong about" },

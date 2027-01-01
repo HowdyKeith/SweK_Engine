@@ -9645,3 +9645,101 @@ comparison was deleted (row 8b4 reads the condition's code, the only route open 
 **PREDICTIONS, as graded.** Checks pass 85% -- **MISS**, check 2 failed. THE ANSWER IS SETTLED 80% -- **HIT** (unweighed). THE FLOOR EXPLAINS THE STALL
 70% -- **MISS** (unweighed, 21.33 against 20). THE BAR IS BELOW THE FLOOR 90% -- **HIT** (unweighed). THE FLOOR TEST WEIGHS EVERY CELL 70% -- **MISS**
 (unweighed, 97.5%). CLOTH IS UNAFFECTED 90% -- **MISS** (unweighed, DRAPE's floor is above the bar). **2 of 6.**
+
+## Round H196, REGISTERED (2026-12-30, before its library, gate or run): H194 weighed with the finishing pass it left out
+
+**What was found before registering, by reading and by a probe of nine steps.** H178, H187 and H191 end each reference solve with a second L-BFGS pass
+that judges its steps by gradients (H178's `minimise`), because near the bottom an energy difference is mostly rounding. H194's `referenceOf` hands
+`rigidLbfgs` a configuration of its own, and that skips the pass. H195 took the same `referenceOf` and concluded that the 1e-8 bar is out of reach.
+On the nine steps probed (CHAIN 0, 6, 30, 60; HEAP 36, 48, 60; CHAIN48 0, 12) the pass, run from H194's own answer, ended at gradients of 4.9e-13 to
+4.7e-10, all converged, at the same energy to 1e-14 J. So **H195's "the absolute bar is unreachable" is wrong**; what it measured, that the answers are
+at the minimum, stands. **And H178, H187 and H191 need no re-grade**: their references ran the pass and converged on 99.88% or more (SOFT), 100%, and
+179 or more of 180 / 299 of 300, by their own records. The backlog entry that asked for it was mistaken.
+
+**The run.** H194's three cells, its own 240 steps, its own `referenceOf` advancing the world, its 40 graded steps. At each graded step, float64, here:
+the finishing pass from H194's answer; a whole solve with the pass from the free-motion target, as a second road to the bottom; NeDO's float64 port at 5
+iterations; L-BFGS at 160 iterations, the longest count H194 timed; on CHAIN48 also L-BFGS at 112, an arm H194 recorded. Times are H194's, from Greener.
+
+**Checks.** (1) H194's record is the one on the branch, sha256 written into the result, and its every other check passed. (2) The finished reference is at
+or under 1e-8 on 99.5% of each cell's graded steps. (3) These are H194's problems: NeDO's gaps at 5 iterations are within 1% of the recorded ones, step by
+step, on every cell, and L-BFGS's at 112 within 1e-6 of the recorded gap plus 1e-12. (4) Everything finite, 40 graded steps a cell, no gap under -1e-6.
+(5) The two roads end at the same energy to 1e-9 of the step's room.
+
+**Parts.** *H194'S GAPS STAND*: its answer is within 1e-9 of the room of the finished one at every graded step with anything to solve. *H194 WEIGHED*:
+with check 2 read from the finished solves and nothing else changed, H194's own verdict function returns a verdict. *L-BFGS CLOSER FOR LESS on CHAIN*, *on
+HEAP*, *on CHAIN48*: for each NeDO count (5, 10, 20) whose recorded time is at least the recorded time of 160 iterations, L-BFGS's median gap at 160 is
+under NeDO's recorded one, and there is at least one such count. That is stronger than equal time: closer and cheaper.
+
+**Predictions.** Checks pass 80%. GAPS STAND 90%. H194 WEIGHED 85%. CLOSER FOR LESS on CHAIN 85%, on HEAP 85%, on CHAIN48 90% (H194 has 112 iterations at
+4.1e-6 there already).
+
+## Round H196, AMENDED BEFORE ITS RUN (2026-12-30): check 3's bar
+
+The gate's two-step rehearsal read CHAIN's step 6 at 0.69% from H194's recorded gap: the card's 32-bit network over seven steps of its own history against
+the 64-bit port. The registered 1% was a guess with no room for 40 steps of that. Check 3 now asks 10%, step by step, **and a control that says 10% can
+tell steps apart**: the same gaps held against the record moved by one graded step must miss by over 10% somewhere, on every cell. L-BFGS's bar at 112 is
+unchanged. Seen before this was written: steps 0 and 6 of each cell, and nothing of the parts.
+
+## Round H196, RESULT (run 2026-12-30 on this box's CPU, 95 s) -- NOT WEIGHED (check 3)
+
+**VERDICT: NOT WEIGHED (check 3: these are H194's problems).** Checks 1, 2, 4 and 5 passed. NeDO's recomputed gaps at 5 iterations differ from the recorded
+ones by up to 500% at a single step (CHAIN), 410% (HEAP) and 77% (CHAIN48), against the amended 10%; L-BFGS's at 112 by up to 7.0e-5 against 1e-6.
+
+**Why, looked at after the run.** *NeDO's gap at a single step is not reproducible, by anybody.* Its history feeds the next step, and rounding grows in it:
+step 0 agrees to 6e-6, step 6 to 7e-3, step 12 to 20%. The same float64 run on this box with its remembered scale nudged by one part in a million at each
+step scatters just as far (up to 300% on CHAIN, 600% on HEAP). The medians hold: 0.0442 against 0.0425, 0.0293 against 0.0288, 0.0340 against 0.0334. The
+one arm with no history, L-BFGS at 112 on CHAIN48, stays within 7e-5 of Greener's at every one of the 40 graded steps, so there the problems are the same.
+The check asked the wrong arm. It is left as registered; everything below is **UNWEIGHED**.
+
+| cell | largest gradient as H194 left it | after the finishing pass | under 1e-8 |
+|---|---|---|---|
+| CHAIN | 7.3e-6 to 1.8e-4 | 5.7e-11 to 5.3e-10 | 40 of 40 |
+| HEAP | 2.9e-13 to 1.5e-4 | 5.1e-14 to 2.6e-10 | 40 of 40 |
+| CHAIN48 | 1.3e-5 to 1.4e-3 | 2.9e-10 to 6.3e-10 | 40 of 40 |
+
+- **The bar H195 called out of reach is met at every step** by the pass H178 already had. H194's answers were within 1.3e-10 of the room of the finished
+  ones, so its gaps were sound all along; its reference only stopped early.
+- **L-BFGS is closer and cheaper.** 160 iterations took 3.24, 1.83 and 15.90 ms in H194's record and end at median gaps of 7.8e-13, under 1e-13 and 1.5e-7.
+  NeDO's 5 iterations took 3.94 ms on CHAIN and 4.16 on HEAP, at 0.043 and 0.029; its 10 on CHAIN48 took 17.91 ms, at 0.015. On rigid bodies of this
+  size, equal iterations flattered NeDO (H178, H191) and equal time does not.
+
+**PREDICTIONS.** Checks pass 80% -- MISS. The parts, unweighed: GAPS STAND 90% yes, H194 WEIGHED 85% yes, CLOSER FOR LESS 85%, 85%, 90% yes, yes, yes.
+
+## Round H197, REGISTERED (2026-12-30, before its library, gate or run): rigid bodies at equal time, times and gaps from one run on Greener
+
+H194 timed it and could not grade it; H196 graded it and could not prove it was the same run. This takes both at once and leaves nothing to match up.
+
+**The run**, on Greener's card and CPU: H194's cells (CHAIN, HEAP, CHAIN48), 240 steps, 40 graded, its timing of NeDO's device step at 5, 10 and 20 iterations
+and of L-BFGS's curve from 1 to 160. The reference is H194's `referenceOf` followed by H178's finishing pass, and its answer advances the world. For each NeDO
+count k the opponent is **UNDER-k: L-BFGS at the largest count on the curve that cost no more than NeDO's k did** (H194's `around`, `under`). It is never
+missing, and it favours NeDO: L-BFGS never gets more time.
+
+**Checks.** (1) A hardware adapter. (2) The finished reference is at or under 1e-8 on 99.5% of each cell's graded steps. (3) Every arm finite, 40 graded steps,
+no gap under -1e-6. (4) Every UNDER arm cost no more than its NeDO arm and every time is above zero. (5) The device network is within 1e-5 of the float64
+port at 3 poses of every cell.
+
+**Parts**, one a cell: *L-BFGS AHEAD AT EQUAL TIME on CELL*: UNDER-k's median gap is below NEDO-k's at all three counts. Medians only: H196 showed single steps
+of NeDO's do not reproduce, and its medians move by about 4% between runs, so a difference under 10% would be reported as no difference.
+
+**Predictions.** Checks pass 88%. L-BFGS AHEAD on CHAIN 93%, on HEAP 90%, on CHAIN48 95%.
+
+## Round H197, RESULT (run 2026-12-30 on Greener, GeForce GTX 1080, i7-6850K, 318 s, card quiet) -- WEIGHED
+
+**VERDICT: L-BFGS AHEAD AT EQUAL TIME on CHAIN; on HEAP; on CHAIN48.** All five checks passed: the finished reference converged on 120 of 120 graded steps
+(H194's: 0%, 15%, 0%), and the card's network is within 7.0e-6 of the float64 port.
+
+| cell | NeDO's iterations | ms a step | median gap | L-BFGS's iterations in no more time | ms | median gap |
+|---|---|---|---|---|---|---|
+| CHAIN, 6 hinged | 5 / 10 / 20 | 4.20 / 8.03 / 16.60 | 0.045 / 0.026 / 0.0084 | 160 / 160 / 160 | 3.85 | 8.5e-13 |
+| HEAP, 6 loose | 5 / 10 / 20 | 3.99 / 7.87 / 16.02 | 0.029 / 0.0047 / 0.00047 | 160 / 160 / 160 | 2.01 | under 1e-13 |
+| CHAIN48, 48 hinged | 5 / 10 / 20 | 8.23 / 17.90 / 35.43 | 0.038 / 0.014 / 0.0049 | 80 / 160 / 160 | 7.06 / 15.81 | 5.0e-5 / 1.6e-7 |
+
+- **It is not close.** L-BFGS is nearer the exact answer by 750 times at the least favourable count (CHAIN48 at 5) and by ten orders on the six bodies, and
+  160, the most it was allowed, cost less than NeDO's 5 iterations on both six-body cells.
+- **Why the earlier rounds read otherwise.** H178, H187 and H191 gave both solvers the same number of iterations. One of NeDO's costs 0.8 ms on six bodies, nearly
+  all of it the trip to the card; one of L-BFGS's costs about 0.02 on the CPU. At equal iterations NeDO's step is the better one on hinges, and that stands.
+- **H194's question is answered**, for bodies up to 48 on this machine: NO on all three cells, now weighed. Its other readings stand as they were.
+- **What it does not say.** Nothing past 48 bodies: NeDO's step grows from 4.2 to 8.2 ms between 6 and 48 bodies while L-BFGS's iteration grows about fourfold,
+  so the distance narrows with size, and where it would close was not measured. Nothing about a GPU L-BFGS, or cloth (H192) or soft blocks (H193).
+
+**PREDICTIONS.** Checks pass 88% yes. CHAIN 93% yes, HEAP 90% yes, CHAIN48 95% yes. 4 of 4.
