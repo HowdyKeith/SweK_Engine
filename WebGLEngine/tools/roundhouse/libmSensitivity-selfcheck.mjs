@@ -16,6 +16,7 @@ import { sensitivityLines, SENSITIVITY_REGISTRATION, nextUp, ulpRel,
          significantDigits, conditioningClass, FLOOR_DIGITS, libmSensitivitySweep } from "./libmSensitivity.mjs";
 import { sensitivitySweepBudgeted } from "./sensitivitySweep.mjs";
 import { DEVICE_NAMES } from "./devices.mjs";
+import { availableParallelism } from "node:os";
 
 let fails = 0;
 const ok = (name, cond, detail) => { console.log((cond ? "  PASS  " : "  FAIL  ") + name + (detail ? "   " + detail : "")); if (!cond) fails++; };
@@ -43,7 +44,10 @@ const ok = (name, cond, detail) => { console.log((cond ? "  PASS  " : "  FAIL  "
 // backProject's defect is a rounding-tie knife-edge (56 exact .5 ties at Math.round, all at pi/4 and 3pi/4). Disposition: a register entry at ship time, with that reason. SABOTAGED (byte-safe runner; the baseline's one red is prediction 2): M2 every device capped (a 1 s cap), M3 a device with no modes
 // counted as errored, M4 devicesRun counting it -- each turned the whole-lab row red by name. (A container restart killed the first M3 run; its line was restored by hand and checked against
 // the diff, and M3 and M4 were run again from a clean tree, each restored with sha256 identical.)
-const s = await sensitivitySweepBudgeted({ capMs: 1200000 });
+// 2027-01-01 (backlog libm-twof-over-its-cap): up to four devices at a time, each still in a process of its own, handed back in the lab's order. twof, which the cap had stopped twice in a 4-core container in December, was
+// timed there beside itself as it was in November and on 2026-12-26 before d2b118ea2: 971 s, 988 s and, with that commit's loops in simulation/lbm/lbm2d.js, 460 s, the same rows to the byte. The cap is as it was.
+// The whole gate: 1,247 s one at a time, 487 s four at a time, every line the same but the times.
+const s = await sensitivitySweepBudgeted({ capMs: 1200000, jobs: Math.min(4, availableParallelism()) });
 ok("!! THE WHOLE LAB RAN: no device was capped at 1,200 s and none errored, so every count below is over the population the predictions were registered on",
     s.overCap.length === 0 && s.errored.length === 0 && s.summary.devicesRun === DEVICE_NAMES.length - s.noModes.length,
     `${s.summary.devicesRun} of ${DEVICE_NAMES.length} devices (${s.noModes.length} with no declared mode, which the in-process sweep never visited either: ${s.noModes.join(", ") || "none"}); capped: ${s.overCap.join(", ") || "none"}; errored: ${s.errored.join(", ") || "none"}; ${(s.summary.totalMs / 1000).toFixed(1)} s`);

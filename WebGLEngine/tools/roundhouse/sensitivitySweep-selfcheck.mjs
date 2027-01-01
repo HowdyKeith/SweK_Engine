@@ -12,8 +12,16 @@
 // BECAUSE THE GATE DOES NOT RETURN: forty minutes on an idle box, against a header that said ~150s.
 //
 // So this file's subject is the budget, and the correction above is why the budget matters.
+//
+// SABOTAGES of `jobs` and of how each ending is filed, 2027-01-01 (11, in a scratch worktree; UNBROKEN 0 red before and after; rows turned red, or THREW): S1 rows as they finish (threw); S2 one at a time whatever is asked
+// (2); S3 two workers on one device (never ends); S4 a killed one called an error (4); S5 an error called no modes (1); S6 the last device dropped (threw); S7 the disagreeing builds not summed (2); S8 costs not the
+// device's own (1); S9 any jobs let in (1); S10 the kill four times late (1); S11 an exit status called a kill (2). S5, S7 and S10 turned nothing red against the first draft of the checks; the stand-in child, and the
+// killed device's cost having a top as well as a bottom, are why they do now.
 import { sensitivitySweepBudgeted, SWEEP_AT_V4488, DEVICE_CAP_MS } from "./sensitivitySweep.mjs";
 import { SLOW_DEVICES } from "./libmSensitivity.mjs";
+import { mkdtempSync, writeFileSync, rmSync } from "node:fs";
+import { tmpdir } from "node:os";
+import path from "node:path";
 
 let fails = 0;
 const ok = (n, c, d) => { console.log((c ? "  PASS  " : "  FAIL  ") + n + (d ? "   " + d : "")); if (!c) fails++; };
@@ -67,7 +75,7 @@ console.log("sensitivitySweep-selfcheck -- the budget that makes a 40-minute gat
         `overCap: ${s.overCap.join(", ") || "none"}`);
 
     ok("!! ...and the cap is real: every device carries what it cost, killed or not",
-        typeof s.cost.kuramoto === "number" && s.cost.kuramoto >= 8000 &&
+        typeof s.cost.kuramoto === "number" && s.cost.kuramoto >= 8000 && s.cost.kuramoto < 16000 &&
         s.cost.chaos < 8000 && s.cost.kepler < 8000,
         `kuramoto ${(s.cost.kuramoto / 1000).toFixed(1)}s (the cap), chaos ${(s.cost.chaos / 1000).toFixed(1)}s, ` +
         `kepler ${(s.cost.kepler / 1000).toFixed(1)}s. A killed device costing less than its cap would mean the ` +
@@ -77,6 +85,26 @@ console.log("sensitivitySweep-selfcheck -- the budget that makes a 40-minute gat
         DEVICE_CAP_MS === 90000 && DEVICE_CAP_MS > 56500 * 1.5,
         "pipe3d is the slowest completer at 56.5s, so 90s leaves half again in hand. A cap tight enough to " +
         "clip a real device would turn a measurement into an absence and look like the same thing");
+}
+
+// ---- 3. SEVERAL DEVICES AT A TIME, AND THE SAME SWEEP (2027-01-01, backlog libm-twof-over-its-cap) ---------------
+{
+    // kuramoto is first and is killed last, a nameless one ends with a status, `lbm` has no mode: whatever finishes first, each list and the rows are in the order asked for.
+    const devices = ["kuramoto", "chaos", "", "lbm", "kepler"], seen = [], bare = (s) => JSON.stringify([s.rows, s.determinismFailures, s.overCap, s.errored, s.noModes, Object.keys(s.cost), { ...s.summary, totalMs: 0 }]);
+    const t0 = Date.now(), three = await sensitivitySweepBudgeted({ capMs: 8000, devices, jobs: 3, onDevice: (d) => seen.push(d) }), ms = Date.now() - t0, one = await sensitivitySweepBudgeted({ capMs: 8000, devices });
+    ok("!! *** three at a time hand back what one at a time does ***: the rows, the lists, the counts, in the order asked for, though kuramoto, asked first, ends last",
+        bare(three) === bare(one) && three.rows.length > 0 && three.overCap.join() === "kuramoto" && JSON.stringify([three.errored, three.noModes]) === '[[""],["lbm"]]' && three.determinismFailures === 0 && seen.length === 5 && seen.at(-1) === "kuramoto" && three.rows[0].device === "chaos",
+        `finished in the order ${seen.join(", ")}; ${three.rows.length} rows; errored ${three.errored.join()}, no modes ${three.noModes.join()}`);
+    ok("!! ...and they do run at the same time: the wait is under the sum of the devices' own, which totalMs still is",
+        ms < three.summary.totalMs - 500 && three.summary.totalMs === Object.values(three.cost).reduce((a, b) => a + b, 0), `${(ms / 1000).toFixed(1)}s of waiting for ${(three.summary.totalMs / 1000).toFixed(1)}s of devices`);
+    const dir = mkdtempSync(path.join(tmpdir(), "swek-sweep-")), child = path.join(dir, "child.mjs");   // a stand-in child: a name that says what it does and after how many ms
+    writeFileSync(child, 'const [what, ms] = process.argv[2].split(":"); setTimeout(() => { if (what === "dies") process.exit(3); console.log(JSON.stringify(what === "says" ? { rows: [], error: "no such thing" } : what === "none" ? { rows: [], error: "no modes" } : { error: null, rows: [{ device: process.argv[2], mode: "m", fields: [] }], determinismFailures: 2 })); }, Number(ms));');
+    try {
+        const list = ["runs:900", "says:10", "none:500", "runs:20", "dies:10", "runs:300", "hangs:60000"], a = await sensitivitySweepBudgeted({ capMs: 3000, devices: list, jobs: 7, child });
+        ok("!! every ending is filed under its own name, and the rows and the builds that disagreed are all handed on", JSON.stringify([a.rows.map((r) => r.device), a.errored, a.noModes, a.overCap, a.determinismFailures, a.summary.devicesRun]) === JSON.stringify([["runs:900", "runs:20", "runs:300"], ["says:10", "dies:10"], ["none:500"], ["hangs:60000"], 6, 3]), JSON.stringify([a.rows.map((r) => r.device), a.errored, a.noModes, a.overCap, a.determinismFailures]));
+    } finally { rmSync(dir, { recursive: true, force: true }); }
+    const bad = []; for (const jobs of [0, -1, 1.5, "2", null]) { try { await sensitivitySweepBudgeted({ devices: [], jobs }); bad.push(jobs); } catch { /* refused, as it should be */ } }
+    ok("...and jobs is a whole number from 1, or left out", bad.length === 0 && (await sensitivitySweepBudgeted({ devices: [] })).rows.length === 0, bad.map(String).join(", "));
 }
 
 say("");
