@@ -1,0 +1,20 @@
+{
+ "version": 1,
+ "id": "verify-9aabe3a7-tqyvi9",
+ "kind": "verify",
+ "target": {
+  "gpu": "any",
+  "peers": [
+   "Greener",
+   "greener"
+  ],
+  "platform": "win32"
+ },
+ "created": "2027-01-01T15:10:57Z",
+ "commit": "9aabe3a720b5c302b366f4ca5341f70a776de4a1",
+ "by": "vm",
+ "shipVersion": "v4956",
+ "afterVerdict": true,
+ "freshClone": true,
+ "note": "v4956 again: the four escape-fly checks that were red on Node 24 are mended."
+}
