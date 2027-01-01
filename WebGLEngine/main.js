@@ -347,6 +347,7 @@ import { PhosphorPass } from "./render/phosphorPass.js";
 import { FxaaPass } from "./render/fxaaPass.js";
 import { Fsr1Pass } from "./render/fsr1Pass.js";
 import { Fsr2Pass } from "./render/fsr2Pass.js";
+import { seeScene } from "./render/fsr2Movers.js";
 import { SmaaPass } from "./render/smaaPass.js";   // 2026-11-22: SMAA 1x, the anti-aliasing slot's other occupant
 import { makeSwiftShaderPass, swiftShaderNames, KNOBS as SWIFT_KNOBS, DEFAULT_KNOBS as SWIFT_DEFAULTS } from "./render/swiftShaderPass.js";   // v4169
 import { RunnerPanel } from "./ui/runnerPanel.js";   // v4169
@@ -9351,6 +9352,7 @@ function loop(t, xrFrame) {
                 ? allEntities.filter((e) => !consumedByMesh.has(e.id))
                 : allEntities;
             entityRenderer.render(cubeEntities, camera);
+            if (fsr2Pass?.viewProj) seeScene(fsr2Pass.movers, { entities: allEntities, boundsOf: (e) => consumedByMesh.has(e.id) ? entityMeshRenderer.assetVAOs.get(e.assetId)?.mesh.bounds : null, debris: [voxelDebris, floatingDebris], ragdolls: [civilianRagdolls] });   // where each was a frame ago
             profEnd("render.entities");
         }
         // v785 — splats (after entity meshes so they composite correctly)
@@ -9649,7 +9651,7 @@ function loop(t, xrFrame) {
         bloomPass.apply();                               // with Bloom switched off too: only the glow is left out. Skipped, as it was until v4952, the screen stayed black.
         bloomPass.outputFBO = null;
         if (_fxOn) { aaPass.outputFBO = upIn; aaPass.render(); aaPass.outputFBO = null; }
-        if (_upPass) { _upPass.outputFBO = crtIn; _upPass.render(bloomPass.sceneDepth); _upPass.outputFBO = null; }
+        if (_upPass) { _upPass.outputFBO = crtIn; _upPass.render(bloomPass.sceneDepth, bloomPass.colorCopyTex, bloomPass.sceneTex); _upPass.outputFBO = null; }
         if (_phOn) phosphorPass.render(performance.now());   // CRT shader -> screen
         profEnd("postProcess.bloom");
         // Clear overlay when wall is off

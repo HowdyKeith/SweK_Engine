@@ -6,6 +6,9 @@
 //                   render/motionVectors.mjs's near the origin, and nothing at all for a still camera far from it; the camera gets its matrices back bit for bit
 //   2  THE PICTURE  a small land of triangles, still, turned, walked through, strafed past pillars, far from the origin, and with something in it that moves by itself: at 4/9 of
 //                   the pixels the pass is nearer to the right answer than native is, and than FSR 1; a still picture stays still; and a jump to another place leaves nothing behind
+//   1b THE BOXES     the engine's own debris, ragdolls and a turned mesh, in node
+//   2b THE MOVERS    a box that slides, turns, does both, and is followed by the camera: with its vector its own pixels are as near to the right answer as native's, and without
+//                   it far from it; water and sparks, which have none, lose their history instead of their looks
 //   3  THE ENGINE   index.html with the switch moved: the chain, the sizes, a camera that is jittered for the scene and for nothing else, a TV wall and a headset without it
 //
 // SABOTAGE LOG: see the bottom of this file.
@@ -24,6 +27,9 @@ import { motionVectorsCPU, mat4Invert } from "../../render/motionVectors.mjs";
 import { jitterProjection, makeJitterState } from "../../render/jitter.mjs";
 import { buildViewProj } from "../../camera/buildViewProj.js";
 import { fsr2Reprojection, FSR2_SHARPNESS } from "../../render/fsr2Pass.js";
+import { Movers, seeScene, invertBox } from "../../render/fsr2Movers.js";
+import { VoxelDebrisSystem } from "../../world/voxelDebrisSystem.js";
+import { CivilianRagdollSystem } from "../../simulation/CivilianRagdollSystem.js";
 
 const ENG = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..", ".."), t0 = Date.now(), J = JSON.stringify;
 let fails = 0;
@@ -32,29 +38,31 @@ console.log("fsr2Pass-selfcheck -- FSR 2 in the main engine\n\n1. THE PARTS, AGA
 
 // (in the page) a small land of real triangles, drawn by whatever matrix the camera holds, and the right answer for it
 const LAB = `async (opt) => {
+        opt.T = await import("/render/fsr2Movers.js");
         const [{ Fsr2Pass, ...M }, { Fsr1Pass }, { buildViewProj }] = await Promise.all(["/render/fsr2Pass.js", "/render/fsr1Pass.js", "/camera/buildViewProj.js"].map((u) => import(u)));
         const gl = document.createElement("canvas").getContext("webgl2", { antialias: false }), W = opt.W || 300, H = opt.H || 210, w = Math.floor(W * 2 / 3), h = Math.floor(H * 2 / 3);
         const sh = (t, s) => { const o = gl.createShader(t); gl.shaderSource(o, s); gl.compileShader(o); if (!gl.getShaderParameter(o, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(o)); return o; };
-        const prog = gl.createProgram(); gl.attachShader(prog, sh(gl.VERTEX_SHADER, "#version 300 es\\nlayout(location=0) in vec3 p; layout(location=1) in float k; uniform mat4 m; uniform vec3 eye, mv; out vec3 q; flat out int kind; void main() { kind = int(k); vec3 a = p; if (kind == 3) a += mv; q = p; gl_Position = kind == 0 ? (m * vec4(p * 400.0 + eye, 1.0)) : m * vec4(a, 1.0); if (kind == 0) gl_Position.z = gl_Position.w; }"));
-        gl.attachShader(prog, sh(gl.FRAGMENT_SHADER, "#version 300 es\\nprecision highp float; in vec3 q; flat in int kind; out vec4 c; void main() { if (kind == 0) { vec3 d = normalize(q); float s = step(0.5, fract(d.x * 9.0 + d.y * 13.0)) * step(0.5, fract(d.z * 9.0 - d.y * 5.0)); c = vec4(mix(vec3(0.45, 0.65, 0.9), vec3(0.95), s), 1.0); return; } vec3 g = floor(q * (kind == 1 ? 1.0 : 2.0) + 1e-3); float s = mod(g.x + g.y + g.z, 2.0); vec3 a = kind == 1 ? vec3(0.2, 0.5, 0.15) : kind == 2 ? vec3(0.7, 0.35, 0.2) : vec3(0.9, 0.1, 0.6); c = vec4(a * (0.55 + 0.45 * s), 1.0); }"));
+        const prog = gl.createProgram(); gl.attachShader(prog, sh(gl.VERTEX_SHADER, "#version 300 es\\nlayout(location=0) in vec3 p; layout(location=1) in float k; uniform mat4 m; uniform vec3 eye, mid; uniform vec2 mv; out vec3 q; flat out int kind; uniform float t; void main() { kind = int(k); vec3 a = p; if (kind == 5) a = vec3(sin(p.x * 91.0) * 3.0 + p.z, mod(p.x * 1.37 - t * 1.5, 4.0) + p.y, -2.0 - 6.0 * fract(p.x * 0.317)); if (kind == 3) { float s = sin(mv.y), c = cos(mv.y); a -= mid; a = vec3(c * a.x + s * a.z, a.y, c * a.z - s * a.x) + mid; a.x += mv.x; } q = p; gl_Position = kind == 0 ? (m * vec4(p * 400.0 + eye, 1.0)) : m * vec4(a, 1.0); if (kind == 0) gl_Position.z = gl_Position.w; }"));
+        gl.attachShader(prog, sh(gl.FRAGMENT_SHADER, "#version 300 es\\nprecision highp float; in vec3 q; flat in int kind; out vec4 c; uniform float t; void main() { if (kind == 5) { c = vec4(1.0, 0.8, 0.3, 1.0); return; } if (kind == 4) { float s = sin(q.x * 3.0 + t * 2.0) * sin(q.z * 4.0 - t * 1.4); c = vec4(mix(vec3(0.05, 0.25, 0.5), vec3(0.5, 0.75, 0.9), smoothstep(0.2, 0.5, s)), 0.65); return; } if (kind == 0) { vec3 d = normalize(q); float s = step(0.5, fract(d.x * 9.0 + d.y * 13.0)) * step(0.5, fract(d.z * 9.0 - d.y * 5.0)); c = vec4(mix(vec3(0.45, 0.65, 0.9), vec3(0.95), s), 1.0); return; } vec3 g = floor(q * (kind == 1 ? 1.0 : 2.0) + 1e-3); float s = mod(g.x + g.y + g.z, 2.0); vec3 a = kind == 1 ? vec3(0.2, 0.5, 0.15) : kind == 2 ? vec3(0.7, 0.35, 0.2) : vec3(0.9, 0.1, 0.6); c = vec4(a * (0.55 + 0.45 * s), 1.0); }"));
         gl.linkProgram(prog); if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(prog));
         const v = [], box = (x0, y0, z0, x1, y1, z1, k) => { const P = (i) => [i & 1 ? x1 : x0, i & 2 ? y1 : y0, i & 4 ? z1 : z0]; for (const [a, b, c, d] of [[0, 1, 3, 2], [4, 5, 7, 6], [0, 1, 5, 4], [2, 3, 7, 6], [0, 2, 6, 4], [1, 3, 7, 5]]) for (const i of [a, b, c, a, c, d]) v.push(...P(i), k); };
         const o = opt.at || [0, 0, 0], B = (x0, y0, z0, x1, y1, z1, k) => box(x0 + o[0], y0 + o[1], z0 + o[2], x1 + o[0], y1 + o[1], z1 + o[2], k);
         box(-1, -1, -1, 1, 1, 1, 0); B(-60, -1, -60, 60, 0, 30, 1); for (const [x, z] of [[-6, -14], [-2, -6], [2, -11], [5, -5], [8, -20], [-9, -25], [0, -30]]) B(x, 0, z, x + 1, 5, z + 1, 2); if (opt.mover) B(-1, 0.5, -4, 0, 1.5, -3, 3);
+        const solid = v.length / 4; if (opt.water) B(-20, 0.3, -40, 20, 0.3, 1, 4); if (opt.sparks) for (let i = 0; i < 40; i++) { const X = -4 + (i * 0.618 % 1) * 8, Z = -2 - (i * 0.317 % 1) * 6; const e = 0.06; for (const [a, b] of [[0, 0], [1, 0], [1, 1], [0, 0], [1, 1], [0, 1]]) v.push(i + o[0], b * e, a * e, 5); }
         const vao = gl.createVertexArray(), vb = gl.createBuffer(); gl.bindVertexArray(vao); gl.bindBuffer(gl.ARRAY_BUFFER, vb); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(v), gl.STATIC_DRAW); gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 3, gl.FLOAT, false, 16, 0); gl.enableVertexAttribArray(1); gl.vertexAttribPointer(1, 1, gl.FLOAT, false, 16, 12); gl.bindVertexArray(null);
         const target = (a, b) => { const tex = gl.createTexture(), dep = gl.createTexture(), fbo = gl.createFramebuffer(); gl.bindTexture(gl.TEXTURE_2D, tex); gl.texStorage2D(gl.TEXTURE_2D, 1, gl.RGBA8, a, b); gl.bindTexture(gl.TEXTURE_2D, dep); gl.texStorage2D(gl.TEXTURE_2D, 1, gl.DEPTH_COMPONENT24, a, b); for (const f of [gl.TEXTURE_MIN_FILTER, gl.TEXTURE_MAG_FILTER]) gl.texParameteri(gl.TEXTURE_2D, f, gl.NEAREST); gl.bindFramebuffer(gl.FRAMEBUFFER, fbo); gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, tex, 0); gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.DEPTH_ATTACHMENT, gl.TEXTURE_2D, dep, 0); return { tex, dep, fbo, w: a, h: b }; };
-        const low = target(w, h), big = target(W, H), out = target(W, H), read = (t) => { const b = new Uint8Array(t.w * t.h * 4); gl.bindFramebuffer(gl.FRAMEBUFFER, t.fbo); gl.readPixels(0, 0, t.w, t.h, gl.RGBA, gl.UNSIGNED_BYTE, b); return b; };
+        const low = target(w, h), before = target(w, h), big = target(W, H), out = target(W, H), read = (t) => { const b = new Uint8Array(t.w * t.h * 4); gl.bindFramebuffer(gl.FRAMEBUFFER, t.fbo); gl.readPixels(0, 0, t.w, t.h, gl.RGBA, gl.UNSIGNED_BYTE, b); return b; };
         const look = (c, p) => { c.viewEye = { x: p.x + o[0], y: p.y + o[1], z: p.z + o[2] }; buildViewProj(c.viewProj, c.viewEye, p.yaw || 0, p.pitch || 0, p.fov || Math.PI / 4, 0.1, 1000, W / H, c.viewMatrix, c.projMatrix); return c; }, cam = () => ({ viewProj: new Float32Array(16), viewMatrix: new Float32Array(16), projMatrix: new Float32Array(16) });
-        const draw = (t, c, mv = 0) => { gl.bindFramebuffer(gl.FRAMEBUFFER, t.fbo); gl.viewport(0, 0, t.w, t.h); gl.enable(gl.DEPTH_TEST); gl.depthFunc(gl.LEQUAL); gl.depthMask(true); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT); gl.useProgram(prog); gl.uniformMatrix4fv(gl.getUniformLocation(prog, "m"), false, c.viewProj); gl.uniform3f(gl.getUniformLocation(prog, "eye"), c.viewEye.x, c.viewEye.y, c.viewEye.z); gl.uniform3f(gl.getUniformLocation(prog, "mv"), mv, 0, 0); gl.bindVertexArray(vao); gl.drawArrays(gl.TRIANGLES, 0, v.length / 4); gl.bindVertexArray(null); };
+        const draw = (t, c, mv = 0, part = 3) => { const [mx, turn, time] = [mv].flat(); gl.bindFramebuffer(gl.FRAMEBUFFER, t.fbo); gl.viewport(0, 0, t.w, t.h); gl.enable(gl.DEPTH_TEST); gl.depthFunc(gl.LEQUAL); gl.depthMask(true); if (part & 1) gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT); gl.useProgram(prog); gl.uniformMatrix4fv(gl.getUniformLocation(prog, "m"), false, c.viewProj); gl.uniform3f(gl.getUniformLocation(prog, "eye"), c.viewEye.x, c.viewEye.y, c.viewEye.z); gl.uniform2f(gl.getUniformLocation(prog, "mv"), mx, turn || 0); gl.uniform3f(gl.getUniformLocation(prog, "mid"), o[0] - 0.5, o[1] + 1, o[2] - 3.5); gl.bindVertexArray(vao); gl.uniform1f(gl.getUniformLocation(prog, "t"), time || 0); if (part & 1) gl.drawArrays(gl.TRIANGLES, 0, solid); if (part & 2 && v.length / 4 > solid) { gl.depthMask(false); gl.enable(gl.BLEND); gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA); gl.drawArrays(gl.TRIANGLES, solid, v.length / 4 - solid); gl.disable(gl.BLEND); gl.depthMask(true); } gl.bindVertexArray(null); };
         // the right answer: 8 x 8 samples in every display pixel
         const truth = (p, mv) => { const s = new Float32Array(W * H * 3); for (let k = 0; k < 64; k++) { const c = look(cam(), p), dx = ((k % 8 + 0.5) / 8 - 0.5) * 2 / W, dy = (((k >> 3) + 0.5) / 8 - 0.5) * 2 / H; for (let i = 0; i < 16; i += 4) { c.viewProj[i] += dx * c.viewProj[i + 3]; c.viewProj[i + 1] += dy * c.viewProj[i + 3]; } draw(big, c, mv); const b = read(big); for (let i = 0, j = 0; i < b.length; i += 4) { s[j++] += b[i] / 64; s[j++] += b[i + 1] / 64; s[j++] += b[i + 2] / 64; } } return s; };
         const dB = (b, t, E = 4) => { let s = 0, n = 0; for (let y = E; y < H - E; y++) for (let x = E; x < W - E; x++) for (let c = 0; c < 3; c++) { const d = b[(y * W + x) * 4 + c] - t[(y * W + x) * 3 + c]; s += d * d; n++; } return 10 * Math.log10(65025 * n / s); };
         const stretch = (b) => { const r = new Uint8Array(W * H * 4); for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { const u = (x + 0.5) * w / W - 0.5, q = (y + 0.5) * h / H - 0.5, a = Math.floor(u), e = Math.floor(q), f = u - a, g = q - e, at = (i, j, c) => b[(Math.min(h - 1, Math.max(0, j)) * w + Math.min(w - 1, Math.max(0, i))) * 4 + c]; for (let c = 0; c < 3; c++) r[(y * W + x) * 4 + c] = (at(a, e, c) * (1 - f) + at(a + 1, e, c) * f) * (1 - g) + (at(a, e + 1, c) * (1 - f) + at(a + 1, e + 1, c) * f) * g; } return r; };
         const copy = (from, pass) => { gl.bindFramebuffer(gl.READ_FRAMEBUFFER, from.fbo); gl.bindFramebuffer(gl.DRAW_FRAMEBUFFER, pass.inputFBO); gl.blitFramebuffer(0, 0, w, h, 0, 0, w, h, gl.COLOR_BUFFER_BIT, gl.NEAREST); };
         const make = () => { const p = new Fsr2Pass(gl); p.resize(w, h, W, H); p.outputFBO = out.fbo; return p; }, one = new Fsr1Pass(gl); one.resize(w, h, W, H); one.outputFBO = out.fbo;
-        const step = (pass, p, mv = 0, jit = null) => { const c = look(cam(), p); pass.begin(c, jit); draw(low, c, mv); pass.end(c); copy(low, pass); pass.render(low.dep); return c; };
+        const step = (pass, p, mv = 0, jit = null) => { const c = look(cam(), p); pass.begin(c, jit); if (opt.water || opt.sparks) { draw(low, c, mv, 1); gl.bindFramebuffer(gl.READ_FRAMEBUFFER, low.fbo); gl.bindFramebuffer(gl.DRAW_FRAMEBUFFER, before.fbo); gl.blitFramebuffer(0, 0, w, h, 0, 0, w, h, gl.COLOR_BUFFER_BIT, gl.NEAREST); draw(low, c, mv, 2); } else draw(low, c, mv); const [mx, turn] = [mv].flat(); if (opt.boxes) { const { makeBox, entityRows } = opt.T; pass.movers.see(1, makeBox(entityRows(turn || 0, 0, 0, 1, 1, 1), [o[0] - 0.5 + mx, o[1] + 1, o[2] - 3.5], [0, 0, 0], [0.505, 0.505, 0.505])); } pass.end(c); copy(low, pass); if (opt.water || opt.sparks) pass.render(low.dep, before.tex, low.tex); else pass.render(low.dep); return c; };
         const F = new Float32Array(W * H * 4), float = (fbo) => { gl.bindFramebuffer(gl.FRAMEBUFFER, fbo); gl.readPixels(0, 0, W, H, gl.RGBA, gl.FLOAT, F); return Array.from(F); };
-        return { M, Fsr2Pass, gl, float, W, H, w, h, low, big, out, read, look, cam, draw, truth, dB, stretch, copy, make, one, step };
+        return { M, before, Fsr2Pass, gl, float, W, H, w, h, low, big, out, read, look, cam, draw, truth, dB, stretch, copy, make, one, step };
     }`;
 const START = { x: 0, y: 2.2, z: 6, pitch: -0.05 };
 
@@ -72,6 +80,21 @@ const at = (m, v) => [0, 1, 2, 3].map((r) => m[r] * v[0] + m[4 + r] * v[1] + m[8
     ok("!! the sky does not shift on a walk, however long, and does on a turn; a place at the far end of the land shifts on both", sky < 1e-5 && Math.abs(p2[0] / p2[3] - 0.3) > 0.05 && Math.abs(place[0] / place[3] - 0.3) > 0.005, J([sky, p2[0] / p2[3], place[0] / place[3]]));
 }
 function mat4Multiply64(a, b) { const o = new Float64Array(16); for (let c = 0; c < 4; c++) for (let r = 0; r < 4; r++) for (let k = 0; k < 4; k++) o[c * 4 + r] += a[k * 4 + r] * b[c * 4 + k]; return o; }
+
+{
+    const d = new VoxelDebrisSystem(), r = new CivilianRagdollSystem({}), m = new Movers(), got = []; let leap = 0; d.spawn(1, 20, 1, 3); r.spawn({ x: 0, y: 20, z: 0, hitDir: { x: 1, y: 0, z: 0 }, hitMag: 2 }); const e = { id: 7, kind: "enemy", x: 1, y: 2, z: 3 };
+    const go = (ents) => { seeScene(m, { entities: ents, debris: [d], ragdolls: [r] }); got.push(m.moved([0, 0, 0], [0, 0, 0])[1]); for (const [k, b] of m.now) { const a = k !== 7 && !Array.isArray(k) && m.was.get(k); if (a) leap = Math.max(leap, Math.hypot(b[3] - a[3], b[7] - a[7], b[11] - a[11])); } m.turn(); d.update(0.016); r.tick(0.016); };
+    go([e]); go([e]); d.spawn(5, 20, 5, 3); go([{ ...e, x: 2 }]); d.particles.shift(); go([{ ...e, x: 2 }]); go([]); go([{ ...e, x: 9 }]);
+    ok("!! the engine's own debris and ragdolls are known again from frame to frame, though their lists grow and shrink: a new one has no past, one that stands still no box, and one that was gone a frame none either", got.join() === "0,12,13,17,17,17" && leap > 0 && leap < 0.5, `${J(got)}, a block's longest way in a frame ${leap.toFixed(2)}`);
+    // a mesh turned all three ways and stretched, its eight corners put through render/EntityMeshRenderer.js's vertex shader, written out here as that has it
+    const b = { minX: -1, maxX: 2, minY: -0.5, maxY: 1.5, minZ: -1, maxZ: 0.4 }, c = { id: 1, x: 5, y: 6, z: 7, yaw: 0.7, tiltX: 0.4, tiltZ: -0.3, scaleX: 2, scaleY: 3, scaleZ: 0.5 }, q = new Movers(), cube = { x: 1, y: 2, z: 3, age: 0 };
+    seeScene(q, { entities: [c], boundsOf: () => b, debris: [{ particles: [cube], getInstanceData: () => ({ data: [1, 2, 3, 2, 1, 1, 1], count: 1 }) }] });
+    const mul = (M, v) => [0, 1, 2].map((i) => M[0][i] * v[0] + M[1][i] * v[1] + M[2][i] * v[2]), { sin, cos } = Math, cy = cos(0.7), sy = sin(0.7), cp = cos(0.4), sp = sin(0.4), cr = cos(-0.3), sr = sin(-0.3), inv = invertBox(q.now.get(1)), at = [[], [], []];
+    for (let i = 0; i < 8; i++) { const v = mul([[cy, 0, -sy], [0, 1, 0], [sy, 0, cy]], mul([[1, 0, 0], [0, cp, sp], [0, -sp, cp]], mul([[cr, sr, 0], [-sr, cr, 0], [0, 0, 1]], [i & 1 ? 2 : -1, i & 2 ? 1.5 : -0.5, i & 4 ? 0.4 : -1]))), w = [v[0] * 2 + 5, v[1] * 3 + 6 + 1.5, v[2] * 0.5 + 7];
+        for (let a = 0; a < 3; a++) at[a].push((inv[a * 4] * w[0] + inv[a * 4 + 1] * w[1] + inv[a * 4 + 2] * w[2] + inv[a * 4 + 3]) * (i >> a & 1 ? 1 : -1)); }
+    const side = [...at[0], ...at[2]], top = at[1].filter((_, i) => i & 2), foot = at[1].filter((_, i) => !(i & 2)), in_ = (l, a, z) => l.every((v) => v > a && v < z), loose = q.now.get(cube);
+    ok("!! a mesh turned three ways and stretched lies in its box as its shader draws it: room at the sides and over it, none under it; and a loose cube's box is its own size, a hundredth or two more", in_(side, 0.8, 0.95) && in_(top, 0.8, 0.95) && in_(foot, 0.99, 1.01) && [0, 5, 10].every((i) => loose[i] >= 1 && loose[i] < 1.05), `${side[0].toFixed(3)}, ${top[0].toFixed(3)}, ${foot[0].toFixed(3)}; ${loose[0]}`);
+}
 
 const partsRun = runInEngineOrigin({ engineRoot: ENG, timeoutMs: 120000, args: { START }, script: `async ({ START }) => {
         const L = await (${LAB})({ W: 90, H: 63 }), { gl, w, h } = L, out = []; gl.getExtension("EXT_color_buffer_float");
@@ -93,6 +116,20 @@ const picture = (names) => runInEngineOrigin({ engineRoot: ENG, timeoutMs: 12000
         return out;
     }` });
 
+// 2b: the mover's own pixels (magenta), and the see-through things' (where the scene changes when they are drawn)
+const moving = runInEngineOrigin({ engineRoot: ENG, timeoutMs: 120000, script: `async () => {
+        const LAB = ${LAB}, out = {}, N = 24, last = 4, near = { x: 0, y: 1.6, z: 1.5, pitch: -0.1 }, f = { x: 0, y: 1.8, z: 2.5, pitch: -0.15 };
+        const C = { slides: [{ mover: 1 }, () => near, (i) => -1.2 + i * 0.1], turns: [{ mover: 1 }, () => near, (i) => [0, i * 0.08]], both: [{ mover: 1 }, () => near, (i) => [-1.2 + i * 0.1, i * 0.08]], followed: [{ mover: 1 }, (i) => ({ ...near, x: -1.2 + i * 0.1 }), (i) => -1.2 + i * 0.1],
+            water: [{ water: 1 }, (i) => ({ ...f, x: i * 0.06 }), (i) => [0, 0, i * 0.05]], sparks: [{ sparks: 1 }, () => f, (i) => [0, 0, i * 0.05]] };
+        for (const [k, [opt, cam, mv]] of Object.entries(C)) { const A = await LAB({ ...opt, boxes: opt.mover }), B = await LAB(opt), a = A.make(), b = B.make(), { W, H } = A, s = [0, 0, 0]; if (!opt.mover) { const go = b.render; b.render = function (d) { go.call(this, d); }; }
+            for (let i = 0; i < N; i++) { const p = cam(i), m = mv(i); A.step(a, p, m); B.step(b, p, m); if (i < N - last) continue;
+                const t = A.truth(p, m), x = A.read(A.out), y = B.read(B.out), c = A.look(A.cam(), p); let p0 = null; if (!opt.mover) { A.draw(A.big, c, m, 1); p0 = A.read(A.big); } A.draw(A.big, c, m); const n = A.read(A.big);
+                const own = (j) => { const R = t[j * 3], G = t[j * 3 + 1], U = t[j * 3 + 2]; return p0 ? [0, 1, 2].some((q) => Math.abs(p0[j * 4 + q] - n[j * 4 + q]) >= 20) : R > 90 && G < 60 && U > 50 && R > 1.25 * U; };
+                [n, y, x].forEach((im, q) => { let e = 0, cnt = 0; for (let j = 0; j < W * H; j++) if (own(j)) for (let z = 0; z < 3; z++) { const d = im[j * 4 + z] - t[j * 3 + z]; e += d * d; cnt++; } s[q] += 10 * Math.log10(65025 * cnt / e) / last; }); }
+            out[k] = { native: s[0], blind: s[1], fsr2: s[2], err: A.gl.getError() }; }
+        return out;
+    }` });
+
 // the page with its own server behind it: without one the engine shows an empty stage
 const engine = async () => {
     const pw = resolvePlaywright(createRequire(import.meta.url)), skip = browserSkipReason(pw); if (skip) return { reason: skip };
@@ -106,7 +143,7 @@ const engine = async () => {
             const w = window, sleep = (ms) => new Promise((r) => setTimeout(r, ms)), cv = document.getElementById("glCanvas"), gl = w.renderer.gl, cam = w.camera;
             try { w.gridWorld.off(); } catch { /* not on */ } try { w._stage.leave(); } catch { /* no stage */ }
             w.streamer?.setEnabled?.(true); w._autoCamEnabled = false; w.time.pause(); w.time.set(13); w.distantHills.set(false); w.landTrees.set(false); w._gfxSettings.grass = false; w._gfxSettings.particles = false;
-            let X = 0; const stand = () => { let y = 120; while (y > 0 && !w.world.getVoxel(0, y, 0)) y--; w._autoCamEnabled = false; Object.assign(cam.position, { x: X, y: (y || 20) + 14, z: 30 }); cam.yaw = 0; cam.pitch = -0.35; };
+            let X = 0, up = 14; const stand = () => { let y = 120; while (y > 0 && !w.world.getVoxel(0, y, 0)) y--; w._autoCamEnabled = false; Object.assign(cam.position, { x: X, y: (y || 20) + up, z: 30 }); cam.yaw = 0; cam.pitch = -0.35; };
             let left = -1; for (let i = 0; i < 200; i++) { stand(); await sleep(200); left = 0; for (const [id] of w.world.chunks) if (!w.renderer.meshes.has(id)) left++; if (!left && w.world.chunks.size > 8 && i > 8) break; }
             const [{ Fsr2Pass }, { Fsr1Pass }, { BloomPass }, { FxaaPass }, { PhosphorPass }] = await Promise.all(["/render/fsr2Pass.js", "/render/fsr1Pass.js", "/render/bloomPass.js", "/render/fxaaPass.js", "/render/phosphorPass.js"].map((u) => import(u)));
             let log = null, frames = [], pass = null, labels = null; const V = () => Array.from(cam.viewProj), real = w.worldLabels?.updateAll; if (w.worldLabels) w.worldLabels.updateAll = function (m, ...a) { labels = Array.from(m); return real.call(this, m, ...a); };
@@ -124,6 +161,15 @@ const engine = async () => {
             w.phosphor.set(true); w._gfxSettings.fxaa = true; use("fsr2"); R.all = await run(2); use("fsr1"); R.one = await run(2); R.freedByOne = !pass.inputFBO; w.phosphor.set(false); w._gfxSettings.fxaa = false; use("fsr2"); R.back = await run(1);
             const key = () => w.dispatchEvent(new KeyboardEvent("keydown", { code: "KeyT", key: "t", bubbles: true })); key(); await sleep(400); R.wall = { size: gl.swekSceneSize, pass: !!pass.inputFBO }; key(); key(); R.unwall = await run(3);
             const dev = w.headsetDev; stand(); dev.at = [cam.position.x, cam.position.y, cam.position.z]; R.entered = (await w.swekVR.enter()).ok; for (let i = 0, ms = performance.now(); i < 2; i++) { for (let k = 0; k < 100 && !dev.session?.waiting.size; k++) await sleep(20); dev.frame(ms += 14); } R.vr = { size: gl.swekSceneSize, pass: !!pass.inputFBO }; await w.swekVR.exit(); R.out = await run(2);
+            // three things in the air, 12 in front of the eye, turning and sliding: a turtle on its own mesh, a creature with no mesh, which is a cube, and a loose block
+            up = 50; stand(); const bridge = w._renderBridge, real2 = bridge.getVisibleEntities, fd = w.floatingDebris, far = [cam.position.x, cam.position.y - 12 * Math.sin(0.35), cam.position.z - 12 * Math.cos(0.35)]; let k = 0, step = 0.02;
+            bridge.getVisibleEntities = () => [{ id: "t", kind: "prop", assetId: "sea_turtle", x: far[0] - 4 + k, y: far[1], z: far[2], yaw: 0.6 + k, tiltX: 0.5 + k, tiltZ: 0.4 - k, scaleX: 0.25, scaleY: 0.4, scaleZ: 0.2 }, { id: "c", kind: "enemy", assetId: null, x: far[0] + k, y: far[1], z: far[2] }];
+            const { makeBox } = await import("/render/fsr2Movers.js"); let around = 0; const end = Fsr2Pass.prototype.end; Fsr2Pass.prototype.end = function (c) { if (around) { around += 0.02; this.movers.see("around", makeBox([1, 0, 0, 0, 1, 0, 0, 0, 1], [cam.position.x + around, cam.position.y, cam.position.z], [0, 0, 0], [40, 40, 40])); } end.call(this, c); k += step; };   // once a frame, when all is drawn
+            fd.update = () => ({}); const block = { x: far[0] + 4, y: far[1], z: far[2], scale: 1.2, r: 1, g: 0, b: 1 }; fd.objects = [block]; const pack = fd.getInstanceData; fd.getInstanceData = function () { block.x = far[0] + 4 + k; return pack.call(this); };
+            const look = () => new Promise((done) => { const was = Fsr2Pass.prototype.render; Fsr2Pass.prototype.render = function (...a) { was.apply(this, a); Fsr2Pass.prototype.render = was; const { width: W, height: H } = this, M = new Float32Array(W * H * 4), D = new Float32Array(W * H * 4); for (const [t, b] of [[this.move, M], [this.was[1], D]]) { gl.bindFramebuffer(gl.FRAMEBUFFER, t.fbo); gl.readPixels(0, 0, W, H, gl.RGBA, gl.FLOAT, b); } gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+                const c = [0, 1, 2].map(() => ({ own: 0, held: 0, loose: 0, dx: 0, off: 0 })); for (let j = 0; j < W * H; j++) { const o = c[Math.floor((j % W) * 3 / W)], mine = D[j * 4 + 1] < 18, box = M[j * 4 + 3] > 0; if (mine) { o.own++; if (box) { o.held++; o.dx += M[j * 4]; o.off = Math.max(o.off, Math.abs(M[j * 4 + 2] - D[j * 4 + 1])); } } else if (box) o.loose++; }
+                done({ n: this.boxesDrawn, c, thin: !!a[1] && !!a[2] && a[1] !== a[2] }); }; });
+            for (let i = 0; i < 100 && !w.entityMeshRenderer.assetVAOs.get("sea_turtle"); i++) { stand(); await sleep(50); } stand(); await sleep(300); stand(); R.movers = await look(); step = 0; await sleep(500); stand(); R.rest = await look(); around = 1; await sleep(300); stand(); R.inside = await look(); bridge.getVisibleEntities = real2; fd.objects = []; Fsr2Pass.prototype.end = end;
             return R;
         });
         return { result, errors };
@@ -141,7 +187,7 @@ const engineRun = engine().catch((e) => ({ reason: e.message })), picA = picture
         const same = (a, b) => a.every((m, i) => m.every((v, k) => v === b[i][k])), jit = R.out.map((o) => worst(o.held[0], jitterProjection(Float32Array.from(o.before[0]), o.jit[0], -o.jit[1], R.w, R.h), 4));
         ok("!! begin() moves viewProj and projMatrix as render/jitter.mjs's jitterProjection would and leaves the view alone; end() gives every bit back; between them the pass holds the matrix without it", jit.every((v) => v < 1e-5) && R.out.every((o) => same(o.before, o.after) && same([o.before[2]], [o.held[2]]) && same([o.before[0]], [o.plain]) && o.none === null) && R.out[0].held[1].some((v, i) => v !== R.out[0].before[1][i]), J(jit));
         const st = makeJitterState(1.5); ok("!! the jitter goes round in 18 frames (8 times 1.5 squared), no two alike, all within half a pixel; a picture rests once it has gone round", st.phaseCount === 18 && new Set(R.seq.slice(0, 18).map((q) => q[0] + "," + q[1])).size === 18 && R.seq[18][0] === R.seq[0][0] && R.seq.every((q) => Math.abs(q[0]) <= 0.5 && Math.abs(q[1]) <= 0.5) && R.seq[17][2] === true && R.seq[19][2] === false, J(R.seq.map((q) => q[2] ? 1 : 0).join("")));
-        ok("!! no textures before the first resize, five after it, none made again for the same size, none left after release(), when render() draws nothing", R.none[0] === 0 && !R.none[1] && !R.none[2] && R.n === 5 && R.same && R.left === 0 && !R.gone, J([R.none, R.n, R.same, R.left]));
+        ok("!! no textures before the first resize, six after it, none made again for the same size, none left after release(), when render() draws nothing", R.none[0] === 0 && !R.none[1] && !R.none[2] && R.n === 6 && R.same && R.left === 0 && !R.gone, J([R.none, R.n, R.same, R.left]));
     }
 }
 
@@ -153,6 +199,13 @@ console.log("\n2. THE PICTURE, AGAINST 64 SAMPLES A PIXEL (dB over the last six 
     for (const [k, v] of Object.entries(FLOOR)) if (P[k]) ok(`!! ${{ still: "*** STANDING STILL", turned: "*** TURNING", walked: "*** WALKING", strafed: "*** PAST PILLARS, which uncover what stood behind them", stopped: "*** A STEP AFTER STOPPING", far: "*** STANDING STILL 3600 FROM THE ORIGIN", mover: "*** SOMETHING MOVES BY ITSELF, and has no vector", flown: "*** FLYING FAST UNDER THE SKY" }[k]}, 4/9 OF THE PIXELS ARE NEARER THE ANSWER THAN ALL OF THEM ***`, P[k].fsr2 > v && P[k].fsr2 > P[k].native + 1.2 && P[k].fsr2 > P[k].fsr1 + 4, `FSR 2 ${f(P[k].fsr2)}, native ${f(P[k].native)}, FSR 1 ${f(P[k].fsr1)}`);
     if (P.still) ok("!! a still picture stays still: under 0.35 % of it (0.45 far from the origin) changes by more than 16 of 255 from one frame to the next", P.still.moved < 0.35 && P.far.moved < 0.45, `${f(P.still.moved)} %, far from the origin ${f(P.far.moved)} %`);
     if (P.jump) ok("!! a jump to another place: the first frame there is as good as one with no history", P.jump.fsr2 > P.jump.alone - 0.3, `${f(P.jump.fsr2)} against ${f(P.jump.alone)}`);
+}
+
+console.log("\n2b. WHAT MOVES BY ITSELF (dB over its own pixels)");
+{
+    const r = await moving, P = r.result || {}, f = (v) => v.toFixed(2); ok("   all six drawn, and no GL error", Object.keys(P).length === 6 && Object.values(P).every((p) => p.err === 0), r.reason || "");
+    const FLOOR = { slides: 31.8, turns: 30.7, both: 27.4, followed: 36.5, water: 25.3, sparks: 14.9 }, GAIN = { slides: 8, turns: 5, both: 5, followed: 12, water: 3, sparks: 5 };
+    for (const [k, v] of Object.entries(FLOOR)) if (P[k]) ok(`!! ${{ slides: "a box that slides", turns: "a box that turns", both: "a box that slides and turns", followed: "a box the camera goes along with", water: "water that ripples, walked along", sparks: "sparks of two pixels" }[k]}: near to native or above it, and far from where it was with nobody telling`, P[k].fsr2 > v && P[k].fsr2 > P[k].blind + GAIN[k], `FSR 2 ${f(P[k].fsr2)}, untold ${f(P[k].blind)}, native ${f(P[k].native)}`);
 }
 
 console.log("\n3. THE ENGINE, RUNNING IT");
@@ -167,6 +220,12 @@ console.log("\n3. THE ENGINE, RUNNING IT");
         ok("!! native's camera does not move, and its picture is the same land; from one frame to the next FSR 2's hardly changes", many(R.native.d) === 1 && eq(R.native.d[0], R.native.vp[0]) && R.gap[1] < 12 && R.gap[0] < 1.5, `of 255: ${R.gap[0].toFixed(2)} from itself, ${R.gap[1].toFixed(2)} from native`);
         ok("!! with FXAA and the CRT on it stands for the anti-aliasing too, and the CRT comes after it at 900 x 600; FSR 1 still has its FXAA; each gives its textures back when the switch leaves it", names(R.all) === "bloom>fsr2 fsr2>crt crt>screen" && R.all.chain[2].w === 900 && names(R.one) === "bloom>fxaa fxaa>fsr1 fsr1>crt crt>screen" && names(R.native) === "bloom>screen" && R.freed && R.freedByOne, `${line(R.all)}; ${names(R.one)}`);
         ok("!! a TV wall and a headset turn it off, and out of each it starts again", R.wall.size === null && !R.wall.pass && names(R.unwall) === "bloom>fsr2 fsr2>screen" && R.entered && R.vr.size === null && !R.vr.pass && names(R.out) === "bloom>fsr2 fsr2>screen", J([R.wall, R.vr]));
+    }
+    if (r.result) {
+        const { movers: M, rest: Q, inside: I } = r.result, name = ["the turtle", "the cube", "the loose block"];
+        ok("!! *** A CREATURE ON ITS MESH, ONE DRAWN AS A CUBE AND A LOOSE BLOCK ARE EACH HELD BY THEIR BOX ***, tumbling, stretched, in the running engine: nearly every pixel they draw, and sent back the way they came", M.n === 3 && M.c.every((c, i) => c.own > 150 && c.held / c.own > 0.97 && c.dx / c.held < -0.0005 && c.off < 0.4 && c.loose / c.own < 0.12), M.c.map((c, i) => `${name[i]} ${c.held} of ${c.own}, ${c.loose} beside it, ${(c.dx / c.held * 600).toFixed(2)} px`).join("; "));
+        ok("!! standing still they have no box at all, and the pass is given the scene before its water and particles and after", Q.n === 0 && Q.c.every((c) => c.held === 0 && c.loose === 0 && c.own > 150) && Q.thin, J([Q.n, Q.thin]));
+        ok("!! a box with the eye in it holds what is in it too", I.n === 1 && I.c.every((c) => c.own > 150 && c.held === c.own), I.c.map((c) => `${c.held} of ${c.own}`).join("; "));
     }
     const m = mainText(path.join(ENG, "main.js"));
     ok("   where the shaders do not compile the switch goes to the browser stretch and the stored choice stays", /\(!fsr2Pass\.ok && window\.__swekEngineUpscaler\?\.get\(\) === "fsr2"\)\) window\.__swekEngineUpscaler\.set\("bilinear", \{ from: "no-fsr1", persist: false \}\);/.test(m));
@@ -184,3 +243,11 @@ process.exit(fails ? 1 : 0);
 // remains) and out of where the last distances are read (half a pixel, in a question that allows for a pixel). Both are there because they are right, not because a
 // picture here shows them. 10 of the engine, ALL RED: the camera not given back; not jittered; FXAA before it; the labels jittered; textures kept when the switch
 // leaves; a TV wall and a headset that keep it on; the CRT skipped; the scene at the canvas's size; and the canvas at the scene's.
+//
+// AND FOR THE MOVERS, 2027-01-01: 22 more, the same way, control green, 21 RED: a box drawn for what stands still; the last place measured from this frame's eye; a frame's
+// list never emptied; a stretch before the turn; a tilt the other way; a mesh set on its foot; the whole box taken and not what is inside it; the jitter; debris known by
+// its place in a list, and bones; a cube's box too small, and a loose one's too big; the picture's half or the clearing of the boxes left out; only the near faces drawn;
+// never turned over; half the history kept of every see-through thing, and all of it; the mask given one picture twice; main.js not telling of the floating blocks, and
+// taking every mesh for a cube. Five of these were GREEN at first (the turn's order, the foot, the place in the list, the loose cube's size, the near faces), and the two
+// checks in node and the one with the eye in a box were written for them. ONE GREEN, AND LEFT SO: the distance a mover should have been at, in the question of what was
+// uncovered. It takes a thing that goes a tenth of its distance in one frame, while the eye moves too, and no scene here has one.
