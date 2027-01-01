@@ -1,7 +1,7 @@
 {
  "built": "deterministic",
  "source": "importers of WebGLEngine/vendor/<name>/, with each one's last commit",
- "head": "404c04778110fc22753d5222f06edc52724894b1",
+ "head": "b7b0629442810c2b80d62448a77fbb7dbe21b2bf",
  "bodies": {
   "abyssal-garden": [
    {
@@ -1163,8 +1163,8 @@
    },
    {
     "path": "rain-garden.html",
-    "bytes": 34229,
-    "sha": "404c04778110fc22753d5222f06edc52724894b1"
+    "bytes": 34276,
+    "sha": "0b3fddde8f97a6028a323866b6216a8ae6823945"
    },
    {
     "path": "tools/bakeCompassRingTopology.mjs",
@@ -1528,8 +1528,8 @@
    },
    {
     "path": "tools/ship/gardenAliens-selfcheck.mjs",
-    "bytes": 21678,
-    "sha": "404c04778110fc22753d5222f06edc52724894b1"
+    "bytes": 22527,
+    "sha": "b7b0629442810c2b80d62448a77fbb7dbe21b2bf"
    },
    {
     "path": "tools/ship/maleCnsCompassRing-selfcheck.mjs",
