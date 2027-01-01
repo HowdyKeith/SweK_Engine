@@ -21,7 +21,7 @@ part("3", () => {
 });
 const table = { target: "LPLC2", cells: 2, synapses: 1000, inputs: [["Li1", "gaba", "ol_intrinsic", 40], ["Li1", "unknown", "ol_intrinsic", 10], ["T2", "acetylcholine", "ol_intrinsic", 200], ["Li2", "glutamate", "ol_intrinsic", 4], ["Li3", "glutamate", "ol_intrinsic", 60], ["Tm5", "gaba", "ol_intrinsic", 5], ["P1", "gaba", "cb_intrinsic", 300], ["Li9", "gaba", "ol_intrinsic", 1], ["Tm7", "unknown", "ol_intrinsic", 90], ["Li1", "gaba", "visual_projection", 290]],
     drives: { Li1: { cells: 1, synapses: 200, from: [["Tm1", 80], ["(untyped)", 100], ["Mi1", 20]] }, T2: { cells: 1, synapses: 10, from: [["T5a", 10]] }, Li2: { cells: 1, synapses: 10, from: [["L2", 10]] }, Li3: { cells: 1, synapses: 10, from: [["T4b", 10]] }, Tm5: { cells: 1, synapses: 10, from: [["Tm9", 10]] }, P1: { cells: 1, synapses: 10, from: [["Tm1", 10]] }, Tm7: { cells: 1, synapses: 10, from: [["Tm1", 10]] } } };
-const types = B.types207(table), by = Object.fromEntries(types.map((x) => [x.type, x]));
+let types = []; part("4 the made-up table", () => { types = B.types207(table); }); const by = Object.fromEntries(types.map((x) => [x.type, x]));
 part("4", () => ok("4 the types: optic lobe with a table alone, most first, signed by most of their synapses", types.map((x) => x.type).join() === "T2,Tm7,Li3,Li1,Tm5,Li2" && by.Li1.n === 50 && by.Li1.sign === "gaba" && near(by.Li1.share, 0.05) && near(by.Li1.dark, 0.8) && by.Li1.word === "DARK-FED" && by.T2.word === "DARK-FED" && near(by.T2.motion, 1) && by.Li3.word === "MOTION-FED", js(types.map((x) => [x.type, x.word]))));
 part("5", () => ok("5 who: against, dark-fed, over the line", B.who207(types).map((x) => x.type).join() === "Li1,Tm5"));
 part("6", () => {
