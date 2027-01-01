@@ -2634,8 +2634,12 @@
    "name": "male-cns",
    "arrived": "2026-09-21",
    "sha": "46cc1d5c67c2adc6cd937124cb8f65eac41cfddc",
-   "bytes": 15837509,
+   "bytes": 16129605,
    "files": [
+    {
+     "path": "clock-circuit.json",
+     "bytes": 2353
+    },
     {
      "path": "cx-steering-circuit.json",
      "bytes": 14680
@@ -2778,11 +2782,23 @@
     },
     {
      "path": "PROVENANCE.md",
-     "bytes": 49113
+     "bytes": 50696
+    },
+    {
+     "path": "readout-cells.json",
+     "bytes": 163476
     },
     {
      "path": "ring-compass-circuit.json",
      "bytes": 135234
+    },
+    {
+     "path": "song-circuit.json",
+     "bytes": 23639
+    },
+    {
+     "path": "song-cut.json",
+     "bytes": 101045
     },
     {
      "path": "sugar-circuit.json",

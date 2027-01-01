@@ -1057,3 +1057,12 @@ export const COMMIT_BELT_DRIFT_20270101 = Object.freeze({
         "male-cns": Object.freeze({ ...COMMIT_BELT_DRIFT_20261231.arrivedSince4475["male-cns"], now: Object.freeze(["b9493ab7", "7f5d3791", ...COMMIT_BELT_DRIFT_20261231.arrivedSince4475["male-cns"].now]) }),
     }),
 });
+// 2027-01-01, the chats' work joined for v4956 -- on top of the record above: vendor/male-cns with what A Day in the Life brought, his song's cells (bc2114a3) and their cut (9b445ee8), his clock's cells (f3f43b3d), the cells that read it out (5d16167c), and the merge
+// that joined the two chats' entries in its PROVENANCE (f31ef30a). git lists them by date, so three of them stand behind the two above.
+export const COMMIT_BELT_DRIFT_20270101B = Object.freeze({
+    ...COMMIT_BELT_DRIFT_20270101,
+    arrivedSince4475: Object.freeze({
+        ...COMMIT_BELT_DRIFT_20270101.arrivedSince4475,
+        "male-cns": Object.freeze({ ...COMMIT_BELT_DRIFT_20270101.arrivedSince4475["male-cns"], now: Object.freeze(["f31ef30a", "5d16167c", "b9493ab7", "7f5d3791", "f3f43b3d", "9b445ee8", "bc2114a3", ...COMMIT_BELT_DRIFT_20261231.arrivedSince4475["male-cns"].now]) }),
+    }),
+});

@@ -415,12 +415,17 @@ export const KEY_DRIFT_V4460 = Object.freeze({
             cause: "astrobotany arrived as a new body (46 now, 45 before) with its files and arrival date; no body present on both sides differs in any field",
             control: "taking ONLY astrobotany out of today's bake gives ff5cab07, the key before it, ONLY astrobotany added to the bake before gives 56563a27, and the other 45 bodies are identical on both sides -- so the arrival moves it and nothing else does" }),
         // 2027-01-01 -- ONE FILE, in the same body: what feeds the looming cells' inputs (fly Part 207). MEASURED as above, against the bake before it (45 bodies, ff5cab07).
-        Object.freeze({ version: "2027-01-01, fly Part 207", commit: "b9493ab7e", hash: "bf016f76", file: "orrery.json",
+        Object.freeze({ version: "2027-01-01, fly Part 207", commit: "b9493ab7e", hash: "fb34ecd9", file: "orrery.json",
             field: "files", bodiesTouched: 1,
             cause: "male-cns gained lplc2-drives.json (41 files, 40 before); no other body differs in any field",
-            control: "on today's bake, ONLY lplc2-drives.json out of male-cns gives ff5cab07, the key before it, and so does male-cns whole as it was; putting back only PROVENANCE.md's size leaves bf016f76 -- so the file moves it and nothing else does" }),
+            control: "on the bake before astrobotany came (45 bodies) it was bf016f76 with the file and ff5cab07 without; taken again with astrobotany there, when the chats' work was joined: fb34ecd9 with it, 56563a27, the key before it, without -- so the file moves it and nothing else does" }),
+        // 2027-01-01, the chats' work joined for v4956 -- FOUR FILES, in the same body: A Day in the Life's song and clock. MEASURED as above.
+        Object.freeze({ version: "2027-01-01, the day's song and clock", commit: "f31ef30af", hash: "f94bc49c", file: "orrery.json",
+            field: "files", bodiesTouched: 1,
+            cause: "male-cns gained song-circuit.json, song-cut.json, clock-circuit.json and readout-cells.json (45 files, 41 before); no other body differs in any field",
+            control: "on today's bake, those four out of male-cns give fb34ecd9, the key before it; male-cns whole as v4955 had it gives 56563a27, the key with astrobotany alone; and without astrobotany as well, ff5cab07, v4955's -- so the files move it and nothing else does" }),
     ]),
-    current: "bf016f76",
+    current: "f94bc49c",
     // *** MEASURED AND NEGATIVE, AND IT CORRECTS MY OWN FIRST WRITING OF THE ENTRY ABOVE. *** The re-bake's
     // diff moved TWO fields on 16 bodies each, `arrived` and `sha`, and I wrote "arrived + sha" into this
     // record straight off that diff -- the exact mistake bytesDoNotReachTheEconomy exists to record, made

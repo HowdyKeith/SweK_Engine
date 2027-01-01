@@ -816,6 +816,24 @@ export const DEPENDANTS_AT_V4410 = Object.freeze({
     // looked for. A dependant by the substring rule's own test, the same kind as the three citations above, and listed because the fleet counts it.
     // UNNUMBERED (the fish round) -- 10 -> 11: tools/fishCircuit-selfcheck.mjs READS vendor/male-cns/giant-fiber-circuit.json, to hold that the vendored fish circuit has the fly circuit file's shape (the keys the baker reads); a real reader, and the only new one.
     "male-cns": Object.freeze([
+        // 2027-01-01 (the chats' work joined for v4956): by name, off the gate; recorded by me, not on Keith's direction.
+        "brain/flyClock.mjs",
+        "brain/flySing.mjs",
+        "brain/flySingPage.mjs",
+        "tools/flyClockDayRun.mjs",
+        "tools/flyClockOutRun.mjs",
+        "tools/flyClockRun.mjs",
+        "tools/flyClockShapeRun.mjs",
+        "tools/flySingCut.mjs",
+        "tools/flySingRun.mjs",
+        "tools/ship/flyAdapt-selfcheck.mjs",
+        "tools/ship/flyBlind-selfcheck.mjs",
+        "tools/ship/flyClock-selfcheck.mjs",
+        "tools/ship/flyClockDay-selfcheck.mjs",
+        "tools/ship/flyClockOut-selfcheck.mjs",
+        "tools/ship/flyClockShape-selfcheck.mjs",
+        "tools/ship/flySing-selfcheck.mjs",
+        "tools/ship/flySingPage-selfcheck.mjs",
         // 2026-12-29 (the chats' work merged for a test version): by name, off the gate.
         "tools/ship/flyHard-selfcheck.mjs",
         "ai-bridge/subAquariumBridge-selfcheck.mjs",
@@ -1150,6 +1168,11 @@ export const DEPENDANTS_AT_V4410 = Object.freeze({
     // 2026-12-24 -- vendor/flybody (TuragaLab/flybody's fruit fly, Apache-2.0) arrived as the "flyreal" avatar choice: the switch that looks for it, the tool that packs it, and two of its gates.
     // The page's own loader (ui/flyRealStage.mjs) takes the folder as a parameter, which this scan does not count, and the skeleton and skin modules only name it in their comments.
     "flybody": Object.freeze([
+        // 2027-01-01: the lighter, flying and quicker lifelike fly's gates and packer, by name, off the gate; recorded by me, not on Keith's direction.
+        "tools/ship/flyRealFirst-selfcheck.mjs",
+        "tools/ship/flyRealSplit-selfcheck.mjs",
+        "tools/ship/flyRealThin-selfcheck.mjs",
+        "tools/ship/flyRealThinBake.mjs",
         // 2026-12-29 (the chats' work merged for a test version): by name, off the gate.
         "ai-bridge/phoneDoor.js",
         "tools/ship/flyDoomBodyBake.mjs",
