@@ -2288,3 +2288,63 @@ S1, S4 and S5 held, so **the page's fly sits at the limb's end**, and nothing co
 * Nobody was there in 110 seconds and the fly at the limb's end jumped once, 0.24 s after the pause.
 
 In the code: the seat is now `limbEnd` and `limbEndFrame` of `world/swayTree.mjs` (word for word what `brain/flyBlind.mjs` had, which hands them on); `createRainLife` has `seat: "end"`, which only `rain-garden.html` asks for, so every earlier flight sits where it sat.
+
+## 27. An eye that gets used to light, and the fly's misses (registered 2027-01-01, before its code and its run)
+
+Keith, 2027-01-01: "do the first picture, garden fly misses, and faster release checks, and 5." Two of these are here, for the look at the misses ended at the eye: what the garden's fly still misses (26.4), and the eye that does not get used to bright and dim (section 6).
+
+### 27.1 What the misses look like through the fly's eye
+
+Read after section 26 was scored, in its own flights, drawn again:
+
+* In the four attacks from below that the fly never noticed, its strongest looming cell stayed under a third of its bar to the end, and the bar hardly moved: **it is not the leaves that hold the bar up.** In two of the three looked at without the birch, the same attacker passes the bar at 62 to 81 degrees; in the third it does not pass it at any width. With the birch standing still it is not seen at all in any of the three.
+* What is there to see is faint: under the fly lie dark ground and dark water, and a dark attacker before them takes little light away. The sky above is two and a half times as bright, and leaves that move before it make the strongest signals in the eye. One eye, one sensitivity: what is set for the sky is blind below.
+* The five that were spoilt by a startle at nothing were startled by exactly those leaves.
+
+### 27.2 The eye
+
+`brain/flyAdapt.mjs`. What a lens hands on is its light times (`mid` / what it is used to) to the power 0.8; what it is used to follows its light with a time constant of 1.38 s. Every lens minds only itself. Everything after it, the cells, the bar, the memory, the pauses, stays as it is.
+
+* **1.38 s** is the time constant of adaptation of the fly's large monopolar cells, the first cells after the photoreceptors, in bright light: "LMCs: dim, 5.42 s; middle, 3.74 s; bright, 1.38 s" (Zheng et al. 2009, PLoS One 4(1):e4307, fig. 2E). A garden by day is their bright.
+* **0.8** is the power of Weber's law in insects (Howard's value, as Clark et al. 2013, PLoS Comput Biol 9(11):e1003289, table 1, lists it).
+* This repo's own choices: each lens by itself, `mid` 0.3, `floor` 0.02. That a real lens changes its gain and does not subtract something too is known to be too simple.
+
+**Practice, so that the forecasts are read as ones that saw it.** On section 26's 40 flights from below, of which 33 were read: in time 32 with the new eye, against 26 as it is. Power 1: 33 of 34. 5.42 s: 30 of 32. `mid` 0.5: 29 of 33. **One sensitivity for the whole eye, as fast: 25 of 32, no gain**, so it is the lens by lens that does it. A bar for each cell from its own neighbourhood instead of a new eye: 9 of 16, against 6 as it is and 15 with the new eye. The eye with the published numbers was taken, not the best one. Then the other kinds: 8 level attacks and 6 round a quick turn, all in time by both; 4 walks with nobody, one false startle as it is and none with the new eye; 3 sits of ten seconds, none by either; 29 of section 22's 41 earlier kinds and 6 passing clouds, no difference but a frame or two. Not looked at: pale attackers on the limb, passing predators, lightning.
+
+### 27.3 The runs
+
+145 flights, gardens 1454 to 1598, each in a garden of its own, each **drawn once and read twice**: by the page's fly as it is, and by the same fly behind the new eye.
+
+| set | flights | gardens | what |
+|---|---|---|---|
+| BELOW | 40 | 1454 to 1493 | section 22's ten ways from below, four each, at the limb's end, 10 m/s |
+| LEVEL | 8 | 1494 to 1501 | level, from 60 and 30 degrees to either side |
+| SIT | 12 | 1502 to 1513 | ten seconds at the limb's end and nobody comes |
+| TURN | 12 | 1514 to 1525 | section 25's attackers round a quick turn, in small steps |
+| CALM | 6 | 1526 to 1531 | such a turn and nobody comes |
+| CLOUD | 16 | 1532 to 1547 | on the ground, the sun goes or comes back at its fastest, 10 m/s: half with an attacker, half with nobody |
+| PALE | 10 | 1548 to 1557 | at the limb's end, an attacker with a fifth of its contrast, level or from 30 degrees up |
+| EARLIER | 41 | 1558 to 1598 | one each of section 22's earlier kinds |
+
+A garden whose fly makes no such turn, or too early, is replaced by the garden 200 further on, and so on until one does; that is found out before anything is drawn.
+
+"In time" as before. Something that is not to be fled from: predators that leave, pass or vanish, and the earlier kinds with nobody.
+
+### 27.4 Forecasts
+
+| id | forecast | chance |
+|---|---|---|
+| U1 | **From below: 33 of 40 in time or more with the new eye, and 3 or more above the eye as it is** | 0.85 |
+| U2 | every other way a dark one comes: at most one fewer in time | 0.85 |
+| U3 | nobody, or nothing to flee from: no more startles than as it is | 0.75 |
+| U4 | as the sun goes or comes back, 8 attackers: no fewer in time | 0.85 |
+| U5 | where both see it in time, the attacker is at most 4 degrees wider when it is fled from (medians) | 0.85 |
+| U6 | a fifth of the contrast: no fewer in time | 0.6 |
+
+### 27.5 What will be done with it
+
+U1, U2 and U3 held: the page's fly gets this eye, and the picture of what the fly sees stays the light itself, with a line that says the eye gets used to it. Any of them missed: the page keeps the eye it has and the note says why. U4 to U6 decide nothing.
+
+### 27.6 What it will not say
+
+That a real fly sees an attacker from below this well: the eye's two numbers are published, the rest of the chain is this repo's. That the time constant is right at dusk, where a real one is four times slower. And nothing about the colour of light.
