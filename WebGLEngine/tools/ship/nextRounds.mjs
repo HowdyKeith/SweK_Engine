@@ -6124,7 +6124,7 @@ export const NEXT_ROUNDS = [
     // ---- 2026-12-22 -- THE RAIN GARDEN (brain/FLY_RAIN_WORLD_WIP.md; rain-garden.html). Stage 1 (ground, water, rings, falling rain, the fly's eye in it) is done: 10 of 13 forecasts held. Lightning is done: 9 of 11. The swaying tree is done: 11 of 15. The calm perched fly is done: 11 of 14. Clouds with shape are done: 11 of 13. The pond is done: 7 of 10. The predator's shadow is done: 8 of 14. The steep dive is mended up to 45 degrees: 8 of 10. The dive from overhead is mended up to 75: 9 of 11, then 11 of 11, and from straight above: 11 of 13. The tree's shade is done: 8 of 9, and on its own leaves: 8 of 8. The attacks it missed in that shade are mended and it has its left eye: 15 of 16. A predator that leaves no longer startles it, beside the pond's ripples, in the shade, on the branch or in rain: 11 of 11. A trained fly roams it, finds its way by the sky and does not startle itself: 17 of 17. Looking round twice does not help it, holding its compass while it looks round does: 12 of 13. The pond mirrors the birch, which neither startles it nor hides a predator from it: 10 of 10. Lightning thunders for whoever watches (world/thunder.mjs), and a door west of Avatar Town's fountain opens the garden on the trained fly. On a GTX 1080 the page draws what the answer key says, at 0.38 of real speed: 4 of 8. The calm fly's hard cases are flown: its cells remember for a twentieth of a second and nothing counts in its first quarter second, and it stays calm and sees more of what is faint or comes from below: 18 of 21. What is left:
     {
         id: "rain-garden-adapting-eye",
-        blocker: "OPEN",
+        blocker: "OPEN -- TAKEN 2027-01-01 by claude/sweet-lovelace-8leivh.",
         what: "What the clouds left out (section 6 of the note): the fly's eye does not get used to bright and dim.",
         how: "It needs a published time course of a fly's photoreceptors or lamina cells getting used to a new light level; look that up first, then register.",
         why: "Going from sun into cloud changes the light on the ground threefold, and a real eye makes most of that go away.",
@@ -6146,7 +6146,7 @@ export const NEXT_ROUNDS = [
     },
     {
         id: "rain-garden-fly-blind-spots",
-        blocker: "OPEN -- free for any chat. The turn was mended on 2026-12-31 (section 25: 12 of 12 in time with small steps) and the seat on 2027-01-01 (section 26: at the limb's end 30 of 40 from below in time against 3 of 10, and the page's fly sits there now). What is left has no idea yet.",
+        blocker: "OPEN -- TAKEN 2027-01-01 by claude/sweet-lovelace-8leivh. The turn was mended on 2026-12-31 (section 25: 12 of 12 in time with small steps) and the seat on 2027-01-01 (section 26: at the limb's end 30 of 40 from below in time against 3 of 10, and the page's fly sits there now). What is left has no idea yet.",
         what: "Where the garden's fly still does not see a dark predator in time (brain/FLY_RAIN_WORLD_WIP.md sections 22.6, 25.8 and 26.4): a quarter of those from below at the limb's end, above all from its right (1 of 4, read after the scoring); thinly, from behind (one of two missed); and faint ones (a fifth of the contrast: 8 of 14 missed; a tenth: all 14).",
         how: "First look at the missed ones of brain/fly_seat.json from the fly's eye: is the trunk in the way, or do the swaying leaves hold the cells' bar up? Only then an idea, and fresh gardens from 1454 on.",
         why: "The easy ones are done: the rule for counting, the turn and the seat. These want to be understood before anything is flown again.",
@@ -7256,7 +7256,7 @@ export const NEXT_ROUNDS = [
     },
     {
         id: "fly-real-first-picture",
-        blocker: "OPEN -- free for any chat; needs one rig job.",
+        blocker: "OPEN -- TAKEN 2027-01-01 by claude/sweet-lovelace-8leivh. needs one rig job.",
         what: "The lifelike fly's first finished picture comes 2.08 s after its page is opened in a new browser (GTX 1080; 2.66 before 2027-01-01), where 2 s were asked for (docs/fly-real-flight.md, the rig's result).",
         how: "Two things run side by side and end together, so both must shrink: the program that lights the surroundings, 1.1 s the first time a browser makes it (0.05 s later), and the worker that builds the model, 1.25 s, of which the hairs are about half. Ideas: surroundings worked out beforehand and shipped as a picture; the hairs' points baked or built with fewer steps to the same bytes; asking for the card's name after the first picture. Register first.",
         why: "It misses by 0.08 s. Small, but the bound was Keith's round's, and it was not moved.",
@@ -7447,7 +7447,7 @@ export const NEXT_ROUNDS = [
     },
     {
         id: "slow-gates-under-the-line",
-        blocker: "OPEN -- free for any chat. A first round is done (2027-01-01, docs/slow-gates-under-the-line.md): 24 gates should come under the line at the next timing, 16 by asking the page instead of pausing and 8 by faster loops, with no row lost.",
+        blocker: "OPEN -- TAKEN 2027-01-01 by claude/sweet-lovelace-8leivh. A first round is done (2027-01-01, docs/slow-gates-under-the-line.md): 24 gates should come under the line at the next timing, 16 by asking the page instead of pausing and 8 by faster loops, with no row lost.",
         what: "Make slow gates quicker, so that more of them run in the release check's quick sweep (under 3 s each). 1,181 of 3,522 (33.5%) stood outside it; about 32.9% is expected once the release's own computer has timed them again. The ceiling stays at 34%.",
         how: "First see at the next release whether the 24 came. Then the 58 gates whose pauses are shorter than what they are over the line (the same helper, which waits no longer than the page needs), and one browser for several page gates. The fights have no single loop left that stands out. By doing the same work faster, never by fewer rows, and not by timing a gate again until it reads low. sweepCoverage-selfcheck.mjs counts it; put its ceiling back down when it holds.",
         why: "Keith (2026-12-30): \"yes, raise the limit to 34% and publish v4955\", offered with this round.",

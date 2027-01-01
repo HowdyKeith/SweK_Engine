@@ -1,0 +1,29 @@
+# The lifelike fly's first picture (registered 2027-01-01, before its code)
+
+Keith, 2027-01-01: "do the first picture, garden fly misses, and faster release checks, and 5", and then "actually lets resume now"; this is the first. On the rig's GTX 1080 the first finished picture comes 2.08 s after the page is opened in a new browser (`docs/fly-real-flight.md`, the rig's result), where 2 s were asked for. Two things run side by side and end together: the surroundings that light the fly (1.06 to 1.16 s in a new browser, 0.05 when opened again), and the worker that builds the model (1.25 s).
+
+## Seen before this was written
+
+* The surroundings are one picture of 768 x 1024 half floats that three.js's PMREMGenerator makes from two soft boxes and a strip: always the same one. Read back here and packed with deflate it is 288 KB.
+* The model's build in node here, the first time round: hairs 277 ms, skin 132, decoding 44, the block of noise 36, the rest 24; 513 in all. The hairs and the skin make small arrays for every point.
+* How long the card's own programs take once the surroundings no longer stand in front of them is not known for the page; in the rig's other measurement of the same night they took 0.6 to 0.7 s.
+
+## What is built
+
+1. **The surroundings come as a file.** `render/flyRealRoom.bin`, made by a command from the same boxes, asked for as soon as the page's script runs and unpacked by the browser. If it does not come, or is not what it should be, they are made on the card as before.
+2. **The model's build is written out**: the same operations in the same order on plain numbers.
+3. **The worker is begun before the page asks which card there is**, which takes 0.25 s in a new browser.
+
+## Forecasts
+
+| id | forecast | chance |
+|---|---|---|
+| FP1 | **HARD.** Every array of the model, hers and his, is byte for byte what it was | 95 |
+| FP2 | The build takes at most half as long, here in node, the median of five first rounds | 70 |
+| FP3 | The pictures with the surroundings from the file and made on the spot: no dot of the fly differs by more than 2 of 255, in rest, walk and flight, here; and on the rig too | 80 |
+| FP4 | Without the file, with half of it or with another one in its place, the fly is there and looks the same | 95 |
+| FP5 | On the rig: the first finished picture within 2.0 s (row FD6 of `flyRealCost-selfcheck.mjs`, as it is) | 85 |
+| FP6 | and within 1.7 s | 50 |
+| FP7 | On the rig: every state's picture within a tenth of the last reading (rest 5.96, groom 5.94, walk 5.98, feed 6.17, freeze 6.09, sing 9.53, takeoff 10.06, flight 10.08, caught 5.82 ms) | 85 |
+
+**What the outcomes mean, written now.** FP1 or FP4 missed: not shipped until mended. FP3 missed here: the file is not used. FP3 missed on the rig alone: looked at, and told to Keith, who decides. FP5 held: the backlog's entry is closed. FP5 missed: what is left is named from the marks; the bound is not moved.
