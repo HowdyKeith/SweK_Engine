@@ -6,8 +6,8 @@
 <meta name="demo:title" content="Catch the Fly Yourself">
 <meta name="demo:desc" content="You are the strike: move your hand over the table with a mouse, a finger, the arrow keys or a camera, and try to catch a fly before its own small circuit makes it jump. Choose a fly trained by trial and error, one that was shown the jump, or the published Giant Fiber model.">
 <title>SweK Catch the Fly Yourself</title>
-<!-- catch-the-fly.html -- UNNUMBERED (the version is chosen at ship time). The game is brain/flyCatchGame.mjs's: the scene of the escape rounds with your hand as the strike, and round 38's flies from the
-     round's own committed weights. This file draws it and reads the mouse, a finger, the keys or, after "Use my camera", face/MediaPipeHandTracker.js (about 18 MB from its CDN; the picture stays in the page).
+<!-- catch-the-fly.html -- UNNUMBERED (the version is chosen at ship time). The game is brain/flyCatchGame.mjs's: the scene of the escape rounds with your hand as the strike, and the flies of rounds 36 and 38
+     from the rounds' own committed weights. This file draws it and reads the mouse, a finger, the keys or, after "Use my camera", face/MediaPipeHandTracker.js (about 18 MB from its CDN; the picture stays in the page).
      ?seed=N makes the places a fly comes down repeat. Gate: tools/ship/flyCatchGame-selfcheck.mjs. -->
 <style>
   :root { --ink:#dbe6f5; --dim:#8fa3bc; --edge:#243247; --bg:#080b11; --hand:#f0b48a; }
@@ -60,7 +60,7 @@ import * as G from "/brain/flyCatchGame.mjs";
 import { LIFT, sizeOf } from "/brain/flyEscapeJump.mjs";
 const $ = (id) => document.getElementById(id), c = $("table"), g = c.getContext("2d"), S = c.width / G.BOARD.w, asked = new URLSearchParams(location.search).get("seed");
 const state = window.swekCatch = { error: null, ready: false, feed: "pointer", events: [] };
-let records = null, T = null, was = null, tracker = null, feed = "pointer", note = null; const keys = new Set();
+let files = null, T = null, was = null, tracker = null, feed = "pointer", note = null; const keys = new Set();
 for (const f of G.FLIES) { const o = document.createElement("option"); o.value = f.id; o.textContent = f.label; $("fly").appendChild(o); }
 $("rows").innerHTML = G.BANDS.map((b) => `<tr><td>${b}</td><td>0</td><td>0</td></tr>`).join("");
 $("lo").style.left = G.LEARNED[0] / G.TOP * 100 + "%"; $("hi").style.left = G.LEARNED[1] / G.TOP * 100 + "%";
@@ -70,7 +70,7 @@ const say = (t) => { if ($("say").textContent !== t) $("say").textContent = t; }
 const START = { pointer: "Move over the table to put your hand on it. The arrow keys work too, with Shift to go fast.", camera: "Hold a hand up where the camera sees it. Your fingertip leads." }; let trouble = ""; const waiting = () => (feed === "pointer" && trouble ? trouble : START[feed]);
 function score() { const t = G.tallyOf(state.events), sum = (k) => t.reduce((a, r) => a + r[k], 0); $("caught").textContent = sum("caught"); $("away").textContent = sum("away"); [...$("rows").children].forEach((r, i) => { r.children[1].textContent = t[i].caught; r.children[2].textContent = t[i].away; }); state.tally = t; }
 function begin() {
-  const id = $("fly").value; T = new G.Table({ act: G.actFor(id, records), rnd: G.mulberry(asked === null ? Math.floor(Math.random() * 2 ** 31) : Number(asked) || 1) });
+  const id = $("fly").value; T = new G.Table({ act: G.actFor(id, files), rnd: G.mulberry(asked === null ? Math.floor(Math.random() * 2 ** 31) : Number(asked) || 1) });
   state.fly = id; state.events = []; state.table = T; was = null; note = null; $("hint").textContent = G.hintFor(id); score(); say(waiting());
 }
 const spot = () => ({ hand: T.hand && [...T.hand], fly: [T.fly.x, T.fly.z], away: T.fly.away, caught: T.fly.caught });
@@ -122,7 +122,7 @@ async function startCamera() {
   state.held = false;
 }
 $("cam").onclick = () => { if (feed === "camera") { stopCamera(); state.held = false; } else startCamera(); }; $("fly").onchange = begin; $("again").onclick = begin;
-try { const res = await fetch("/" + G.FILE); if (!res.ok) throw new Error(`${G.FILE} answered ${res.status}`); records = (await res.text()).split("\n").filter(Boolean).map((l) => JSON.parse(l)); begin(); state.ready = true; } catch (e) { state.error = String(e.message || e); say(`The flies could not be read: ${state.error}`); }
+try { files = new Map(await Promise.all(G.FILES.map(async (f) => { const res = await fetch("/" + f); if (!res.ok) throw new Error(`${f} answered ${res.status}`); return [f, (await res.text()).split("\n").filter(Boolean).map((l) => JSON.parse(l))]; }))); begin(); state.ready = true; } catch (e) { state.error = String(e.message || e); say(`The flies could not be read: ${state.error}`); }
 requestAnimationFrame((ms) => { last = ms; loop(ms); });
 </script>
 </body>

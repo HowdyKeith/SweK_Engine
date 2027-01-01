@@ -109,7 +109,7 @@ practised lost none. Fewer than 1 in 20 of OPEN2's jumps at the stand (80): **ca
 **What it says, and what it does not.**
 * **A pounce beats the trained circuit from close by and from nowhere else.** It goes by how fast a strike grows. A creeping one hardly grows, so it lets it come to 1.6 cells, and from
   there the dash lands before it looks again. With a single look on the way it is off every time: what it then sees grows many times faster than anything it learned on.
-* **Standing still helps the fly and not the hunter, where it does anything.** The model lets a strike creep to 1.6 cells, and then jumps while it stands there: its sum of what it sees goes on
+* **Standing still helps the fly and not the hunter, where it does anything** (but see section 9: how near it stands counts for more). The model lets a strike creep to 1.6 cells, and then jumps while it stands there: its sum of what it sees goes on
   growing under a big thing that stays, which is how its formula works and was not taken apart here. SHOWN does so now and then. For the trained circuit the stand changes nothing.
 * **The flies that go by size are caught from some stops and not from others in between** (MODELOPEN from 2.4 and 2.8 but not from 2.0 or 3.2). That is the scene's ticks: whether
   the one look in the dash falls just before or just after the size they wait for. It is no distance of the fly's.
@@ -118,4 +118,19 @@ practised lost none. Fewer than 1 in 20 of OPEN2's jumps at the stand (80): **ca
 * No fly was trained on a strike that stops. None of this is of the animal.
 
 **Read after seeing the scores, and not tested:** catch-the-fly.html says that creeping to about 1.8 cells and going flat out works on all three of its flies (OPEN2, SHOWN and MODELOPEN). This round
-did not fly that: it stood ten ticks first, and a stand is what saves the model. Whoever plays should not wait.
+did not fly that: it crept faster (0.3) and stood ten ticks first. Section 9 tried it in the game.
+
+## 9. A fourth fly on catch-the-fly.html, 2027-01-01 (looked at while it was built; nothing here is a registered test)
+Round 36's trained fly of the page's own draw (36), whose eye stops at 29 degrees, is on the page as its hardest opponent. No strike of round 39 (0 of 14203) or of this round (0 of 2238 at the eight stops) caught
+that fly. In the game, 300 goes with a hand that comes nearer fast, slows at 4 cells, creeps to 1.8 and goes flat out; the numbers are catches:
+
+| creep, cells a tick | trained | shown | the model | the early one |
+|---|---|---|---|---|
+| 0.15 (the arrow keys' creep) | 300 | 300 | 279 | 73 |
+| 0.05 (one cell a second) | 300 | 300 | 300 | 285 |
+
+* **It has a weak side and it is slowness.** It goes by how fast a hand grows more than by how big it is: led straight in it jumps at 4.31 cells at 1.2 a tick, 1.85 at 0.15 and 1.01 at 0.05. No strike of the rounds
+  came slower than 0.15, and that one came straight in, so neither could find this.
+* **The page's tip holds for the model, and waiting is not what spoils it.** Stopped ten ticks at 1.8 before the dash the model is caught 236 times of 300 against 284 without (this hand slowed at 4.5 cells);
+  from 1.89 every time either way; from 1.6 never, because it has jumped by then. So what saved the model at CLOSE in section 8 was how near the strike had come, and its jumping *while* the strike
+  stood says when it went and not why. The hint now says to go no nearer.

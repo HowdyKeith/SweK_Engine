@@ -4718,7 +4718,7 @@ export const NEXT_ROUNDS = [
     },
     {
         id: "fly-escape-held-eye-on-the-page",
-        blocker: "OPEN -- FREE FOR ANY CHAT; nothing built. A small page round, in the sandbox.",
+        blocker: "CLOSED 2027-01-01 by ccr-ca830954-770ho4 (brain/FLY_ESCAPE_POUNCE_WIP.md section 9). It is the page's fourth fly. No steady hand catches it, the old pounce does 73 times in 300, and a creep of one cell a second with a dash from 1.8 cells 285 times.",
         what: "A harder opponent for catch-the-fly.html from flies there already are: round 38's trained fly with the eye that stops at 29 degrees (HELD2). In escape rounds 39 and 41 it lost no life to any strike, slow, fast or pouncing.",
         how: "brain/flyCatchGame.mjs offers the open-eyed set only and its _look() tells a hand's size and growth unheld; HELD2 must be told them held to 1, as the scene without `open` does. Add it as a fourth fly of draw 36 from round 36's committed weights, fly the game's scripted hands at it (slow, fast, creep then dash with and without a stand, from 1.2 to 2.8 cells), and write its hint from what is read; it jumps at 1.77 cells from a creep of 0.15, so a dash from just outside that may be its weak side. Look too at the tip on the three others: round 41 found that standing first saves the model.",
         why: "fly-escape-speeds-page waits for a five-hour training. This fly is trained, and needs none.",
