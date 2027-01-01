@@ -9784,3 +9784,35 @@ None beyond 48.2's, which stands. The per-hour cost is read off the recorded run
 **What it cannot say.** Everything 48.4 listed, unchanged. Two things more. **Agreement between days is not proof of a clock**: any fixed input repeated across days would agree with itself, and what makes the clock's arm interesting is that the flat control gets the same jitter and the same tone and does not agree. And **a window ratio can be carried by one quiet window**: the night window is the quietest in the clock's arm, so SHAPED and QUIET NIGHT are not independent, and the read must say so rather than count them as two findings.
 
 **The order:** this section, then the code, then the run (committed unread), then the read, once. Files: `brain/flyClockDay.mjs`, `tools/flyClockDayRun.mjs`, `tools/ship/flyClockDay-selfcheck.mjs`, `brain/flyDay-stage20d.run.json`.
+
+### 49.5 RESULT (one run, 2027-01-01, `brain/flyDay-stage20d.run.json`, sha256 `f0ab60dd009d6697…`, committed unread at fb71e16f6; 336 hours, 4,189 s on three workers)
+
+**THE CLOCK SHAPES WHAT LEAVES HIM: SUPPORTED** by the rule set before the run. **Every one of the eleven rows came.** Brier **0.0593**, the lowest of any stage in this file.
+
+| row | result | what came out | forecast |
+|---|---|---|---|
+| **CELLS** | **CAME** | 5, 5, 3 and 1 days of 24 hours; days 3 to 7, **seeds 72 to 191, none of stage 20c's** | 0.96 |
+| **SILENT TONE** | **CAME** | all 24 hours of the tone alone fire 0 spikes | 0.90 |
+| **REACHES** | **CAME** | the descending cells fire in 120 of 120 hours, median 3.28 Hz a cell | 0.85 |
+| **CALM** | **CAME** | the most 715,293 spikes an hour, of 2,000,000 | 0.85 |
+| **AGREES** | **CAME** | the clock's days agree at **0.458** over 10 pairs, bar 0.40 | 0.75 |
+| **FLAT DISAGREES** | **CAME** | the flat control's days agree at **0.028**, bar under 0.20 | 0.80 |
+| **SHAPED** | **CAME** | windows 2.12, 4.84, 4.15, 0.61 -- a ratio of **7.91**; 4 of 5 days over 3 | 0.80 |
+| **FLAT UNSHAPED** | **CAME** | the control's windows 3.19, 3.19, 3.15, 3.79 -- a ratio of **1.20** | 0.75 |
+| **QUIET NIGHT** | **CAME** | ZT 18 to 23 is the quietest window on **5 of 5** days | 0.70 |
+| **PEAK MIDDLE** | **CAME** | ZT 6 to 11 is the busiest on 4 of 5 (day 6 peaked in the evening) | 0.60 |
+| **CUT LIFTS** | **CAME** | the cut raises the day on 3 of 3, by 1.39, 1.93 and 1.69 times | 0.80 |
+
+**What it says**
+
+- **The clock's day reaches his output, and the shape is the clock's.** On five days no stage had run, the descending neurons' hourly profile repeats from day to day at **0.458** while the flat control -- same tone, same jitter, same cells, no day -- repeats at **0.028**. By six-hour windows his output runs 2.12, 4.84, 4.15 and 0.61 Hz a cell, a ratio of **7.91**, against the control's **1.20**. The night window is the quietest on every one of the five days.
+- **The replication is weaker than the days it was designed on, and that is the point of running new ones.** Stage 20c's days 0 to 2 agreed at 0.613; these five agree at 0.458, over ten pairs rather than three. The bar was 0.40 and was set before the run. Had the measure been tested on the days that suggested it, it would have looked half again as strong as it is.
+- **The two rows that were not independent behaved as 49.4 warned.** SHAPED and QUIET NIGHT both turn on the night window being the empty one, so they are one finding reported twice, and the read says so rather than counting them as two.
+- **The per-day ratios are still not to be trusted, even at window scale.** Day by day they read 95.41, 12.13, 5.33, 2.60 and 46.98 -- a spread of forty times -- because a single day's quietest window can fall near zero. The pooled ratio of 7.91 is the number to keep; the per-day count (4 of 5 over 3.0) is a weaker statement and nothing more.
+- **One row is belt and braces rather than a second guard, and the sabotage sweep found it.** Taking the freshness check out of the verdict changes nothing any test can see: days 3 to 7 cannot produce a seed under 72, so "none of stage 20c's" is a restatement of the registered day list. It is kept because it names the reason plainly, and the gate holds it by the module's text. It is not independent evidence.
+
+**Seen after the read (not registered, scores nothing) -- and this is the largest thing in the round**
+
+- **Silencing the DN1p cells does not merely raise his output. It destroys the day.** With them cut, the descending cells' window ratio falls from **7.91 to 1.33**, the night stops being quiet (4.25 against the clock arm's 0.61), and the days stop agreeing with each other altogether: the cut arm's between-day agreement is **−0.039**, which is the flat control's number, not the clock's. The registered row asked only whether the cut raises the day, and it does, by 1.39 to 1.93 times. What the cut arm actually shows is that **the shape of his output is carved by the DN1p cells' inhibition, not by the clock's excitation** -- take the inhibition away and the output is loud, high and shapeless.
+- That is a claim no row of this stage weighed, and it should be registered and tested on its own days before it is believed.
+- The ExR cells follow the descending cells closely (6.8 to 59.4 Hz a cell over the clock's day) and the pC1 cells weakly but in the same direction (0.06 to 0.72). The clock's own firing is nearly flat all day, as section 47.5 found.
