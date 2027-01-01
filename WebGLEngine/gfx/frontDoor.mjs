@@ -252,6 +252,8 @@ export const REACH_ARRIVALS_SINCE_V4407 = Object.freeze([
         why: "FSR 1 in the main engine: EASU and RCAS between the scene's smaller buffer and the canvas, main.js's upscaler switch on fsr1" }),
     Object.freeze({ module: "render/fsr2Pass.js",
         why: "FSR 2 in the main engine: a jittered camera, its motion from depth and a history, main.js's upscaler switch on fsr2" }),
+    Object.freeze({ module: "render/jitter.mjs",
+        why: "the camera's jitter sequence, imported by render/fsr2Pass.js" }),
     Object.freeze({ module: "ui/aiPresenceOrbWidget.js",
         why: "the AI-presence orb mounted into the live HUD, a dynamic import main.js awaits at boot" }),
     Object.freeze({ module: "ui/captionClock.js",
