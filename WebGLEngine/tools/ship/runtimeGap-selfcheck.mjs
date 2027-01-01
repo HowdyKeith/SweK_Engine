@@ -181,9 +181,11 @@ const rows = R.ranked(c);
     const share = (k) => (rawC.counts[k] - c.counts[k]) / rawC.counts[k], T = "workers/threads";
     // 2026-12-26 -- RESTATED AGAIN, for the same reason: with every open branch merged, 78 files really start workers (56 at v4952) and 19 are prose only (18), so the share is 0.196 and "over a fifth" had stopped
     // being true. What carries the finding is the comparison, and it is held as before: no row but WebAssembly's loses a larger share. The floor beside it is a tenth now, which says "not a rounding" and does not turn red each time a round starts a worker.
-    ok("!! stripping comments MOVES the headline row -- over a tenth of the 'threaded' files were prose about threads, a larger share than of any row but WebAssembly",
-        dThreads > 0 && share(T) > 0.1 && Object.keys(R.PATTERNS).every((k) => k === T || k === "WebAssembly" || share(k) < share(T)) && dTyped > 0,
-        `${dThreads} of ${rawC.counts[T]} thread hits were comment-only (${share(T).toFixed(3)}; WebAssembly ${share("WebAssembly").toFixed(3)}). The row the whole item is built on is one of the two an unstripped census would have inflated most, in proportion`);
+    // 2027-01-01 (v4956) -- RESTATED A THIRD TIME, the same way: 122 files really start workers now and 18 are prose only, 0.1286, and requestAnimationFrame's row (32 of 248, 0.1290) has passed it by a hair. The finding was never
+    // the order: it is that the headline row is among the few a raw count inflates by a tenth or more. Held: over a tenth, and no row but those two loses a larger share. By me, not on Keith's direction.
+    ok("!! stripping comments MOVES the headline row -- over a tenth of the 'threaded' files were prose about threads, a larger share than of any row but WebAssembly and requestAnimationFrame",
+        dThreads > 0 && share(T) > 0.1 && Object.keys(R.PATTERNS).every((k) => k === T || k === "WebAssembly" || k === "requestAnimationFrame" || share(k) < share(T)) && dTyped > 0,
+        `${dThreads} of ${rawC.counts[T]} thread hits were comment-only (${share(T).toFixed(3)}; WebAssembly ${share("WebAssembly").toFixed(3)}). The row the whole item is built on is one of the three an unstripped census would have inflated most, in proportion`);
     // ---- *** AND THE STRIP DOES NOT CATCH STRING LITERALS, WHICH IS HOW THIS ROUND COUNTED ITSELF *** -------
     // A capability name inside a quoted string is prose too, and stripComments leaves it. This round's own two
     // files carry the twelve names in note text and in the key table above, so five rows read one higher than

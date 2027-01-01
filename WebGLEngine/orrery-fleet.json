@@ -1,7 +1,7 @@
 {
  "built": "deterministic",
  "source": "importers of WebGLEngine/vendor/<name>/, with each one's last commit",
- "head": "39ab85ba9f66a5beeaca461bee5fc931c6d17f0f",
+ "head": "849d0998b3ecc9fcd85bccd97749b3b1fcd59df3",
  "bodies": {
   "abyssal-garden": [
    {
@@ -850,7 +850,7 @@
    {
     "path": "tools/ship/orphanSets.mjs",
     "bytes": 91650,
-    "sha": "589d13eb74516e725cd5c4e7867b33fa26f476de"
+    "sha": "6737ef2135a569e171bcdd7b3cca9044ee6598e7"
    }
   ],
   "hyparquet-compressors": [
@@ -992,7 +992,7 @@
    {
     "path": "tools/ship/orphanSets.mjs",
     "bytes": 91650,
-    "sha": "589d13eb74516e725cd5c4e7867b33fa26f476de"
+    "sha": "6737ef2135a569e171bcdd7b3cca9044ee6598e7"
    }
   ],
   "male-cns": [
@@ -1197,6 +1197,11 @@
     "sha": "722653cd914297dafdc73456e330b3c16f5ae9d8"
    },
    {
+    "path": "tools/flyClockNightRun.mjs",
+    "bytes": 7960,
+    "sha": "9d0e453bcd3cf79c3c05bc6a0c407d39b0fef064"
+   },
+   {
     "path": "tools/flyClockOutRun.mjs",
     "bytes": 7379,
     "sha": "51f078f41ce53ed83be89c488aab05a4a53ecc37"
@@ -1340,6 +1345,11 @@
     "path": "tools/ship/flyClockDay-selfcheck.mjs",
     "bytes": 16523,
     "sha": "722653cd914297dafdc73456e330b3c16f5ae9d8"
+   },
+   {
+    "path": "tools/ship/flyClockNight-selfcheck.mjs",
+    "bytes": 24330,
+    "sha": "9d0e453bcd3cf79c3c05bc6a0c407d39b0fef064"
    },
    {
     "path": "tools/ship/flyClockOut-selfcheck.mjs",
@@ -1875,7 +1885,7 @@
    {
     "path": "tools/ship/orphanSets.mjs",
     "bytes": 91650,
-    "sha": "589d13eb74516e725cd5c4e7867b33fa26f476de"
+    "sha": "6737ef2135a569e171bcdd7b3cca9044ee6598e7"
    },
    {
     "path": "tools/ship/snowflowVendor-selfcheck.mjs",
@@ -2584,7 +2594,7 @@
    {
     "path": "tools/ship/orphanSets.mjs",
     "bytes": 91650,
-    "sha": "589d13eb74516e725cd5c4e7867b33fa26f476de"
+    "sha": "6737ef2135a569e171bcdd7b3cca9044ee6598e7"
    },
    {
     "path": "tools/ship/pipboyWireframe-selfcheck.mjs",
@@ -3258,7 +3268,7 @@
    {
     "path": "tools/ship/orphanSets.mjs",
     "bytes": 91650,
-    "sha": "589d13eb74516e725cd5c4e7867b33fa26f476de"
+    "sha": "6737ef2135a569e171bcdd7b3cca9044ee6598e7"
    },
    {
     "path": "tools/ship/threePatch.mjs",
@@ -3339,7 +3349,7 @@
    {
     "path": "tools/ship/orphanSets.mjs",
     "bytes": 91650,
-    "sha": "589d13eb74516e725cd5c4e7867b33fa26f476de"
+    "sha": "6737ef2135a569e171bcdd7b3cca9044ee6598e7"
    },
    {
     "path": "tools/ship/seaPatch-selfcheck.mjs",

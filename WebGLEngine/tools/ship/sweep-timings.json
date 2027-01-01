@@ -3718,7 +3718,8 @@
   "tools/ship/townSounds-selfcheck.mjs": 20015,
   "tools/ship/townStreets-selfcheck.mjs": 19917,
   "tools/ship/townThings-selfcheck.mjs": 20016,
-  "tools/ship/vegasModel-selfcheck.mjs": 20021
+  "tools/ship/vegasModel-selfcheck.mjs": 20021,
+  "tools/ship/flyClockNight-selfcheck.mjs": 343
  },
  "codes": {
   "ai-bridge/assetSync-perf-selfcheck.mjs": 0,
@@ -7319,7 +7320,8 @@
   "tools/ship/townSounds-selfcheck.mjs": 124,
   "tools/ship/townStreets-selfcheck.mjs": 0,
   "tools/ship/townThings-selfcheck.mjs": 124,
-  "tools/ship/vegasModel-selfcheck.mjs": 124
+  "tools/ship/vegasModel-selfcheck.mjs": 124,
+  "tools/ship/flyClockNight-selfcheck.mjs": 0
  },
  "at": {
   "ai-bridge/assetSync-perf-selfcheck.mjs": "2027-01-01T09:23:38.245Z",
@@ -10920,7 +10922,8 @@
   "tools/ship/townSounds-selfcheck.mjs": "2027-01-01T09:23:38.245Z",
   "tools/ship/townStreets-selfcheck.mjs": "2027-01-01T09:23:38.245Z",
   "tools/ship/townThings-selfcheck.mjs": "2027-01-01T09:23:38.245Z",
-  "tools/ship/vegasModel-selfcheck.mjs": "2027-01-01T09:23:38.245Z"
+  "tools/ship/vegasModel-selfcheck.mjs": "2027-01-01T09:23:38.245Z",
+  "tools/ship/flyClockNight-selfcheck.mjs": "2027-01-01T09:43:11.241Z"
  },
  "capAt": {
   "ai-bridge/assetSync-perf-selfcheck.mjs": 20000,
@@ -14457,7 +14460,8 @@
   "tools/ship/townSounds-selfcheck.mjs": 20000,
   "tools/ship/townStreets-selfcheck.mjs": 20000,
   "tools/ship/townThings-selfcheck.mjs": 20000,
-  "tools/ship/vegasModel-selfcheck.mjs": 20000
+  "tools/ship/vegasModel-selfcheck.mjs": 20000,
+  "tools/ship/flyClockNight-selfcheck.mjs": 20000
  },
  "finished": {
   "ai-bridge/assetSync-perf-selfcheck.mjs": true,
@@ -18053,7 +18057,8 @@
   "tools/ship/townSounds-selfcheck.mjs": false,
   "tools/ship/townStreets-selfcheck.mjs": true,
   "tools/ship/townThings-selfcheck.mjs": false,
-  "tools/ship/vegasModel-selfcheck.mjs": false
+  "tools/ship/vegasModel-selfcheck.mjs": false,
+  "tools/ship/flyClockNight-selfcheck.mjs": true
  },
  "crossings": {
   "brain/gunnerPolicy-selfcheck.mjs": 2,
@@ -22156,7 +22161,8 @@
   "brain/t5Standing-selfcheck.mjs": 1219,
   "tools/ship/headToHead197-selfcheck.mjs": 1197,
   "tools/ship/roomLamps-selfcheck.mjs": 70,
-  "tools/ship/townCardRun-selfcheck.mjs": 58
+  "tools/ship/townCardRun-selfcheck.mjs": 58,
+  "tools/ship/flyClockNight-selfcheck.mjs": 343
  },
  "serialAt": {
   "ai-bridge/assetSync-perf-selfcheck.mjs": "2026-12-26T20:40:11.469Z",
@@ -25654,7 +25660,8 @@
   "brain/t5Standing-selfcheck.mjs": "2027-01-01T09:23:22.918Z",
   "tools/ship/headToHead197-selfcheck.mjs": "2027-01-01T09:23:22.918Z",
   "tools/ship/roomLamps-selfcheck.mjs": "2027-01-01T09:23:22.918Z",
-  "tools/ship/townCardRun-selfcheck.mjs": "2027-01-01T09:23:22.918Z"
+  "tools/ship/townCardRun-selfcheck.mjs": "2027-01-01T09:23:22.918Z",
+  "tools/ship/flyClockNight-selfcheck.mjs": "2027-01-01T09:43:11.241Z"
  },
  "serialRing": {
   "ai-bridge/assetSync-perf-selfcheck.mjs": [
@@ -42016,6 +42023,9 @@
   ],
   "tools/ship/townCardRun-selfcheck.mjs": [
    58
+  ],
+  "tools/ship/flyClockNight-selfcheck.mjs": [
+   343
   ]
  },
  "contended": {
@@ -45514,7 +45524,8 @@
   "tools/ship/townSounds-selfcheck.mjs": false,
   "tools/ship/townStreets-selfcheck.mjs": false,
   "tools/ship/townThings-selfcheck.mjs": false,
-  "tools/ship/vegasModel-selfcheck.mjs": false
+  "tools/ship/vegasModel-selfcheck.mjs": false,
+  "tools/ship/flyClockNight-selfcheck.mjs": false
  },
  "kinds": {
   "ai-bridge/assetSync-perf-selfcheck.mjs": "loaded",
@@ -49115,7 +49126,8 @@
   "tools/ship/townSounds-selfcheck.mjs": "capped",
   "tools/ship/townStreets-selfcheck.mjs": "alone",
   "tools/ship/townThings-selfcheck.mjs": "capped",
-  "tools/ship/vegasModel-selfcheck.mjs": "capped"
+  "tools/ship/vegasModel-selfcheck.mjs": "capped",
+  "tools/ship/flyClockNight-selfcheck.mjs": "alone"
  },
  "boxScale": {
   "2026-10-21T14:18:38.040Z": {

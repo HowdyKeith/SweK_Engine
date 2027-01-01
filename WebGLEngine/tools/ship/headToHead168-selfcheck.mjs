@@ -26,10 +26,10 @@ ok("1 the registration names the new default, lifShiuPort.mjs, the three files t
 ok("1a KEEP is exactly the page, its gate, flywireData, the two libraries this round's own two files, and the later rounds' files that are new work",
    JSON.stringify([...H.KEEP].sort()) === JSON.stringify(["brain/flyBrainPage-selfcheck.mjs", "brain/flywireData.mjs", "brain/lifShiuPort.mjs", "brain/lifShiuWgsl.mjs", "fly-brain.html",
                                                          "tools/ship/headToHead168-selfcheck.mjs", "tools/ship/headToHead168.mjs", "tools/flyTasteLoop.mjs", "brain/flyMeal.mjs", "tools/ship/flyMeal-selfcheck.mjs",
-                                                         // the fly life chat's stages 18 and 20 to 20e (v4956)
+                                                         // the fly life chat's stages 18 and 20 to 20f (v4956)
                                                          "brain/flySing.mjs", "brain/flySingPage.mjs", "tools/flySingCut.mjs", "tools/ship/flySing-selfcheck.mjs", "tools/ship/flySingPage-selfcheck.mjs",
-                                                         "brain/flyClock.mjs", "brain/flyClockShape.mjs", "brain/flyClockOut.mjs", "brain/flyClockCarve.mjs",
-                                                         "tools/ship/flyClock-selfcheck.mjs", "tools/ship/flyClockShape-selfcheck.mjs", "tools/ship/flyClockOut-selfcheck.mjs", "tools/ship/flyClockCarve-selfcheck.mjs"].sort()), H.KEEP.join(", "));
+                                                         "brain/flyClock.mjs", "brain/flyClockShape.mjs", "brain/flyClockOut.mjs", "brain/flyClockCarve.mjs", "brain/flyClockNight.mjs",
+                                                         "tools/ship/flyClock-selfcheck.mjs", "tools/ship/flyClockShape-selfcheck.mjs", "tools/ship/flyClockOut-selfcheck.mjs", "tools/ship/flyClockCarve-selfcheck.mjs", "tools/ship/flyClockNight-selfcheck.mjs"].sort()), H.KEEP.join(", "));
 ok("1b BEFORE is the 51 code files that named lifShiuWgsl.mjs at the registration commit, all distinct, the page and both page drivers' gates among them",
    H.BEFORE.length === 51 && new Set(H.BEFORE).size === 51 && ["fly-brain.html", "tools/ship/headToHead145-selfcheck.mjs", "tools/ship/headToHead148-selfcheck.mjs", "tools/ship/takeLifScale.mjs"].every((f) => H.BEFORE.includes(f)));
 

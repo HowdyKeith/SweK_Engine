@@ -18761,7 +18761,7 @@ export const SWEEP_SINCE_V4297 = Object.freeze({
         verdict: "one frame of the pass is its CPU twins; over a small land of triangles, standing, turning, walking and past pillars, four ninths of the pixels come 1.8 to 6.5 dB nearer to 64 samples a pixel than native does; and the running engine draws its scene, and only its scene, from a jittered camera. What moves by itself has no motion vector yet, and what it costs on a real card is not measured.",
     }),
     since799: Object.freeze({
-        at: "An eye that gets used to light and the lifelike fly's first picture, five gates of the fly life chat that no closing named, and the gate of the garden fly's many cells under a name of its own (it had been written over tools/ship/flyMany-selfcheck.mjs of 2026-12-14, which is back), 2027-01-01 (brain/FLY_RAIN_WORLD_WIP.md section 27, docs/fly-real-first-picture.md, brain/FLY_DAY_DEMO_WIP.md sections 46 to 50)", swept: 8, green: 8, red: 0,
+        at: "An eye that gets used to light and the lifelike fly's first picture, six gates of the fly life chat that no closing named, and the gate of the garden fly's many cells under a name of its own (it had been written over tools/ship/flyMany-selfcheck.mjs of 2026-12-14, which is back), 2027-01-01 (brain/FLY_RAIN_WORLD_WIP.md section 27, docs/fly-real-first-picture.md, brain/FLY_DAY_DEMO_WIP.md sections 46 to 51)", swept: 9, green: 9, red: 0,
         added: Object.freeze([
             "tools/ship/flyAdapt-selfcheck.mjs",
             "tools/ship/flyRealFirst-selfcheck.mjs",
@@ -18770,11 +18770,12 @@ export const SWEEP_SINCE_V4297 = Object.freeze({
             "tools/ship/flyClockOut-selfcheck.mjs",
             "tools/ship/flyClockDay-selfcheck.mjs",
             "tools/ship/flyClockCarve-selfcheck.mjs",
+            "tools/ship/flyClockNight-selfcheck.mjs",
             "tools/ship/flyRoamMany-selfcheck.mjs",
         ]),
         redOnArrival: Object.freeze([]),
         widened: Object.freeze([]),
-        verdict: "the garden's fly behind an eye that gets used to light, flown and not taken onto the page; the lifelike fly's first picture in two steps; and the day's clock in the male's wiring, five rounds of it.",
+        verdict: "the garden's fly behind an eye that gets used to light, flown and not taken onto the page; the lifelike fly's first picture in two steps; and the day's clock in the male's wiring, six rounds of it.",
     }),
     since757: Object.freeze({
         at: "2026-12-30 (the large files taken apart: the version notes, and the bridge)", swept: 5, green: 5, red: 0,
