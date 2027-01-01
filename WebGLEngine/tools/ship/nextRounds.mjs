@@ -7440,9 +7440,9 @@ export const NEXT_ROUNDS = [
     },
     {
         id: "slow-gates-under-the-line",
-        blocker: "OPEN -- TAKEN 2027-01-01 by claude/sweet-lovelace-8leivh.",
-        what: "Make slow gates quicker, so that more of them run in the release check's quick sweep (under 3 s each): 1,176 of 3,518 (33.4%) stand outside it, and the ceiling went to 34% for v4955.",
-        how: "Begin with what the 80 gates at 3.0 to 4.2 s share (starting a browser, walking the tree, reading the big files), as one mend may move many; then the battleship, room and town gates of v4954. By doing the same work faster, never by fewer rows, and not by timing a gate again until it reads low. sweepCoverage-selfcheck.mjs counts it; put its ceiling back down when it holds.",
+        blocker: "OPEN -- free for any chat. A first round is done (2027-01-01, docs/slow-gates-under-the-line.md): 24 gates should come under the line at the next timing, 16 by asking the page instead of pausing and 8 by faster loops, with no row lost.",
+        what: "Make slow gates quicker, so that more of them run in the release check's quick sweep (under 3 s each). 1,181 of 3,522 (33.5%) stood outside it; about 32.9% is expected once the release's own computer has timed them again. The ceiling stays at 34%.",
+        how: "First see at the next release whether the 24 came. Then the 58 gates whose pauses are shorter than what they are over the line (the same helper, which waits no longer than the page needs), and one browser for several page gates. The fights have no single loop left that stands out. By doing the same work faster, never by fewer rows, and not by timing a gate again until it reads low. sweepCoverage-selfcheck.mjs counts it; put its ceiling back down when it holds.",
         why: "Keith (2026-12-30): \"yes, raise the limit to 34% and publish v4955\", offered with this round.",
     },
     {
