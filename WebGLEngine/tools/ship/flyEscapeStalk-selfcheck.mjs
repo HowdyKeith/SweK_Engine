@@ -8,6 +8,7 @@
 //   creep alone (3); T10 fewer and more changed over (4); T11 alpha 0.05 (2); the page's rule: T12 at two in ten (2), T13 without Q4 (1), T14 asking FEWER (1), T15 at another strike (1); T16 another round 40 file let
 //   in (2); T17 the lives, T18 the second draw, T19 the strikes not held (1 each); T20 a strike need not be accounted for (1); T21 the command prints a count (1); T22 a word, T23 the rule of the registration (1, 1).
 //   The verdict's (5; UNBROKEN 0): V1 a record gone (3); V2 a word of the result (1); V3 the note says it goes on the page (1); V4 the page takes the new fly (1); V5 draw 9's fly flown again at another strike (1).
+// SABOTAGES 2027-01-01, for the three helpers round 43 takes (4, the same way): Z1 another file let in (3); Z2 a flight's lives unread (2); Z3 the strikes not summed (2); Z4 a strike named wrong (3).
 "use strict";
 import fs from "node:fs";
 import path from "node:path";
@@ -80,6 +81,14 @@ section(() => {
     const bad = broke.filter(([, B]) => { const q = C.reading(B, files); return !(q.checks.length > 0 && q.tests === null); }).map(([n]) => n);
     ok(`!! checkRecords passes the planted good set, and each of ${broke.length} broken sets is refused with nothing weighed`, C.checkRecords(good, files).length === 0 && bad.length === 0, bad.join("; ") || C.checkRecords(good, files).slice(0, 2).join("; "));
     ok("!! another round 35, 36, 38 or 40 file, or none, is refused", [...["r35sha", "r36sha", "r38sha", "r40sha"].map((x) => ({ ...files, [x]: "0" })), null].every((f) => { const q = C.reading(good, f); return q.checks.length === 1 && q.tests === null; }));
+});
+
+console.log("\n3b. WHAT ROUND 43 TAKES FROM HERE");
+section(() => {
+    ok("!! notOurs: the four files as committed are let in, and one other or none at all is not", C.notOurs(files) === null && ["r35sha", "r36sha", "r38sha", "r40sha"].every((x) => typeof C.notOurs({ ...files, [x]: "0" }) === "string") && typeof C.notOurs(null) === "string");
+    const f = { score: 0.9, lost: 1, met: 3, pass: 2, lives: C.LIVES, ends: Object.fromEntries(PO.ENDS.map((e) => [e, e === "caught" ? 1 : 0])) }; f.ends[PO.ENDS.find((e) => e !== "caught")] = 2;
+    ok("!! flightOk: a flight with every strike accounted for, on this round's lives or on as many as are said", C.flightOk(f) && !C.flightOk(f, 7) && C.flightOk({ ...f, lives: 7 }, 7) && !C.flightOk({ ...f, met: 4 }) && !C.flightOk({ ...f, lost: 2 }) && !C.flightOk({ ...f, score: 1.1 }) && !C.flightOk(null));
+    ok("!! nameOf: a strike by its creep, its stop and its wait", C.nameOf({ creep: 0.3, at: 1.6, wait: 10 }) === "0.3 to 1.6, stands 10" && C.nameOf({ creep: 0.05, at: null }) === "0.05 to the end");
 });
 
 console.log("\n4. THE COMMAND");

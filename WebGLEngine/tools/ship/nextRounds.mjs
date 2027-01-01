@@ -4718,7 +4718,7 @@ export const NEXT_ROUNDS = [
     },
     {
         id: "fly-escape-wary",
-        blocker: "OPEN -- TAKEN 2027-01-01 by claude/fly-wary-training: registered as escape round 43, in training.",
+        blocker: "CLOSED 2027-01-01 by claude/fly-wary-training (escape round 43, brain/FLY_ESCAPE_WARY_WIP.md section 7). Yes: trained with half the strikes stalking it loses 0.37 in 100 at its worst of the thirteen and cannot be told from the model there; it is the sixth fly of catch-the-fly.html, and the hardest. It scores a little less on straight strikes, and the hand rule by size still beats it.",
         what: "Can the 42-cell circuit learn to be as wary as the model set for every speed? Round 42's flies, trained on strikes that come straight in, lose nearly every pounce from 1.6 cells; the model loses none.",
         how: "brain/FLY_ESCAPE_WARY_WIP.md: round 40's training with half the strikes stalking (brain/rl/escapeEnv.mjs's stalk), node tools/ship/takeFlyEscapeWary.mjs run, then read. By the rule set there the new fly goes on catch-the-fly.html or does not.",
         why: "A fly that learned to be wary, where the page's wary model had its two numbers chosen for it.",
