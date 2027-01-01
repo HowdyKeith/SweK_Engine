@@ -1,0 +1,13 @@
+{
+ "id": "gate-towntv-14689c08-tqz1gn",
+ "peer": "Greener",
+ "status": "ok",
+ "exit": 0,
+ "seconds": 128.721,
+ "files": [
+  "peerjob.log"
+ ],
+ "skipped": [],
+ "finished": "2027-01-01T17:30:05.216Z",
+ "note": ""
+}

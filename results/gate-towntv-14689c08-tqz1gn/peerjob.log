@@ -1,0 +1,67 @@
+1. the words
+  PASS  !! every talk is well made: two voices, four to nine short lines, feelings that Ada and Bo have, a place to stand   ["33 talks","159 lines"]
+  PASS  !! their way goes round a parked car   []
+  PASS  !! what they speak of is there: no talk of a fly, a car or a game where there is none, and each needs what its lines name   [[],[],"7 talks when there is nothing there and it rains"]
+  PASS  !! they do not repeat themselves: every talk that fits comes, and none again before many others   ["31 of 33","soonest again after 16"]
+  PASS  !! every number in it is the thing's own: cells, points, gestures, layers of cloud, metres and seconds   [[[42,42],[46,46],[99,99],[16,16],[42,42],[500,500],[36,36],[5,5],[13,13],[72,72],[3,3],[4,4]],{"fly":42,"car":46,"fish":99,"crab":16,"pinball":42}]
+
+2. the ways
+  PASS  !! from every place in the town where they meet or look to every other there is a way, and it can be walked   ["420 ways","longest 59 m","slowest found in 22 ms"]
+  PASS  !! they cross the car's street and do not walk along it   7.3% of the way in it, and never more than 4.0 m, which is what it takes to cross
+  PASS  !! two who come towards each other pass, and walk round whoever stands about, and neither is held up for long   ["fastest 3.9 m/s","3 hours on foot","166 times within two metres of each other","never nearer than 0.90 m","held up 3.4 s at most"]
+  PASS  !! what they do together they do at the distance it is made for, face to face   ["65 times"]
+  PASS  !! ...nobody stays in the street, though a fly leads them there, and the car touches nobody   ["381 seconds of running at a fly","stood in the street 0.10 s at most"]
+  PASS  !! they look before they cross, at a walk and at a run: before a car that does not brake for them nobody has to jump   ["225 crossings","0 steps aside","never less than 0.8 s before it"]
+  PASS  !! two who come towards each other in the open pass at once, each on their own side   ["200 times","never nearer than 1.15 m","nine metres in 8.2 s at most","neither stood for 0.05 s"]
+  PASS  !! what they take for the street is where the car drives, round its bends too   ["3955 places"]
+  PASS  !! with a wall behind and somebody before them they get out by the side, nineteen times in twenty   ["600 places","23 with no way out"]
+  PASS  !! whoever will not move is walked round, and nobody stands before them for three seconds   ["200 beside somebody","30 before five in a row, round 29","120 whose next corner somebody stands on","held up 2.7 s at most"]
+  PASS  !! from the tightest corners a way begins where a step really goes   ["400 corners","0 stuck","0 without a way"]
+  PASS  a fly that is up and off to where nobody can follow is not run after for long   ["12 times","6.8 s at most"]
+
+3. the show
+  (24 minutes of it in 16 s)
+  PASS  !! the camera is never in a wall, a tree or the ground, and whoever it is about is in the picture   ["12 frames of 28800 without them"]
+  PASS  !! nothing stands before what it shows, and nobody in its face   ["0.34% of the time something is in between","0.01% somebody"]
+  PASS  the fly goes to see what the lab is doing now and then, and sits down by its yard   [["after 1.3 min, 4.1 m from it","after 3.4 min, 3.3 m from it","after 6.3 min, 4.2 m from it"],["after 1.3 min, 4.6 m from it","after 4.0 min, 2.4 m from it","after 6.8 min, 4.7 m from it"],["after 1.3 min, 4.2 m from it","after 3.3 min, 4.4 m from it","after 6.0 min, 4.8 m from it"]]
+  PASS  !! it cuts as a programme does: no jump cuts, no shot over before you see what it is or longer than you want it, and one side of two who talk   ["226 shots","half under 5.9 s","longest 16.0 s"]
+  PASS  ...and glides rather than jumps between two cuts   8.6 m/s, 7.3 m/s, 8.9 m/s
+  PASS  !! everything gets its turn, and the talks the most: Ada and Bo, the lab, the big screen, the town, and a fly, a car, a fish and a crab with their own brains   talk 27%, fly 17%, town 11%, lab 9%, car 8%, fish 7%, screen 7%, bo 6%, ada 5%, crab 3%
+  PASS  !! nobody walks through a wall, the car or one another, and nobody is stuck   ["stood in their way 3.3 s at most","fastest 3.9 m/s"]
+  PASS  !! something is written at the top when something new begins: who it is, and for a brain how many cells it has   [127,["Avatar Town","The car","The physics lab","Bo","Ada and Bo","The fly","The fish","The big screen","Ada","The crab"]]
+  PASS  they talk about different things all the while, and the fly jumps by its own reckoning   [["7 talks","32 lines","6 jumps"],["6 talks","27 lines","3 jumps"],["6 talks","32 lines","7 jumps"]]
+  PASS  the lab shows another experiment every few minutes, and none twice   [["race","star-catalog","hologram"],["vibrations","impact"],["soft","neutron-star"]]
+  PASS  !! when it is over its guests are gone at once, the game is off and the weather is as it was   [0,"fine",false,"it was storm",true]
+  PASS  ...and Ada and Bo walk home   [["5.2","6.2"],["-6.6","4.6"]]
+  PASS  !! somebody among the houses is shown only from where one can see them   ["103 such places","109 shots","0 of a wall"]
+  PASS  !! what has just been shown waits: of six that are always there each comes in its turn   in ten minutes, times four: visits, others in between on the whole and at least, and how often the least seen: [[24,4,2,3],[25,4.1,2,3],[27,4.4,2,4],[25,4.3,2,3]]
+  PASS  !! when somebody who stood sets off, another camera takes over before they walk into the lens   ["40 times","40 cut","nearest 1.25 m"]
+  PASS  !! a car that stops before the camera while they talk is out of the picture at once   ["53 times","gone after 0.15 s at most"]
+  PASS  !! talk to one of them and both stop what they were doing, in the middle of a word, and go on only when you have gone   {"held":236,"moved":0,"lines":-1,"at":18.800000000000132,"after":2965,"talk":false,"hushed":1}
+  PASS  !! a guest that a friend has brought is not brought twice: the show's own goes, and comes back when theirs has gone   [479,561,540]
+4. the page
+  PASS  !! a figure that came without a walk walks: a foot on the ground stays where it is, at a stroll, a walk and a run   3 m/s: still 100% of the time it is down, steps of 0.78 m, down 31%; 0.8 m/s: still 97% of the time it is down, steps of 0.44 m, down 55%; 1.35 m/s: still 95% of the time it is down, steps of 0.60 m, down 55%
+  PASS  !! somebody who talks for ten seconds still looks where they did (their head used to turn on and on)   10.4 degrees
+  PASS  !! *** ONE PRESS, AND TOWN TV FILLS THE WINDOW ***   [[0,13,1200,675],"Town TV finds its own shots, and goes on until you switch it off."]
+  PASS  !! the town is drawn once for it, as it is sent: not a second time for the page   [[1280,720],["tv","tv"]]
+  PASS  ...with what it is about at the top, and its name   [0.185,0.088,{"big":"Avatar Town","small":"From over the roofs"}]
+  PASS  !! nobody walks on the spot beside the parked car: they get away from it   {"n":3,"far":3.04}
+  PASS  !! a fly, a car, a fish and a crab come into the page with their own brains, the car on its own wheels   [["car","crab","fish","fly"],"",{"fly":1.85,"fish":5.1,"crab":0.38,"car":33.94},"725 ms"]
+  PASS  !! the physics lab works for the camera, though you and your friend are both at the other end of the town   {"run":true,"id":"balloon","gone":true,"away":49.4,"n":2}
+  PASS  !! *** WHAT YOUR LAMPS ARE CALLED, AND WHETHER THEY ARE ON, IS NOT ON TV: ITS PICTURE HAS A BARE WALL, AND YOURS HAS THEM ***   [["tv",true,0],[["page",false,4.181],["tv",true,0],["page",false,4.181],["page",false,4.181]]]
+  PASS  ...looking at the town, you have it whole, with Town TV small beside it
+  PASS  !! what Ada and Bo say to one another is written on it   ["What time do you make it?","4.6% white"]
+  PASS  !! *** WHAT THEY SAY TO YOU IS NOT ***: they stop for you, and nothing of it is on the picture   ["Ada","","held"]
+  PASS  !! the buttons go away after three seconds, and come back when you move   {"soon":false,"later":true,"moved":false,"press":true,"next":["4","5","asked"],"key":"","walks":true,"still":true}
+  PASS  !! Another shot is another shot, there and then, and because it was asked for   ["4","5","asked"]
+  PASS  !! set off with the keys and you have the town again, while Town TV goes on beside it
+  PASS  !! *** IT GOES TO A TV ***, and the panel says so   Town TV is live on Lounge.
+  PASS  !! *** AND IT GOES ON WHILE YOU DO SOMETHING ELSE ON THIS COMPUTER ***: with the page out of sight the show runs, is drawn and is sent   2.2 pictures a second sent, 10.0 drawn; 1.9 and 9.5 with the timers left alone
+  PASS  ...and the computer is asked to keep its screen on while you watch
+  PASS  !! *** A FRIEND IS TOLD THAT THE TOWN IS ON TV, AND WHOSE ***   Ann is showing the town on TV, and you may be in the picture.
+  PASS  !! switched off, it is over: its guests are gone, the TV is let go, the weather you chose stays, and Ada and Bo are at home again   {"was":4,"now":0,"on":false,"watch":"","camera":"","text":"Town TV","sky":"rain","live":false,"panel":false,"seated":true,"home":[[5.188032563952578,6.1517797468892885],[-6.589500831405852,4.646840736116091]],"cast":null}
+  PASS  ...and the friend's page says no more of it
+  PASS  nothing went wrong in either page
+
+all checks pass
+[peerjobs] CARD QUIET; before 0% in use, 1775 of 8192 MiB, 139 MHz P8; after 0% in use, 1762 of 8192 MiB, 139 MHz P8
