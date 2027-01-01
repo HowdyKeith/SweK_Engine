@@ -1,0 +1,61 @@
+
+1. THE LISTS   [0.2 to 16.2 s]
+  PASS  !! LA1 (a hard row): baking again gives the file that is there, byte for byte   399407 bytes
+  PASS  !! LA1 (a hard row): the bounds asked for are a thousandth of a millimetre for the eye and four for the lamps, and the tool's own reading keeps to them   1.00 and 4.00 thousandths
+  PASS  !! LA1 (a hard row): and by this gate's own sum, over every 23rd point of the full skin: none is further than that from the thin one   5711 points: half within 0.00, all within 1.00; half within 0.87, all within 3.95 thousandths
+  PASS  the red eyes keep every facet for the eye, and the list for the lamps thins them like the rest   59304 triangles
+  PASS  the skin's own list comes first and is untouched; behind it the two thin ones, and nothing is between them or after   259094, 134111 and 24619 triangles
+  PASS  the eye's list is about half of the full one, and the lamps' less than a tenth
+  PASS  a file that is cut off, goes on too long, is a web page, was made for another skin, names a point that is not there or a whole part outside the skin is refused, and says why   the file ends too early; the file goes on after the lists; not a file of thin lists; made for a skin of 131349 points and 777282 numbers, not 131350 and 777282; point -134217728 of 131349; the whole part is not in the skin
+  PASS  a small one by hand, with steps up and down, comes back as it went in   0,1,2,2,3,4,4,0,1,4,0,3,2,3,4,1,2,4,0,4,1
+  PASS  a hair in half as many steps keeps its foot, its middle and its tip, stays one hair, and faces the way it did   171424 of 342848 triangles; 0 turned
+  PASS  a dot of the panel is wide enough for the thin fly, on a finely ruled screen too; one of the larger view at 1920 x 1080 is not   16.59, 8.30, 3.50 thousandths of a millimetre
+  PASS  LA5: all the page downloads for the model is at most 3.0 MB   2.92 MB
+
+5a. THE PAGE ON A CARD   [16.5 to 34.5 s]
+  PASS  the panel shows her, from the thin lists, at one and a half times its size, in one picture with one card's context   {"ready":true,"fly":"female","soft":false,"thin":true,"live":1,"links":12,"twice":0,"early":true,"sheets":1,"scale":1.5,"note":""}
+  PASS  the card's programs are asked for before the model is there   12 programs
+  PASS  the lists were asked for once, and the page raised no error
+
+5c. A MODEL THAT DOES NOT COME   [16.5 to 34.6 s]
+  PASS  the page says so, offers the painted fly, and holds no card's context for a fly that never came   {"ready":false,"fly":"","soft":false,"thin":null,"live":0,"links":11,"twice":0,"early":false,"sheets":1,"scale":null,"note":"The fly could not be loaded: /vendor/flybody/fly.bin: 404"}
+  PASS  asked again when the model can be had, it draws her on a canvas that still can   {"ready":true,"fly":"female","soft":true,"thin":true,"live":1,"links":22,"twice":11,"early":true,"sheets":1,"scale":1,"note":""}, brightest 219 
+
+5d. LISTS THAT DO NOT COME, OR COME BROKEN   [34.6 to 44.8 s]
+  PASS  without the file the worker hands over the full fly, says why, and nothing is thinned   the thin lists did not come
+  PASS  a broken file of lists: likewise   unpackLists: the file ends too early
+
+4. THE CARD MADE READY FIRST   [16.5 to 47.4 s]
+  PASS  the picture is as large as the panel wants it from the start, and what shines back is there before the fly is   true 420,230,630,345
+  PASS  the rehearsal leaves the canvas as dark as the page   brightest 13
+  PASS  with the fly's parts in it the look draws, to the last bit, what one made in one go draws, walking and in the air; without the noise of skin and ground it would be another picture   {"walk":[0,29554,287277],"flight":[0,29472,260007]}
+  PASS  the clear part of the wings and their veins are drawn each once   [[0,3000],[3000,-1]]
+  PASS  the first picture has no program left to make: they were all made while there was no fly, and none twice   8 programs before, 0 after, 8 in a look made in one go; put together 11 and 11 times
+  PASS  the page and its card had nothing to complain of
+
+5b. ANOTHER CHOICE WHILE THE FIRST FLY LOADS   [34.5 to 48.4 s]
+  PASS  he comes and she does not, in one picture with one context that is not lost and with no program made twice, and it can be turned   {"ready":true,"fly":"male","soft":false,"thin":true,"live":1,"links":12,"twice":0,"early":true,"sheets":1,"scale":1.5,"note":""}
+  PASS  one press of a key turns it once   0.120 
+
+3. HIM, THIN AND FULL   [48.4 to 219.8 s]
+  PASS  the fly's lists are there for the picture that has them and for the other they are not
+  PASS  in nine states the moving fly of the panel is the thin one, and leaves out what the lists say: the eye's difference once, the lamps' twice, and half of the hairs, whatever the wings cost   rest 406989 of 1172666, groom 406989 of 1172666, walk 406989 of 1172666, feed 406989 of 1172666, freeze 406989 of 1172666, sing 543549 of 1309226, takeoff 1216349 of 1982026, flight 419165 of 1184842, caught 406989 of 1172666
+  PASS  LA3: its outline differs from the full one's in at most 1.5 percent of the fly's dots, in every state, and is not the same one   worst sing: 53 of 5552, 0.95 percent; rest 0.68, groom 0.77, walk 0.63, feed 0.88, freeze 0.74, sing 0.95, takeoff 0.68, flight 0.53, caught 0.77
+  PASS  LA4: over the nine states the moving picture is at most a tenth further from the finished average than the full fly at twice the size   9.13 against 8.58 of 255; rest 9.31/8.76, groom 9.73/9.11, walk 9.67/8.94, feed 9.07/8.60, freeze 9.27/8.87, sing 8.52/8.02, takeoff 8.86/8.29, flight 8.73/8.27, caught 9.03/8.34
+  PASS  and in no single state is it a quarter further   caught: 8.30 percent
+  PASS  the outline a gate asks for is that of the full fly, thin lists or none
+  PASS  !! LA2 (a hard row): with the thin lists there, a still picture right after a thin moving one, a moving one that is told to be full, and the large view at 1920 x 1080 are to the last bit those of a fly that has only the full list   rest, still: 0; rest, moving but told to be full: 0; the large view, moving: 0
+  PASS  the small bristles can still be left out, and the page and its card had nothing to complain of
+
+2. HER, THIN AND FULL   [48.4 to 233.6 s]
+  PASS  the fly's lists are there for the picture that has them and for the other they are not
+  PASS  in nine states the moving fly of the panel is the thin one, and leaves out what the lists say: the eye's difference once, the lamps' twice, and half of the hairs, whatever the wings cost   rest 406669 of 1172026, groom 406669 of 1172026, walk 406669 of 1172026, feed 406669 of 1172026, freeze 406669 of 1172026, sing 543229 of 1308586, takeoff 1216029 of 1981386, flight 418845 of 1184202, caught 406669 of 1172026
+  PASS  LA3: its outline differs from the full one's in at most 1.5 percent of the fly's dots, in every state, and is not the same one   worst sing: 80 of 7739, 1.03 percent; rest 0.74, groom 0.44, walk 0.71, feed 0.76, freeze 0.70, sing 1.03, takeoff 0.74, flight 0.68, caught 0.61
+  PASS  LA4: over the nine states the moving picture is at most a tenth further from the finished average than the full fly at twice the size   8.86 against 8.25 of 255; rest 9.10/8.40, groom 9.55/8.88, walk 9.30/8.60, feed 9.01/8.47, freeze 9.18/8.54, sing 8.28/7.77, takeoff 8.67/7.90, flight 8.37/8.02, caught 8.32/7.71
+  PASS  and in no single state is it a quarter further   takeoff: 9.84 percent
+  PASS  the outline a gate asks for is that of the full fly, thin lists or none
+  PASS  !! LA2 (a hard row): with the thin lists there, a still picture right after a thin moving one, a moving one that is told to be full, and the large view at 1920 x 1080 are to the last bit those of a fly that has only the full list   walk, still: 0; walk, moving but told to be full: 0; groom, still: 0; groom, moving but told to be full: 0; the large view, moving: 0
+  PASS  the small bristles can still be left out, and the page and its card had nothing to complain of
+
+all checks pass   (42 passed, 233.6 s)
+[peerjobs] CARD QUIET; before 0% in use, 1739 of 8192 MiB, 139 MHz P8; after 0% in use, 1743 of 8192 MiB, 139 MHz P8

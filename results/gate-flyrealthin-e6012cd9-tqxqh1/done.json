@@ -1,0 +1,13 @@
+{
+ "id": "gate-flyrealthin-e6012cd9-tqxqh1",
+ "peer": "Greener",
+ "status": "ok",
+ "exit": 0,
+ "seconds": 277.314,
+ "files": [
+  "peerjob.log"
+ ],
+ "skipped": [],
+ "finished": "2027-01-01T00:44:46.131Z",
+ "note": ""
+}
