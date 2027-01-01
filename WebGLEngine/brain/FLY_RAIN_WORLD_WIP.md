@@ -2297,7 +2297,7 @@ Keith, 2027-01-01: "do the first picture, garden fly misses, and faster release 
 
 Read after section 26 was scored, in its own flights, drawn again:
 
-* In the four attacks from below that the fly never noticed, its strongest looming cell stayed under a third of its bar to the end, and the bar hardly moved: **it is not the leaves that hold the bar up.** In two of the three looked at without the birch, the same attacker passes the bar at 62 to 81 degrees; in the third it does not pass it at any width. With the birch standing still it is not seen at all in any of the three.
+* In the four attacks from below that the fly never noticed, its strongest looming cell stayed under a third of its bar to the end, and the bar hardly moved: **it is not the leaves that hold the bar up.** In two of the three looked at without the birch, the same attacker passes the bar at 62 to 81 degrees; in the third it does not pass it at any width.
 * What is there to see is faint: under the fly lie dark ground and dark water, and a dark attacker before them takes little light away. The sky above is two and a half times as bright, and leaves that move before it make the strongest signals in the eye. One eye, one sensitivity: what is set for the sky is blind below.
 * The five that were spoilt by a startle at nothing were startled by exactly those leaves.
 
@@ -2310,6 +2310,8 @@ Read after section 26 was scored, in its own flights, drawn again:
 * This repo's own choices: each lens by itself, `mid` 0.3, `floor` 0.02. That a real lens changes its gain and does not subtract something too is known to be too simple.
 
 **Practice, so that the forecasts are read as ones that saw it.** On section 26's 40 flights from below, of which 33 were read: in time 32 with the new eye, against 26 as it is. Power 1: 33 of 34. 5.42 s: 30 of 32. `mid` 0.5: 29 of 33. **One sensitivity for the whole eye, as fast: 25 of 32, no gain**, so it is the lens by lens that does it. A bar for each cell from its own neighbourhood instead of a new eye: 9 of 16, against 6 as it is and 15 with the new eye. The eye with the published numbers was taken, not the best one. Then the other kinds: 8 level attacks and 6 round a quick turn, all in time by both; 4 walks with nobody, one false startle as it is and none with the new eye; 3 sits of ten seconds, none by either; 29 of section 22's 41 earlier kinds and 6 passing clouds, no difference but a frame or two. Not looked at: pale attackers on the limb, passing predators, lightning.
+
+**Put right the same day, before any of the round's code and flights; no forecast is changed.** The practice reading was still going when this was written. All 40 flights from below: as it is 30 (section 26's own number), the new eye **38**, power 1: 39, 5.42 s: 37, `mid` 0.5: 35, one sensitivity for the whole eye: 29. And a sentence about the birch standing still is taken out of 27.1: that trial read nothing at all in any flight, which looks like a fault of the trial.
 
 ### 27.3 The runs
 
