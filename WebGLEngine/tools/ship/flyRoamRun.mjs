@@ -18,6 +18,7 @@ import * as I from "../../brain/flyMirror.mjs";
 import * as H from "../../brain/flyHard.mjs";
 import * as C from "../../brain/flyMany.mjs";
 import * as N from "../../brain/flyBlind.mjs";
+import * as U from "../../brain/flyAdaptRuns.mjs";
 import * as P from "../../brain/flySeat.mjs";
 import * as Y from "../../brain/flyRain.mjs";
 import { loadUnits } from "./flyEyeLattice.mjs";
@@ -32,6 +33,7 @@ const NOTE = "brain/FLY_RAIN_WORLD_WIP.md section ", ROUNDS = {
     24: { what: "more than one cell at once, against the paper's one and the calm fly: " + NOTE + 24, head: {}, kit: () => Y.makeKit(loadUnits("R")), jobs: C.manyJobs, run: C.runMany, score: C.scoreMany },
     25: { what: "the fly's blind spots, turning in small steps and sitting at the end of its limb: " + NOTE + 25, head: { rays: N.BLIND_RUNS.rays }, jobs: N.blindJobs, run: (kit, job) => N.runBlind(kit, job), score: N.scoreBlind },
     26: { what: "the seat at the end of the limb, again: " + NOTE + 26, head: { rays: N.BLIND_RUNS.rays }, jobs: P.seatJobs, run: (kit, job) => N.runBlind(kit, job), score: P.scoreSeat },
+    27: { what: "an eye that gets used to light: " + NOTE + 27, head: { rays: N.BLIND_RUNS.rays }, jobs: U.adaptJobs, run: (kit, job) => U.runAdapt(kit, job), score: U.scoreAdapt },
 }, hired = process.env.SWEK_FLYROAM_WORKER, round = hired ? (ROUNDS[hired] ? hired : "17") : arg("--round") || "17", R = ROUNDS[round];
 if (!R) { say(`--round ${round} -- ${Object.keys(ROUNDS).join(" or ")}`); process.exit(2); }
 
