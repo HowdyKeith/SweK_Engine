@@ -53,6 +53,10 @@ export const FSR2_LOCK_REACH = 0.8;
 export const FSR2_LOCK_ROUNDS = 2;
 /** It holds in full until this share (1 over it) of its life is left. */
 export const FSR2_LOCK_FADE = 4;
+/** A lock lets go as the light around it, since its thing was last seen, has changed by this share, and has let go at that: fog that lifted left pale specks (2027-01-01). */
+export const FSR2_LOCK_LIGHT = 0.3, FSR2_LOCK_DARK = 0.5;
+/** What is left of the hold where its thing is seen in this very frame: none at all lets the wires shimmer, all of it keeps an old color. */
+export const FSR2_LOCK_SEEN = 0.75;
 /** At and past this depth there is only sky. */
 export const FSR2_SKY = 0.999999;
 
@@ -96,7 +100,7 @@ uniform bool uFresh;                 // no history yet
 uniform sampler2D uLocks;            // the last frame's locks
 uniform float uLife;                 // a lock's share of its life in one frame
 layout(location=0) out vec4 frag;
-layout(location=1) out vec2 lock;    // how long it still holds; 1 / the distance of what it holds
+layout(location=1) out vec3 lock;    // how long it still holds; 1 / the distance of what it holds; how light it was around it when that was last seen
 
 float lz(float x) { x = abs(x); if (x < 1e-4) return 1.0; if (x >= 2.0) return 0.0; x *= 3.14159265; return 2.0 * sin(x) * sin(x * 0.5) / (x * x); }
 vec3 toY(vec3 c) { return vec3(0.25 * c.r + 0.5 * c.g + 0.25 * c.b, 0.5 * c.r - 0.5 * c.b, -0.25 * c.r + 0.5 * c.g - 0.25 * c.b); }
@@ -118,21 +122,21 @@ void main() {
   vec2 uv = gl_FragCoord.xy / uOut, p = uv * vec2(size) - 0.5 + uJit;
   ivec2 at = ivec2(floor(p + 0.5)), near = at;
   vec3 sum = vec3(0.0), lo = vec3(1e9), hi = vec3(-1e9), ylo = lo, yhi = hi;
-  float all = 0.0, dn = 2.0, thin = 0.0, seenThin = 0.0, mine = 0.0;
+  float all = 0.0, dn = 2.0, thin = 0.0, seenThin = 0.0, mine = 0.0, light = 0.0, lit = 0.0;
   for (int i = 0; i < 9; i++) {
     ivec2 t = at + ivec2(i % 3, i / 3) - 1, k = clamp(t, ivec2(0), top);
     vec3 c = texelFetch(uTex, k, 0).rgb, y = toY(c);
-    vec2 o = p - vec2(t);
+    vec2 o = p - vec2(t); float g = texelFetch(uIs, k, 0).g; if (g > 0.0) { light += y.x; lit += 1.0; }
     float w = lz(o.x) * lz(o.y), d = texelFetch(uDepth, k, 0).r;
     sum += c * w; all += w; lo = min(lo, c); hi = max(hi, c); ylo = min(ylo, y); yhi = max(yhi, y);
     if (uThin) { vec3 s = texelFetch(uSolid, k, 0).rgb, f = texelFetch(uFull, k, 0).rgb, z = abs(f - s) / (max(f, s) + 0.1); thin = max(thin, max(z.r, max(z.g, z.b))); }
-    if (abs(o.x) < 1.0 && abs(o.y) < 1.0) { if (d < dn) { dn = d; near = k; } float g = texelFetch(uIs, k, 0).g; if (g < 0.0 && max(abs(o.x), abs(o.y)) < ${f1(FSR2_LOCK_REACH)}) { seenThin = 1.0; mine = max(mine, -1.0 / g); } }
+    if (abs(o.x) < 1.0 && abs(o.y) < 1.0) { if (d < dn) { dn = d; near = k; } if (g < 0.0 && max(abs(o.x), abs(o.y)) < ${f1(FSR2_LOCK_REACH)}) { seenThin = 1.0; mine = max(mine, -1.0 / g); } }
   }
   vec3 now = clamp(sum / max(all, 1e-4), lo, hi);
   vec2 off = p - vec2(at);
   float conf = max(1.0 - length(off), ${f1(FSR2_MIN_CONFIDENCE)});
   conf *= conf;
-  frag = vec4(now, conf); lock = vec2(seenThin, mine);
+  frag = vec4(now, conf); light /= max(lit, 1.0); lock = vec3(seenThin, mine, light);
   if (uFresh) return;
 
   vec2 was = (vec2(near) + 0.5 - uJit) / vec2(size);
@@ -141,13 +145,13 @@ void main() {
   if (q.w <= 0.0 && mover.a == 0.0) return;
   vec2 h = uv + (mover.a > 0.0 ? mover.xy : q.xy / q.w * 0.5 + 0.5 - was);
   // what is locked here, if this frame's samples missed it, goes back at its own distance and not at that of what is behind it
-  vec2 held = texelFetch(uLocks, clamp(ivec2(h * uOut), ivec2(0), ivec2(uOut) - 1), 0).rg;
+  vec3 held = texelFetch(uLocks, clamp(ivec2(h * uOut), ivec2(0), ivec2(uOut) - 1), 0).rgb;
   float inv = dn * uToInvW.x + uToInvW.y;
   if (held.g < inv * ${f1(FSR2_NEARER)}) held.r = 0.0;      // something has come before it
   bool missed = seenThin == 0.0 && held.r > uLife;
   if (missed && mover.a == 0.0) {
     vec4 g = uBack * vec4(uv * 2.0 - 1.0, (held.g - uToInvW.y) / uToInvW.x * 2.0 - 1.0, 1.0);
-    h = g.xy / g.w * 0.5 + 0.5; held = texelFetch(uLocks, clamp(ivec2(h * uOut), ivec2(0), ivec2(uOut) - 1), 0).rg; missed = held.r > uLife;
+    h = g.xy / g.w * 0.5 + 0.5; held = texelFetch(uLocks, clamp(ivec2(h * uOut), ivec2(0), ivec2(uOut) - 1), 0).rgb; missed = held.r > uLife;
   }
   if (any(lessThan(h, vec2(0.0))) || any(greaterThanEqual(h, vec2(1.0)))) return;
   // how far off this surface should have been, and what stood there: the nearest within a pixel, where the eye's step can have slid that off this surface, and else the
@@ -158,8 +162,9 @@ void main() {
 
   vec4 old = smoothHist(h);
   vec3 had = toY(old.rgb), fits = clamp(had, ylo, yhi);
-  if (missed) lock = vec2(held.r - uLife, held.g);
-  float hold = min(held.r * ${f1(FSR2_LOCK_FADE)}, 1.0); fits = mix(fits, had, hold);
+  if (missed) lock = vec3(held.r - uLife, held.gb);
+  // a thing seen in this frame is in the box itself, and needs less of a hold
+  float hold = min(held.r * ${f1(FSR2_LOCK_FADE)}, 1.0); if (seenThin > 0.0) hold *= ${f1(FSR2_LOCK_SEEN)}; if (lit > 0.0) hold *= 1.0 - smoothstep(${f1(FSR2_LOCK_LIGHT)}, ${f1(FSR2_LOCK_DARK)}, abs(light - held.b) / max(max(light, held.b), 0.1)); fits = mix(fits, had, hold);
   vec3 kept = toRGB(fits);
   float gathered = clamp(old.a, 0.0, ${f1(FSR2_MAX_WEIGHT)}) * max(1.0 - ${f1(FSR2_FORGET)} * length(had - fits), 0.0);
   // see-through things have no place to go back to: at least half of their history goes, and all of it where it differs from what is there now, or small sparks drown in it
@@ -238,7 +243,7 @@ export class Fsr2Pass {
         const gl = this.gl;
         [this.width, this.height, this.outWidth, this.outHeight] = [w, h, W, H];
         this.src = this._target(w, h, gl.RGBA8, gl.NEAREST);
-        this.hist = [0, 1].map(() => this._target(W, H, gl.RGBA16F, gl.LINEAR)); this.locks = this.hist.map((h) => { const t = this._target(W, H, gl.RG16F, gl.NEAREST); gl.bindFramebuffer(gl.FRAMEBUFFER, h.fbo); gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT1, gl.TEXTURE_2D, t.tex, 0); gl.drawBuffers([gl.COLOR_ATTACHMENT0, gl.COLOR_ATTACHMENT1]); gl.bindFramebuffer(gl.FRAMEBUFFER, null); return t; }); this.was = [0, 1].map(() => this._target(w, h, gl.RG32F, gl.NEAREST)); this.move = this._target(w, h, gl.RGBA16F, gl.NEAREST);
+        this.hist = [0, 1].map(() => this._target(W, H, gl.RGBA16F, gl.LINEAR)); this.locks = this.hist.map((h) => { const t = this._target(W, H, gl.RGBA16F, gl.NEAREST); gl.bindFramebuffer(gl.FRAMEBUFFER, h.fbo); gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT1, gl.TEXTURE_2D, t.tex, 0); gl.drawBuffers([gl.COLOR_ATTACHMENT0, gl.COLOR_ATTACHMENT1]); gl.bindFramebuffer(gl.FRAMEBUFFER, null); return t; }); this.was = [0, 1].map(() => this._target(w, h, gl.RG32F, gl.NEAREST)); this.move = this._target(w, h, gl.RGBA16F, gl.NEAREST);
         this.jitter = makeJitterState(W / w);
         this.reset();
     }

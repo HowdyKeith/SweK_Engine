@@ -35,11 +35,17 @@ When both are in, the folder can be deleted.
 | GTX 1080 | from a hill | 13.6 | 9.6 | 9.9 | 10.8 | 0.26 | 1.01 |
 | GTX 1080 | from high up | 10.5 | 7.9 | 8.2 | 9.2 | 0.26 | 1.01 |
 | Intel UHD 620 | on the ground | 66.6 | 38.4 | 50.1 | 76.4 | 12.9 | 35.7 |
+| Intel UHD 620 | from a hill (second run) | 193.8 | 103.2 | 113.0 | 137.1 | 10.5 | 29.3 |
+| Intel UHD 620 | from high up (second run) | 123.4 | 71.8 | 83.8 | 109.0 | 11.2 | 30.6 |
 
-**The Intel's other two views do not count.** After five minutes without input the engine draws one frame in eight (`engine/VisibilityManager.js`); the run took
-eight, and the script said so (`only 156 of 328 frames were drawn`). It gives the page a sign of life now. Of the hill, the four rounds before that stand apart
-(native 176 to 247, bilinear 98 to 150, FSR 1 111 to 171, FSR 2 132 to 201), and are a hint, not a reading. What is owed, on the Intel only:
-`node tools\ship\upscalerCardRun.mjs --from 2`.
+**The Intel's hill and high views are from a second run** (`--from 2`, commit 006ca1f4, `render/upscalers-rig-intel-from2.json`). In the first the engine had gone
+idle: after five minutes without input it draws one frame in eight (`engine/VisibilityManager.js`), and the script said so. It gives the page a sign of life now, and the
+second run drew every frame it counted.
 
-What it says so far: on the 1080 both pay where the land is heavy, and FSR 2's picture is the smoothest of the three. On the Intel the passes themselves are dear:
-FSR 1 gives back two fifths of what the smaller picture saves, and FSR 2 more than all of it on the one view read.
+What it says: on both cards the heavier the view, the more an upscaler pays. On the 1080 both pay where the land is heavy, and FSR 2's picture is the smoothest of the
+three. On the Intel the passes themselves are dear, about 11 ms and 30: FSR 1 gives back 11 to 41 % of what the smaller picture saves, and still takes 25 to 42 % off the
+frame; FSR 2 costs 15 % on the ground and takes 29 and 12 % off the other two. Bilinear is the quickest everywhere, 42 to 47 % off.
+
+**And what the pictures showed.** FSR 2's view from high up had pale specks along the edges of the ground: fog had just lifted, and the locked pixels still held its color.
+Put right the same day (`render/fsr2Pass.js`, `FSR2_LOCK_LIGHT`; the check is in `tools/ship/fsr2Pass-selfcheck.mjs`). The times above are from before that, and the fix
+adds a little to the pass, not measured on a card.
