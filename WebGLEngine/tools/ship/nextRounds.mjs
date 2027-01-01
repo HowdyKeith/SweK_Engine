@@ -4904,11 +4904,10 @@ export const NEXT_ROUNDS = [
     },
     {
         id: "fly-lplc2-t5-calcium",
-        blocker: "OPEN -- FREE FOR ANY CHAT, nothing registered and nothing built for it. Parts 202 to 210: T5's voltage answers a disc that appears, no reading of it and no inhibition by darkening takes that away. What T5 releases was taken as its voltage, or as T4's published step.",
+        blocker: "CLOSED 2027-01-01 by Parts 211 and 212 (brain/FLY_RETINOTOPY_RF_WIP.md): NOT LOST. T5's calcium answers one dark flash at about half of a step of motion (Fisher et al. 2015, Haag et al. 2017) where 0.18 would have been needed. The whole line on a disc's appearance is closed with it, its cause not known.",
         what: "Does T5's own calcium answer a dark flash as strongly as its voltage does, beside a moving edge of the same contrast?",
-        how: "A look-up first: Wienecke, Leong and Clandinin 2018 (PMC6107374), Fisher, Silies and Clandinin 2015 (PMC4664581), Mishra et al. 2023 (PMC10082464), Arenz et al. 2017, for T5's calcium to flashes and static bars in numbers. "
-            + "Register the ratio that would be needed (from Part 206's numbers) before reading. If calcium is much weaker, fit one step from voltage to calcium on T5's own numbers alone and put it through brain/lplc2SideBySide.mjs; if it is not, close this line.",
-        why: "It is the last stage between T5 and LPLC2 that has not been asked with T5's own recordings. The line has changed nothing in the model since Part 153, so this is meant to end it either way.",
+        how: "A look-up; nothing was built.",
+        why: "It opens again with a recording: T5's axons and LPLC2 for the same disc that appears, stands two seconds and grows, or Li17's answer to it.",
     },
     {
         id: "fly-lplc2-first-growth-weakness",

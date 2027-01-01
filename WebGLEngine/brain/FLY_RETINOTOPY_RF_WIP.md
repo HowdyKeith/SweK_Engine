@@ -8106,3 +8106,29 @@ Half and double width: nothing over 0.11. **On SUM every best is at the weakest 
 No command, no library and no gate: this is a look-up. Nothing of the engine changes by it, whatever the verdict.
 
 **EXPECTED:** NOT LOST 65 %, NOT KNOWN 20 %, PARTLY LOST 13 %, LOST 2 %. Haag et al. count 65 %.
+
+## Part 212. RESULT: NOT LOST; T5's CALCIUM ANSWERS A DARK FLASH AT ABOUT HALF, AND THE LINE ON THE APPEARANCE IS CLOSED (2027-01-01; Part 211's look-up)
+
+`VERDICT: NOT LOST` (r about 0.5, where 0.18 would have helped the slow growths and 0.034 all of them)
+
+| study, cells, indicator | one dark flash, best place | motion | r |
+|---|---|---|---|
+| Fisher, Silies and Clandinin 2015, Figure 3A: axons in layer C, GCaMP6f, dark bars for 0.5 s | 0.53 dF/F (the other place 0.34); base 0.09 | 1.06, two bars in the preferred order, 8 ms between | **0.50; 0.45 over the base** |
+| Haag, Mishra and Borst 2017, Figure 2a: one T5 cell, GCaMP6m, dark spots of 5 degrees for 0.47 s | 1.4 | 2.6, two spots in the preferred order | **0.54** |
+| the same, Figure 2e and f, the cells' mean: the two parts' sum is the answer less its nonlinear part, so each is at least half of that | 0.59 or more at 5 degrees; 0.49 or more at 8 | 1.08; 1.52 | 0.55 or more; 0.32 or more |
+
+Read off the figures by eye, each to within a tenth of its axis.
+
+**WHAT IS SOFT IN IT.**
+- **The motion is one step.** Neither study shows, in the same units, a bar or edge that goes on moving; the registration did not foresee that. A longer motion may give more and r would be less: 2.6 times more for 0.18, 14 times for 0.034. Read strictly, no study counts and the word would be NOT KNOWN; that closes the line too.
+- Fisher's axons are T4's and T5's together; the bars are dark, and T4 could answer their going.
+
+**NOTED, NOT COUNTED.** Fisher's Figure 7: a grating that stands 1.5 s and then moves at 20 degrees/s, axons of layer A: 0.20 standing and 0.85 moving, base 0.03, **0.21 of it**. **And the standing answer hardly falls in 1.5 s, 0.20 to 0.16.** That is the nearest thing held to T5's answer to a lasting edge, and it says T4 and T5 do not let go quickly either: Part 206's second fact is no longer the detector's word alone. Their Figure 4: a standing dark bar 7 to 13 degrees wide gives 0.55 to 0.65, a full screen nothing above the floor. Maisak et al. 2013: nothing to a full field, layer by layer answers to a grating that reverses.
+
+**LOOKED AT AND SILENT ON IT:** Wienecke et al. 2018 (flashes in voltage, calcium for moving gratings alone; calcium there more than twice as selective for direction as voltage), Leong et al. 2016 (noise), Salazar-Gatzimas et al. 2016 (noise and edges). **NOT READ:** Salazar-Gatzimas et al. 2018 (no open copy found) and Agrochao et al. 2020 (PNAS 117:23044; every copy tried refused the reader), whose abstract says T4 and T5's calcium encodes the place and polarity of stationary edges: the same way, in words.
+
+**WHAT IT SAYS.** Calcium does take something off the flash: 0.93 of motion in voltage, about 0.5 here. That would divide the appearing disc by two where the slow growths need five and the fast ones twenty-seven. No step is fitted.
+
+**THE LINE IS CLOSED** (Parts 189 to 212). What T5 sends carries a disc that appears, in voltage and in calcium; no reading of the T5 detector tried separates it from growth; Li17 cannot. LPLC2's near silence to it is real (Klapoetke et al. 2017) and **its cause is not known from anything I could find published.** What would open it again: T5's axons and LPLC2 imaged for the same dark disc that appears, stands two seconds and grows; or a recording of Li17. The engine is as it was before the line.
+
+**AGAINST WHAT WAS EXPECTED.** Right: NOT LOST (65 %), and Haag et al. count (65 %).
