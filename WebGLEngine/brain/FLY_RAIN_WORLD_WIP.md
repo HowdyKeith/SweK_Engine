@@ -2463,3 +2463,33 @@ Each garden is flown once with the neck as it is ("still neck") and once with th
 ### 30.4 What will be done with it
 
 G1, G2 and G3 held: the page's sitting fly gets the head, as a box that is ticked and can be cleared, and its words say that a real sitting fly may not do this. Any of them missed: the page keeps the fly it has. G4 decides nothing.
+
+### 30.5 RESULT (2027-01-01; recorded unread at 64b2c4f0c, then read once)
+
+| id | forecast | still neck | steady head | |
+|---|---|---|---|---|
+| G1 | **from below, in time, of 72: at least 4 more** | 56 | 63 | **held** |
+| G2 | level, of 6: at most one fewer | 6 | 5 | held |
+| G3 | nobody for 60 s: at most one startle more | 1 | 1 | held |
+| G4 | width when fled from (medians): at most 4 degrees more | 55.6 | 55.6 | held |
+
+By 30.4 the page's sitting fly gets the head: "On its branch it holds its head steady", ticked.
+
+What lies under it, looked at afterwards:
+
+- By way, of 12 each, without and with: 30 right 5 and 9, 30 left 10 and 11, 90 right 10 and 11, 90 left 11 and 11, 120 right 10 and 10, 120 left 10 and 11. Most of the gain is from ahead on the right.
+- The 72 attacks are twelve gardens six times over, not 72 that have nothing to do with each other. Eight gardens got better, three stayed, one got worse, and that one by all it had: in 1619 the head brought a false startle 0.4 s before the attacker shows, which is counted against all six ways (4 in time without, 0 with). It noticed five of the six in time after it.
+- The level one that was lost (1634) is the same thing: a startle at 0.95 s, before the attacker is 5 degrees wide, then one in time.
+- Such early startles came in two of the eighteen gardens with attackers with the head, in none without it. The sits, 60 s a head, have one each. So G3 may have been too short to see that the head startles the fly more often: 30.6.
+
+Nine of 72 are still missed. The head cannot undo that the eye is carried about, and section 29's 72 of 72 had the leaves and the light standing still too.
+
+### 30.6 A longer look at false startles (registered 2027-01-01, before its run; mine, not asked for)
+
+Twelve more sits of ten seconds, gardens 1641-1652, nobody comes, 10 m/s, both heads, read as in 30.2: 120 s a head.
+
+| id | forecast | chance |
+|---|---|---|
+| G5 | with the head at most two startles more than without | 0.7 |
+
+Held: the box stays ticked. Missed: the box stays on the page but is not ticked, and its words say why.
