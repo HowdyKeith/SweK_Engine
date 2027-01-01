@@ -1,0 +1,120 @@
+{
+ "at": "2027-01-01T23:12:07.057Z",
+ "card": "ANGLE (NVIDIA, NVIDIA GeForce GTX 1080 (0x00001B80) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+ "soft": false,
+ "args": [
+  "--enable-unsafe-webgpu",
+  "--use-angle=d3d11",
+  "--enable-webgl",
+  "--ignore-gpu-blocklist"
+ ],
+ "size": [
+  1920,
+  1080
+ ],
+ "views": [
+  {
+   "view": "creatures and capes",
+   "unbuilt": 0,
+   "native": {
+    "scene": [
+     1920,
+     1080
+    ],
+    "half": 15.3,
+    "threeIn4": 16.1,
+    "slowest": 24.7,
+    "frames": 737,
+    "drawn": 743,
+    "rounds": [
+     16,
+     15.4,
+     15,
+     15,
+     15.1,
+     15.3
+    ],
+    "passMs": null,
+    "passRead": 0,
+    "cardMs": 14.68,
+    "cardRead": 713
+   },
+   "bilinear": {
+    "scene": [
+     1280,
+     720
+    ],
+    "half": 11.1,
+    "threeIn4": 11.8,
+    "slowest": 15,
+    "frames": 737,
+    "drawn": 743,
+    "rounds": [
+     12,
+     11.1,
+     11.1,
+     10.8,
+     11,
+     11.1
+    ],
+    "passMs": null,
+    "passRead": 0,
+    "cardMs": 10.55,
+    "cardRead": 713
+   },
+   "fsr2untold": {
+    "scene": [
+     1280,
+     720
+    ],
+    "boxes": 0,
+    "half": 12.6,
+    "threeIn4": 13.3,
+    "slowest": 18.4,
+    "frames": 741,
+    "drawn": 747,
+    "rounds": [
+     13.1,
+     12.3,
+     12.4,
+     12.3,
+     12.3,
+     13.3
+    ],
+    "passMs": 0.94,
+    "passRead": 717,
+    "cardMs": 11.97,
+    "cardRead": 717
+   },
+   "fsr2": {
+    "scene": [
+     1280,
+     720
+    ],
+    "boxes": 192,
+    "half": 12.8,
+    "threeIn4": 13.4,
+    "slowest": 19.7,
+    "frames": 732,
+    "drawn": 738,
+    "rounds": [
+     13.2,
+     12.7,
+     12.7,
+     12.7,
+     12.7,
+     12.8
+    ],
+    "passMs": 0.99,
+    "passRead": 708,
+    "cardMs": 12.19,
+    "cardRead": 708
+   },
+   "boxesCpuMs": 0.245
+  }
+ ],
+ "timer": "on",
+ "errors": [],
+ "trouble": null,
+ "seconds": 93
+}
