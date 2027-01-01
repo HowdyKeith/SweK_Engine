@@ -2098,6 +2098,7 @@ const atmosphereSystem = new AtmosphereSystem(gl, weatherSystem);
 // v1279 — own key "voxelengine.cloudsFx" so it can't collide with the sprite-cloud
 // layer's "voxelengine.clouds" (which stores a type string, not JSON).
 const cloudVolume = new CloudVolume(gl);
+const _tellFsr2 = [vegetation, cloudLayer, cloudVolume].map((x) => (v) => x.renderMotion(v));   // what sways and drifts tells FSR 2 where it was
 const _cloudCfg = (() => { try { return JSON.parse(localStorage.getItem("voxelengine.cloudsFx") || "{}"); } catch { return {}; } })();
 // v2371 -- volumetric clouds ON by default (CloudVolume already self-shadows against the orbiting sun via a per-frame
 // setSun + light-march; it was just gated off). A saved toggle still wins; ?clouds=flat forces the cheap billboard
@@ -9235,7 +9236,7 @@ function loop(t, xrFrame) {
         }
         // Round 24 — render scene into bloom FBO, then apply post-process
         bloomPass.bind();
-        if (_upPass === fsr2Pass) fsr2Pass?.begin(camera);   // the camera moves by part of a pixel, until end(): every draw of the scene goes between the two
+        if (_upPass && _upPass === fsr2Pass) { fsr2Pass.also = _tellFsr2; fsr2Pass.begin(camera); }   // the camera moves by part of a pixel, until end(): every draw of the scene goes between the two
         profStart("render.voxels");
         const _stageClean = _stageHidesBackground();   // v442 — exclusive demo = empty stage
         // v458 — a clean stage skips the terrain pass, which is what normally

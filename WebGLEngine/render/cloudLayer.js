@@ -48,6 +48,35 @@ const FS = "#version 300 es\n" +
     "  frag = vec4(col, a);\n" +
     "}\n";
 
+// Where each puff was a frame ago, for FSR 2 (render/fsr2Pass.js's `also`), which takes the sky for endlessly far. Only the eye's own flight slides a puff over the sky by enough to tell.
+const MOTION_VS = `#version 300 es
+in vec2 aCorner;
+uniform mat4 uSee, uSeeWas;                       // from the eye to clip space, now and then
+uniform vec3 uPos, uPosWas, uRight, uUp, uRightWas, uUpWas;   // the puff from the eye, now and then; the way it faced
+uniform vec2 uSize, uShift;
+out vec2 vUv;
+out vec4 vWas;
+void main() {
+  vec3 p = uPos + aCorner.x * uSize.x * uRight + aCorner.y * uSize.y * uUp;
+  gl_Position = uSee * vec4(p, 1.0); gl_Position.xy += uShift * gl_Position.w;
+  vWas = uSeeWas * vec4(uPosWas + aCorner.x * uSize.x * uRightWas + aCorner.y * uSize.y * uUpWas, 1.0);
+  vUv = aCorner;
+}`;
+const MOTION_FS = `#version 300 es
+precision highp float;
+precision highp int;
+in vec2 vUv;
+in vec4 vWas;
+uniform highp sampler2D uDepth;
+uniform vec2 uJit;
+uniform float uDensity;
+out vec4 frag;
+void main() {
+  vec2 size = vec2(textureSize(uDepth, 0));
+  if (smoothstep(1.0, 0.18, length(vUv)) * uDensity < 0.05 || gl_FragCoord.z > texelFetch(uDepth, ivec2(gl_FragCoord.xy), 0).r || vWas.w <= 0.0) discard;
+  frag = vec4(vWas.xy / vWas.w * 0.5 + 0.5 - (gl_FragCoord.xy - uJit) / size, vWas.w, 0.5);
+}`;
+
 export class CloudLayer {
     constructor(gl) {
         this.gl = gl;
@@ -71,16 +100,21 @@ export class CloudLayer {
         return s;
     }
 
-    _init() {
-        const gl = this.gl;
-        const p = gl.createProgram();
-        gl.attachShader(p, this._compile(gl.VERTEX_SHADER, VS));
-        gl.attachShader(p, this._compile(gl.FRAGMENT_SHADER, FS));
+    _link(vs, fs) {
+        const gl = this.gl, p = gl.createProgram();
+        gl.attachShader(p, this._compile(gl.VERTEX_SHADER, vs));
+        gl.attachShader(p, this._compile(gl.FRAGMENT_SHADER, fs));
         gl.bindAttribLocation(p, 0, "aCorner");
         gl.linkProgram(p);
         if (!gl.getProgramParameter(p, gl.LINK_STATUS)) {
             console.warn("[clouds] link failed:", gl.getProgramInfoLog(p));
         }
+        return p;
+    }
+
+    _init() {
+        const gl = this.gl;
+        const p = this._link(VS, FS);
         this.program = p;
         this.u = {
             viewProj: gl.getUniformLocation(p, "uViewProj"),
@@ -130,6 +164,7 @@ export class CloudLayer {
         const R = this.region;
         const vx = (wind?.dx || 0) * (wind?.speed || 0) * this.speedScale;
         const vz = (wind?.dz || 0) * (wind?.speed || 0) * this.speedScale;
+        this._step = [vx * dt, vz * dt];
         for (const p of this.puffs) {
             p.x += vx * dt;
             p.z += vz * dt;
@@ -157,6 +192,7 @@ export class CloudLayer {
         let u = [r[1] * f[2] - r[2] * f[1], r[2] * f[0] - r[0] * f[2], r[0] * f[1] - r[1] * f[0]];
         let ul = Math.hypot(u[0], u[1], u[2]) || 1; u = [u[0] / ul, u[1] / ul, u[2] / ul];
 
+        this._facedWas = this._faced; this._faced = [r, u]; this._fresh = true;
         gl.useProgram(this.program);
         const cullWas = gl.isEnabled(gl.CULL_FACE);
         if (cullWas) gl.disable(gl.CULL_FACE);
@@ -192,5 +228,19 @@ export class CloudLayer {
         gl.depthFunc(oldDepthFunc);
         if (!blendWas) gl.disable(gl.BLEND);
         if (cullWas) gl.enable(gl.CULL_FACE);
+    }
+
+    /** The puffs render() last drew, the nearest last, into FSR 2's motion picture. `v`: what render/fsr2Pass.js hands to each of its `also`. */
+    renderMotion(v) {
+        const go = this._fresh && this._facedWas && this.enabled; this._fresh = false;
+        if (!go || v.eye.every((x, i) => x === v.eyeWas[i])) return;
+        const gl = this.gl, M = this._motion ??= { p: this._link(MOTION_VS, MOTION_FS), at: {} }, at = (n) => M.at[n] ??= gl.getUniformLocation(M.p, n), [dx, dz] = this._step || [0, 0];
+        gl.useProgram(M.p); gl.uniformMatrix4fv(at("uSee"), false, v.see); gl.uniformMatrix4fv(at("uSeeWas"), false, v.seeWas); gl.uniform2fv(at("uShift"), v.shift); gl.uniform2fv(at("uJit"), v.jit); gl.uniform1i(at("uDepth"), 0);
+        gl.uniform3fv(at("uRight"), this._faced[0]); gl.uniform3fv(at("uUp"), this._faced[1]); gl.uniform3fv(at("uRightWas"), this._facedWas[0]); gl.uniform3fv(at("uUpWas"), this._facedWas[1]);
+        gl.bindVertexArray(this.vao);
+        for (const p of this.puffs) {
+            gl.uniform3f(at("uPos"), p.x - v.eye[0], p.y - v.eye[1], p.z - v.eye[2]); gl.uniform3f(at("uPosWas"), p.x - dx - v.eyeWas[0], p.y - v.eyeWas[1], p.z - dz - v.eyeWas[2]);
+            gl.uniform2f(at("uSize"), p.w, p.h); gl.uniform1f(at("uDensity"), p.density); gl.drawArrays(gl.TRIANGLES, 0, 6);
+        }
     }
 }

@@ -25,9 +25,9 @@ It ends with `DONE` and names the files to send back, all in `WebGLEngine\rig-ou
 
 When both are in, the folder can be deleted.
 
-**With things that move in view:** `node tools\ship\upscalerCardRun.mjs --movers`. One view, with 18 creatures walking and 6 capes, and FSR 2 twice: told where each bone and
-each square of cloth was a frame ago (`render/fsr2Movers.js`, 216 boxes), and not told (`fsr2untold`). The difference in its pass is what the boxes cost the card; what they
-cost the processor is said beside it, and is in both. In its pictures "standing still" is the camera: the creatures walk on. It leaves one `.json` and one `.jpg`. Not run on a card yet.
+**With things that move in view:** `node tools\ship\upscalerCardRun.mjs --movers`. Two views, one with 18 creatures walking and 6 capes and one in the grass under the clouds, and
+FSR 2 twice: told where each bone, square of cloth, blade and cloud was a frame ago, and not told (`fsr2untold`). The difference in its pass is what the boxes cost the card; what they
+cost the processor is said beside it, and is in both. In its pictures "standing still" is the camera: the creatures walk on. It leaves one `.json` and two `.jpg`.
 
 ## The first runs (2027-01-01, commit a85efb2f)
 
@@ -53,3 +53,12 @@ frame; FSR 2 costs 15 % on the ground and takes 29 and 12 % off the other two. B
 **And what the pictures showed.** FSR 2's view from high up had pale specks along the edges of the ground: fog had just lifted, and the locked pixels still held its color.
 Put right the same day (`render/fsr2Pass.js`, `FSR2_LOCK_LIGHT`; the check is in `tools/ship/fsr2Pass-selfcheck.mjs`). The times above are from before that, and the fix
 adds a little to the pass, not measured on a card.
+
+## The movers (2027-01-01, commit 2cac4b20, before the grass and the clouds)
+
+`render/upscalers-rig-gtx1080-movers.json` and `render/upscalers-rig-intel-movers.json`, as they came. The GTX 1080, 18 creatures and 6 capes in view, half the frames this fast
+or faster: native 15.3 ms, bilinear 11.1, FSR 2 not told 12.6, FSR 2 told 12.8. Its pass took 0.99 ms told and 0.94 not: 192 boxes cost the card 0.05 ms, and the processor 0.25.
+The pictures were taken at different moments of the walk, so they do not say which looks better; the gate's numbers do.
+
+**The Intel's run stopped** (`TROUBLE: Timeout 60000ms`) and measured nothing. That was the script's fault: it waited for the creatures before it stood the camera in front of them,
+and what the camera does not see is not loaded. Put right the same day; the Intel's numbers are still wanted.

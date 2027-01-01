@@ -24,6 +24,24 @@ import { VOXEL } from "../world/voxelFormat.js";
 import { terrainTopAt } from "../simulation/cameraGroundClamp.js";
 import { groupByChunk, inOrder, drawOverGround } from "./groundCover.mjs";
 
+// A blade's corner from its root, in a given wind. The picture and its motion (below) both draw by this.
+const BLADE = `
+vec3 blade(vec3 p, float time, float wind, vec2 dir) {
+    float c = cos(aRot), s = sin(aRot);
+    vec3 r = vec3(p.x * c - p.z * s, p.y, p.x * s + p.z * c);
+
+    // Wind: phase varies per-blade by world position; sway grows toward
+    // the tip (p.y). Two frequencies for a less mechanical motion.
+    float ph = time * 1.7 + aOffset.x * 0.7 + aOffset.z * 0.5;
+    float sway = (sin(ph) + 0.3 * sin(ph * 2.3)) * 0.09 * wind * max(0.0, p.y);
+
+    // v431 — lean + sway along the wind direction so the field visibly
+    // blows one way (and gusts back) instead of a fixed diagonal jitter.
+    r.x += sway * dir.x;
+    r.z += sway * dir.y;
+    return r;
+}`;
+
 const VS = `#version 300 es
 layout(location=0) in vec3  aPos;       // blade-local vertex (y: 0=base..~1.6=tip)
 layout(location=1) in vec3  aOffset;    // instance world position (base)
@@ -36,26 +54,14 @@ uniform float uTime;
 uniform float uWind;
 uniform vec2  uWindDir;     // v431 — normalized world-XZ wind direction
 uniform vec3  uCamPos;
-
+${BLADE}
 out vec3  vWorld;
 out float vH;        // 0 base .. 1 tip
 out float vTint;
 
 void main() {
     vec3 p = aPos * aScale;
-    float c = cos(aRot), s = sin(aRot);
-    vec3 r = vec3(p.x * c - p.z * s, p.y, p.x * s + p.z * c);
-
-    // Wind: phase varies per-blade by world position; sway grows toward
-    // the tip (p.y). Two frequencies for a less mechanical motion.
-    float ph = uTime * 1.7 + aOffset.x * 0.7 + aOffset.z * 0.5;
-    float sway = (sin(ph) + 0.3 * sin(ph * 2.3)) * 0.09 * uWind * max(0.0, p.y);
-
-    vec3 w = r + aOffset;
-    // v431 — lean + sway along the wind direction so the field visibly
-    // blows one way (and gusts back) instead of a fixed diagonal jitter.
-    w.x += sway * uWindDir.x;
-    w.z += sway * uWindDir.y;
+    vec3 w = blade(p, uTime, uWind, uWindDir) + aOffset;
 
     vWorld = w;
     vH = clamp(p.y / (1.6 * aScale), 0.0, 1.0);
@@ -96,6 +102,37 @@ void main() {
     col = mix(col, uFogColor, fog);
 
     oColor = vec4(col, uKeep);
+}`;
+
+// WHERE EACH BLADE WAS A FRAME AGO, for FSR 2 (render/fsr2Pass.js's `also`): the same blades in this wind and the last one, seen from the eye now and the eye then.
+const MOTION_VS = `#version 300 es
+layout(location=0) in vec3  aPos;
+layout(location=1) in vec3  aOffset;
+layout(location=2) in float aScale;
+layout(location=3) in float aRot;
+uniform mat4 uSee, uSeeWas;     // from the eye to clip space, now and then
+uniform vec3 uEye, uEyeWas;
+uniform vec2 uShift;            // the jitter, in clip space
+uniform vec4 uNow, uWas;        // time, wind, its direction
+${BLADE}
+out vec4 vWas;
+void main() {
+    vec3 p = aPos * aScale;
+    gl_Position = uSee * vec4(aOffset - uEye + blade(p, uNow.x, uNow.y, uNow.zw), 1.0);
+    gl_Position.xy += uShift * gl_Position.w;
+    vWas = uSeeWas * vec4(aOffset - uEyeWas + blade(p, uWas.x, uWas.y, uWas.zw), 1.0);
+}`;
+const MOTION_FS = `#version 300 es
+precision highp float;
+precision highp int;
+in vec4 vWas;
+uniform highp sampler2D uDepth;
+uniform vec2 uJit, uToInvW;
+out vec4 frag;
+void main() {
+    // only the blade that is in the picture here: the scene's depth is its own
+    if (abs(1.0 - (texelFetch(uDepth, ivec2(gl_FragCoord.xy), 0).r * uToInvW.x + uToInvW.y) / gl_FragCoord.w) > 0.002 || vWas.w <= 0.0) discard;
+    frag = vec4(vWas.xy / vWas.w * 0.5 + 0.5 - (gl_FragCoord.xy - uJit) / vec2(textureSize(uDepth, 0)), vWas.w, 0.5);
 }`;
 
 export class Vegetation {
@@ -246,6 +283,7 @@ export class Vegetation {
 
         const mvp = camera.getViewProjMatrix?.();
         if (!mvp) return;
+        this._before = need ? null : this._wind;   // a field sown anew was nowhere
 
         gl.useProgram(this._program);
         gl.uniformMatrix4fv(this._u.viewProj, false, mvp);
@@ -261,6 +299,7 @@ export class Vegetation {
         gl.uniform2f(this._u.windDir, Math.cos(ang), Math.sin(ang));
         const gust = 0.65 + 0.45 * (0.5 + 0.5 * Math.sin(ts * 0.9));
         gl.uniform1f(this._u.wind, this.wind * gust * (env.windBoost ?? 1.0));
+        this._wind = [ts, this.wind * gust * (env.windBoost ?? 1.0), Math.cos(ang), Math.sin(ang)]; this._hasGround = env.hasGround;
         gl.uniform3f(this._u.camPos, cp.x, cp.y, cp.z);
         gl.uniform3fv(this._u.sunDir,   env.sunDir   || [0.4, 0.85, 0.3]);
         gl.uniform3fv(this._u.fogColor, env.fogColor || [0.78, 0.65, 0.55]);
@@ -278,6 +317,16 @@ export class Vegetation {
         gl.bindVertexArray(null);
         if (cullWas) gl.enable(gl.CULL_FACE);
         if (blendWas) gl.enable(gl.BLEND);
+    }
+
+    /** The blades render() last drew, into FSR 2's motion picture. `v`: what render/fsr2Pass.js hands to each of its `also`. */
+    renderMotion(v) {
+        const was = this._before; this._before = null;
+        if (!was || !this.enabled || !this._vao || !this._count || was.every((x, i) => x === this._wind[i])) return;
+        const gl = this.gl, M = this._motion ??= (() => { const p = this._link(gl, MOTION_VS, MOTION_FS); return { p, at: Object.fromEntries(["uSee", "uSeeWas", "uEye", "uEyeWas", "uShift", "uNow", "uWas", "uDepth", "uJit", "uToInvW"].map((n) => [n, gl.getUniformLocation(p, n)])) }; })(), at = M.at;
+        gl.useProgram(M.p); gl.uniformMatrix4fv(at.uSee, false, v.see); gl.uniformMatrix4fv(at.uSeeWas, false, v.seeWas); gl.uniform3fv(at.uEye, v.eye); gl.uniform3fv(at.uEyeWas, v.eyeWas);
+        gl.uniform2fv(at.uShift, v.shift); gl.uniform2fv(at.uJit, v.jit); gl.uniform2fv(at.uToInvW, v.toInvW); gl.uniform4fv(at.uNow, this._wind); gl.uniform4fv(at.uWas, was); gl.uniform1i(at.uDepth, 0);
+        gl.bindVertexArray(this._vao); drawOverGround(gl, this._layer, this._bladeVerts, this._hasGround);
     }
 
     setDensity(n) { this.density = Math.max(0, n | 0); this._buildCenter = null; }  // force rebuild

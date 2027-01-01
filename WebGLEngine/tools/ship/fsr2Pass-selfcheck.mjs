@@ -9,6 +9,7 @@
 //   1b THE BOXES     the engine's own debris, ragdolls and a turned mesh, in node
 //   2b THE MOVERS    a box that slides, turns, does both, and is followed by the camera: with its vector its own pixels are as near to the right answer as native's, and without
 //                   it far from it; water and sparks, which have none, lose their history instead of their looks
+//   2d SWAY          the engine's own grass and clouds, told where they were and not told
 //   2c THE LOCKS     wires of a third of a scene pixel, against a pass whose locks are wiped every frame: their own pixels, the whole picture, and how much they shimmer
 //   3  THE ENGINE   index.html with the switch moved: the chain, the sizes, a camera that is jittered for the scene and for nothing else, a TV wall and a headset without it
 //
@@ -153,6 +154,31 @@ const wires = partsRun.then(() => runInEngineOrigin({ engineRoot: ENG, timeoutMs
         out.err = gl.getError(); return out;
     }` }));
 
+// 2d: the engine's own grass and clouds over the small land, each told where it was and not told, against the right answer
+const swaying = partsRun.then(() => runInEngineOrigin({ engineRoot: ENG, timeoutMs: 120000, script: `async () => {
+        const LAB = ${LAB}, out = {}, { Vegetation } = await import("/render/vegetation.js"), { CloudVolume } = await import("/render/CloudVolume.js"), { CloudLayer } = await import("/render/cloudLayer.js"), { VOXEL } = await import("/world/voxelFormat.js");
+        const L = await LAB({ W: 240, H: 168 }), { gl, W, H, w, h } = L, size = W * H, real = Math.random; let seed = 7, now = 0; Math.random = () => (seed = seed * 16807 % 2147483647) / 2147483647; performance.now = () => now * 1000;
+        const ground = (x, y) => y < 0 ? VOXEL.GRASS : 0, V = new Vegetation(gl, { chunkSize: 16, getVoxel: ground, voxelAt: ground }, { density: 3000, radius: 25 }), C = new CloudVolume(gl), source = gl.shaderSource, A = (gl.shaderSource = function (o, t) { source.call(gl, o, t.replace("dot(vNdc, vec2(12.9, 78.2))", "dot(vNdc + fract(uInvViewProj[3].xy * 9173.0), vec2(12.9, 78.2))")); }, new CloudVolume(gl)) /* for the answer: the grain of its march falls anew in every sample */, P = new CloudLayer(gl); V._windFixed = 0.6; gl.shaderSource = source; C.enabled = A.enabled = true; C.setParams({ steps: 12 }); P.setType("cumulus"); const puffs = P.puffs.map((p) => ({ ...p })); V.rebuild(0, 0); Math.random = real;
+        const fs = (src) => { const p = gl.createProgram(); for (const [t, s] of [[gl.VERTEX_SHADER, "#version 300 es\\nvoid main() { gl_Position = vec4(gl_VertexID == 2 ? 3 : -1, gl_VertexID == 1 ? 3 : -1, 1, 1); }"], [gl.FRAGMENT_SHADER, src]]) { const o = gl.createShader(t); gl.shaderSource(o, s); gl.compileShader(o); gl.attachShader(p, o); } gl.linkProgram(p); return p; }, plain = fs("#version 300 es\\nprecision highp float; out vec4 c; void main() { c = vec4(0.45, 0.65, 0.9, 1); }"), none = gl.createVertexArray();
+        let boost = 1, shape = []; const what = { grass: V, volume: C, puffs: P }, wind = [1.3, 0.9];
+        // one frame of the land with one of them in it, at the time T
+        const paint = (k, t, c, p, T, answer) => { now = T; L.draw(t, c); if (k === "land") return; gl.enable(gl.DEPTH_TEST); gl.depthFunc(gl.LEQUAL); const cam = { position: c.viewEye, viewProj: c.viewProj, getViewProjMatrix: () => c.viewProj, yaw: p.yaw || 0, pitch: p.pitch || 0 }; if (k === "grass") return V.render(cam, T, { windBoost: boost });
+            gl.useProgram(plain); gl.bindVertexArray(none); gl.depthMask(false); gl.drawArrays(gl.TRIANGLES, 0, 3); gl.depthMask(true); if (k === "volume") (answer ? A : C).render(cam); else { P.puffs = (shape.length ? shape : puffs).map((q) => ({ ...q, x: q.x + wind[0] * T, z: q.z + wind[1] * T })); P.render(cam, [1, 1, 1]); P._step = wind.map((v) => v / 60); } };
+        const sky = { x: 0, y: 30, z: 3, pitch: 0.45 }, low = { x: 0, y: 4, z: 3, pitch: 0.2 }, foot = (i) => ({ ...low, y: 1.5, x: i * 1.5 - 24 }) /* and with pillars before the sky */, near = { x: 0, y: 1.7, z: 3, pitch: -0.15 }, runs = { blown: ["grass", () => near, 2.4], walked: ["grass", (i) => ({ ...near, z: 4.2 - i * 0.05 }), 1], volumeStill: ["volume", () => sky], volumeFlown: ["volume", (i) => ({ ...sky, x: i * 1.5 })], volumeLow: ["volume", (i) => ({ ...low, x: i * 1.5 })], volumeBehind: ["volume", foot], puffsBehind: ["puffs", foot], puffsLow: ["puffs", (i) => ({ ...low, x: i * 1.5 })], puffsStill: ["puffs", () => sky], puffsFlown: ["puffs", (i) => ({ ...sky, x: i * 1.5 })] };
+        for (const [name, [k, cam, b]] of Object.entries(runs)) { boost = b || 1; shape = name === "puffsBehind" ? [{ ...puffs[0], x: 0, y: 22, z: -120, w: 60, h: 40 }] : []; const n = 18, last = 2, a = L.make(), o = L.make(), r = out[name] = { native: 0, untold: 0, told: 0, same: true, px: 0, stray: 0, land: 0, landSaid: 0, off: 0 };
+            for (let i = 0; i < n; i++) { const p = cam(i), T = 40 + i / 60, go = (pass, told) => { const c = L.look(L.cam(), p); pass.begin(c); paint(k, L.low, c, p, T); pass.end(c); L.copy(L.low, pass); pass.also = told ? [(v) => what[k].renderMotion(v)] : []; pass.render(L.low.dep); return L.read(L.out); };
+                // the told one goes first, and has to know the frame before: that is drawn again here, as the untold one and the right answer draw in between
+                if (i) paint(k, L.big, L.look(L.cam(), cam(i - 1)), cam(i - 1), T - 1 / 60); const x = go(a, true), y = go(o, false); if (x.some((v, j) => v !== y[j])) r.same = false; if (i < n - last) continue;
+                const s = new Float32Array(size * 3), N = k === "volume" ? 4 : 8; for (let q = 0; q < N * N; q++) { const c = L.look(L.cam(), p), dx = ((q % N + 0.5) / N - 0.5) * 2 / W, dy = ((Math.floor(q / N) + 0.5) / N - 0.5) * 2 / H; for (let m = 0; m < 16; m += 4) { c.viewProj[m] += dx * c.viewProj[m + 3]; c.viewProj[m + 1] += dy * c.viewProj[m + 3]; } paint(k, L.big, c, p, T, true); const z = L.read(L.big); for (let m = 0, j = 0; m < z.length; m += 4) for (let u = 0; u < 3; u++) s[j++] += z[m + u] / (N * N); }
+                const c = L.look(L.cam(), p); paint("land", L.big, c, p, T); const bare = L.read(L.big); paint(k, L.big, c, p, T); const pics = { native: L.read(L.big), untold: y, told: x }, own = (j) => [0, 1, 2].some((u) => Math.abs(bare[j * 4 + u] - pics.native[j * 4 + u]) > 12);
+                for (const q in pics) { let e = 0, m = 0; for (let j = 0; j < size; j++) if (own(j)) for (let u = 0; u < 3; u++) { e += (pics[q][j * 4 + u] - s[j * 3 + u]) ** 2; m++; } r[q] += 10 * Math.log10(65025 * m / e) / last; } }
+            // what it wrote in the last frame, and how much of that is where none of it is
+            const m = new Float32Array(w * h * 4); gl.bindFramebuffer(gl.FRAMEBUFFER, a.move.fbo); gl.readPixels(0, 0, w, h, gl.RGBA, gl.FLOAT, m); const p = cam(n - 1), T = 40 + (n - 1) / 60, c = L.look(L.cam(), p), e = a.last; for (let q = 0; q < 16; q += 4) { c.viewProj[q] += 2 * e.jit[0] / w * c.viewProj[q + 3]; c.viewProj[q + 1] += 2 * e.jit[1] / h * c.viewProj[q + 3]; } paint(k, L.low, c, p, T); const z = L.read(L.low); paint("land", L.low, c, p, T); const g = L.read(L.low), blue = [115, 166, 230];
+            r.all = 0; for (let j = 0; j < w * h; j++) { const there = k === "grass" ? [0, 1, 2].some((u) => z[j * 4 + u] !== g[j * 4 + u]) : blue.some((v, u) => Math.abs(z[j * 4 + u] - v) > 6) && g[j * 4 + 2] > 110; if (there) r.all++; if (g[j * 4 + 2] <= 110) r.land++; if (m[j * 4 + 3] === 0) continue; r.px++; if (!there) r.stray++; if (g[j * 4 + 2] <= 110) r.landSaid++; }
+            a.release(); o.release(); }
+        out.err = gl.getError(); return out;
+    }` }));
+
 // the page with its own server behind it: without one the engine shows an empty stage
 const engine = async () => {
     const pw = resolvePlaywright(createRequire(import.meta.url)), skip = browserSkipReason(pw); if (skip) return { reason: skip };
@@ -201,6 +227,10 @@ const engine = async () => {
             bridge.getVisibleEntities = () => []; block.scale = 0.45 * 12 * 2 / (cam.projMatrix[5] * R.fsr2.size[1]); k = 0; await sleep(300); stand(); R.speck = await new Promise((done) => { const was = Fsr2Pass.prototype.render, seen = [], held = []; Fsr2Pass.prototype.render = function (...a) { stand(); was.apply(this, a); const { width: w, height: h, outWidth: W, outHeight: H } = this, D = new Float32Array(w * h * 4), K = new Float32Array(W * H * 4); gl.bindFramebuffer(gl.FRAMEBUFFER, this.was[1].fbo); gl.readPixels(0, 0, w, h, gl.RGBA, gl.FLOAT, D); gl.bindFramebuffer(gl.FRAMEBUFFER, this.locks[1].fbo); gl.readPixels(0, 0, W, H, gl.RGBA, gl.FLOAT, K); gl.bindFramebuffer(gl.FRAMEBUFFER, null);
                 let s = 0, o = 0; for (let j = 0; j < w * h; j++) if (D[j * 4 + 1] < 0 && D[j * 4 + 1] > -18) s++; for (let j = 0; j < W * H; j++) if (K[j * 4] > 0 && K[j * 4 + 1] > 1 / 18) o++; seen.push(s); held.push(o); if (seen.length === 36) { Fsr2Pass.prototype.render = was; done({ seen, held }); } }; });
             bridge.getVisibleEntities = real2; fd.objects = []; Fsr2Pass.prototype.end = end;
+            // the engine's own grass in its wind, and its clouds: to an eye that stays and to one that flies
+            const sways = (n) => new Promise((done) => { const was = Fsr2Pass.prototype.render; let k = 0; Fsr2Pass.prototype.render = function (...a) { was.apply(this, a); if (++k < n) return; Fsr2Pass.prototype.render = was; const M = new Float32Array(this.width * this.height * 4); gl.bindFramebuffer(gl.FRAMEBUFFER, this.move.fbo); gl.readPixels(0, 0, this.width, this.height, gl.RGBA, gl.FLOAT, M); gl.bindFramebuffer(gl.FRAMEBUFFER, null); let c = 0; for (let j = 3; j < M.length; j += 4) if (M[j] === 0.5) c++; done(c); }; });
+            const grassWas = w._gfxSettings.grass; w._gfxSettings.grass = true; up = 6; stand(); await sleep(600); R.grass = await sways(3); w._gfxSettings.grass = false; await sleep(200); R.bare = await sways(3);
+            up = 50; stand(); cam.pitch = 0.5; await sleep(200); R.sky = await sways(3); let fly = true; const on = () => { if (!fly) return; cam.position.x += 0.8; cam.pitch = 0.5; requestAnimationFrame(on); }; on(); R.flown = await sways(4); fly = false; w._gfxSettings.grass = grassWas;
             return R;
         });
         return { result, errors };
@@ -280,6 +310,18 @@ console.log("\n2c. WHAT IS THINNER THAN A SCENE PIXEL (dB over the wires' own pi
     if (P.thin) ok("!! thin is the wires, and not an edge, a slope, a far pillar or the chequers on any of them", P.thin[0][1] > 60 && P.thin[0][0] === P.thin[0][1] && P.thin[1][0] === 0, J(P.thin));
 }
 
+console.log("\n2d. WHAT SWAYS AND DRIFTS (dB over the grass's or the clouds' own pixels: native, FSR 2 not told where they were, and told)");
+{
+    const r = await swaying, P = r.result || {}, f = (q) => `native ${q.native.toFixed(1)}, not told ${q.untold.toFixed(1)}, told ${q.told.toFixed(1)}; ${q.px} of ${q.all} pixels, ${q.stray} beside it`; ok("   all ten drawn, and no GL error", Object.keys(P).length === 11 && P.err === 0, r.reason || J(r.pageErrors || ""));
+    if (P.blown) ok("!! *** GRASS IN A STORM ***, the engine's own: each blade goes back with its own sway, far nearer the answer than not told and level with native; what is told is the blades, nearly all of them and nothing else", P.blown.told > P.blown.untold + 5 && P.blown.told > P.blown.native - 2 && P.blown.px > 0.9 * P.blown.all && P.blown.stray < 0.002 * P.blown.px, f(P.blown));
+    if (P.walked) ok("!! ...and walking through it in a light wind", P.walked.told > P.walked.untold + 0.5 && P.walked.px > 0.9 * P.walked.all && P.walked.stray === 0, f(P.walked));
+    for (const [k, name, more] of [["volume", "the clouds that are marched through", 2.5], ["puffs", "the clouds of puffs", 4]]) { const a = P[k + "Flown"], b = P[k + "Still"], l = P[k + "Low"], h = P[k + "Behind"]; if (!a || !b || !l || !h) continue;
+        ok(`!! *** FLYING UNDER ${name.toUpperCase()} ***: they slide over the sky, and are kept nearer the answer for being told; the clear sky between them is left alone`, a.told > a.untold + more && a.px > 0.8 * a.all && a.stray < 0.1 * a.px, f(a));
+        ok("!! ...and low over the land, where a cloud may be farther than the sky's own depth: nearer the answer too", l.told > l.untold + 1 && l.px > 0.8 * l.all && l.stray < 0.1 * l.px, f(l));
+        ok("   ...with pillars before them: nothing is said on a pillar", h.px > 1000 && h.land > 1000 && h.landSaid === 0, `${h.px} pixels, ${h.landSaid} of the land's ${h.land}`);
+        ok("   ...and to an eye that stays they say nothing: the same picture to the bit", b.same && b.px === 0 && b.untold > 40, f(b)); }
+}
+
 console.log("\n3. THE ENGINE, RUNNING IT");
 {
     const r = await engineRun;
@@ -298,6 +340,7 @@ console.log("\n3. THE ENGINE, RUNNING IT");
         ok("!! *** A CREATURE ON ITS MESH, ONE DRAWN AS A CUBE AND A LOOSE BLOCK ARE EACH HELD BY THEIR BOX ***, tumbling, stretched, in the running engine: nearly every pixel they draw, and sent back the way they came", M.n === 3 && M.c.every((c, i) => c.own > 150 && c.held / c.own > 0.97 && c.dx / c.held < -0.0005 && c.off < 0.4 && c.loose / c.own < 0.12), M.c.map((c, i) => `${name[i]} ${c.held} of ${c.own}, ${c.loose} beside it, ${(c.dx / c.held * 600).toFixed(2)} px`).join("; "));
         ok("!! standing still they have no box at all, and the pass is given the scene before its water and particles and after", Q.n === 0 && Q.c.every((c) => c.held === 0 && c.loose === 0 && c.own > 150) && Q.thin, J([Q.n, Q.thin]));
         ok("!! a box with the eye in it holds what is in it too", I.n === 1 && I.c.every((c) => c.own > 150 && c.held === c.own), I.c.map((c) => `${c.held} of ${c.own}`).join("; "));
+        ok("!! the engine's own grass tells it of its sway, its clouds only when the eye flies, and nobody else says a thing", R0.grass > 300 && R0.bare === 0 && R0.sky === 0 && R0.flown > 300, J([R0.grass, R0.bare, R0.sky, R0.flown]));
         const B = R0.bones, K = R0.cape, sum = (L) => L.c.reduce((a, c) => [a[0] + c.own, a[1] + c.held], [0, 0]);
         ok("!! *** A CREATURE THAT STANDS AND MOVES ITS LIMBS, AND A CAPE ***, in the running engine, its bones asked of the card: boxes for what moves and no more, and nearly every pixel held", B.n >= 1 && B.n <= 3 && sum(B)[0] > 150 && K.n > 12 && K.n <= 24 && sum(K)[0] > 150 && sum(K)[1] / sum(K)[0] > 0.9, `bones ${B.n}: ${sum(B)}; cape ${K.n}: ${sum(K)}`);
     }
@@ -342,3 +385,8 @@ process.exit(fails ? 1 : 0);
 // AND FOR WHAT MOVES INSIDE A CREATURE AND WHAT IS DRAWN AFTER THEM, 2027-01-01: 15 faults in render/fsr2Movers.js, in copies, against the checks in node, control green, all RED: the largest bone last; a corner given to its first bone and
 // not to the one it follows most; a bone's turn and its place wrong; the creature's own box alone; a tube that does not kick, and one that turns the other way; a cloth's squares one knot over, flat, and new every frame; a fly's left its
 // right, and its size; a bone that stands saying nothing; everything after a mover saying so, which was GREEN until two creatures stood side by side in the row; bones asked for with no animator.
+//
+// AND FOR THE GRASS AND THE CLOUDS, 2027-01-01: 16 faults in copies, against section 2d, control green, all RED: the blades with this wind twice, with the two winds swapped, those hidden behind others too, the last eye forgotten, the
+// jitter left in; a cloud wherever the slab is, one no farther than an arm, the eye's step turned round, one told to an eye that stays, told over the land (GREEN until pillars stood before the sky), and farther off than the sky's own
+// depth, WHICH WAS IN THE FIRST DRAFT: it threw the history away near the horizon, and a camera that only looked up did not show it; a puff over the land, its last eye forgotten, its whole square, one told to an eye that stays; and nobody
+// asked at all. A viewport set again before they draw was taken out and nothing missed it, so it stayed out.

@@ -7,7 +7,7 @@
 //   resize(w, h, W, H)   the scene's size and the display's
 //   begin(camera)        moves the camera's matrices by this frame's jitter, IN PLACE: whatever draws the scene reads those arrays. viewProj is the matrix without it
 //   end(camera)          gives the matrices back. Nothing outside the scene -- picking, labels, the next frame's motion -- may see the jitter
-//   movers               render/fsr2Movers.js: what moves by itself, told before end()
+//   movers, also         render/fsr2Movers.js: what moves by itself, told before end(); and who draws its own way back: 0.5 in its alpha, where a box has 1
 //   render(depthTex, ..) after bloomPass's composite has written inputFBO: the history, the sharpened picture to outputFBO (null = screen), this frame's depth
 //
 // WHAT THE SHADER DOES at a display pixel (tools/ship/fsr2Pass-selfcheck.mjs holds the parts to their CPU twins, and the whole to a picture with 64 samples a pixel):
@@ -21,12 +21,12 @@
 //     behind it. Thin is asked of the depth (render/temporalLock.mjs's depth ridge): a pattern, a shadow's edge and a spark are thin in the picture alone
 //   - the two added by weight: how near a sample landed, against how much the history has gathered, which its alpha carries
 //
-// WHAT MOVES BY ITSELF. Creatures, projectiles and loose cubes are taken back with their boxes (render/fsr2Movers.js). Water and particles are see-through and leave no
-// depth, so there is nothing to take back: where the scene changed when they were drawn, the history counts for less.
+// WHAT MOVES BY ITSELF. Creatures, their limbs, projectiles, loose cubes, turrets, cloths and flies are taken back with their boxes (render/fsr2Movers.js). The grass and the
+// clouds draw their own way back into the same picture (`also`: functions, each handed this frame's and the last one's matrices from the eye), the clouds only while the eye
+// flies. Water and particles are see-through and leave no depth, so there is nothing to take back: where the scene changed when they were drawn, the history counts for less.
 //
-// *** WHAT IT DOES NOT HAVE YET. *** A limb's own swing, grass in the wind, clouds, and the things drawn by hand (the fly, the carpet, the capes, splats and turrets)
-// are looked up where they would have been had they stood still, and only the box keeps their old picture from trailing. A line that is only
-// painted has no lock, and may shimmer. Both are in tools/ship/nextRounds.mjs.
+// *** WHAT IT DOES NOT HAVE YET. *** Splats, a limb cut off and flying, and gpuParticles are looked up where they would have been had they stood still, and only the box keeps
+// their old picture from trailing. A line that is only painted has no lock, and may shimmer. Both are in tools/ship/nextRounds.mjs.
 import { makeJitterState, jitterCurrent, advanceJitter } from "./jitter.mjs";
 import { Movers, MOVER_FLOATS, MOVERS_VERT_GLSL, MOVERS_FRAG_GLSL } from "./fsr2Movers.js";
 import { FSR1_VERT_GLSL, RCAS_FRAG_GLSL } from "./fsr1Pass.js";
@@ -149,7 +149,7 @@ void main() {
   float inv = dn * uToInvW.x + uToInvW.y;
   if (held.g < inv * ${f1(FSR2_NEARER)}) held.r = 0.0;      // something has come before it
   bool missed = seenThin == 0.0 && held.r > uLife;
-  if (missed && mover.a == 0.0) {
+  if (missed && mover.a < 0.75) {
     vec4 g = uBack * vec4(uv * 2.0 - 1.0, (held.g - uToInvW.y) / uToInvW.x * 2.0 - 1.0, 1.0);
     h = g.xy / g.w * 0.5 + 0.5; held = texelFetch(uLocks, clamp(ivec2(h * uOut), ivec2(0), ivec2(uOut) - 1), 0).rgb; missed = held.r > uLife;
   }
@@ -211,7 +211,7 @@ export class Fsr2Pass {
             if (!gl.getExtension("EXT_color_buffer_float")) throw new Error("no float render targets (EXT_color_buffer_float)");
             this.prog = {}; for (const [k, src, vert] of [["depth", FSR2_DEPTH_GLSL], ["accum", FSR2_ACCUM_GLSL], ["rcas", RCAS_FRAG_GLSL], ["movers", MOVERS_FRAG_GLSL, MOVERS_VERT_GLSL]]) { const p = this._compile(src, vert); this.prog[k] = { p, at: (n) => (this.prog[k][n] ??= gl.getUniformLocation(p, n)) }; }
             this.vao = gl.createVertexArray();
-            this.movers = new Movers(); this.boxes = { vao: gl.createVertexArray(), buf: gl.createBuffer() };
+            this.also = []; this.movers = new Movers(); this.boxes = { vao: gl.createVertexArray(), buf: gl.createBuffer() };
             gl.bindVertexArray(this.boxes.vao); gl.bindBuffer(gl.ARRAY_BUFFER, this.boxes.buf);
             for (let i = 0; i < 9; i++) { gl.enableVertexAttribArray(i); gl.vertexAttribPointer(i, 4, gl.FLOAT, false, MOVER_FLOATS * 4, i * 16); gl.vertexAttribDivisor(i, 1); }
             gl.bindVertexArray(null); gl.bindBuffer(gl.ARRAY_BUFFER, null);
@@ -298,6 +298,11 @@ export class Fsr2Pass {
             gl.bindVertexArray(this.boxes.vao); gl.bindBuffer(gl.ARRAY_BUFFER, this.boxes.buf); gl.bufferData(gl.ARRAY_BUFFER, boxes.subarray(0, n * MOVER_FLOATS), gl.STREAM_DRAW);
             gl.enable(gl.CULL_FACE); gl.cullFace(gl.FRONT); gl.drawArraysInstanced(gl.TRIANGLES, 0, 36, n); gl.cullFace(gl.BACK); gl.disable(gl.CULL_FACE);
             gl.bindBuffer(gl.ARRAY_BUFFER, null); gl.bindVertexArray(this.vao);
+        }
+        // and whoever knows better than a box where its own pixels were
+        if (last && this.also.length) {
+            const v = { see: Float32Array.from(r.see), seeWas: Float32Array.from(r.seeWas), place: Float32Array.from(r.place), eye: now.eye, eyeWas: last.eye, jit: now.jit, shift: [2 * now.jit[0] / this.width, 2 * now.jit[1] / this.height], toInvW: r.toInvW };
+            gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, depthTex); for (const draw of this.also) draw(v); gl.bindVertexArray(this.vao);
         }
         this.boxesDrawn = n; this.movers.turn();
         at = on("accum", this.hist[0].fbo, this.outWidth, this.outHeight, [["uTex", this.src.tex], ["uDepth", depthTex], ["uHist", this.hist[1].tex], ["uWas", this.was[1].tex], ["uMove", this.move.tex], ["uSolid", solidTex], ["uFull", fullTex], ["uLocks", this.locks[1].tex], ["uIs", this.was[0].tex]]);
