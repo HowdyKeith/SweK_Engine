@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // WebGLEngine/tools/ship/flyAdapt-selfcheck.mjs -- 2027-01-01 -- brain/flyAdapt.mjs, an eye that gets used to light lens by lens, and brain/flyAdaptRuns.mjs: which flights section 27 of brain/FLY_RAIN_WORLD_WIP.md registered, how each is read by both eyes, and how they are scored.
-// Run: node tools/ship/flyAdapt-selfcheck.mjs (a few seconds, pure). That the page's fly has it is flyRainLife-selfcheck's.
+// Run: node tools/ship/flyAdapt-selfcheck.mjs (a few seconds, pure). The registered run did not take it, so no page has it.
 "use strict";
 import fs from "node:fs";
 import { ADAPT, createAdapting, adapted } from "../../brain/flyAdapt.mjs";
@@ -55,7 +55,12 @@ ok("!! one false startle more: not taken", held(P({ quiet: [2, 3] }))[2] === "0"
 ok("the clouds, the width and the pale decide nothing", held(P({ cloud: [8, 7], comes: [37, 37] })) === "111011" && eyeTaken(P({ cloud: [8, 7], comes: [37, 37] })) && held(P({ see1: wider })) === "111101" && eyeTaken(P({ see1: wider })) && held(P({ pale: [3, 2] })) === "111110" && eyeTaken(P({ pale: [3, 2] })));
 ok("the width is taken over those both eyes saw in time alone", (() => { const rows = make((key, i, e) => (key === "below" ? (e ? (i < 33 ? (i < 30 ? seen : { RIGHT: [[300, 69]], LEFT: [] }) : none) : i < 30 ? seen : { RIGHT: [[390, 88]], LEFT: [] }) : key === "quiet" ? none : seen)); return / in the 75 both saw in time: as it is 30, gets used 30/.test(scoreAdapt(rows).U5.said); })(), scoreAdapt(P()).U5.said);
 ok("a flight that is missing leaves its rows unread, and nothing is taken", held(P().slice(1)) === "?111?1" && !eyeTaken(P().slice(1)) && !eyeTaken(P().filter((r) => r.set !== "SIT")) && held([]) === "??????");
+
+console.log("\n4. WHAT CAME OF IT (27.7)"); const runs = JSON.parse(read("brain/fly_adapt.json")).runs, came = scoreAdapt(runs), pair = (id) => [.../as it is ([\d.]+), gets used ([\d.]+)/.exec(came[id].said)].slice(1), told = (id) => /\| ([\d.]+) \| ([\d.]+) \| (\*\*MISSED\*\*|held)/.exec(s27.slice(s27.indexOf("### 27.7")).split("\n").find((l) => l.startsWith("| " + id)));
+ok("the record holds the registered flights, each once, and the note's table is what it says", J(runs.map((r) => [r.set, r.seed])) === J(jobs.map((j) => [j.set, j.seed])) && Object.keys(came).every((id) => { const t = told(id); return J([t[1], t[2]]) === J(pair(id)) && (t[3] === "held") === came[id].held; }), Object.entries(came).map(([k, v]) => `${k} ${v.held ? "held" : "missed"} ${pair(k).join(" -> ")}`).join(", "));
+ok("!! *** THE GARDEN'S PAGE HAS THIS EYE ONLY IF THE REGISTERED RUN TOOK IT *** (it did not)", ["rain-garden.html", "brain/flyRainLife.mjs"].some((f) => /flyAdapt|adapts/.test(read(f))) === eyeTaken(runs) && !eyeTaken(runs));
 // SABOTAGE LOG (2027-01-01), every fault planted in a copy: 23 of 23 red. The eye: another time constant; adding in place of following; one gain for the whole eye; no floor; used to a light before it hands it on; a reset that does nothing; starting at mid; the same array handed out for every frame; any time constant taken.
 // The flights: one way from below in place of ten; clouds that only go; a passing predator counted as coming; a pale one with half its contrast; both eyes the same, either way round; turns dropped; the next garden 100 on; any fault hidden by trying on (0 red at first: it still threw, ten tries later; the row counts the tries now).
+// What came of it, in place and put back: a number in the note changed; the page given the eye all the same (2 of 2 red).
 // The score: the margin of three dropped; the clouds left out of U2; taken without U3; missing flights scored; widths taken where one eye was too late (0 red at first: no flight of the made-up record had a late startle; one has now).
 console.log(`\n${fails ? fails + " FAIL" : "all checks pass"}   (${passes} passed)`); process.exitCode = fails ? 1 : 0;
