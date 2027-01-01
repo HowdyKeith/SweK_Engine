@@ -1,0 +1,31 @@
+
+1. THE MODEL'S BUILD, WRITTEN OUT   [0.0 s]
+  PASS  !! FP1: her points, skin, wings and hairs are byte for byte what they were   10714 hairs, 131349 points, 223 ms against 550
+  PASS  !! FP1: his points, skin, wings and hairs are byte for byte what they were   10734 hairs, 131349 points, 523 ms against 702
+  PASS  and the hairs grown another way too: another seed, fewer, more and fewer steps and sides
+  PASS  and points that differ from their neighbour in one direction alone are still painted each by its own place
+  PASS  length3 is Math.hypot, bit for bit: 300,000 threes, and none, no number and no end   0 differ
+  PASS  a surface that says it is the same all over a mesh is
+
+2. THE FILE   [3.6 s]
+  PASS  the file unpacks to the picture's size, every number of it a light: none below 0, none without end   289537 bytes for 3145728 numbers
+  PASS  half of it: nothing, and no error thrown
+  PASS  another file in its place: nothing, and no error thrown
+  PASS  a smaller picture: nothing, and no error thrown
+  PASS  no file: nothing, and no error thrown
+  PASS  an address nobody answers: nothing
+  PASS  a browser that cannot unpack: nothing
+
+3. THE PICTURES, AND THE PAGE'S START   [3.8 s]
+  ----  ANGLE (NVIDIA, NVIDIA GeForce GTX 1080 (0x00001B80) Direct3D11 vs_5_0 ps_5_0, D3D11); the two rooms are at most 31.45 percent of the light apart
+  PASS  !! FP3: lit by the file, no dot of the fly differs by more than 2 of 255 from the one lit on the spot: at rest, walking, in the air, settled, small and large   rest 1, walk 1, flight 1, rest settled 1, rest 1, flight 1
+  PASS  and the rest of the picture neither   1, 1, 1, 1, 1, 1
+  PASS  the one was lit by the file and the other on the card, with no error of WebGL   [["file","card"],[0,0],[],[]]
+  PASS  and a room of one even grey would have been seen   6.0 against 0.008, 5.9 against 0.008, 5.8 against 0.008, 5.6 against 0.008, 6.8 against 0.007, 6.6 against 0.006
+  PASS  the page lights its fly by the file   ["file",[]]
+  PASS  !! FP4: with half the file, and with none, the fly is there and lit on the card   [["card",[]],["card",[]]]
+  PASS  a file that comes late is waited for   1530 ms
+  PASS  the model's worker has begun before the page asks which card there is, and the card's side is made after that   {"script":296,"begun":359,"card":497,"context":537,"asked":589,"room":589,"model":1227,"programs":1531,"rehearsed":1853,"made":1853,"filled":1854,"shown":2224}
+
+all checks pass   (21 passed, 13.7 s)
+[peerjobs] CARD QUIET; before 0% in use, 1727 of 8192 MiB, 139 MHz P8; after 0% in use, 1727 of 8192 MiB, 1455 MHz P0
