@@ -78,7 +78,7 @@ async function toggleJolt() {
   } else { useJolt = false; btn.textContent = "Physics: Fallback"; }
   reset();
 }
-window.toggleJolt = toggleJolt;
+Object.assign(window, { reset, toggle, toggleJolt });   // the page's buttons call these by name, and a module keeps its names to itself
 
 function reset() {
   seed = (Date.now() & 0xffff) || 7; ramCount = 0;
