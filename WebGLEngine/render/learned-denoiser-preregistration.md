@@ -14035,3 +14035,42 @@ It is close to its limit: 1.1 to 1.5 % under it in the counting runs and 0.4 % i
 
 **What it means, as section 228 fixed it.** The relit history is ready for the Intel's chain. **Turning it on by default is Keith's call.** It takes about 43 ms more
 of a frame that already takes 486. Nothing is switched by this section, and nothing is said of the 1080, whose verdict is its own (section 230 is held for it).
+
+## 230. ROUND 103's VERDICT ON THE 1080 -- H103 HOLDS: 1.067 AND 1.068 x WITH EVERYTHING MOVING. THE RELIT HISTORY IS READY FOR BOTH GPUs' CHAINS
+
+**What arrived.** Three `realGpuRun --only denoise` reports from the GTX 1080 (pascal, D3D12 driver 32.0.15.8180), all at 91a1cfd25, made in letter order
+(01:22, 01:31 and 01:41 UTC on 2027-01-01). They were committed byte for byte and unread (24412259f) before they were read.
+
+**Which runs count:** w is the warm-up, and one gate in it was red (denoiseTiming's native ladder, an AbortError); it would not have counted in any case. a and b
+both count (every gate green, exit 0), so the runs stop at b.
+
+**How they were read.** The timing lines were cut at 400 characters here too, and are read by section 229's sum, which was fixed before these files were opened.
+These lines are shorter, so the cut falls inside the first relit chain: "39.97", "39.41" and "40.48" are left of it, and the sums give 39.977, 39.410 and 40.486.
+
+**The verdict for the 1080: H103 HOLDS.** Parity holds in both runs.
+
+| run | the chain with U_TN | relit, objects moving | ratio | relit, everything moving | **ratio** |
+|---|---|---|---|---|---|
+| a | 37.178 ms | 39.410 ms | 1.060 | 39.655 ms | **1.067** |
+| b | 38.214 ms | 40.486 ms | 1.059 | 40.800 ms | **1.068** |
+| w (not counted) | 37.751 ms | 39.977 ms | 1.059 | 40.310 ms | 1.068 |
+
+**The parity,** the same in all three: the bounded pass is the plain one's bit for bit, the ratios within 5.4e-7 off the edge pixels, which are 1.10 % and 1.17 % of the
+frame; every value of each image within 1e-4, mean differences of at most 7.8e-8; the still sequence exact.
+
+**The passes, in ms.**
+
+| run | bounded, objects / all | plain, objects / all | bounded over plain | relit accumulation over the tiled, objects / all | its twin, objects / all |
+|---|---|---|---|---|---|
+| a | 1.755 / 2.002 | 2.598 / 2.599 | 0.676 / 0.770 | 1.277 / 1.274 | 1.323 / 1.323 |
+| b | 1.765 / 2.016 | 2.603 / 2.602 | 0.678 / 0.775 | 1.300 / 1.336 | 1.335 / 1.378 |
+
+**The predictions, for the 1080.**
+- **P1 HELD on parity and MISSED on the edge pixels,** as on the Intel.
+- **P2 MISSED, high, on both counts:** 1.8 to 2.0 ms against 0.4-1.5, and 0.68 to 0.78 of the plain pass against at most 0.6.
+- **P3 MISSED, high, in most places:** 1.27 to 1.38 against 1.0-1.3.
+- **P4 HELD as to the verdict and MISSED the range, high:** 1.067 and 1.068 against 1.02-1.05.
+- **P5 HELD:** 1.14 in both.
+
+**What it means, as section 228 fixed it.** The relit history is ready for the 1080's chain, as section 229 found it is for the Intel's: about 2.5 ms of a 38 ms frame.
+**Turning it on by default is Keith's call, for each GPU.** Nothing is switched by this section.
