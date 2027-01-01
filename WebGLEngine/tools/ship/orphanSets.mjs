@@ -407,6 +407,8 @@ export const RECORDED = Object.freeze({
         "tools/ship/flyRealBake.mjs",
         // 2026-12-31 (docs/fly-real-light.md) -- ONE ARRIVED: tools/ship/flyRealThinBake.mjs, the hand-run COMMAND that makes the thin lists of that model (render/flyRealThin.bin). Its gate imports it and bakes again; no page and no other module does, as with the one above. Recorded by name, by me, not on Keith's direction, and NOT wired.
         "tools/ship/flyRealThinBake.mjs",
+        // 2027-01-01 (docs/fly-real-first-picture.md) -- ONE ARRIVED: tools/ship/flyRealRoomBake.mjs, the hand-run COMMAND that bakes that model's room light, as the one above. Recorded by name, by me, not on Keith's direction, and NOT wired.
+        "tools/ship/flyRealRoomBake.mjs",
         // 2026-12-23 (seven chat branches merged into the work branch) -- RE-TAKEN FROM THE GATE'S OWN READING, nothing hand-adjusted: 239 -> 259, 22 ARRIVED and 2 PAID DOWN. ARRIVED: hand-run COMMANDS whose only callers are their gates and prose (the fly day's, the ear's and the plume's run, fetch and aggregate commands; pinball XR and the VPX loop's rounds T to BB): the shape of flyChainDelta.mjs above. NOT wired.
         // PAID DOWN: physics/render/conductorFresnel.mjs (the path tracer reads it since brain/METAL_FRESNEL_WIP.md) and tools/ship/flyAvatarBake.mjs. Recorded by me, not on Keith's direction.
         "tools/flyDayChaseRun.mjs",
@@ -1020,6 +1022,9 @@ export const RECORDED = Object.freeze({
         // 2026-12-24 (the real fly) -- ONE ARRIVED, the same hand-run command as in the set above, for the same reason. Recorded by name, by me, not on Keith's direction, and NOT wired.
         "tools/ship/flyRealBake.mjs",
         "tools/ship/flyRealThinBake.mjs",
+        "tools/ship/flyRealRoomBake.mjs",
+        // 2027-01-01 -- tools/ship/askPage.mjs, the page gates' shared helper that asks a page instead of pausing: only gates import it, as only gates should. Recorded by name, by me, not on Keith's direction.
+        "tools/ship/askPage.mjs",
         // 2026-12-23 (seven chat branches merged into the work branch) -- RE-TAKEN FROM THE GATE'S OWN READING, nothing hand-adjusted: 429 -> 466, 39 ARRIVED and 2 PAID DOWN. ARRIVED: the same commands and the fly day's fifteen sabotage sweeps, hand-run and named by the gates they sweep; engine/shader.js and vendor/hyparquet/src/node.js did not change, a merged file's text now has their file names in it.
         // PAID DOWN: physics/render/conductorFresnel.mjs (the path tracer reads it) and gfx/gpuTimer.mjs. NOT wired. Recorded by me, not on Keith's direction.
         "engine/shader.js",

@@ -1,7 +1,7 @@
 {
  "built": "deterministic",
  "source": "importers of WebGLEngine/vendor/<name>/, with each one's last commit",
- "head": "f31ef30afb3dc4277ab5809745ab74ecd675270c",
+ "head": "315357174a7b76fae6e786860ec56ab2ce6fd682",
  "bodies": {
   "abyssal-garden": [
    {
@@ -849,7 +849,7 @@
    },
    {
     "path": "tools/ship/orphanSets.mjs",
-    "bytes": 91343,
+    "bytes": 91916,
     "sha": "abb3eac8fce2a0e8b3588b3343db4170c7dcbf64"
    }
   ],
@@ -991,7 +991,7 @@
    },
    {
     "path": "tools/ship/orphanSets.mjs",
-    "bytes": 91343,
+    "bytes": 91916,
     "sha": "abb3eac8fce2a0e8b3588b3343db4170c7dcbf64"
    }
   ],
@@ -1308,8 +1308,8 @@
    },
    {
     "path": "tools/ship/flyAdapt-selfcheck.mjs",
-    "bytes": 13985,
-    "sha": "a7da69636c09c8ddbdef756e78f022b6370674aa"
+    "bytes": 15135,
+    "sha": "c2fbc578b109a26f4ce7a4c39ed9e8ce2431483a"
    },
    {
     "path": "tools/ship/flyBlind-selfcheck.mjs",
@@ -1864,7 +1864,7 @@
    },
    {
     "path": "tools/ship/orphanSets.mjs",
-    "bytes": 91343,
+    "bytes": 91916,
     "sha": "abb3eac8fce2a0e8b3588b3343db4170c7dcbf64"
    },
    {
@@ -2173,8 +2173,8 @@
    },
    {
     "path": "my-town.html",
-    "bytes": 28174,
-    "sha": "216707e800b8a0e976a87c68e51b37dcba35ab24"
+    "bytes": 28244,
+    "sha": "04fa996d1f6ce1b10f0713341515696dc4a2ccdd"
    },
    {
     "path": "paint-model.html",
@@ -2573,7 +2573,7 @@
    },
    {
     "path": "tools/ship/orphanSets.mjs",
-    "bytes": 91343,
+    "bytes": 91916,
     "sha": "abb3eac8fce2a0e8b3588b3343db4170c7dcbf64"
    },
    {
@@ -3247,7 +3247,7 @@
    },
    {
     "path": "tools/ship/orphanSets.mjs",
-    "bytes": 91343,
+    "bytes": 91916,
     "sha": "abb3eac8fce2a0e8b3588b3343db4170c7dcbf64"
    },
    {
@@ -3328,7 +3328,7 @@
    },
    {
     "path": "tools/ship/orphanSets.mjs",
-    "bytes": 91343,
+    "bytes": 91916,
     "sha": "abb3eac8fce2a0e8b3588b3343db4170c7dcbf64"
    },
    {

@@ -18740,7 +18740,7 @@ export const SWEEP_SINCE_V4297 = Object.freeze({
         ]),
         redOnArrival: Object.freeze([]),
         widened: Object.freeze([]),
-        verdict: "a flying lifelike fly's wings in a layer of half the size in the large picture, and the model's worker begun before the card (26 faults planted, three of them without effect); which flights try the garden fly's seat again, and how they are scored; a helper that asks a page instead of pausing; and seven loops written out for speed, held to the old ones to the bit.",
+        verdict: "a flying lifelike fly's wings in a layer of half the size in the large picture, and the model's worker begun before the card (26 faults planted, three of them without effect); which flights try the garden fly's seat again, and how they are scored; a helper that asks a page instead of pausing; and six loops written out for speed, held to the old ones to the bit.",
     }),
     since741: Object.freeze({
         at: "2027-01-01 (FSR 1 in the main engine)", swept: 1, green: 1, red: 0,
@@ -18759,6 +18759,21 @@ export const SWEEP_SINCE_V4297 = Object.freeze({
         redOnArrival: Object.freeze([]),
         widened: Object.freeze([]),
         verdict: "one frame of the pass is its CPU twins; over a small land of triangles, standing, turning, walking and past pillars, four ninths of the pixels come 1.8 to 6.5 dB nearer to 64 samples a pixel than native does; and the running engine draws its scene, and only its scene, from a jittered camera. What moves by itself has no motion vector yet, and what it costs on a real card is not measured.",
+    }),
+    since799: Object.freeze({
+        at: "An eye that gets used to light and the lifelike fly's first picture, and five gates of the fly life and escape chats that no closing named, 2027-01-01 (brain/FLY_RAIN_WORLD_WIP.md section 27, docs/fly-real-first-picture.md, brain/FLY_DAY_DEMO_WIP.md sections 46 to 49, brain/FLY_ESCAPE_WARY_WIP.md)", swept: 7, green: 7, red: 0,
+        added: Object.freeze([
+            "tools/ship/flyAdapt-selfcheck.mjs",
+            "tools/ship/flyRealFirst-selfcheck.mjs",
+            "tools/ship/flyClock-selfcheck.mjs",
+            "tools/ship/flyClockShape-selfcheck.mjs",
+            "tools/ship/flyClockOut-selfcheck.mjs",
+            "tools/ship/flyClockDay-selfcheck.mjs",
+            "tools/ship/flyEscapeWary-selfcheck.mjs",
+        ]),
+        redOnArrival: Object.freeze([]),
+        widened: Object.freeze([]),
+        verdict: "the garden's fly behind an eye that gets used to light, flown and not taken onto the page; the lifelike fly's first picture in two steps; the day's clock in the male's wiring, four rounds of it; and the scene of escape round 43, whose training was still running when this was written.",
     }),
     since757: Object.freeze({
         at: "2026-12-30 (the large files taken apart: the version notes, and the bridge)", swept: 5, green: 5, red: 0,
