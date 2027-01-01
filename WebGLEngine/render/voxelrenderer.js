@@ -1687,7 +1687,7 @@ ${NIGHT_LIGHT_FS}${WET_GROUND_FS}
 
     /** Round WG: the water on the ground for the program in use. `this.wet` = { mm, shine, zenith }, or null (dry). */
     _setWet(at, skyAt, farAt) {
-        const w = this.wet, gl = this.gl; gl.uniform3f(at, w ? w.mm : 0, w ? w.shine : 0, 1.1 / Math.max(1, gl.drawingBufferHeight)); if (!w) return;
+        const w = this.wet, gl = this.gl; gl.uniform3f(at, w ? w.mm : 0, w ? w.shine : 0, 1.1 / Math.max(1, gl.swekSceneSize ? gl.swekSceneSize[1] : gl.drawingBufferHeight)); if (!w) return;
         const far = this.fogColor, up = w.zenith; gl.uniform3f(skyAt, up[0] ** 2.2, up[1] ** 2.2, up[2] ** 2.2); gl.uniform3f(farAt, far[0] ** 2.2, far[1] ** 2.2, far[2] ** 2.2);
     }
 
@@ -1704,7 +1704,8 @@ ${NIGHT_LIGHT_FS}${WET_GROUND_FS}
             gl.scissor(vx, vy, vw, vh);
             gl.enable(gl.SCISSOR_TEST);
         } else {
-            gl.viewport(0, 0, this.canvas.width, this.canvas.height);
+            const z = gl.swekSceneSize || [this.canvas.width, this.canvas.height];   // the scene's own size under FSR 1 (render/fsr1Pass.js)
+            gl.viewport(0, 0, z[0], z[1]);
             gl.disable(gl.SCISSOR_TEST);
             // Use fog horizon color as clear so far-distance pixels
             // not covered by sky/terrain blend smoothly. SkyRenderer

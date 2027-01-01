@@ -18742,6 +18742,15 @@ export const SWEEP_SINCE_V4297 = Object.freeze({
         widened: Object.freeze([]),
         verdict: "a flying lifelike fly's wings in a layer of half the size in the large picture, and the model's worker begun before the card (26 faults planted, three of them without effect); which flights try the garden fly's seat again, and how they are scored; a helper that asks a page instead of pausing; and seven loops written out for speed, held to the old ones to the bit.",
     }),
+    since741: Object.freeze({
+        at: "2027-01-01 (FSR 1 in the main engine)", swept: 1, green: 1, red: 0,
+        added: Object.freeze([
+            "tools/ship/fsr1Pass-selfcheck.mjs",
+        ]),
+        redOnArrival: Object.freeze([]),
+        widened: Object.freeze([]),
+        verdict: "the engine's EASU and RCAS are their CPU twins to a byte's rounding, and in the running engine, over built land, the switch on fsr1 keeps the canvas at its size while the scene, bloom and the anti-aliasing work at two thirds of it. What it costs on a real card is not measured.",
+    }),
     since757: Object.freeze({
         at: "2026-12-30 (the large files taken apart: the version notes, and the bridge)", swept: 5, green: 5, red: 0,
         added: Object.freeze([
@@ -18756,7 +18765,7 @@ export const SWEEP_SINCE_V4297 = Object.freeze({
         verdict: "the notes of the versions stay out of main.js and brain/brain.js, and the next version is written in both with the line before it put on top of the notes; five planted faults, each red by name. No file of the bridge names what nobody defines: seven did in v4954, and one of them meant that no peer's zip was ever hashed. The 106 parts of the bridge in ai-bridge/routes/ are handed what they take, six planted faults, each red by name. The 32 parts of main.js in main/ the same, and nothing is handed over before it is made: six more. An Android app opens in a window of this computer after one press and one yes, from pinned files, without the keys of SweK: thirteen planted faults, each red by name.",
     }),
     // 2026-12-31 -- the alien garden in Avatar Town and the plant page (vendor/astrobotany).
-    since765: Object.freeze({
+    since794: Object.freeze({
         at: "2026-12-31 (the alien garden and the plant page)", swept: 2, green: 2, red: 0,
         added: Object.freeze([
             "tools/ship/plantPage-selfcheck.mjs",
@@ -18767,7 +18776,7 @@ export const SWEEP_SINCE_V4297 = Object.freeze({
         verdict: "a plant is its recipe, the same on every computer; friends in one town see one garden, and a visitor cannot dig up what is not theirs, by the page or past it. Two are bred into a third, which is saved as a model and stands by your house in My Town. Thirty planted faults; two went unseen at first and are caught since the checks were mended. It found two faults of the garden itself on its first day: a planting lost with a step that did not arrive, and a garden that never came back after the bridge restarted.",
     }),
     // 2026-12-31 -- the garden that lives, a house for each SweK computer, alien plants on the submarines' floor and in the voxel world.
-    since774: Object.freeze({
+    since795: Object.freeze({
         at: "2026-12-31 (the garden that lives, the houses, plants elsewhere)", swept: 2, green: 2, red: 0,
         added: Object.freeze([
             "tools/ship/plantsElsewhere-selfcheck.mjs",

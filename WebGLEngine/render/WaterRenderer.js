@@ -577,7 +577,7 @@ export class WaterRenderer {
                 gl.activeTexture(gl.TEXTURE0);
                 gl.bindTexture(gl.TEXTURE_2D, this._sceneDepthTex);
                 gl.uniform1i(this.uSceneDepth, 0);
-                gl.uniform2f(this.uViewport, gl.drawingBufferWidth, gl.drawingBufferHeight);
+                gl.uniform2f(this.uViewport, ...(gl.swekSceneSize || [gl.drawingBufferWidth, gl.drawingBufferHeight]));   // the scene's own size under FSR 1 (render/fsr1Pass.js)
                 gl.uniform1f(this.uFoamRange, this._foamRange);
             } else {
                 gl.uniform1f(this.uFoamRange, 0.0);

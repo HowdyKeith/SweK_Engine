@@ -1,7 +1,7 @@
 {
  "host": "linux-x64-4c-16gb-142c0d",
  "note": "THIS BOX'S OWN gate runtimes, written by tools/ship/boxTimings.mjs. The shared sweep-timings.json is host-claimed and a foreign box cannot write it (v4647, and that refusal is right); this is how a box records what IT measured without overwriting another machine's numbers. `kinds` says which quantity each ms is, as in the shared record: `alone` is an uncontended serial reading, `capped` is a FLOOR and not a runtime. Read for COVERAGE -- has this gate ever been timed -- and NOT for the ship-time budget, which still reads the shared file. See task #87. `serialRing` holds the last three alone readings; recordReach's margin row reads it on a box that does not own the shared record, because that row asks what a gate costs HERE and nothing here can refresh another box's ring.",
- "captured": "2026-12-31T18:28:08.078Z",
+ "captured": "2027-01-01T02:06:51.412Z",
  "timings": {
   "render/denoiseDevice-selfcheck.mjs": 5461,
   "render/denoiseTiming-selfcheck.mjs": 8195,
@@ -557,7 +557,8 @@
   "tools/ship/plantsElsewhere-selfcheck.mjs": 15570,
   "tools/ship/townMachines-selfcheck.mjs": 13464,
   "tools/ship/townIndoors-selfcheck.mjs": 42396,
-  "tools/ship/roomLamps-selfcheck.mjs": 78
+  "tools/ship/roomLamps-selfcheck.mjs": 78,
+  "tools/ship/fsr1Pass-selfcheck.mjs": 67687
  },
  "at": {
   "render/denoiseDevice-selfcheck.mjs": "2026-10-09T21:00:45.655Z",
@@ -1114,7 +1115,8 @@
   "tools/ship/plantsElsewhere-selfcheck.mjs": "2026-12-31T15:08:21.453Z",
   "tools/ship/townMachines-selfcheck.mjs": "2026-12-31T15:08:21.453Z",
   "tools/ship/townIndoors-selfcheck.mjs": "2026-12-31T18:28:08.078Z",
-  "tools/ship/roomLamps-selfcheck.mjs": "2026-12-31T18:26:42.820Z"
+  "tools/ship/roomLamps-selfcheck.mjs": "2026-12-31T18:26:42.820Z",
+  "tools/ship/fsr1Pass-selfcheck.mjs": "2027-01-01T02:06:51.412Z"
  },
  "kinds": {
   "render/denoiseDevice-selfcheck.mjs": "alone",
@@ -1671,7 +1673,8 @@
   "tools/ship/plantsElsewhere-selfcheck.mjs": "alone",
   "tools/ship/townMachines-selfcheck.mjs": "alone",
   "tools/ship/townIndoors-selfcheck.mjs": "alone",
-  "tools/ship/roomLamps-selfcheck.mjs": "alone"
+  "tools/ship/roomLamps-selfcheck.mjs": "alone",
+  "tools/ship/fsr1Pass-selfcheck.mjs": "alone"
  },
  "codes": {
   "render/denoiseDevice-selfcheck.mjs": 0,
@@ -2228,7 +2231,8 @@
   "tools/ship/plantsElsewhere-selfcheck.mjs": 0,
   "tools/ship/townMachines-selfcheck.mjs": 0,
   "tools/ship/townIndoors-selfcheck.mjs": 0,
-  "tools/ship/roomLamps-selfcheck.mjs": 0
+  "tools/ship/roomLamps-selfcheck.mjs": 0,
+  "tools/ship/fsr1Pass-selfcheck.mjs": 0
  },
  "serialRing": {
   "render/denoiseDevice-selfcheck.mjs": [
@@ -4545,6 +4549,11 @@
    73,
    73,
    78
+  ],
+  "tools/ship/fsr1Pass-selfcheck.mjs": [
+   57052,
+   66994,
+   67687
   ]
  }
 }

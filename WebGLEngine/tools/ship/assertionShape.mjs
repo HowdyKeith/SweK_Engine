@@ -1232,6 +1232,7 @@ export const SHAPE_AT_V4480 = Object.freeze({
     // 2026-12-30 (own town: a bus). Read off the gate.
     // 2026-12-30 (your own front door, with the scanned rooms behind it). Read off the gate.
     // 2026-12-30 (). Read off the gate.
+    // 2027-01-01 (FSR 1 in the main engine): gates 3518 -> 3519, usesOk 3483 -> 3484, definesOk 3323 -> 3324, nameFirst 3206 -> 3207. Read off the gate.
     gates: 3528, usesOk: 3492, definesOk: 3330, importsOk: 0,
     distinctDefinitions: 100, nameFirst: 3213, condFirst: 101, unknownSignature: 178,
     suspects: 0,
