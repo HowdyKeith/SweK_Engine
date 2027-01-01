@@ -7980,3 +7980,27 @@ Every one is NO, firmly, and the best is a tenth of the bar. The appearing disc 
 **AGAINST WHAT WAS EXPECTED.** Right: SUM NO (97 %), FADE NO (97 %), SPEED 200 limits the best (60 %), every PLACES 5 worse than its PLACES 15 (80 %; at t 1 only by 0.2053 against 0.2054). Wrong: some PLACES SEPARATES (55 %). Not so, as more likely than not: PLACES 10 0.3 SEPARATES (40 %). NOTHING LOCAL had 15 %, and is what came.
 
 **WHAT FOLLOWS** (backlog `fly-lplc2-other-inputs`). What LPLC2 has and the model does not: its inputs in the lobula. Before one is put in, they are to be listed from the male connectome, each with its count on LPLC2 and its transmitter, and what is published of its answer to a dark disc appearing. T2, the strongest, is excited by a flash and would make this worse. What is wanted is an inhibitory cell with many synapses on LPLC2 that answers a disc's appearance and its standing, and answers growth less. If there is none, the two facts above put the fault back on T5's release.
+
+## Part 207. IS THERE AN INHIBITORY INPUT THAT COULD TELL LPLC2 A DISC HAS APPEARED, REGISTERED (2027-01-01; backlog `fly-lplc2-other-inputs`; before its code and before any value of the new table is read)
+
+**WHAT WAS ALREADY KNOWN, missed when the backlog item was written.** FOLLOW-UP 3 of `brain/FLY_VISUAL_INPUTS_WIP.md` (2026-12-05) listed LPLC2's inhibitory inputs: 23.2 % of 354,150 synapses; PVLP011 2.73 % (on the terminals), TmY5a 2.62, Tm37 2.53, LPi43 1.69, Tm5c 1.28, Li17 0.92, Tlp11 0.70, LPi2d 0.60, Y11 0.54. Those are seen. So is T2's place as the strongest lobula input (46,366 on LC4 and LPLC2). Not seen: what drives any of them but PVLP011.
+
+**THE DATA.** `male-cns:v1.0`'s public tables (the three of FOLLOW-UP 1, the same sha256; neuPrint itself now answers 401), outside the repository. `tools/maleCnsLplc2Drives.py` writes `vendor/male-cns/lplc2-drives.json` once: for the 185 LPLC2 cells their input synapses by type, transmitter (`consensus_nt`) and superclass; and for every optic-lobe type (superclass `ol_intrinsic`) with at least 0.25 % of them, all its cells' input synapses by type. Committed unread. `brain/lplc2Drives.mjs` reads it.
+
+**THE CLASSES,** set from what is published of the early cells, before the table is read:
+- **DARK,** the cells that answer a dark spot coming on: L2, L3, L4, Tm1, Tm2, Tm4, Tm9, T2, T2a, T3.
+- **MOTION:** T4a to d, T5a to d.
+- A type is **DARK-FED** when it is one of DARK, or when DARK gives at least 30 % of its typed input and at least three times what MOTION gives; **MOTION-FED** when MOTION gives at least 30 %; else **MIXED**.
+
+**THE QUESTIONS.**
+1. **WHO:** the inhibitory (GABA, glutamate) optic-lobe types with at least 0.5 % of LPLC2's input that are DARK-FED.
+2. **THE BALANCE:** LPLC2's synapses from DARK-FED inhibitory types over those from DARK-FED excitatory (acetylcholine) ones. A disc's appearance excites both. Under 0.5 the appearance is, by count, pushed up and not down: **OUTWEIGHED**; over 2, **HELD DOWN**; else **LEVEL**.
+3. **WHAT IS PUBLISHED** of each of WHO's answer to a dark spot or flash, and to motion, each with its source and how far it was read. Looked up after the table is read, for WHO's types alone, and for PVLP011's LC17.
+
+**THE READING.** **A CANDIDATE** when a WHO type has a published answer to a dark spot coming on; **BY WIRING ONLY** when WHO is not empty and nothing published says so; **NONE** when WHO is empty. The balance is said beside it, and a candidate that is OUTWEIGHED is not built before the excitation it comes with is.
+
+**CHECKS.** The three files' sha256. The table's synapses on LPLC2 from PVLP011, TmY5a, Tm37, LPi43, Tm5c within 2 % of FOLLOW-UP 3's. 185 cells.
+
+**WHAT IT CANNOT SAY.** Counts are not strengths; transmitters are predicted; glutamate is read as inhibitory by inference. Which of LPLC2's branches an input lands on is not in these tables. The flies of the wiring are male, one animal.
+
+**EXPECTED:** WHO is not empty 75 %; Tm37 in it 45 %, TmY5a 35 %, Li17 65 %, LPi43 5 %. The balance OUTWEIGHED 80 %, LEVEL 18 %. A CANDIDATE 40 %, BY WIRING ONLY 40 %, NONE 20 %.
