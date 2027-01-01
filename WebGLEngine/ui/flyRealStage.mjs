@@ -26,7 +26,7 @@ export const POLL_MS = 120, LOAD_MS = 30000, SOFT_BEATS = 8;
 export function loadParts({ base = "/vendor/flybody/", bristles = {}, worker = "/render/flyRealWorker.mjs", fly = "female", thin = "/render/flyRealThin.bin", limit = LOAD_MS } = {}) {
     return new Promise((done, fail) => {
         const w = new Worker(worker, { type: "module" }), end = (f, x) => { clearTimeout(late); w.terminate(); f(x); }, late = setTimeout(() => end(fail, new Error("the model took too long to load")), limit);
-        w.onmessage = ({ data }) => (data.ok ? end(done, data) : end(fail, new Error(data.why))); w.onerror = (e) => end(fail, new Error(e.message || "the worker did not start"));
+        w.onmessage = ({ data }) => (performance.mark("fly:model"), data.ok ? end(done, data) : end(fail, new Error(data.why))); w.onerror = (e) => end(fail, new Error(e.message || "the worker did not start"));
         w.postMessage({ json: base + "fly.json", bin: base + "fly.bin", bristles, fly, thin });
     });
 }
@@ -35,14 +35,14 @@ export function loadParts({ base = "/vendor/flybody/", bristles = {}, worker = "
 const BODIES = 67, WINGS = { left: 8, right: 9 };
 /** The card's side of a fly that is still loading: hand it to createStage as `look`. `made` is there when the card is ready. */
 export function lookAhead({ canvas, view = VIEWS.panel }) {
-    const r = canvas.getBoundingClientRect(), c = canvasOf(r.width || 420, r.height || 230, globalThis.devicePixelRatio || 1), f = finenessOf(c.w, c.h, 0), look = createLook({ canvas, bodies: BODIES, wingBodies: WINGS }); look.resize(c.w, c.h, f.scale);
+    const r = canvas.getBoundingClientRect(), c = canvasOf(r.width || 420, r.height || 230, globalThis.devicePixelRatio || 1), f = finenessOf(c.w, c.h, 0), look = createLook({ canvas, bodies: BODIES, wingBodies: WINGS }); look.resize(c.w, c.h, f.scale); performance.mark("fly:context");
     const none = { rows: new Float32Array(BODIES * 12), wingRows: new Float32Array(24), beats: 1, open: 0, fan: 0, turn: 0, balls: Array.from({ length: 6 }, () => [0, 0, -1, 0.1]), middle: [0, 0, 1], ground: [0, 0], spread: 3.4, sharp: 0 };
     look.made = look.rehearse({ ...none, ...cameraOf(view, c.w / c.h) }); look.made.catch(() => {}); return look;
 }
 
 export async function createStage({ canvas, parts, look: ahead = null, soft = false, view = VIEWS.panel, stateAt, onTick = () => {} }) {
     const rig = makeRig(parts.rig), poser = makePoser(rig), mover = createMover(poser), wings = { left: rig.index.wing_left, right: rig.index.wing_right }; if (ahead && (rig.n !== BODIES || wings.left !== WINGS.left || wings.right !== WINGS.right)) throw new Error("the model has other bodies than the picture was made ready for");
-    if (ahead) { await ahead.made; ahead.fill(parts); } const look = ahead || createLook({ canvas, parts, bodies: rig.n, wingBodies: wings });
+    if (ahead) { await ahead.made; performance.mark("fly:made"); ahead.fill(parts); performance.mark("fly:filled"); } const look = ahead || createLook({ canvas, parts, bodies: rig.n, wingBodies: wings });
     const pace = createPace({ fixed: soft ? 2 : null }), stretch = createStretch(), out = {}; let W = 2, H = 2, cam = { ...view }, drawn = null, camDrawn = null, raf = 0, timer = 0, dead = false, resting = false, shown = null, compiled = false, fence = null, before = 0;
     const soon = soft ? (f) => setTimeout(() => f(performance.now()), 6) : requestAnimationFrame.bind(globalThis), drop = soft ? clearTimeout : cancelAnimationFrame;
     const stats = { ready: false, shown: false, pictures: 0, live: 0, settled: 0, samples: 0, level: 0, scale: 1, hair: true, thin: false, state: "", source: "", tick: -1, gait: 1, t: 0, still: false, asleep: false, wakes: 0, busyMs: 0, lastLiveMs: 0, width: 0, height: 0, lift: 0 };
@@ -57,7 +57,7 @@ export async function createStage({ canvas, parts, look: ahead = null, soft = fa
 
     // has the card finished the picture that was marked last?
     const gl = look.renderer.getContext(), mark = () => { if (fence) return; fence = gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE, 0); gl.flush(); };
-    const finished = () => { if (fence && gl.getSyncParameter(fence, gl.SYNC_STATUS) !== gl.SIGNALED && !gl.isContextLost()) return false; if (fence) { gl.deleteSync(fence); fence = null; stats.shown = true; } return true; };
+    const finished = () => { if (fence && gl.getSyncParameter(fence, gl.SYNC_STATUS) !== gl.SIGNALED && !gl.isContextLost()) return false; if (fence) { gl.deleteSync(fence); fence = null; if (!stats.shown) performance.mark("fly:shown"); stats.shown = true; } return true; };
 
     function frame(now) {
         raf = 0; if (dead) return; if (fence) { finished(); if (soft) { raf = soon(frame); return; } } if (resting && drawn && sameCam(cam, camDrawn)) return;

@@ -253,9 +253,11 @@ void main() {
     }
     /** Compiles the shaders without holding the page up, where the browser can. */
     async function ready(view) { pose(view); aim(lamps[0], new T.Vector3(...KEY.dir).normalize(), 1, centre, view.spread, 0); rd.setRenderTarget(fine); try { await rd.compileAsync(scene, camera); } catch { /* the first picture compiles them instead */ } rd.setRenderTarget(null); }
+    /** A time mark for whoever asks where the start goes (tools/ship/flyRealSplit-selfcheck.mjs, section 4). */
+    const mark = (what) => { try { performance.mark("fly:" + what); } catch { /* only a clock */ } };
     /** Makes the card ready before the fly is there: asks for the programs, draws the room that shines back while the driver works on them, and then draws one picture of nothing, in which the lamps' and the last pass's programs are made too. */
     async function rehearse(view) {
-        const hold = new T.Texture({ width: 768, height: ROOM_HIGH }); hold.mapping = T.CubeUVReflectionMapping; scene.environment = hold; const programs = ready(view); shine(); await programs; live(view); show(0, 0);
+        const hold = new T.Texture({ width: 768, height: ROOM_HIGH }); hold.mapping = T.CubeUVReflectionMapping; scene.environment = hold; const programs = ready(view); mark("asked"); shine(); mark("room"); await programs; mark("programs"); live(view); show(0, 0); mark("rehearsed");
     }
     if (parts) { fill(parts); shine(); }
 

@@ -6146,7 +6146,7 @@ export const NEXT_ROUNDS = [
     },
     {
         id: "rain-garden-fly-blind-spots",
-        blocker: "OPEN -- free for any chat. The turn is mended (section 25, 2026-12-31: with small steps 12 of 12 seen in time); the rest is left.",
+        blocker: "OPEN -- TAKEN 2027-01-01 by claude/sweet-lovelace-8leivh. The turn is mended (section 25, 2026-12-31: with small steps 12 of 12 seen in time); the rest is left.",
         what: "Where the garden's fly still does not see a dark predator in time (brain/FLY_RAIN_WORLD_WIP.md sections 22.6 and 25.8): the sitting fly, from under its own branch and from below at its sides (0 of 10). At the end of its limb it saw 8 of those 10 with no more false alarms, but one of the forecasts that were to decide it missed (4 of 6 at the sides, 5 were asked for), so the page keeps the old seat. Thinly: from behind (one of two missed), and faint ones (a fifth of the contrast: 8 of 14 missed; a tenth: all 14).",
         how: "The limb's end again in fresh gardens (from 1395), more ways and more flights, with one row that decides and says beforehand how many it wants; the pieces are in the note's section 25 and need no new code. Behind and the faint ones have no idea yet.",
         why: "What is left is no longer the rule for counting: LASTS was kept for what it could mend, and these two it was not meant to.",
@@ -7249,7 +7249,7 @@ export const NEXT_ROUNDS = [
     },
     {
         id: "fly-real-flight-large",
-        blocker: "OPEN -- free for any chat.",
+        blocker: "OPEN -- TAKEN 2027-01-01 by claude/sweet-lovelace-8leivh.",
         what: "The lifelike fly in the air costs a GTX 1080 about 24 ms a picture in the 1920 x 1080 view (docs/fly-real.md, 6.4), which is under 60 pictures a second; singing costs 9.7, every other state about 6. Its beating wings are drawn as 32 see-through copies, one for each moment of the stroke, over a large part of the picture.",
         how: "Measure first what fewer copies cost the look: 16 and 8, held against 32 by the difference of the pictures, and looked at. The fan that stands in for the wings once the blur is complete is there already for flight; see when it takes over. Register before any code.",
         why: "Left out of the lighter fly of 2026-12-31 because no triangle of the body is in it.",
@@ -7440,7 +7440,7 @@ export const NEXT_ROUNDS = [
     },
     {
         id: "slow-gates-under-the-line",
-        blocker: "OPEN -- free for any chat.",
+        blocker: "OPEN -- TAKEN 2027-01-01 by claude/sweet-lovelace-8leivh.",
         what: "Make slow gates quicker, so that more of them run in the release check's quick sweep (under 3 s each): 1,176 of 3,518 (33.4%) stand outside it, and the ceiling went to 34% for v4955.",
         how: "Begin with what the 80 gates at 3.0 to 4.2 s share (starting a browser, walking the tree, reading the big files), as one mend may move many; then the battleship, room and town gates of v4954. By doing the same work faster, never by fewer rows, and not by timing a gate again until it reads low. sweepCoverage-selfcheck.mjs counts it; put its ceiling back down when it holds.",
         why: "Keith (2026-12-30): \"yes, raise the limit to 34% and publish v4955\", offered with this round.",

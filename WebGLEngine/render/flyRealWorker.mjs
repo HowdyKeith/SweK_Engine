@@ -16,6 +16,6 @@ self.onmessage = async ({ data }) => {
         const skin = buildSkin(who.json, who.fly, { surface: who.surface }), wings = buildWings(who.json, who.fly), hair = data.bristles === false ? null : growBristles(who.json, who.fly, { ...(data.bristles || {}), extra: who.extra }), noise = noiseBlock(), lists = await few; let why = data.thin && !lists ? "the thin lists did not come" : "";
         if (lists) try { Object.assign(skin, unpackLists(lists, skin)); if (hair) Object.assign(hair, halfHairs(hair)); } catch (e) { why = String((e && e.message) || e).slice(0, 200); }
         const rig = { bodies: who.json.bodies, feet: who.json.feet, shapes: who.json.shapes, bin: who.json.bin, size: who.json.size }, move = [noise.buffer]; for (const p of [skin, wings, hair]) if (p) for (const v of Object.values(p)) if (ArrayBuffer.isView(v)) move.push(v.buffer);
-        self.postMessage({ ok: true, rig, skin, wings, hair, noise, thinWhy: why, ms: { fetch: t1 - t0, build: performance.now() - t1 } }, move);
+        self.postMessage({ ok: true, rig, skin, wings, hair, noise, thinWhy: why, ms: { fetch: t1 - t0, build: performance.now() - t1, began: performance.timeOrigin + t0, sent: performance.timeOrigin + performance.now() } }, move);
     } catch (e) { self.postMessage({ ok: false, why: String((e && e.message) || e).slice(0, 300) }); }
 };

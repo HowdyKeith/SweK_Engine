@@ -117,7 +117,7 @@ async function begin() {
     const mine = ++turn, fly = who, t0 = mine === 1 ? T0 : performance.now(), old = stage; let next = null, sheet = null, used = null; if (old && fly === real.fly) { old.rest(false); return say(""); } if (!old) say(embed ? "" : "Loading the fly");
     const late = () => { if (mine === turn) return false; if (next) next.stop(); if (sheet && sheet !== canvas) sheet.remove(); return true; };
     try {
-        real.card = graphicsCard(); if (!real.card.webgl2) return standIn("This browser cannot draw the fly: it has no WebGL2."); if (real.card.software && !soft) return standIn(SLOW);
+        if (mine === 1) performance.mark("fly:script"); real.card = graphicsCard(); if (mine === 1) performance.mark("fly:card"); if (!real.card.webgl2) return standIn("This browser cannot draw the fly: it has no WebGL2."); if (real.card.software && !soft) return standIn(SLOW);
         if (old && soft) { old.rest(true); say(`Loading the ${FLY_WORDS[fly]}`); }
         // the card is made ready for the first fly while its model loads (without a card that would only keep the machine from the model); another choice meanwhile takes it over
         const loading = partsOf(fly, old ? 4 * LOAD_MS : LOAD_MS); loading.catch(() => {}); if (!old && taken) fresh(); if (!old && !soft && !ahead) ahead = lookAhead({ canvas, view: embed ? VIEWS.panel : VIEWS.whole });

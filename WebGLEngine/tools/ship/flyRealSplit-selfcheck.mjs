@@ -5,6 +5,7 @@
 //   1  the thinner lists of triangles (render/flyRealThin.mjs), made here in node: how many are left when no corner moves by more than so many thousandths of a millimetre
 //   2  one moving picture on the card, with parts of the fly left out or thinned, in turn and several times over, so that a difference between two lines is what that part costs; back to back, and once a screen refresh as the page draws
 //   3  the way to the first finished picture in a browser that has never seen the page, step by step: as it is, and with the card's programs made ready while the model still loads
+//   4  the avatar's own page, by the time marks it sets, in new browsers and opened again in one that knows it (added 2027-01-01)
 // In this sandbox a program stands in for the card, so its numbers say nothing about a card; the gate is run here only to see that it works. Run: node tools/ship/flyRealSplit-selfcheck.mjs (about 2 minutes on the rig).
 "use strict";
 import fs from "node:fs";
@@ -66,7 +67,7 @@ const { chromium, from } = resolvePlaywright(createRequire(import.meta.url)), sk
 if (skip) say("no browser on this box, so nothing below is measured: " + skip);
 else {
     const { won, rung, probes } = await climb(hardwareLadder(process.platform), (args) => probeRenderer(chromium, args)), renderer = (won || probes[0]).renderer, card = !!won && !SOFT.test(renderer), args = card ? rung.args : webglLaunchArgs().args; say(`${renderer || "nothing"} (${rung.name})`);
-    const counts = Object.entries(lists).map(([k, l]) => [k, l.length]), bytes = Buffer.concat(Object.values(lists).map((l) => Buffer.from(l.buffer, l.byteOffset, l.byteLength))), KINDS = { ".mjs": "text/javascript", ".js": "text/javascript", ".json": "application/json" };
+    const counts = Object.entries(lists).map(([k, l]) => [k, l.length]), bytes = Buffer.concat(Object.values(lists).map((l) => Buffer.from(l.buffer, l.byteOffset, l.byteLength))), KINDS = { ".html": "text/html", ".css": "text/css", ".mjs": "text/javascript", ".js": "text/javascript", ".json": "application/json" };
     const srv = http.createServer((q, s) => { const p = decodeURIComponent(new URL(q.url, "http://x").pathname); if (p === "/blank.html") { s.writeHead(200, { "Content-Type": "text/html" }); return s.end('<!doctype html><body style="margin:0"><canvas width="420" height="230"></canvas>'); } if (p === "/lists.bin") { s.writeHead(200); return s.end(bytes); } const f = path.join(ENG, p); if (!f.startsWith(ENG + path.sep) || !fs.existsSync(f) || fs.statSync(f).isDirectory()) { s.writeHead(404); return s.end("no"); } s.writeHead(200, { "Content-Type": KINDS[path.extname(f)] || "application/octet-stream" }); s.end(fs.readFileSync(f)); }); await new Promise((r) => srv.listen(0, SECURE_HOST, r)); const origin = `http://${SECURE_HOST}:${srv.address().port}`;
     const visit = async (f, a) => { const b = await chromium.launch({ executablePath: HEADLESS_SHELL, args: [...args, "--enable-webgl-developer-extensions"] }), wrong = []; try { const page = await b.newPage({ viewport: { width: 960, height: 540 } }); page.on("pageerror", (e) => wrong.push(String(e.message).slice(0, 200))); page.on("console", (m) => { if (m.type() === "error" && !/favicon/.test(m.location().url)) wrong.push(m.text().slice(0, 200)); }); await page.goto(origin + "/blank.html"); return { ...(await page.evaluate(f, a)), wrong }; } finally { await b.close(); } };
     try {
@@ -78,6 +79,21 @@ else {
         const outline = r.cover[9]; ok("the thinned fly is still the fly: its outline is off by less than one dot in twenty", outline && outline[0] < outline[1] / 20, JSON.stringify(outline));
         sec("3. FROM THE PAGE'S START TO THE FIRST FINISHED PICTURE"); const bodies = rig.n, wings = { left: rig.index.wing_left, right: rig.index.wing_right };
         for (let i = 0; i < (RIG ? 3 : 1); i++) for (const early of [false, true]) { const c = await visit(COLD, { early, bodies, wings, samples: RIG ? 32 : 2 }), m = c.mark; let was = 0; ok(`a finished picture ${early ? "with the programs made ready meanwhile" : "as it is"}, no error`, !c.wrong.length && !c.error && c.lit > 2000, JSON.stringify([c.wrong, c.error, c.lit])); time(`${early ? "early " : "as it is"}  ${Object.entries(m).sort((a, b) => a[1] - b[1]).map(([k, v]) => { const d = v - was; was = v; return `${k} ${v.toFixed(0)} (+${d.toFixed(0)})`; }).join("  ")}   the worker: fetch ${c.ms.fetch.toFixed(0)}, build ${c.ms.build.toFixed(0)}; ${c.programs} programs`); }
+        sec("4. THE AVATAR'S OWN PAGE, FROM OPENING IT TO THE FIRST FINISHED PICTURE, BY THE MARKS IT SETS");
+        // every browser is a new one with an empty shelf of programs; in the last one the page is opened twice more, as somebody does who comes back to it
+        for (let i = 0; i < (RIG ? 4 : 1); i++) {
+            const b = await chromium.launch({ executablePath: HEADLESS_SHELL, args }); try {
+                const page = await b.newPage({ viewport: { width: 420, height: 230 } }), wrong = []; page.setDefaultTimeout(120000); page.on("pageerror", (e) => wrong.push(String(e.message).slice(0, 200)));
+                if (!RIG) await page.addInitScript(() => { const P = WebGL2RenderingContext.prototype, g = P.getParameter; P.getParameter = function (x) { return x === 37446 ? "ANGLE (a card, for a gate)" : g.call(this, x); }; });
+                await page.addInitScript(() => { const post = Worker.prototype.postMessage; Worker.prototype.postMessage = function (...a) { performance.mark("fly:worker asked"); this.addEventListener("message", ({ data }) => { window.__ms = data.ms; }); return post.apply(this, a); }; });
+                for (let again = 0; again < (RIG && i === 3 ? 3 : 1); again++) {
+                    await page.goto(origin + "/fly-real.html?embed=1"); await page.waitForFunction(() => window.__flyRealReady === true);
+                    const r = await page.evaluate(() => ({ marks: [...performance.getEntriesByType("mark").filter((m) => m.name.startsWith("fly:")).map((m) => [m.name.slice(4), m.startTime]), ["(worker began)", __ms.began - performance.timeOrigin], ["(worker sent)", __ms.sent - performance.timeOrigin]].sort((a, b) => a[1] - b[1]), fetch: __ms.fetch, build: __ms.build })), names = r.marks.map(([n]) => n); let was = 0;
+                    ok("the page set every mark and finished a picture", ["script", "card", "context", "asked", "room", "programs", "rehearsed", "model", "made", "filled", "shown"].every((n) => names.includes(n)) && !wrong.length, `${names.join(" ")} ${wrong.join()}`);
+                    time(`${again ? "opened again " : "new browser "} ${r.marks.map(([n, v]) => { const d = v - was; was = v; return `${n} ${v.toFixed(0)} (+${d.toFixed(0)})`; }).join("  ")}   the worker: fetch ${r.fetch.toFixed(0)}, build ${r.build.toFixed(0)}`);
+                }
+            } finally { await b.close(); }
+        }
     } catch (e) { ok("the measurement ran to its end", false, String((e && e.stack) || e).slice(0, 500)); } finally { srv.close(); }
 }
 console.log(`\n${fails ? fails + " FAIL" : "all checks pass"}   (${passes} passed, ${((performance.now() - t0) / 1000).toFixed(1)} s)`);
