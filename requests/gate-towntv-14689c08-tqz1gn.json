@@ -1,0 +1,18 @@
+{
+ "version": 1,
+ "id": "gate-towntv-14689c08-tqz1gn",
+ "kind": "gate",
+ "gate": "tools/ship/townTv-selfcheck.mjs",
+ "target": {
+  "gpu": "any",
+  "peers": [
+   "Greener",
+   "greener"
+  ],
+  "platform": "win32"
+ },
+ "created": "2027-01-01T17:19:35Z",
+ "commit": "14689c08497c3379bcca194572bdb6b648b40fe1",
+ "by": "vm",
+ "note": "v4956: red in the after-check, mended"
+}
