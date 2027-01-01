@@ -1,6 +1,6 @@
 // WebGLEngine/physics/statmech/binderBudget-selfcheck.mjs — v3283
 //
-// Run: node physics/statmech/binderBudget-selfcheck.mjs   (~14s — MEASURED: 27 real Binder measurements at 7200 sweeps each)
+// Run: node physics/statmech/binderBudget-selfcheck.mjs   (~2 to 9 s, MEASURED 2026-12 and 2027-01: 27 real Binder measurements at 7200 sweeps each)
 // Gated by tools/ship/selfchecks.mjs (tree walk).
 //
 // The experiment-design handshake: strategies PROPOSE where to measure, the Onsager key ADJUDICATES what they
