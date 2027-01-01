@@ -18777,6 +18777,16 @@ export const SWEEP_SINCE_V4297 = Object.freeze({
         widened: Object.freeze([]),
         verdict: "the garden's fly behind an eye that gets used to light, flown and not taken onto the page; the lifelike fly's first picture in two steps; and the day's clock in the male's wiring, six rounds of it.",
     }),
+    since805: Object.freeze({
+        at: "2027-01-01 (alien plants in the rain garden, and every page's buttons read)", swept: 2, green: 2, red: 0,
+        added: Object.freeze([
+            "tools/ship/gardenAliens-selfcheck.mjs",
+            "tools/ship/pageHandlers-selfcheck.mjs",
+        ]),
+        redOnArrival: Object.freeze([]),
+        widened: Object.freeze([]),
+        verdict: "forged plants stand in the rain garden as its own parts where the roaming fly's flowers were, off unless asked for, and the fly minds them no more than the flowers; five old pages had buttons whose functions a module kept to itself.",
+    }),
     since757: Object.freeze({
         at: "2026-12-30 (the large files taken apart: the version notes, and the bridge)", swept: 5, green: 5, red: 0,
         added: Object.freeze([

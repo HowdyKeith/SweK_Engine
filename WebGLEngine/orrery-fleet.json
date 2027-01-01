@@ -1,7 +1,7 @@
 {
  "built": "deterministic",
  "source": "importers of WebGLEngine/vendor/<name>/, with each one's last commit",
- "head": "fb2a03f78e8ca2965bde42a57a3ce43a8551969b",
+ "head": "404c04778110fc22753d5222f06edc52724894b1",
  "bodies": {
   "abyssal-garden": [
    {
@@ -822,8 +822,8 @@
    },
    {
     "path": "server.html",
-    "bytes": 989673,
-    "sha": "c327f044e145860e9f88ea3cab4fa0817ba8c710"
+    "bytes": 990214,
+    "sha": "8e2b3ac384c3293148dcbdf0a478ae56b226968e"
    },
    {
     "path": "tools/ship/artifactWeight.mjs",
@@ -1163,8 +1163,8 @@
    },
    {
     "path": "rain-garden.html",
-    "bytes": 31857,
-    "sha": "273b47974c06b95546a4452d0fad261244ab41fd"
+    "bytes": 34229,
+    "sha": "404c04778110fc22753d5222f06edc52724894b1"
    },
    {
     "path": "tools/bakeCompassRingTopology.mjs",
@@ -1503,8 +1503,8 @@
    },
    {
     "path": "tools/ship/flyRoamRun.mjs",
-    "bytes": 7830,
-    "sha": "a7da69636c09c8ddbdef756e78f022b6370674aa"
+    "bytes": 8457,
+    "sha": "404c04778110fc22753d5222f06edc52724894b1"
    },
    {
     "path": "tools/ship/flySing-selfcheck.mjs",
@@ -1525,6 +1525,11 @@
     "path": "tools/ship/flyWindAnt-selfcheck.mjs",
     "bytes": 63021,
     "sha": "74fa076bb29d239c23e144c54c77cdecb17efa90"
+   },
+   {
+    "path": "tools/ship/gardenAliens-selfcheck.mjs",
+    "bytes": 21678,
+    "sha": "404c04778110fc22753d5222f06edc52724894b1"
    },
    {
     "path": "tools/ship/maleCnsCompassRing-selfcheck.mjs",
@@ -2373,8 +2378,8 @@
    },
    {
     "path": "server.html",
-    "bytes": 989673,
-    "sha": "c327f044e145860e9f88ea3cab4fa0817ba8c710"
+    "bytes": 990214,
+    "sha": "8e2b3ac384c3293148dcbdf0a478ae56b226968e"
    },
    {
     "path": "shipavatar.html",

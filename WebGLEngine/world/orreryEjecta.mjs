@@ -912,6 +912,8 @@ export const DEPENDANTS_AT_V4410 = Object.freeze({
         // 2026-12-25 -- 61 -> 67, with the rain garden (named by orreryEjecta-selfcheck): its page reads the looming cells' places and the Kenyon cells, four gates and one command read a circuit file each.
         "rain-garden.html",
         "rain-garden-flight.html",
+        // 2027-01-01 (alien plants in the rain garden) -- 119 -> 120: their gate reads the circuit files the roaming fly is made of. Named by orreryEjecta-selfcheck.
+        "tools/ship/gardenAliens-selfcheck.mjs",
         // 2027-01-01 (v4956) -- 115 -> 119, the fly clock's stages 20e and 20f: two runs and their gates read the clock circuit. Named by orreryEjecta-selfcheck.
         "tools/flyClockCarveRun.mjs",
         "tools/flyClockNightRun.mjs",

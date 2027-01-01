@@ -3719,7 +3719,9 @@
   "tools/ship/townStreets-selfcheck.mjs": 19449,
   "tools/ship/townThings-selfcheck.mjs": 25865,
   "tools/ship/vegasModel-selfcheck.mjs": 20036,
-  "tools/ship/flyClockNight-selfcheck.mjs": 1239
+  "tools/ship/flyClockNight-selfcheck.mjs": 1239,
+  "tools/ship/gardenAliens-selfcheck.mjs": 40355,
+  "tools/ship/pageHandlers-selfcheck.mjs": 3529
  },
  "codes": {
   "ai-bridge/assetSync-perf-selfcheck.mjs": 0,
@@ -7321,7 +7323,9 @@
   "tools/ship/townStreets-selfcheck.mjs": 0,
   "tools/ship/townThings-selfcheck.mjs": 0,
   "tools/ship/vegasModel-selfcheck.mjs": 0,
-  "tools/ship/flyClockNight-selfcheck.mjs": 0
+  "tools/ship/flyClockNight-selfcheck.mjs": 0,
+  "tools/ship/gardenAliens-selfcheck.mjs": 0,
+  "tools/ship/pageHandlers-selfcheck.mjs": 0
  },
  "at": {
   "ai-bridge/assetSync-perf-selfcheck.mjs": "2027-01-01T12:08:04.898Z",
@@ -10923,7 +10927,9 @@
   "tools/ship/townStreets-selfcheck.mjs": "2027-01-01T10:30:04.499Z",
   "tools/ship/townThings-selfcheck.mjs": "2027-01-01T10:40:22.203Z",
   "tools/ship/vegasModel-selfcheck.mjs": "2027-01-01T10:40:42.418Z",
-  "tools/ship/flyClockNight-selfcheck.mjs": "2027-01-01T12:08:04.898Z"
+  "tools/ship/flyClockNight-selfcheck.mjs": "2027-01-01T12:08:04.898Z",
+  "tools/ship/gardenAliens-selfcheck.mjs": "2027-01-01T21:17:48.123Z",
+  "tools/ship/pageHandlers-selfcheck.mjs": "2027-01-01T21:17:51.922Z"
  },
  "capAt": {
   "ai-bridge/assetSync-perf-selfcheck.mjs": 20000,
@@ -14461,7 +14467,9 @@
   "tools/ship/townStreets-selfcheck.mjs": 20000,
   "tools/ship/townThings-selfcheck.mjs": 300000,
   "tools/ship/vegasModel-selfcheck.mjs": 300000,
-  "tools/ship/flyClockNight-selfcheck.mjs": 20000
+  "tools/ship/flyClockNight-selfcheck.mjs": 20000,
+  "tools/ship/gardenAliens-selfcheck.mjs": 300000,
+  "tools/ship/pageHandlers-selfcheck.mjs": 300000
  },
  "finished": {
   "ai-bridge/assetSync-perf-selfcheck.mjs": true,
@@ -18058,7 +18066,9 @@
   "tools/ship/townStreets-selfcheck.mjs": true,
   "tools/ship/townThings-selfcheck.mjs": true,
   "tools/ship/vegasModel-selfcheck.mjs": true,
-  "tools/ship/flyClockNight-selfcheck.mjs": true
+  "tools/ship/flyClockNight-selfcheck.mjs": true,
+  "tools/ship/gardenAliens-selfcheck.mjs": true,
+  "tools/ship/pageHandlers-selfcheck.mjs": true
  },
  "crossings": {
   "brain/gunnerPolicy-selfcheck.mjs": 2,
@@ -22196,7 +22206,9 @@
   "tools/ship/headToHead197-selfcheck.mjs": 1436,
   "tools/ship/roomLamps-selfcheck.mjs": 70,
   "tools/ship/townCardRun-selfcheck.mjs": 58,
-  "tools/ship/flyClockNight-selfcheck.mjs": 343
+  "tools/ship/flyClockNight-selfcheck.mjs": 343,
+  "tools/ship/gardenAliens-selfcheck.mjs": 40355,
+  "tools/ship/pageHandlers-selfcheck.mjs": 3529
  },
  "serialAt": {
   "ai-bridge/assetSync-perf-selfcheck.mjs": "2026-12-26T20:40:11.469Z",
@@ -25695,7 +25707,9 @@
   "tools/ship/headToHead197-selfcheck.mjs": "2027-01-01T12:07:49.797Z",
   "tools/ship/roomLamps-selfcheck.mjs": "2027-01-01T09:23:22.918Z",
   "tools/ship/townCardRun-selfcheck.mjs": "2027-01-01T09:23:22.918Z",
-  "tools/ship/flyClockNight-selfcheck.mjs": "2027-01-01T09:43:11.241Z"
+  "tools/ship/flyClockNight-selfcheck.mjs": "2027-01-01T09:43:11.241Z",
+  "tools/ship/gardenAliens-selfcheck.mjs": "2027-01-01T21:17:48.123Z",
+  "tools/ship/pageHandlers-selfcheck.mjs": "2027-01-01T21:17:51.922Z"
  },
  "serialRing": {
   "ai-bridge/assetSync-perf-selfcheck.mjs": [
@@ -42119,6 +42133,12 @@
   ],
   "tools/ship/flyClockNight-selfcheck.mjs": [
    343
+  ],
+  "tools/ship/gardenAliens-selfcheck.mjs": [
+   40355
+  ],
+  "tools/ship/pageHandlers-selfcheck.mjs": [
+   3529
   ]
  },
  "contended": {
@@ -45618,7 +45638,9 @@
   "tools/ship/townStreets-selfcheck.mjs": false,
   "tools/ship/townThings-selfcheck.mjs": false,
   "tools/ship/vegasModel-selfcheck.mjs": false,
-  "tools/ship/flyClockNight-selfcheck.mjs": true
+  "tools/ship/flyClockNight-selfcheck.mjs": true,
+  "tools/ship/gardenAliens-selfcheck.mjs": false,
+  "tools/ship/pageHandlers-selfcheck.mjs": false
  },
  "kinds": {
   "ai-bridge/assetSync-perf-selfcheck.mjs": "loaded",
@@ -49220,7 +49242,9 @@
   "tools/ship/townStreets-selfcheck.mjs": "alone",
   "tools/ship/townThings-selfcheck.mjs": "alone",
   "tools/ship/vegasModel-selfcheck.mjs": "alone",
-  "tools/ship/flyClockNight-selfcheck.mjs": "loaded"
+  "tools/ship/flyClockNight-selfcheck.mjs": "loaded",
+  "tools/ship/gardenAliens-selfcheck.mjs": "alone",
+  "tools/ship/pageHandlers-selfcheck.mjs": "alone"
  },
  "boxScale": {
   "2026-10-21T14:18:38.040Z": {
