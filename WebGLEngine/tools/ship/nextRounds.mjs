@@ -7461,6 +7461,12 @@ export const NEXT_ROUNDS = [
         why: "Keith (2026-12-31): \"register and run stage 18 after the four checks fix.\" The row in the backlog asks for two brains in one scene, and the page half was left out of the registration on purpose.",
     },
     {
+        id: "fly-day-the-clocks-day-measured",
+        title: "The clock's day measured properly: between-day agreement and window means, on days never run",
+        why: "Section 48.5 established that the clock reaches his descending neurons but could not show the shape was the clock's, because its rule compared the busiest single hour to the quietest and the flat control swung 71 to 77 times too. Two measures computed after that read told the arms apart at once, and this round registers them as rows.",
+        blocker: "OPEN -- registered 2027-01-01 as section 49 of brain/FLY_DAY_DEMO_WIP.md, on claude/inspiring-mayer-9mdcut; not built when this row was written. It is a replication: the measures were chosen after seeing them work on days 0 to 2, so it runs days 3 to 7, seeds 72 to 191, which no stage has run, and a row checks the seeds are disjoint from stage 20c's.",
+    },
+    {
         id: "fly-day-the-clocks-read-out",
         title: "The clock's read-out: does his wiring carry the day to cells that could act on it?",
         why: "Section 47.5 refuted the mended day and named the read-out as the cause: a mean over 52 anti-phased clock cells cancels what it adds, and in sections 46 and 47 nothing outside the clock fired at all. This round gives every non-clock cell a 4.0 mV tone, which fires nothing on its own, and reads the descending neurons, the ExR cells and the pC1 cells.",

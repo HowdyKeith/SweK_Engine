@@ -9739,3 +9739,48 @@ These are the two measures the rows should have used, and they are not part of t
 - **By window means rather than single hours, the shape is plain.** WHOLE reads 2.21, 5.50, 4.55 and 0.69 Hz a cell over the four six-hour windows -- busiest over quietest **7.98** -- and FLAT reads 3.91, 3.54, 2.85 and 3.71, a ratio of **1.37**. The clock's day has a shape, the flat day has none, and the registered statistic could not see it.
 - His output is busiest from ZT 6 to 17 and nearly silent from ZT 18 to 23 (0.69 Hz a cell over that window, 22 of 72 hours under 0.5). The clock's own mean barely moves, at 21.3, 21.3 and 21.5 Hz a cell over the three days.
 - The ExR cells fire **less** over the whole day in the clock's arm than in the flat one (33.3 against 36.7 Hz a cell): the clock's day is not simply more drive, it is drive moved about the day.
+
+## 49. STAGE 20d -- THE CLOCK'S DAY, MEASURED PROPERLY (registered 2027-01-01, before any of its code is written)
+
+**Why.** Section 48.5 left the claim undecided for a reason that is mine and not the fly's: the rule meant to show that the output's shape belongs to the clock compared the busiest single hour to the quietest, and every day has a near-empty hour, so the flat control "swung" 71 to 77 times as well. That is 47.5's lesson in a new shape -- a ratio with a tiny denominator amplifies noise exactly as a peak count does. Two measures computed **after** 48.5's read, and therefore scoring nothing there, told the arms apart at once: the hour-by-hour agreement between days, and six-hour window means. This stage registers those two as rows and asks the same question of days that have never been run.
+
+### 49.1 What this stage is, and the one thing that makes it honest
+
+**It is a replication, and the measures were chosen after seeing them work.** On days 0, 1 and 2 -- stage 20c's days, seeds 0 to 71 -- the descending profile's between-day agreement was +0.613 in the clock's arm and −0.187 in the flat control, and the six-hour window ratio was 7.98 against 1.37. Choosing a statistic because it separated the arms on those days and then testing it on those same days would prove nothing at all.
+
+**So this stage runs days 3 to 7, seeds 72 to 191, which no stage has run.** The seeds are disjoint from stage 20c's by construction and the run records them; a row below checks it. Everything else -- the tone, the band, the jitter, the phases, the groups, the weight, the oscillator -- is unchanged, so that the only new thing is which days they are.
+
+### 49.2 The practice, which scores nothing
+
+None beyond 48.2's, which stands. The per-hour cost is read off the recorded run rather than measured again: 48.6 s an hour in the clock's arm, 42.9 in the cut, 41.3 in the flat control and 32.4 in the tone alone, on three workers.
+
+### 49.3 The fixed choices
+
+- **The clock's day, the tone and the read-outs are section 48's, unchanged**: 4.0 mV on every cell that is not a clock cell, the band 7.25 to 9.75 mV, the jitter `0.4 * (2 * hash3(seed, 777, i) / 2^32 - 1)`, M and DN1A at ZT 0, DN1P at ZT 7, E at ZT 10, the l-LNv and LPN cells flat at 8.5 mV, and the read-outs DN, EXR and PC1 of `vendor/male-cns/readout-cells.json`.
+- **The days are 3, 4, 5, 6 and 7. The seed of an hour is `day * 24 + h`, so the seeds are 72 to 191.**
+- **The arms are four and their day counts differ, which is a budget choice made in the open:** **WHOLE** all five days, **FLAT** all five days, **CUT** the first three (days 3, 4, 5), **TONE** the first one (day 3). 336 hours, about 80 minutes. The two rows that decide the claim need the five days of WHOLE and FLAT; CUT feeds one row that does not decide it, and TONE is an integrity check that 48.5 already carried on 72 hours.
+- **The windows are section 48's six-hour quarters**: morning ZT 0 to 5, middle ZT 6 to 11, evening ZT 12 to 17, **night ZT 18 to 23**, which this stage names and weighs where section 48 left it unnamed.
+- **Agreement** between two days is Pearson's correlation of their 24 hourly descending rates. An arm's agreement is the mean over all its pairs of days: 10 pairs for five days, 3 for three.
+- **An arm's window ratio** is the busiest of its four window means over the quietest, each window mean taken over all that arm's days and hours in the window.
+
+### 49.4 The rows, each with its bar and its forecast
+
+| row | what has to happen | forecast |
+|---|---|---|
+| **CELLS** | the arms, days, hours and read-out counts as registered, **and every seed in 72 to 191, none of them stage 20c's** | 0.96 |
+| **SILENT TONE** | the TONE day fires **0 spikes** in all 24 of its hours | 0.90 |
+| **REACHES** | the descending cells fire in every one of WHOLE's 120 hours, at a median over 1.0 Hz a cell | 0.85 |
+| **CALM** | no hour of any arm is over 2,000,000 spikes | 0.85 |
+| **AGREES** | WHOLE's between-day agreement is at least **0.40** | 0.75 |
+| **FLAT DISAGREES** | FLAT's between-day agreement is under **0.20** | 0.80 |
+| **SHAPED** | WHOLE's window ratio is at least **3.0**, and at least 3.0 on 4 of its 5 days taken one at a time | 0.80 |
+| **FLAT UNSHAPED** | FLAT's window ratio is under **2.0** | 0.75 |
+| **QUIET NIGHT** | ZT 18 to 23 is WHOLE's quietest window on 4 of 5 days | 0.70 |
+| **PEAK MIDDLE** | ZT 6 to 11 is WHOLE's busiest window on 4 of 5 days | 0.60 |
+| **CUT LIFTS** | the cut raises the descending cells' day on 3 of 3 of its days | 0.80 |
+
+**The claim. THE CLOCK SHAPES WHAT LEAVES HIM: SUPPORTED** only if CELLS, SILENT TONE and CALM all come, and **AGREES, FLAT DISAGREES, SHAPED and FLAT UNSHAPED** all come. **REFUTED** if those three come and AGREES or SHAPED misses. **UNDECIDED** otherwise. Forecast **0.60**, higher than section 48's 0.45 because the measures have been seen to separate the arms on three other days, and that is the whole of the reason.
+
+**What it cannot say.** Everything 48.4 listed, unchanged. Two things more. **Agreement between days is not proof of a clock**: any fixed input repeated across days would agree with itself, and what makes the clock's arm interesting is that the flat control gets the same jitter and the same tone and does not agree. And **a window ratio can be carried by one quiet window**: the night window is the quietest in the clock's arm, so SHAPED and QUIET NIGHT are not independent, and the read must say so rather than count them as two findings.
+
+**The order:** this section, then the code, then the run (committed unread), then the read, once. Files: `brain/flyClockDay.mjs`, `tools/flyClockDayRun.mjs`, `tools/ship/flyClockDay-selfcheck.mjs`, `brain/flyDay-stage20d.run.json`.
