@@ -1,0 +1,19 @@
+{
+ "version": 1,
+ "id": "gate-flyrealthin-e6012cd9-tqxqh1",
+ "kind": "gate",
+ "gate": "tools/ship/flyRealThin-selfcheck.mjs",
+ "target": {
+  "gpu": "any",
+  "peers": [
+   "Greener",
+   "greener"
+  ],
+  "platform": "win32"
+ },
+ "created": "2027-01-01T00:24:37Z",
+ "commit": "e6012cd931b3a375c0b87910bd6ae9d7da944022",
+ "by": "vm",
+ "timeoutS": 900,
+ "note": "The lighter fly's pictures against the full fly's, on Windows (about 3 minutes, no window opens)"
+}
