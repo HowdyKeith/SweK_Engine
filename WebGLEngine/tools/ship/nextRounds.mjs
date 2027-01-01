@@ -7679,7 +7679,7 @@ export const NEXT_ROUNDS = [
     },
     {
         id: "join-the-chats-after-v4955",
-        blocker: "OPEN -- FREE FOR ANY CHAT; mark the row TAKEN with your branch first.",
+        blocker: "DONE 2027-01-01 (claude/sweet-lovelace-8leivh): these and six more branches are joined for v4956. Your own town keeps the alien plants and the houses, buses and lamps; each computer has one house where two chats had built one each (world/townRow.mjs); the voxel fly looks from all 29 places of three chats.",
         what: "Join what the other chats have finished since v4955: claude/focused-allen-haxlqm (sound and buses in your own town, in through your front door to your scanned rooms), claude/rigid-settled-reference, claude/fly-growth-decay and ccr-ca830954-770ho4 (the fly growth parts).",
         how: "my-town.html is changed both by claude/focused-allen-haxlqm and by the alien plants of claude/busy-wozniak-3g5zgb: keep both. Generated records are rebuilt afterwards, not picked from one side.",
         why: "Suggested on 2026-12-31, after the alien garden; Keith, that day: \"2, 4, 5, 7, and backlog the other items for later\".",
