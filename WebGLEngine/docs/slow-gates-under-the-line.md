@@ -83,3 +83,4 @@ The 24 that should come under the line, in ms: the shared record's reading, the 
 * If the record's own computer agrees, the share over the line goes from 33.5% (1,181 of 3,522) to about 32.9%, against the ceiling of 34%: some twenty gates of room, which is what a few weeks of new gates use up.
 
 **Not tried:** the 58 gates with pauses that stand further over the line than their pauses are long; starting one browser for several page gates; and the fights themselves, where no single loop stands out any more.
+* Put back, 2027-01-01: one of the seven loops, `mean` in `brain/rl/coactReflex.mjs`, belongs to the fly-training chat and was not mine to edit. It is as that chat left it; the sums were the same either way, and the gates that crossed the line are timed again in part two.

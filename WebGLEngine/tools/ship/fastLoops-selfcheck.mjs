@@ -1,12 +1,11 @@
 #!/usr/bin/env node
-// WebGLEngine/tools/ship/fastLoops-selfcheck.mjs -- 2027-01-01 -- docs/slow-gates-under-the-line.md, SG6: seven loops were written out for speed, and each is held here to the loop it replaced, kept below as it stood, number by number with Object.is. A change meant to alter the physics has to alter both.
+// WebGLEngine/tools/ship/fastLoops-selfcheck.mjs -- 2027-01-01 -- docs/slow-gates-under-the-line.md, SG6: six loops were written out for speed (a seventh, in the fly-training chat's brain/rl, was not mine to touch and was put back the same day), and each is held here to the loop it replaced, kept below as it stood, number by number with Object.is. A change meant to alter the physics has to alter both.
 // Run: node tools/ship/fastLoops-selfcheck.mjs (about a second, pure).
 "use strict";
 import * as K from "../../physics/nuclear/kinetics.mjs";
 import * as I from "../../physics/statmech/ising.js";
 import * as C from "../../physics/control/cartPole.mjs";
 import * as B from "../../physics/quantum/bell.mjs";
-import { CoactReflex } from "../../brain/rl/coactReflex.mjs";
 
 let fails = 0, passes = 0;
 const ok = (n, c, d = "") => { c ? passes++ : fails++; console.log(`  ${c ? "PASS" : "FAIL"}  ${n}${d ? "   " + d : ""}`); };
@@ -44,9 +43,6 @@ console.log("fastLoops-selfcheck -- the faster loops give the slower ones' numbe
     const M = [[1, -2, 0.5], [3, 0, -1], [0.25, 7, 2]], T = B.sigma(0.4), kr = (P, Q) => { const n = P.length, m = Q.length, out = Array.from({ length: n * m }, () => new Array(n * m).fill(0)); for (let i = 0; i < n; i++) for (let j = 0; j < n; j++) for (let k = 0; k < m; k++) for (let l = 0; l < m; l++) out[i * m + k][j * m + l] = P[i][j] * Q[k][l]; return out; };
     ok("!! bell.kron: of a 2 and a 2, a 3 and a 2, a 2 and a 3", [[T, T], [M, T], [T, M]].every(([p, q]) => same(B.kron(p, q), kr(p, q))));
 }
-{   // the connections that tire: only the mean was changed
-    const g = Float64Array.from({ length: 999 }, (_, i) => Math.abs(Math.sin(i * 1.7 + 1)) ** 3), mean = () => { let m = 0; for (const v of g) m += v; return m / g.length; }; ok("!! coactReflex.mean: the same sum in the same order", same(CoactReflex.prototype.mean.call({ g }), mean()));
-}
 await (async () => {   // the compass-and-goal circuit
     const F = await import("../../brain/flySteering.mjs"), { readFileSync } = await import("node:fs"), src = readFileSync(new URL("../../brain/flySteering.mjs", import.meta.url), "utf8"), now = /const \{ start, src, val \} = M; let y = new Float64Array\(N\);\n.*\n/.exec(src);
     const was = "        for (let s = 0; s < STEPS; s++) { const y = new Float64Array(N); for (let i = 0; i < N; i++) { let a = h[i] + bias[i]; for (let t = M.start[i], e = M.start[i + 1]; t < e; t++) a += M.val[t] * h[M.src[t]]; y[i] = a > 0 ? a : 0; } h = y; }\n";
@@ -57,6 +53,6 @@ await (async () => {   // the compass-and-goal circuit
 
 console.log(`\n${fails ? fails + " FAIL" : "all checks pass"}   (${passes} passed)`); process.exitCode = fails ? 1 : 0;
 
-// Faults put into the six modules one at a time, 2027-01-01, each in a copy of the tree: 19 of 20 red. kinetics: the prompt term divided last, k3 from k1, the trace one step late, the tail begun one step on; ising: the odds for the other sign or without the bond factor, a draw spent on a sure flip, the generator
-// not put back; cartPole: the cost by its last number alone, the fall seen later, downward lost, every plant sent the short way; bell: the kept sums by the settings alone or by one of them, two sides swapped, kron turned over; flySteering: a step too few, the threshold forgotten; coactReflex: the mean from the
-// second on. Not red: bell not keeping its second setting, which only makes it work the sums out each time. Two of them went by unseen until this gate's own cases were mended (a list that began with 0; settings that never changed one at a time).
+// Faults put into the six modules one at a time, 2027-01-01, each in a copy of the tree: 18 of 19 red. kinetics: the prompt term divided last, k3 from k1, the trace one step late, the tail begun one step on; ising: the odds for the other sign or without the bond factor, a draw spent on a sure flip, the generator
+// not put back; cartPole: the cost by its last number alone, the fall seen later, downward lost, every plant sent the short way; bell: the kept sums by the settings alone or by one of them, two sides swapped, kron turned over; flySteering: a step too few, the threshold forgotten.
+// Not red: bell not keeping its second setting, which only makes it work the sums out each time. Two of them went by unseen until this gate's own cases were mended (a list that began with 0; settings that never changed one at a time).
