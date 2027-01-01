@@ -29,3 +29,16 @@ Keith, 2027-01-01, from a list of rounds: "1, 2, and 3, and 5". These are the fi
 | RB3 | and at least 0.3 s sooner than 2.66 s | 65 |
 
 **What the outcomes mean, written now.** RA2 or RA3 missed: the layer is not used as it is; a gentler one (three quarters of the size) is tried once and scored against the same rows, and if that misses too the fly stays as it is. RA5 held: the backlog's entry is closed. RA5 missed: the layer stays if it is faster at all and RA2 and RA3 hold, and the entry says what is left. RB2 missed with RB3 held: the wait was worth it and what is left is named from the page's marks. The bound of 2 s is not moved.
+
+## RESULT, the rows read here (2027-01-01; the rig's rows are asked for, not read)
+
+| id | asked | came | |
+|---|---|---|---|
+| RA1 (hard) | every picture without the layer as before, to the last bit | rest, walk, singing, taking off, every still picture and the panel: 0 dots differ | held |
+| RA2 | mean difference at most 0.6 of 255 and a quarter of what 16 copies differ | 0.19 and 0.18, against 2.37 and 2.39 | held |
+| RA3 | 99 of 100 dots along the body's outline differ by at most 10 | 9 and 10 | held, one of the two moments at the bound itself |
+| RA4 | no new program for the first picture in the air | 11 before, 11 after | held |
+| RB1 | the worker begins before the card's side; the model at least 0.5 s sooner | begun at 106 ms, the card's side at 133; 1,675 ms against 2,909 | held |
+| RA5, RA6, RA7, RB2, RB3 | on the rig | waiting | |
+
+Said plainly: RA3's number was seen in practice before it was scored. The first version read 11 along the outline, one over; the mixing at the rim was added because of it, and the numbers above are of the version with it. At 1600 x 900, a size no row asks for, one moment read 11 in practice.
