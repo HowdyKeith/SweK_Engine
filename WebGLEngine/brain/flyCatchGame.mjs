@@ -9,7 +9,8 @@
 // away sees nothing; a caught one makes room for another. A hand that would pass within a catch during a tick catches, as a strike ends on the fly.
 //
 //   BOARD { w, h }, TICK_MS, TOP, HAND, CATCH, AWAY, BANDS
-//   FLIES, actFor(id, records)             the flies to choose from (id, short, label); a fly's act from round 38's records
+//   FLIES, FILES                         the flies to choose from (id, short, label, set: whose scene of brain/flyEscapeJump.mjs they learned in); the results files their weights are in
+//   actFor(id, files)                    a fly's act; `files` is a Map from a file to its records. act.stops says its eye stops at 29 degrees, and the table tells it so
 //   class Table({ act, rnd })              hand: [x, z] | null; fly: { x, z, away, heading, caught }; told: [there, size, rate]
 //     point(x, z), lift()                  where the hand is to go; the hand is taken off the table
 //     tick()                               one tick: null, or { what: "jumped" | "caught", dist, speed, band }
@@ -26,12 +27,15 @@ export { CATCH, AWAY };
 export const BOARD = Object.freeze({ w: 16, h: 10 }), TICK_MS = 50, TOP = 1.2, HAND = BIRD_RADIUS, LEARNED = BIRD_SPEED, REST = 24, CREEP = 0.15, EDGE = 1.5, FAR = 5, NEARBY = 3;
 /** A hand's speed in cells a tick, against what the flies learned on. */
 export const BANDS = Object.freeze(["creeping", "at the speeds the flies learned on", "faster than that"]), bandOf = (v) => (v < LEARNED[0] ? 0 : v <= LEARNED[1] ? 1 : 2);
-export const FILE = SETS.open.flies[0].file, DRAW = SETS.open.draw, FLIES = SETS.open.flies.map(({ id, short, label }) => Object.freeze({ id, short, label }));
-export function actFor(id, records, k = DRAW) {
-    const f = SETS.open.flies.find((x) => x.id === id); if (!f) throw new Error(`flyCatchGame.actFor: no fly ${id} (the flies are ${FLIES.map((x) => x.id).join(", ")})`);
+/** Round 38's three, and since 2027-01-01 a fourth: round 36's trained fly of the same draw, whose eye stops at 29 degrees. None of the strikes of escape rounds 39 and 41 caught it.
+ *  The same day a fifth: the published model at the two numbers escape round 40 chose for slow strikes and fast ones alike. None of round 42's thirteen kinds of strike caught it. */
+const ALL = Object.freeze([...SETS.open.flies.map((f) => ({ ...f, set: "open" })), { ...SETS.held.flies[0], id: "early", short: "the early one", label: "trained, with an eye that stops at 29 degrees (round 36): hard to catch", set: "held" }, { id: "wide", short: "the wary model", label: "the wary model: the same formula, set for slow strikes and fast ones alike (round 40): the hardest to catch", set: "open", model: { volts: 1.5, tick: 0.04 } }].map(Object.freeze));
+export const DRAW = SETS.open.draw, FLIES = ALL.map(({ id, short, label, set }) => Object.freeze({ id, short, label, set })), FILES = Object.freeze([...new Set(ALL.map((f) => f.file).filter(Boolean))]);
+export function actFor(id, files, k = DRAW) {
+    const f = ALL.find((x) => x.id === id); if (!f) throw new Error(`flyCatchGame.actFor: no fly ${id} (the flies are ${FLIES.map((x) => x.id).join(", ")})`);
     if (f.model) return modelAct(f.model.volts, f.model.tick);
-    const w = f.pick(records || [], k); if (!w) throw new Error(`flyCatchGame.actFor: ${FILE} holds no ${id} fly of draw ${k}`);
-    return circuitAct(w, f.late);
+    const w = f.pick(files?.get(f.file) || [], k); if (!w) throw new Error(`flyCatchGame.actFor: ${f.file} holds no ${id} fly of draw ${k}`);
+    return Object.assign(circuitAct(w, f.late), { stops: SETS[f.set].stops });
 }
 export function mulberry(a) { return function () { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
 const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v)), off = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]);
@@ -56,11 +60,11 @@ export class Table {
         const [a, b] = this.want, d = [a, BOARD.w - a, b, BOARD.h - b], i = d.indexOf(Math.min(...d)); this.hand = i === 0 ? [0, b] : i === 1 ? [BOARD.w, b] : i === 2 ? [a, 0] : [a, BOARD.h]; this.trail = [];
     }
     lift() { this.hand = this.want = this._was = null; this.trail = []; this.told = [0, 0, 0]; }
-    /** What the fly is told: the scene's own sums, with the open eye. */
+    /** What the fly is told: the scene's own sums. An eye that stops says 1 at most, of the size and of the growth. */
     _look() {
         if (!this.hand || this.fly.away || this.fly.caught) { this._was = null; this.told = [0, 0, 0]; return; }
         const size = 2 * Math.atan(BIRD_RADIUS / Math.max(off(this.hand, [this.fly.x, this.fly.z]), 1e-6)), seen = this._was === null ? 0 : (size - this._was) * 20 * (1 + RATE_NOISE * (this.rnd() * 2 - 1));
-        this._was = size; this.told = [1, size * 2, seen];
+        const top = this.act.stops ? 1 : Infinity; this._was = size; this.told = [1, Math.min(size * 2, top), clamp(seen, -top, top)];
     }
     speed() { const v = this.trail; return v.length ? v.reduce((a, b) => a + b, 0) / v.length : 0; }
     tick() {
@@ -88,12 +92,15 @@ export function tallyOf(events) { const t = BANDS.map(() => ({ caught: 0, away: 
 export const saidLines = () => [
     `The fly feeds and watches. Twenty times a second it is told two numbers about your hand, how big it looks and how fast that grows, and its own circuit says stay or jump. A jump keeps it in the air for ${AWAY} ticks. Get within ${CATCH} cells while it sits, and you have it.`,
     `Your hand is the strike of the escape rounds: a disc of the same size, in a slowed-down scene. The flies learned on strikes that came straight at them at ${LEARNED[0]} to ${LEARNED[1]} cells a tick, the middle part of the meter, and never on one that stopped, turned or waited. You can do all of that.`,
-    "The two trained flies are the same small network of 42 cells, wired as the fruit fly's Giant Fiber circuit, with different weights. The model is a published formula for that circuit. None of them learns from you, and none of this is a fly's nervous system at work.",
+    "The three trained flies are the same small network of 42 cells, wired as the fruit fly's Giant Fiber circuit, with different weights. The last of them has an eye that stops at 29 degrees, when your hand is about two and a third cells off, so it learned not to wait for more. The two models are one published formula for that circuit with different numbers; the wary one's were chosen so that slow strikes and fast ones both miss it. None of them learns from you, and none of this is a fly's nervous system at work.",
 ];
-/** How each fly is beaten: escape round 39 flew the three (draw 36) against strikes that come straight in at one speed, and the last trick is the game's own, which no strike can do. */
-const POUNCE = `Or creep to within about 1.8 cells and then go flat out: your hand covers ${TOP} cells in a tick, so it is there before the fly has looked again. That works on all three.`;
+/** How each fly is beaten: escape round 39 flew the first four (draw 36) against strikes that come straight in at one speed, round 41 against strikes that creep at 0.3, stand and dash. The last trick was read in the
+ *  game, 300 goes a fly (the gate plays them again): the nearer a slow creep gets, the surer the dash, but the model has jumped by 1.6 cells. */
+const POUNCE = `Or creep to within about 1.8 cells and then go flat out: your hand covers ${TOP} cells in a tick, so it is there before the fly has looked again. That works on all but the early one and the wary model.`;
 export const hintFor = (id) => ({
     trained: `Creep. In escape round 39 a strike that came straight in at 0.15 cells a tick caught this fly 807 times out of 985. At 0.3 it was once in 2165, and faster ones never did. It goes by how fast you grow, and a creeping hand hardly grows. ${POUNCE}`,
-    shown: `This is the hard one. In escape round 39 none of 13501 strikes that came straight in at a steady speed caught it, slow or fast. So do what no strike does. ${POUNCE.replace("Or creep", "Creep")}`,
-    model: `Go flat out. In escape round 39 a strike at 1.2 cells a tick caught it 1835 times out of 2746, and slower ones never did. It waits until you look big, and a fast hand is there by then. ${POUNCE}`,
+    shown: `This one is hard. In escape round 39 none of 13501 strikes that came straight in at a steady speed caught it, slow or fast. So do what no strike does. ${POUNCE.replace("Or creep", "Creep")}`,
+    model: `Go flat out. In escape round 39 a strike at 1.2 cells a tick caught it 1835 times out of 2746, and slower ones never did. It waits until you look big, and a fast hand is there by then. ${POUNCE} With this one go no nearer before you dash: by 1.6 cells it has jumped.`,
+    early: `Hard. In escape round 39 none of 14203 strikes that came straight in at a steady speed caught it, and in round 41 none of 2238 that crept in, stopped and dashed. It jumps early, and the faster you come the earlier. So come slower than any strike did: from about 4 cells off, one cell a second and no more, to about 1.8 cells. Then go flat out. In 300 goes that caught it 285 times, and the three before it in the list every time. The arrow keys creep three times as fast, which is too fast here: use the mouse.`,
+    wide: `The hardest of the five. In escape round 42 none of 3885 strikes caught it: straight in, creeping, stopping, dashing. In this game none of 20 ways of leading a hand about the table did either, 300 goes each. It goes by how big you look, and it leaves before a dash can reach it. So do not let it see you coming. Take your hand off the table and wait until the fly sits within 3 cells of an edge (your hand's ring is 1.2 cells across), about three of its jumps in five. Then come in over that edge, straight at it and flat out: your hand is there before the fly has answered its first look. That caught it every time from 3 cells or less, and never from more than 3.1. If it sits farther in, scare it and leave again. This works on the other four too, more often than not.`,
 })[id];

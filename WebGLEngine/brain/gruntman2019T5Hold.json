@@ -1,0 +1,117 @@
+{
+ "schema": 1,
+ "registered": "brain/FLY_RETINOTOPY_RF_WIP.md Part 197",
+ "source": "Gruntman, Romani and Reiser 2019, eLife 8:e50706; recordings FigShare 10.25378/janelia.11328086.v1, CC BY-NC 4.0, not carried here",
+ "what": "a flashed dark bar: a T5 cell's voltage meaned over the last 20 ms the bar is on, over its peak, at the place of the largest peak; peakAt in ms from the bar's appearance",
+ "times": {
+  "160": [
+   {
+    "cell": 2,
+    "width": 9.0,
+    "places": 5,
+    "hold": 0.9821,
+    "peakAt": 155.0
+   },
+   {
+    "cell": 3,
+    "width": 9.0,
+    "places": 4,
+    "hold": 0.8857,
+    "peakAt": 80.0
+   },
+   {
+    "cell": 5,
+    "width": 9.0,
+    "places": 4,
+    "hold": 0.9806,
+    "peakAt": 155.0
+   },
+   {
+    "cell": 6,
+    "width": 9.0,
+    "places": 4,
+    "hold": 0.9253,
+    "peakAt": 130.0
+   },
+   {
+    "cell": 7,
+    "width": 9.0,
+    "places": 10,
+    "hold": 0.9559,
+    "peakAt": 110.0
+   },
+   {
+    "cell": 8,
+    "width": 9.0,
+    "places": 14,
+    "hold": 0.8945,
+    "peakAt": 115.0
+   },
+   {
+    "cell": 9,
+    "width": 9.0,
+    "places": 12,
+    "hold": 0.7201,
+    "peakAt": 75.0
+   },
+   {
+    "cell": 10,
+    "width": 9.0,
+    "places": 12,
+    "hold": 0.9705,
+    "peakAt": 165.0
+   },
+   {
+    "cell": 12,
+    "width": 9.0,
+    "places": 14,
+    "hold": 0.8862,
+    "peakAt": 115.0
+   },
+   {
+    "cell": 13,
+    "width": 9.0,
+    "places": 14,
+    "hold": 0.7481,
+    "peakAt": 80.0
+   },
+   {
+    "cell": 14,
+    "width": 9.0,
+    "places": 14,
+    "hold": 0.8301,
+    "peakAt": 85.0
+   },
+   {
+    "cell": 15,
+    "width": 9.0,
+    "places": 10,
+    "hold": 0.9504,
+    "peakAt": 125.0
+   },
+   {
+    "cell": 16,
+    "width": 9.0,
+    "places": 18,
+    "hold": 0.9285,
+    "peakAt": 125.0
+   },
+   {
+    "cell": 17,
+    "width": 9.0,
+    "places": 12,
+    "hold": 0.949,
+    "peakAt": 115.0
+   }
+  ],
+  "320": [
+   {
+    "cell": 17,
+    "width": 9.0,
+    "places": 4,
+    "hold": 0.8835,
+    "peakAt": 145.0
+   }
+  ]
+ }
+}

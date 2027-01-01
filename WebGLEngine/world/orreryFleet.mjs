@@ -1049,3 +1049,11 @@ export const COMMIT_BELT_DRIFT_20261231 = Object.freeze({
             why: "arrived with the alien garden (6a7e6708: the modules that grow, draw and move a plant, thirteen files of families, its LICENSE, its own list of notices, and PROVENANCE)" }),
     }),
 });
+// 2027-01-01 (fly Part 207) -- on top of the record above (it was written on 2026-12-30's, and moved onto this one when the chats' work was joined): vendor/male-cns has two commits in front, what feeds LPLC2's inputs (7f5d3791) and its PROVENANCE entry (b9493ab7).
+export const COMMIT_BELT_DRIFT_20270101 = Object.freeze({
+    ...COMMIT_BELT_DRIFT_20261231,
+    arrivedSince4475: Object.freeze({
+        ...COMMIT_BELT_DRIFT_20261231.arrivedSince4475,
+        "male-cns": Object.freeze({ ...COMMIT_BELT_DRIFT_20261231.arrivedSince4475["male-cns"], now: Object.freeze(["b9493ab7", "7f5d3791", ...COMMIT_BELT_DRIFT_20261231.arrivedSince4475["male-cns"].now]) }),
+    }),
+});

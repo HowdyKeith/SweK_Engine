@@ -85,3 +85,5 @@ a voltage in the Giant Fiber with LPLC2 silenced, not a recording of LPLC2. The 
 
 **Where this leaves the gap.** Two terms tried, neither works. And section 2 weakens the reason for a third: LPLC2's own calcium hardly answers a disc that pops on, so the cells may be nearly as blind to it as the model is, and the millivolt of S3B may enter the Giant Fiber by a way that is not a response of these cells to the disc.
 **I do not suggest another term** until there is a recording of LPLC2's voltage, or of the Giant Fiber's input from it, on such a disc. The model stays as it was; the term stays in its own module, off.
+
+**Correction (2027-01-01, `brain/FLY_RETINOTOPY_RF_WIP.md` Part 208).** The reason given above for a T2 term does not hold. Of T2's 46,366 synapses on the LC4 and LPLC2 cells together, 46,156 are on LC4 and 210 on LPLC2. The round's results stand as they were measured.

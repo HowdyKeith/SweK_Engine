@@ -414,8 +414,13 @@ export const KEY_DRIFT_V4460 = Object.freeze({
             field: "arrived", bodiesTouched: 1,
             cause: "astrobotany arrived as a new body (46 now, 45 before) with its files and arrival date; no body present on both sides differs in any field",
             control: "taking ONLY astrobotany out of today's bake gives ff5cab07, the key before it, ONLY astrobotany added to the bake before gives 56563a27, and the other 45 bodies are identical on both sides -- so the arrival moves it and nothing else does" }),
+        // 2027-01-01 -- ONE FILE, in the same body: what feeds the looming cells' inputs (fly Part 207). MEASURED as above, against the bake before it (45 bodies, ff5cab07).
+        Object.freeze({ version: "2027-01-01, fly Part 207", commit: "b9493ab7e", hash: "bf016f76", file: "orrery.json",
+            field: "files", bodiesTouched: 1,
+            cause: "male-cns gained lplc2-drives.json (41 files, 40 before); no other body differs in any field",
+            control: "on today's bake, ONLY lplc2-drives.json out of male-cns gives ff5cab07, the key before it, and so does male-cns whole as it was; putting back only PROVENANCE.md's size leaves bf016f76 -- so the file moves it and nothing else does" }),
     ]),
-    current: "56563a27",
+    current: "bf016f76",
     // *** MEASURED AND NEGATIVE, AND IT CORRECTS MY OWN FIRST WRITING OF THE ENTRY ABOVE. *** The re-bake's
     // diff moved TWO fields on 16 bodies each, `arrived` and `sha`, and I wrote "arrived + sha" into this
     // record straight off that diff -- the exact mistake bytesDoNotReachTheEconomy exists to record, made

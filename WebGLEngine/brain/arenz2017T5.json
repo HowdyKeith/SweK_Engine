@@ -1,0 +1,145 @@
+{
+ "source": "Arenz, Drews, Richter, Ammer and Borst 2017, Current Biology 27:929-944, Figure 3G and Table S2, as reprinted in G. Ammer's thesis (LMU Munich, edoc 22356)",
+ "image_sha256": "11e617dcfe87af526408344e840777cdc0c6d3fc639fdd8fb73099a1af55b8bc",
+ "tool": "tools/arenz2017Fig3.py",
+ "edges": {
+  "what": "T5 axon terminals, dark edges of full contrast in the preferred direction: the largest dF/F of GCaMP6m, each terminal in parts of its own largest answer, then the mean",
+  "speeds": [
+   3,
+   6,
+   12,
+   30,
+   60,
+   120,
+   300
+  ],
+  "control": [
+   0.959,
+   0.885,
+   0.738,
+   0.44,
+   0.154,
+   0.081,
+   0.042
+  ],
+  "cdm": [
+   0.753,
+   0.903,
+   0.948,
+   0.548,
+   0.287,
+   0.204,
+   0.134
+  ]
+ },
+ "gratings": {
+  "what": "the text: the best temporal frequency of T4 and T5 for a square-wave grating of 24 degrees",
+  "control": 1,
+  "cdm": 2.5
+ },
+ "filters": {
+  "what": "Table S2: first-order time constants in seconds (hp null: a pure low-pass), the GCaMP6f low-pass of 0.35 s taken out ('raw': left in); the field a centre less a surround, half-widths in degrees, `sur` the surround's amplitude over the centre's",
+  "control": {
+   "Tm1": {
+    "hp": 0.296,
+    "lp": 0.044,
+    "sur": 0.04,
+    "cen": 8.12,
+    "wide": 27.14,
+    "r2": 0.895
+   },
+   "Tm2": {
+    "hp": 0.153,
+    "lp": 0.014,
+    "sur": 0.035,
+    "cen": 7.93,
+    "wide": 30.52,
+    "r2": 0.893
+   },
+   "Tm4": {
+    "hp": 0.249,
+    "lp": 0.024,
+    "sur": 0.054,
+    "cen": 11.45,
+    "wide": 34.62,
+    "r2": 0.807
+   },
+   "Tm9": {
+    "hp": null,
+    "lp": 0.017,
+    "sur": 0.046,
+    "cen": 6.92,
+    "wide": 23.78,
+    "r2": 0.273
+   }
+  },
+  "raw": {
+   "Tm1": {
+    "hp": 0.632,
+    "lp": 0.271,
+    "sur": 0.04,
+    "cen": 8.12,
+    "wide": 27.14,
+    "r2": 0.978
+   },
+   "Tm2": {
+    "hp": 0.962,
+    "lp": 0.113,
+    "sur": 0.035,
+    "cen": 7.93,
+    "wide": 30.52,
+    "r2": 0.979
+   },
+   "Tm4": {
+    "hp": 0.788,
+    "lp": 0.186,
+    "sur": 0.054,
+    "cen": 11.45,
+    "wide": 34.62,
+    "r2": 0.972
+   },
+   "Tm9": {
+    "hp": null,
+    "lp": 0.462,
+    "sur": 0.046,
+    "cen": 6.92,
+    "wide": 23.78,
+    "r2": 0.985
+   }
+  },
+  "cdm": {
+   "Tm1": {
+    "hp": 0.032,
+    "lp": 0.032,
+    "sur": 0.029,
+    "cen": 7.34,
+    "wide": 20.46,
+    "r2": 0.974
+   },
+   "Tm2": {
+    "hp": 0.018,
+    "lp": 0.018,
+    "sur": 0.026,
+    "cen": 7.23,
+    "wide": 23.01,
+    "r2": 0.99
+   },
+   "Tm4": {
+    "hp": 0.086,
+    "lp": 0.015,
+    "sur": 0.005,
+    "cen": 10.1,
+    "wide": 72.03,
+    "r2": 0.88
+   },
+   "Tm9": {
+    "hp": null,
+    "lp": 0.008,
+    "sur": 0.071,
+    "cen": 6.53,
+    "wide": 21.74,
+    "r2": 0.226
+   }
+  }
+ }
+}

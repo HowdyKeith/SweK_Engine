@@ -1,7 +1,7 @@
 {
  "host": "linux-x64-4c-16gb-142c0d",
  "note": "THIS BOX'S OWN gate runtimes, written by tools/ship/boxTimings.mjs. The shared sweep-timings.json is host-claimed and a foreign box cannot write it (v4647, and that refusal is right); this is how a box records what IT measured without overwriting another machine's numbers. `kinds` says which quantity each ms is, as in the shared record: `alone` is an uncontended serial reading, `capped` is a FLOOR and not a runtime. Read for COVERAGE -- has this gate ever been timed -- and NOT for the ship-time budget, which still reads the shared file. See task #87. `serialRing` holds the last three alone readings; recordReach's margin row reads it on a box that does not own the shared record, because that row asks what a gate costs HERE and nothing here can refresh another box's ring.",
- "captured": "2027-01-01T02:06:51.412Z",
+ "captured": "2027-01-01T04:33:00.408Z",
  "timings": {
   "render/denoiseDevice-selfcheck.mjs": 5461,
   "render/denoiseTiming-selfcheck.mjs": 8195,
@@ -558,7 +558,40 @@
   "tools/ship/townMachines-selfcheck.mjs": 13464,
   "tools/ship/townIndoors-selfcheck.mjs": 42396,
   "tools/ship/roomLamps-selfcheck.mjs": 78,
-  "tools/ship/fsr1Pass-selfcheck.mjs": 67687
+  "tools/ship/fsr1Pass-selfcheck.mjs": 67687,
+  "brain/lplc2Decay-selfcheck.mjs": 110,
+  "tools/ship/headToHead196-selfcheck.mjs": 3404,
+  "tools/ship/headToHead197-selfcheck.mjs": 1263,
+  "brain/lplc2Calcium-selfcheck.mjs": 644,
+  "brain/lplc2Limit-selfcheck.mjs": 2349,
+  "brain/lplc2Weight-selfcheck.mjs": 1117,
+  "brain/lplc2Eye-selfcheck.mjs": 2741,
+  "brain/lplc2Output-selfcheck.mjs": 286,
+  "brain/lplc2Linger-selfcheck.mjs": 112,
+  "brain/lplc2Bend-selfcheck.mjs": 297,
+  "brain/lplc2Release-selfcheck.mjs": 92,
+  "brain/lplc2Speeds-selfcheck.mjs": 2396,
+  "brain/lplc2Inputs-selfcheck.mjs": 624,
+  "brain/lplc2Slow-selfcheck.mjs": 892,
+  "brain/lplc2BySpeed-selfcheck.mjs": 1912,
+  "brain/lplc2Both-selfcheck.mjs": 1069,
+  "brain/lplc2Beside-selfcheck.mjs": 571,
+  "brain/lplc2Candidates-selfcheck.mjs": 89,
+  "brain/lplc2Layout-selfcheck.mjs": 625,
+  "brain/lplc2Appearance-selfcheck.mjs": 1826,
+  "brain/lplc2Flash-selfcheck.mjs": 3183,
+  "brain/t5Voltage-selfcheck.mjs": 6956,
+  "brain/lplc2OnT5-selfcheck.mjs": 1214,
+  "brain/t5LetsGo-selfcheck.mjs": 16943,
+  "brain/t5Patched-selfcheck.mjs": 6213,
+  "brain/lplc2Ways-selfcheck.mjs": 466,
+  "brain/t5Standing-selfcheck.mjs": 1095,
+  "brain/lplc2SideBySide-selfcheck.mjs": 135,
+  "brain/lplc2Drives-selfcheck.mjs": 41,
+  "brain/lplc2Li17-selfcheck.mjs": 85,
+  "tools/ship/flyEscapePounce-selfcheck.mjs": 3687,
+  "tools/ship/flyEscapeEvery-selfcheck.mjs": 13155,
+  "tools/ship/flyEscapeStalk-selfcheck.mjs": 3491
  },
  "at": {
   "render/denoiseDevice-selfcheck.mjs": "2026-10-09T21:00:45.655Z",
@@ -1116,7 +1149,40 @@
   "tools/ship/townMachines-selfcheck.mjs": "2026-12-31T15:08:21.453Z",
   "tools/ship/townIndoors-selfcheck.mjs": "2026-12-31T18:28:08.078Z",
   "tools/ship/roomLamps-selfcheck.mjs": "2026-12-31T18:26:42.820Z",
-  "tools/ship/fsr1Pass-selfcheck.mjs": "2027-01-01T02:06:51.412Z"
+  "tools/ship/fsr1Pass-selfcheck.mjs": "2027-01-01T02:06:51.412Z",
+  "brain/lplc2Decay-selfcheck.mjs": "2026-12-31T03:42:21.725Z",
+  "tools/ship/headToHead196-selfcheck.mjs": "2026-12-31T03:42:21.725Z",
+  "tools/ship/headToHead197-selfcheck.mjs": "2026-12-31T03:42:21.725Z",
+  "brain/lplc2Calcium-selfcheck.mjs": "2026-12-31T04:12:46.927Z",
+  "brain/lplc2Limit-selfcheck.mjs": "2026-12-31T05:10:02.637Z",
+  "brain/lplc2Weight-selfcheck.mjs": "2026-12-31T05:54:26.773Z",
+  "brain/lplc2Eye-selfcheck.mjs": "2026-12-31T06:52:04.608Z",
+  "brain/lplc2Output-selfcheck.mjs": "2026-12-31T08:22:42.283Z",
+  "brain/lplc2Linger-selfcheck.mjs": "2026-12-31T13:23:58.790Z",
+  "brain/lplc2Bend-selfcheck.mjs": "2026-12-31T13:42:34.375Z",
+  "brain/lplc2Release-selfcheck.mjs": "2026-12-31T13:54:51.856Z",
+  "brain/lplc2Speeds-selfcheck.mjs": "2026-12-31T14:09:43.522Z",
+  "brain/lplc2Inputs-selfcheck.mjs": "2026-12-31T14:47:28.244Z",
+  "brain/lplc2Slow-selfcheck.mjs": "2026-12-31T15:33:48.953Z",
+  "brain/lplc2BySpeed-selfcheck.mjs": "2026-12-31T17:48:55.730Z",
+  "brain/lplc2Both-selfcheck.mjs": "2026-12-31T18:45:57.463Z",
+  "brain/lplc2Beside-selfcheck.mjs": "2026-12-31T19:03:06.379Z",
+  "brain/lplc2Candidates-selfcheck.mjs": "2026-12-31T19:36:21.989Z",
+  "brain/lplc2Layout-selfcheck.mjs": "2026-12-31T20:40:45.943Z",
+  "brain/lplc2Appearance-selfcheck.mjs": "2026-12-31T21:12:00.193Z",
+  "brain/lplc2Flash-selfcheck.mjs": "2026-12-31T21:35:52.345Z",
+  "brain/t5Voltage-selfcheck.mjs": "2026-12-31T22:08:36.718Z",
+  "brain/lplc2OnT5-selfcheck.mjs": "2026-12-31T22:32:50.501Z",
+  "brain/t5LetsGo-selfcheck.mjs": "2026-12-31T22:54:41.998Z",
+  "brain/t5Patched-selfcheck.mjs": "2026-12-31T23:17:45.527Z",
+  "brain/lplc2Ways-selfcheck.mjs": "2026-12-31T23:40:53.728Z",
+  "brain/t5Standing-selfcheck.mjs": "2026-12-31T23:53:37.657Z",
+  "brain/lplc2SideBySide-selfcheck.mjs": "2027-01-01T00:11:08.056Z",
+  "brain/lplc2Drives-selfcheck.mjs": "2027-01-01T00:19:05.599Z",
+  "brain/lplc2Li17-selfcheck.mjs": "2027-01-01T00:47:11.404Z",
+  "tools/ship/flyEscapePounce-selfcheck.mjs": "2027-01-01T01:36:31.226Z",
+  "tools/ship/flyEscapeEvery-selfcheck.mjs": "2027-01-01T04:21:15.888Z",
+  "tools/ship/flyEscapeStalk-selfcheck.mjs": "2027-01-01T04:33:00.408Z"
  },
  "kinds": {
   "render/denoiseDevice-selfcheck.mjs": "alone",
@@ -1674,7 +1740,40 @@
   "tools/ship/townMachines-selfcheck.mjs": "alone",
   "tools/ship/townIndoors-selfcheck.mjs": "alone",
   "tools/ship/roomLamps-selfcheck.mjs": "alone",
-  "tools/ship/fsr1Pass-selfcheck.mjs": "alone"
+  "tools/ship/fsr1Pass-selfcheck.mjs": "alone",
+  "brain/lplc2Decay-selfcheck.mjs": "alone",
+  "tools/ship/headToHead196-selfcheck.mjs": "alone",
+  "tools/ship/headToHead197-selfcheck.mjs": "alone",
+  "brain/lplc2Calcium-selfcheck.mjs": "alone",
+  "brain/lplc2Limit-selfcheck.mjs": "alone",
+  "brain/lplc2Weight-selfcheck.mjs": "alone",
+  "brain/lplc2Eye-selfcheck.mjs": "alone",
+  "brain/lplc2Output-selfcheck.mjs": "alone",
+  "brain/lplc2Linger-selfcheck.mjs": "alone",
+  "brain/lplc2Bend-selfcheck.mjs": "alone",
+  "brain/lplc2Release-selfcheck.mjs": "alone",
+  "brain/lplc2Speeds-selfcheck.mjs": "alone",
+  "brain/lplc2Inputs-selfcheck.mjs": "alone",
+  "brain/lplc2Slow-selfcheck.mjs": "alone",
+  "brain/lplc2BySpeed-selfcheck.mjs": "alone",
+  "brain/lplc2Both-selfcheck.mjs": "alone",
+  "brain/lplc2Beside-selfcheck.mjs": "alone",
+  "brain/lplc2Candidates-selfcheck.mjs": "alone",
+  "brain/lplc2Layout-selfcheck.mjs": "alone",
+  "brain/lplc2Appearance-selfcheck.mjs": "alone",
+  "brain/lplc2Flash-selfcheck.mjs": "alone",
+  "brain/t5Voltage-selfcheck.mjs": "alone",
+  "brain/lplc2OnT5-selfcheck.mjs": "alone",
+  "brain/t5LetsGo-selfcheck.mjs": "alone",
+  "brain/t5Patched-selfcheck.mjs": "alone",
+  "brain/lplc2Ways-selfcheck.mjs": "alone",
+  "brain/t5Standing-selfcheck.mjs": "alone",
+  "brain/lplc2SideBySide-selfcheck.mjs": "alone",
+  "brain/lplc2Drives-selfcheck.mjs": "alone",
+  "brain/lplc2Li17-selfcheck.mjs": "alone",
+  "tools/ship/flyEscapePounce-selfcheck.mjs": "alone",
+  "tools/ship/flyEscapeEvery-selfcheck.mjs": "alone",
+  "tools/ship/flyEscapeStalk-selfcheck.mjs": "alone"
  },
  "codes": {
   "render/denoiseDevice-selfcheck.mjs": 0,
@@ -2232,7 +2331,40 @@
   "tools/ship/townMachines-selfcheck.mjs": 0,
   "tools/ship/townIndoors-selfcheck.mjs": 0,
   "tools/ship/roomLamps-selfcheck.mjs": 0,
-  "tools/ship/fsr1Pass-selfcheck.mjs": 0
+  "tools/ship/fsr1Pass-selfcheck.mjs": 0,
+  "brain/lplc2Decay-selfcheck.mjs": 0,
+  "tools/ship/headToHead196-selfcheck.mjs": 0,
+  "tools/ship/headToHead197-selfcheck.mjs": 0,
+  "brain/lplc2Calcium-selfcheck.mjs": 0,
+  "brain/lplc2Limit-selfcheck.mjs": 0,
+  "brain/lplc2Weight-selfcheck.mjs": 0,
+  "brain/lplc2Eye-selfcheck.mjs": 0,
+  "brain/lplc2Output-selfcheck.mjs": 0,
+  "brain/lplc2Linger-selfcheck.mjs": 0,
+  "brain/lplc2Bend-selfcheck.mjs": 0,
+  "brain/lplc2Release-selfcheck.mjs": 0,
+  "brain/lplc2Speeds-selfcheck.mjs": 0,
+  "brain/lplc2Inputs-selfcheck.mjs": 0,
+  "brain/lplc2Slow-selfcheck.mjs": 0,
+  "brain/lplc2BySpeed-selfcheck.mjs": 0,
+  "brain/lplc2Both-selfcheck.mjs": 0,
+  "brain/lplc2Beside-selfcheck.mjs": 0,
+  "brain/lplc2Candidates-selfcheck.mjs": 0,
+  "brain/lplc2Layout-selfcheck.mjs": 0,
+  "brain/lplc2Appearance-selfcheck.mjs": 0,
+  "brain/lplc2Flash-selfcheck.mjs": 0,
+  "brain/t5Voltage-selfcheck.mjs": 0,
+  "brain/lplc2OnT5-selfcheck.mjs": 0,
+  "brain/t5LetsGo-selfcheck.mjs": 0,
+  "brain/t5Patched-selfcheck.mjs": 0,
+  "brain/lplc2Ways-selfcheck.mjs": 0,
+  "brain/t5Standing-selfcheck.mjs": 0,
+  "brain/lplc2SideBySide-selfcheck.mjs": 0,
+  "brain/lplc2Drives-selfcheck.mjs": 0,
+  "brain/lplc2Li17-selfcheck.mjs": 0,
+  "tools/ship/flyEscapePounce-selfcheck.mjs": 0,
+  "tools/ship/flyEscapeEvery-selfcheck.mjs": 0,
+  "tools/ship/flyEscapeStalk-selfcheck.mjs": 0
  },
  "serialRing": {
   "render/denoiseDevice-selfcheck.mjs": [
@@ -4554,6 +4686,171 @@
    57052,
    66994,
    67687
+  ],
+  "brain/lplc2Decay-selfcheck.mjs": [
+   112,
+   104,
+   110
+  ],
+  "tools/ship/headToHead196-selfcheck.mjs": [
+   3147,
+   3356,
+   3404
+  ],
+  "tools/ship/headToHead197-selfcheck.mjs": [
+   1217,
+   1258,
+   1263
+  ],
+  "brain/lplc2Calcium-selfcheck.mjs": [
+   615,
+   617,
+   644
+  ],
+  "brain/lplc2Limit-selfcheck.mjs": [
+   2170,
+   2247,
+   2349
+  ],
+  "brain/lplc2Weight-selfcheck.mjs": [
+   1522,
+   1147,
+   1117
+  ],
+  "brain/lplc2Eye-selfcheck.mjs": [
+   2804,
+   2797,
+   2741
+  ],
+  "brain/lplc2Output-selfcheck.mjs": [
+   235,
+   237,
+   286
+  ],
+  "brain/lplc2Linger-selfcheck.mjs": [
+   119,
+   116,
+   112
+  ],
+  "brain/lplc2Bend-selfcheck.mjs": [
+   315,
+   323,
+   297
+  ],
+  "brain/lplc2Release-selfcheck.mjs": [
+   92,
+   75,
+   92
+  ],
+  "brain/lplc2Speeds-selfcheck.mjs": [
+   2297,
+   2550,
+   2396
+  ],
+  "brain/lplc2Inputs-selfcheck.mjs": [
+   643,
+   608,
+   624
+  ],
+  "brain/lplc2Slow-selfcheck.mjs": [
+   865,
+   861,
+   892
+  ],
+  "brain/lplc2BySpeed-selfcheck.mjs": [
+   2135,
+   1937,
+   1912
+  ],
+  "brain/lplc2Both-selfcheck.mjs": [
+   1151,
+   1097,
+   1069
+  ],
+  "brain/lplc2Beside-selfcheck.mjs": [
+   658,
+   538,
+   571
+  ],
+  "brain/lplc2Candidates-selfcheck.mjs": [
+   95,
+   97,
+   89
+  ],
+  "brain/lplc2Layout-selfcheck.mjs": [
+   613,
+   620,
+   625
+  ],
+  "brain/lplc2Appearance-selfcheck.mjs": [
+   2006,
+   1989,
+   1826
+  ],
+  "brain/lplc2Flash-selfcheck.mjs": [
+   2805,
+   2867,
+   3183
+  ],
+  "brain/t5Voltage-selfcheck.mjs": [
+   6343,
+   6938,
+   6956
+  ],
+  "brain/lplc2OnT5-selfcheck.mjs": [
+   1078,
+   1217,
+   1214
+  ],
+  "brain/t5LetsGo-selfcheck.mjs": [
+   18255,
+   18946,
+   16943
+  ],
+  "brain/t5Patched-selfcheck.mjs": [
+   6457,
+   5771,
+   6213
+  ],
+  "brain/lplc2Ways-selfcheck.mjs": [
+   444,
+   462,
+   466
+  ],
+  "brain/t5Standing-selfcheck.mjs": [
+   1379,
+   1329,
+   1095
+  ],
+  "brain/lplc2SideBySide-selfcheck.mjs": [
+   142,
+   130,
+   135
+  ],
+  "brain/lplc2Drives-selfcheck.mjs": [
+   46,
+   41,
+   41
+  ],
+  "brain/lplc2Li17-selfcheck.mjs": [
+   74,
+   86,
+   85
+  ],
+  "tools/ship/flyEscapePounce-selfcheck.mjs": [
+   3716,
+   3738,
+   3687
+  ],
+  "tools/ship/flyEscapeEvery-selfcheck.mjs": [
+   13448,
+   13657,
+   13155
+  ],
+  "tools/ship/flyEscapeStalk-selfcheck.mjs": [
+   3490,
+   3233,
+   3491
   ]
  }
 }

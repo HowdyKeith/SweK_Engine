@@ -6469,3 +6469,1666 @@ The best is the smallest miss, the first of a tie in the order above. A best val
 **WHAT IT DOES NOT SAY.** Whether another compressive shape (a saturation, say) does better than a power; anything about the left population, LC4 or the spread between the fly's cells; and it is one mean trace of ten cells read at 0.13 s a pixel, which is what decides the word.
 
 **WHAT IS LEFT, in the backlog:** `fly-lplc2-calcium-apart-from-output`.
+
+## Part 157. THE CALCIUM APART FROM THE OUTPUT: DOES A RESPONSE TO THINGS THAT APPEAR FIT THE CELLS ONCE THE COMPRESSION SITS IN THE CALCIUM ALONE, REGISTERED (2026-12-31; backlog `fly-lplc2-calcium-apart-from-output`; before its code and before any run)
+
+Keith: "Let's do the next fly round".
+
+**WHY.** Part 156 brought the calcium of four growths to a miss of 4.78 with a nearly on/off exponent, and lost the slowest loom when the Giant Fiber heard the same exponent. The simplest reading is that the compression lies between the cell's output and its calcium. Part 151 fitted two forms of a response to things that appear, EDGE and AREA, to the held discs' circles through an UNCOMPRESSED calcium, and neither fitted: at 5 degrees both gave next to nothing where the fly gives 3.60 %. A compressed calcium lifts small answers beside large ones, which is the direction that miss needs. So Part 151's first question is asked again with the compression in the calcium and the output left as it is.
+
+**SEEN BEFORE THIS WAS WRITTEN:** Parts 151 to 156, and how long a walk takes (no value was printed). **One thing known in advance limits this round and is said now:** the Giant Fiber's shares on S3B's popped discs come from the output and not from the calcium, and Part 152 already searched every strength of both forms: the nearest either comes to the six shares is 0.90 and 0.79 mV off, against a bar of 0.5. So no result here can make S3B's shares. What the round can say is whether the cells' own circles can be fitted, and what share that fit then implies. **Not seen:** any compressed answer to a held disc, and any saturating calcium.
+
+**THE CELL.** Part 151's 83 counted right cells, geometry as it stands. The OUTPUT, which the Giant Fiber hears, stays the rectified sum squared. The CALCIUM is one of two compressions of it through one decay, no rise (Part 156 wanted none):
+- **POWER:** the rectified sum to the power 0.1, decay 1.6 s. Part 156's own constants, not fitted again.
+- **SATURATION:** out / (out + half), where the half is (f times that cell's largest sum to the growing disc with no appearance response) squared. Two constants, f in 10^(-j/4), j = 0 to 16 (1 down to 0.0001), and the decay on Part 155's 27 values, fitted to the same 100 readings of the four growths with the same score, bar (5.0) and pixel test. A best f or decay at the end of its grid is named AT THE EDGE.
+
+**THE RESPONSE TO THINGS THAT APPEAR:** Part 151's EDGE and AREA unchanged, each with one strength g, fitted to the four circles (3.60, 6.47, 3.02, 1.13 %) by least squares, the growing disc run with the same g. The calcium is no longer a power of g, so g is searched: 10^(k/2), k = -20 to 2, then three values between the best and each of its neighbours, evenly in the logarithm, and for the registered calcium once more. A best g at the end of the first grid is AT THE EDGE.
+
+**THE READINGS (fixed now), for each compression.**
+1. **DO THE CIRCLES FIT?** The root-mean-square miss over the four: **FITS** at 1.0 or less, else **DOES NOT FIT** (Part 151's bar; no response at all is 4.04). The better form is the smaller miss, EDGE on a tie; the readings below are its, the other's are printed. **THE BAND:** g fitted again with the decay at 1.323 and at 2.234 s, and with 1.13 % taken off every circle; if the better form's word is not the same on all four it is **NOT SETTLED**.
+2. **SILENCE**, Part 151's reading 2, through the compressed calcium with the fitted g.
+3. **ARE THE GROWTHS KEPT?** The 100 readings' miss with the fitted g: **KEPT** if at most 1.0 above the same calcium's miss without it, else **LOST**.
+4. **TIMING**, Part 151's reading 5, from the output with the fitted g: **KEPT** if at most 1.0 ms worse than without.
+5. **THE SHARE**, Part 151's reading 3: **TOO SMALL**, **THE FLY'S SIZE** or **TOO LARGE** over 20 to 90 degrees.
+
+**THE CHECKS (nothing is written unless all hold).** Part 156's best miss (4.78) comes back bit for bit through this round's code; with the square in place of the compression, Part 151's EDGE at its committed g gives its committed four circles bit for bit; the four looms with no response give Part 97's peak times; every cell answers the growing disc at every setting and every reading is finite.
+
+**THE VERDICT.** `CALCIUM: SATURATION f a, decay b s <FITS|DOES NOT FIT|NOT SETTLED> (miss x) AGAINST THE POWER'S 4.78; CIRCLES: SATURATION <form> g c <word> (miss y), POWER <form> g d <word> (miss z); SILENCE; GROWTHS; TIMING; SHARE`, each of the last four for saturation then power.
+
+**WHAT EACH OUTCOME WOULD MEAN.** Circles FIT with silence, growths and timing kept: Part 151's stated limit was the calcium's shape and not the response's, and the model has an appearance response measured in the cells. It becomes an option of the population; the default stays until Keith says otherwise, and the share it implies is recorded beside S3B's. Circles DO NOT FIT under either compression: the two forms are wrong and not only how they were read, and the limit stands on firmer ground. FIT with something else lost: it is named, and nothing is adopted.
+
+**EXPECTATIONS.** Saturation's miss on the growths is under the power's: 45 %. It FITS, settled: 25 %. The circles FIT under saturation: 25 %; under the power: 15 %. EDGE is the better form under saturation: 65 %. Under saturation SILENCE KEPT 55 %, GROWTHS KEPT 75 %, TIMING KEPT 35 %. The share TOO SMALL under both: 80 %.
+
+**What it would not say.** Where in the fly the compression is (the release, the indicator or the axon); whether the cells' answer to a disc off their centre is right (`fly-lplc2-onset-reach`); anything about LC4 or the left side.
+
+**The code, after this is committed:** `brain/lplc2Calcium.mjs`, `brain/lplc2Calcium-selfcheck.mjs`, and `tools/ship/takeLplc2Calcium.mjs [--write | --read]`, which writes `brain/lplc2CalciumRun.json` once.
+
+## Part 158. THE CALCIUM APART FROM THE OUTPUT, RESULT OF PART 157 (2026-12-31; `brain/lplc2CalciumRun.json`, run once in 829 s, committed unread at `03efd44f0`, read once)
+
+**VERDICT: `CALCIUM: SATURATION f 0.0001, decay 2.1 s DOES NOT FIT (miss 6.34), AT THE EDGE: f AGAINST THE POWER'S 4.78; CIRCLES: SATURATION EDGE g 0.000124 DOES NOT FIT (miss 2.67), POWER AREA g 0.00000274 NOT SETTLED (miss 0.83); SILENCE KEPT | LOST; GROWTHS KEPT | KEPT; TIMING KEPT | KEPT; SHARE TOO SMALL | TOO SMALL`.** **Nothing is adopted.**
+
+**THE CHECKS HELD:** Part 156's miss, Part 97's four peak times and Part 151's four circles came back bit for bit through this round's code.
+
+| Calcium | Form | 5 | 20 | 40 | 60 deg | Miss | Silent stimuli |
+|---|---|---|---|---|---|---|---|
+| The fly | | 3.60 | 6.47 | 3.02 | 1.13 | | |
+| Uncompressed (Part 152) | EDGE | 0.01 | 1.74 | 4.77 | 0.07 | 3.14 | KEPT |
+| Saturation | EDGE | 0.02 | 3.31 | 5.21 | 0.16 | 2.67 | KEPT |
+| Saturation | AREA | 0.01 | 1.83 | 4.05 | 3.16 | 3.15 | LOST (d) |
+| Power | EDGE | 2.07 | 6.26 | 4.07 | 0.42 | 1.00 | LOST (b) |
+| **Power** | **AREA** | **4.26** | **5.38** | **3.21** | **2.19** | **0.83** | **LOST (b, d, e, i)** |
+
+- **Under the power the circles come out in the fly's shape for the first time:** 20 degrees the largest, 5 degrees no longer near nothing. The better form is under the bar on three members of the band and over it on the fourth (1.26, with 1.13 % taken off), hence NOT SETTLED. EDGE is a hair over it (1.0007).
+- **It is bought with the cells' selectivity.** AREA at that strength answers a bright disc that contracts with 19.2 % and a disc that darkens in place with 24.9 %, where the fly's highest cells give 4.6 and 4.9. EDGE loses only the contracting dark disc, 5.90 against 5.05.
+- **A saturation does not do what the power does.** Its miss on the growths falls at every step down the grid, from 13.55 at f 1 to 6.34 at f 0.0001, the end of it. At that end a cell's calcium is at half its height when its sum is a ten-thousandth of its largest. Both compressions ask for the same thing: a calcium that tells THAT the cell is driven and hardly how much.
+- **The strengths that fit are thousands of times below Part 151's** (0.00007 for EDGE against 0.358), so the output changes by nothing: the looms keep their times to the tenth of a millisecond and the Giant Fiber's share is 0.00 mV at all six sizes. If the compression is in the calcium, what Klapoetke's cells showed for a disc that appears carries no evidence of an output the Giant Fiber could hear, in this model.
+
+**WHAT IT MEANS.** Moving the compression out of the output and into the calcium mends the looms' timing, by construction, and mends the circles' shape. It does not leave the cells silent where the fly's are. By the registration's letter a fit with something else lost is named and not adopted. **A caution on Parts 156 and 158 together, made after the data:** an exponent of 0.1 and an f of 0.0001 make the reading turn on whether a sum is above exactly zero, and these cells have no noise and no threshold to say what "above zero" is worth. That both compressions run to that extreme says more about the sums than about any calcium: the model's drive rises and falls far more steeply over a growth than the fly's does.
+
+**WHERE THAT POINTS.** The steepness starts before the cell: every local motion signal is a product of two contrasts, and the cell squares their sum. A limit on each LOCAL signal, before the cell adds them up, would flatten the drive without making the calcium a switch, and the Giant Fiber would hear it too, so the looms and S3B could fail it. That is the next question in the backlog: `fly-lplc2-local-motion-limit`.
+
+**PREDICTIONS, GRADED.** Saturation under the power's miss 45 %: no. It FITS, settled, 25 %: no. Circles FIT under saturation 25 %: no; under the power 15 %: no (NOT SETTLED). EDGE better under saturation 65 %: yes. Under saturation SILENCE KEPT 55 %: yes; GROWTHS KEPT 75 %: yes; TIMING KEPT 35 %: yes, against my guess, because the strength came out thousands of times smaller than I had in mind. TOO SMALL under both 80 %: yes. Eight of nine on the likelier side.
+
+**WHAT IT DOES NOT SAY.** Where in the fly any compression is; anything about a disc off a cell's centre, LC4 or the left side.
+
+## Part 159. A LIMIT ON EACH LOCAL MOTION SIGNAL, BEFORE THE CELL ADDS THEM UP, REGISTERED (2026-12-31; backlog `fly-lplc2-local-motion-limit`; before its code and before any run)
+
+Keith: "Yes, start the local motion limit round".
+
+**WHY.** Parts 156 and 158 fitted the calcium of four growths only by making it nearly a switch, and both compressions ran to the extreme they were allowed. That says the model's drive rises and falls too steeply over a growth, and the steepness starts before the cell: a local motion signal is a product of two contrasts with no upper limit, and the cell squares the sum of thousands of them. One limit on each local signal is asked here. The Giant Fiber hears it too, so its looms can refute it.
+
+**SEEN BEFORE THIS WAS WRITTEN:** Parts 151 to 158; and, of layer 1 alone during the growing disc, that its local signals run from about 1e-8 to 6,201 in layer 1's units, most of them between 1e-4 and 10, and that the largest q of a disc that appears is 7,740. **Not seen:** any cell's answer with a limit. **No measured value of the limit was found.** Two papers were tried for T4's and T5's half-saturating contrast: Ramos-Traslosheros and Silies 2021 uses one contrast and gives none, and Drews et al. 2020, which finds that contrast sensitivity in the medulla is set by the surround, could not be opened from here. So k is a fitted constant with nothing to be held against, and a passing fit would still owe a measurement.
+
+**THE LIMIT.** Every local signal m of layer 1's two motion maps becomes m / (1 + |m| / k), before anything in the cell reads it (its sub-fields, its opposing and its tangential inhibitions alike). A signal of k is halved, none passes k, and k without end is the model as it stands. A response to things that appear, where there is one, is a local signal too: EDGE's part is added to the motion before the limit, and AREA's g q is limited by itself.
+
+**THE ARMS (fixed now).**
+- **ONE LIMIT**, the round's question: k and the calcium's decay, the output its square, the calcium uncompressed.
+- **WITH AN EXPONENT**, labelled as one constant more: the output's exponent in 0.5, 0.75, 1, 1.5, 2 as well, heard by the calcium and by the Giant Fiber alike (Part 155's arrangement). It stops at 0.5 so that it cannot become Part 156's switch.
+k is 10^(4 - j/2), j = 0 to 16 (10,000 down to 0.0001), then three values evenly in the logarithm between each arm's best and each of its neighbours, once. The decay is on Part 155's 27 values, no rise. The best is the smallest miss, the first of a tie from the largest k down. A best k, decay or exponent at the end of its grid is named AT THE EDGE (an exponent of 2 is not: it is the model's own).
+
+**THE SCORE:** Part 155's, unchanged: the root-mean-square miss over the hundred readings of the four growths, **FITS** at 5.0 or less, **NOT SETTLED** if moving the fly's traces a pixel either way changes the word. The numbers beside it are 14.97 as it stands and 4.78 with Part 156's exponent.
+
+**IS IT A SWITCH AGAIN?** Fixed before any run, because of Part 158: if more than half of the local signals above zero during the growing disc's motion are above k, the arm's limit is named **NEARLY A SWITCH**, and nothing is adopted on it whatever else it does.
+
+**HELD OUT (fixed now), for the best of each arm whether or not it fits.**
+1. **SILENCE** and **TIMING** with no response to things that appear, as in Part 155.
+2. **CIRCLES:** Part 151's two forms, g fitted to the four circles as in Part 157 but on 10^(k/2), k = -10 to 2, with its two finer passes, its bar (1.0), its band and its better form.
+3. With that form and strength in: **SILENCE**, **GROWTHS** (at most 1.0 worse than without), **TIMING** and the Giant Fiber's **SHARE**, as in Part 157. A new output can make other shares than Part 152's, so its limit on that reading does not carry over.
+
+**THE CHECKS (nothing is written unless all hold).** With k without end, all 135 misses (five exponents, 27 decays) are `brain/lplc2DecayRun.json`'s bit for bit, and the four looms give Part 97's peak times; every cell answers the growing disc at every setting; every reading is finite.
+
+**THE VERDICT.** `LIMIT: ONE LIMIT k a, decay b <word> (miss x)<, edges><, NEARLY A SWITCH>; WITH AN EXPONENT k a, p c, decay b <word> (miss y)<...>; SILENCE; TIMING; CIRCLES <form> g d <word> (miss z) | ...; WITH THE RESPONSE: SILENCE; GROWTHS; TIMING; SHARE`, two words each, the arms in that order.
+
+**WHAT EACH OUTCOME WOULD MEAN.** ONE LIMIT FITS, not a switch, with silence and timing kept: the growths were the model's unlimited local signals, and k becomes the population's proposed constant, waiting on a measured one. It FITS and the looms are LOST: the drive cannot be flattened for the calcium without spoiling what the Giant Fiber hears, and the two figures ask different things of one output. It DOES NOT FIT: the steepness is not in the size of the local signals, which leaves how the cell weighs WHERE they are, its sub-fields' profile, as the next place to look.
+
+**EXPECTATIONS.** ONE LIMIT FITS, settled: 15 %. Its miss is under 10: 55 %. The exponent takes off more than 1.0 beyond it: 60 %. ONE LIMIT is NEARLY A SWITCH: 35 %. For ONE LIMIT: SILENCE KEPT 75 %, TIMING KEPT 40 %, the CIRCLES FIT 15 %, the SHARE TOO SMALL 75 %.
+
+**What it would not say.** Whether the limit is a saturation of T4 and T5 or a gain set by the surround (Drews et al. 2020 say the second for the medulla); anything about LC4 or the left side.
+
+**The code, after this is committed:** `brain/lplc2Limit.mjs`, `brain/lplc2Limit-selfcheck.mjs`, and `tools/ship/takeLplc2Limit.mjs [--write | --read]`, which writes `brain/lplc2LimitRun.json` once.
+
+## Part 159, AMENDED AFTER A RUN THAT STOPPED ITSELF (2026-12-31; nothing was written, no miss, word or setting was printed or looked at)
+
+The first run stopped at its own check, "every cell answers the growing disc at every setting": the opening checks held, the 26 limits were walked with every cell answering, and then, in ONE LIMIT's search for a response to things that appear, one cell of 83 gave nothing to the growing disc at some strength. A percentage of nothing is not a number, so the reading was rightly refused; stopping the whole round for it was the mistake. The registration wrote the check for the fits and did not think of a response strong enough to silence a cell.
+
+**THE AMENDMENT, one rule:** a STRENGTH of a response at which any counted cell does not answer the growing disc is not admissible. Its miss on the circles is without end, so it cannot be a best, and the run carries how many there were for each form. Without a response the check stays as registered and stops the round. If no strength of a form is admissible, the round stops. Everything else stands: the arms, the grids, the bars, the switch rule, the held-out readings and the expectations. **What had been seen when this was written:** only the lines above and the times each stage took. The whole round is run again from the start.
+
+## Part 160. A LIMIT ON EACH LOCAL MOTION SIGNAL, RESULT OF PART 159 (2026-12-31; `brain/lplc2LimitRun.json`, run once to its end in 1,678 s after the stopped run the amendment describes, committed unread at `3e4870e2f`, read once)
+
+**VERDICT: `LIMIT: ONE LIMIT k 10000, decay 3 s DOES NOT FIT (miss 14.18), AT THE EDGE: k and decay; WITH AN EXPONENT k 133, p 0.5, decay 2.7 s DOES NOT FIT (miss 9.18), AT THE EDGE: exponent; SILENCE KEPT | KEPT; TIMING KEPT | LOST; CIRCLES EDGE g 0.294 DOES NOT FIT (miss 3.13) | EDGE g 0.00221 DOES NOT FIT (miss 2.21); WITH THE RESPONSE: SILENCE KEPT | KEPT; GROWTHS KEPT | KEPT; TIMING KEPT | LOST; SHARE TOO SMALL | TOO SMALL`.** **Nothing is adopted, and the idea is refuted.**
+
+**THE CHECKS HELD:** with no limit, 135 misses are Part 155's and the four peak times Part 97's, bit for bit. Three strengths of EDGE under the exponent and one under ONE LIMIT left a cell with no answer and were set aside by the amendment's rule; none of AREA's did.
+
+| Best miss on the four growths | No limit (Part 155's rows) | With a limit | k |
+|---|---|---|---|
+| The output its square | 14.19 | 14.18 | 10,000 |
+| Exponent 1.5 | 13.40 | 13.33 | 1,000 |
+| Exponent 1 | 12.22 | 11.86 | 316 |
+| Exponent 0.75 | 11.39 | 10.73 | 237 |
+| Exponent 0.5 | 10.27 | 9.18 | 133 |
+
+- **With the output its square the limit buys 0.01.** The best is the weakest limit on the grid, above every local signal there is, and tightening it makes the fit worse at nearly every step, to 19.15 at 0.0001. The 14.97 this round was set against had the decay fixed at 1.87 s; freeing the decay alone gives 14.19, so all of the apparent gain is the decay's.
+- **With an exponent it buys at most 1.09**, and the exponent goes to the end of its grid, as every fit to these growths has asked for. That arm also makes the slowest loom peak 180 ms before contact and is LOST on the looms (9.01 ms against 4.26).
+- **The first growth is where it fails.** ONE LIMIT leaves the 5-to-20 growth at 6.0 % where the fly's is at 40.4, and the miss on that trace alone is 23.9. A limit cannot help there: a small disc has as strong local signals as a large one, only fewer of them.
+- **The held discs that appear** are no better matched than before the round (3.13 against Part 152's 3.14), and the Giant Fiber's share is at most 0.03 mV.
+
+**WHAT IT MEANS.** By the registration, the steepness is not in the size of the local signals. What grows with the disc is HOW MANY signals the cell adds up, and it gives each the same weight wherever it lies: its sub-fields are all or nothing. A cell that weighed the middle of its field more would answer a small growth more strongly, without a switch and without touching the local signals. Part 153 moved the sub-fields' reach and overlap and never their weight inside. That is the next question in the backlog: `fly-lplc2-weight-by-distance`.
+
+**READ AFTER THE DATA, NOT GRADED.** At k 10,000 the looms' miss is 2.80 ms against 4.26 with no limit. No arm was chosen for that and it was not asked, so it is noted and not used.
+
+**PREDICTIONS, GRADED.** ONE LIMIT FITS 15 %: no. Its miss under 10 55 %: no. The exponent takes off more than 1.0 beyond it 60 %: yes (5.0). NEARLY A SWITCH 35 %: no (0.0 and 21.4 % of the signals are above k). SILENCE KEPT 75 %: yes. TIMING KEPT 40 %: yes. The CIRCLES FIT 15 %: no. The SHARE TOO SMALL 75 %: yes. Six of eight on the likelier side.
+
+**WHAT IT DOES NOT SAY.** That T4 and T5 have no saturation: no measurement of it was found, and one may exist that these growths cannot see. Anything about a gain set by the surround (Drews et al. 2020, not read), LC4 or the left side.
+
+## Part 161. DOES THE CELL WEIGH THE MIDDLE OF ITS FIELD MORE? THE SYNAPSES' OWN WEIGHT, AND ONE FITTED WEIGHT, REGISTERED (2026-12-31; backlog `fly-lplc2-weight-by-distance`; before its code, before any weight was computed and before any run)
+
+Keith: "Yes, start the centre-weighting round".
+
+**WHY.** Part 160 refuted a limit on the local signals and left this: a small growth answers too weakly because it has fewer local signals, and the model's cell gives each the same weight wherever it lies. Its four sub-fields are discs, all or nothing (Part 66: an offset and sqrt(2) x the RMS spread of that cell's synapses, layer by layer). The spread of the synapses inside them was measured and thrown away.
+
+**SEEN BEFORE THIS WAS WRITTEN:** Parts 65 to 76 and 151 to 160, so every cell's offset and RMS spread by layer, but no density by distance. **Not seen:** the synapses' density over the field, any weighted cell's answer. If a layer's sites were Gaussian with its RMS spread, their density at the cell's centre would be about that of the disc it replaced; so the measured weight may well change little, and that is in the expectations.
+
+**THE DATA.** `vendor/male-cns/lplc2-lop-subfields.json` (Janelia male-cns v1.0, CC-BY-4.0): the input sites of each right cell by lobula-plate layer and column, 90,278 of them, in degrees through Part 48's right fit and Zhao et al. 2025's eye map as in Part 65. The map (GPL-3) stays outside the repository and no per-column angle is written; what is committed is what the weights did, and their totals by distance over the whole population.
+
+**THE WEIGHTS.** Only the DRIVE changes (the four sub-fields' motion sums, and with them the part of any response to things that appear that is read through them). The opposing and tangential inhibitions keep their territories and weights as they stand. Every sub-field's weights add up to the number of pixels of the disc it replaces, so a weight moves the drive about and does not make it larger.
+- **MEASURED (nothing fitted but the calcium's decay):** a layer's sites, each column's count placed at its own direction from the cell's centre and spread as a Gaussian of 2.4 degrees (half the median spacing of columns, Part 49), over the cell's 90 x 90 window. A layer with fewer than 30 sites keeps its disc, as it keeps the median's in Part 76.
+- **ONE WEIGHT:** the discs as they are, each pixel weighted exp(-r / d), r its distance from the CELL's centre: one constant d, with the calcium's decay.
+- **WITH AN EXPONENT,** labelled as one constant more: the same with the output's exponent in 0.5, 0.75, 1, 1.5, 2, heard by the Giant Fiber too.
+d is 80 x 2^(-j/2) degrees, j = 0 to 10 (80 down to 2.5), then three values evenly in the logarithm between each arm's best and each neighbour, once. The decay is on Part 155's 27 values, no rise. Ties go to the larger d. Ends of grids are named AT THE EDGE (an exponent of 2 is not one).
+
+**THE SCORE:** Part 155's unchanged: FITS at 5.0 or less over the four growths' hundred readings, NOT SETTLED if a pixel's shift either way changes the word. With no weight and the decay free the miss is 14.19.
+
+**IS THE FITTED WEIGHT ONE THE SYNAPSES COULD GIVE?** Fixed now, because a fit can ask for what the cell does not have. Over the population, the share of the drive's weight within 10 degrees of the cell's centre is taken for each arm. A fitted arm whose share is more than 1.5 times MEASURED's is named **MORE CENTRAL THAN THE SYNAPSES** and is not adopted whatever else it does.
+
+**HELD OUT, for all three arms whether or not they fit,** as in Part 159: SILENCE and TIMING with no response to things that appear; Part 151's two forms fitted to the held discs' circles (Part 159's grid of strengths, bar, band and better form); then, with that response in, SILENCE, GROWTHS (at most 1.0 worse), TIMING and the SHARE.
+
+**THE CHECKS (nothing is written unless all hold).** The map gives back every cell's committed offset and RMS spread by layer (`brain/lplc2PopulationGeometryRun.json`) to 1e-9; with every weight 1, the weighted path gives all 135 of Part 155's misses and Part 97's four peak times bit for bit; every reading is finite. **A setting or a strength that leaves a counted cell with no answer to the growing disc is not admissible** (Part 159's amendment, extended to d and written before the run this time); how many there were is carried. If MEASURED itself leaves one, the round stops and is written up as that.
+
+**THE VERDICT.** `WEIGHT: MEASURED decay a <word> (miss x); ONE WEIGHT d b, decay c <word> (miss y)<, edges><, MORE CENTRAL THAN THE SYNAPSES>; WITH AN EXPONENT d e, p f, decay g <word> (miss z)<...>; SILENCE; TIMING; CIRCLES; WITH THE RESPONSE: SILENCE; GROWTHS; TIMING; SHARE`, three words each in that order.
+
+**WHAT EACH OUTCOME WOULD MEAN.** MEASURED FITS: the weight was in the connectome all along, and the discs were the mistake. ONE WEIGHT FITS and is not more central than the synapses: d becomes a proposed constant. It FITS and is more central: the growths ask for a cell this one is not, so the middle's extra say is not in the number of synapses (their strength, or the dendrite's own summing, stays open). Neither FITS: the answer to a small growth is not a matter of where in the field it falls, which leaves the size of the inputs' own fields or the recording's own reference.
+
+**EXPECTATIONS.** MEASURED FITS 5 %; its miss is under 14.19: 60 %. ONE WEIGHT FITS 25 %; is under 10: 60 %; is MORE CENTRAL THAN THE SYNAPSES 60 %. The exponent takes off more than 1.0 beyond it: 65 %. For ONE WEIGHT: SILENCE KEPT 70 %, TIMING KEPT 40 %, the CIRCLES FIT 15 %, the SHARE TOO SMALL 75 %.
+
+**What it would not say.** How strong a synapse is; whether a site near the centre is nearer the cell's output; the lobula's own inputs to LPLC2 (these are the lobula plate's only); LC4 or the left side. The kernel of 2.4 degrees is a choice and is not varied.
+
+**The code, after this is committed:** `brain/lplc2Weight.mjs`, `brain/lplc2Weight-selfcheck.mjs`, and `tools/ship/takeLplc2Weight.mjs [--write --eyemap <json outside this repository> | --read]`, which writes `brain/lplc2WeightRun.json` once.
+
+## Part 162. HOW THE CELL WEIGHS ITS FIELD, RESULT OF PART 161 (2026-12-31; `brain/lplc2WeightRun.json`, run once in 2,003 s, committed unread at `c1e662e30`, read once)
+
+**VERDICT: `WEIGHT: MEASURED decay 3 s DOES NOT FIT (miss 12.75), AT THE EDGE: decay; ONE WEIGHT d 7.71, decay 3 s DOES NOT FIT (miss 12.35), AT THE EDGE: decay, MORE CENTRAL THAN THE SYNAPSES; WITH AN EXPONENT d 11.9, p 0.5, decay 3 s DOES NOT FIT (miss 9.19), AT THE EDGE: exponent and decay, MORE CENTRAL THAN THE SYNAPSES; SILENCE KEPT | KEPT | KEPT; TIMING LOST | LOST | LOST; CIRCLES EDGE g 0.453 DOES NOT FIT (miss 2.04) | EDGE g 0.453 DOES NOT FIT (miss 1.77) | EDGE g 0.0422 DOES NOT FIT (miss 1.53); WITH THE RESPONSE: SILENCE KEPT | KEPT | KEPT; GROWTHS KEPT | KEPT | KEPT; TIMING LOST | LOST | LOST; SHARE TOO SMALL | TOO SMALL | TOO SMALL`.** **Nothing is adopted.**
+
+**THE CHECKS HELD:** the eye map gave back every cell's committed offset and spread by layer; with every weight 1, 135 misses are Part 155's and the four peak times Part 97's, bit for bit. One sub-field of 332 kept its disc.
+
+| | Weight within 10 degrees of the centre | Miss (bar 5) | Ends of the four growths, % | Slowest loom's peak, ms |
+|---|---|---|---|---|
+| The fly | | | 40.4, 82.7, 42.5, 2.0 | |
+| The discs (decay free) | 31.5 % | 14.19 | | |
+| **MEASURED** | **32.6 %** | **12.75** | **15.8, 69.6, 10.1, 0.1** | **-200** |
+| ONE WEIGHT | 59.5 % | 12.35 | 29.9, 64.0, 1.8, 0.0 | -277 |
+| WITH AN EXPONENT | 49.6 % | 9.19 | 30.3, 62.1, 16.4, 0.0 | -238 |
+
+- **The synapses do not favour the middle.** By distance from the cell's centre they lie almost exactly as the discs do: 32.6 % within 10 degrees against 31.5, and within 2.3 points in every 5-degree ring. The premise of the round, that the discs threw away a weight on the middle, is wrong for the lobula plate's inputs.
+- **A weight on the middle trades one end of the growth for the other.** ONE WEIGHT brings the 5-to-20 growth from the measured cell's 15.8 to 29.9 % and drops the 40-to-60 one to 1.8, where the fly's stand at 40.4 and 42.5, level with each other. No single distance can hold both up, and the misses show it: 14.00 at 80 degrees, a shallow best of 12.35 at 7.7, 23.83 at 2.5.
+- **The measured fields still take 1.43 off the discs,** with nothing fitted but the decay, and bring the held discs' circles from 3.14 to 2.04 with a 20-degree peak (5.36, the fly 6.47) as the largest. Since the weight by distance is the discs', that comes from where each sub-field truly lies or how patchy it is. The round does not separate the two.
+- **Every arm is LOST on the looms.** All peak earlier, the measured one's slowest by 40 ms more than ONE LIMIT's in Part 160. **A caution on that reading:** the Giant Fiber's constants here were fitted to the discs' output (Part 97's), and only the overall scale is set again for a new cell. A measured cell with its own fit was not tried, so LOST says the measured cell cannot be dropped in as it is, not that it is wrong.
+- **CORRECTED 2026-12-31 (found while registering Part 163): the caution just above is WRONG.** The coupling was never fitted to the discs' output. Its LC4 curve was read off von Reyn's Figure 7F (Part 97), s_v matches Ache's term, the delays are Ache's, and the one thing taken from the cells is the overall scale, which every arm sets for itself. There is no fit of its own to give a measured cell, and LOST counts against it in full.
+- **All three decays went to 3.0 s, the end of the grid,** where the fly's own traces fall with 1.3 to 2.2 s (Klapoetke's panel g). The fits use the decay to hold up answers the cell does not give.
+
+**WHAT IT MEANS.** By the registration: the answer to a small growth is not a matter of where in the field it falls. Parts 154 to 162 have now varied the reach, the overlap, the inhibitions, the output's exponent, the calcium's decay and compression, a limit on the local signals and the weight over the field. Only a near-switch brought the miss under 5.
+
+**WHAT IS LEFT THAT WAS NEVER VARIED** is what the registration named as the inputs' own fields. The model's motion detectors compare points ONE degree apart in a sharp image, while the fly's eye samples about every five degrees through lenses that blur by about as much (Part 49's median column spacing is 4.8). Parts 81 and 84 offset the one-degree lattice; its spacing was listed as a next step more than once and never run. Which way it moves a small growth's answer is not known. That is `fly-lplc2-eye-resolution` in the backlog.
+
+**PREDICTIONS, GRADED.** MEASURED FITS 5 %: no. Its miss under 14.19 60 %: yes. ONE WEIGHT FITS 25 %: no. Under 10 60 %: no. MORE CENTRAL THAN THE SYNAPSES 60 %: yes. The exponent takes off more than 1.0 beyond it 65 %: yes (3.16). SILENCE KEPT 70 %: yes. TIMING KEPT 40 %: no. The CIRCLES FIT 15 %: no. The SHARE TOO SMALL 75 %: yes. Nine of ten on the likelier side.
+
+**WHAT IT DOES NOT SAY.** How strong a synapse is; anything about LPLC2's inputs in the lobula; anything about LC4 or the left side. The 2.4-degree kernel was not varied.
+
+## Part 163. THE EYE'S OWN RESOLUTION: A BLURRED IMAGE AND DETECTOR ARMS A COLUMN APART, REGISTERED (2026-12-31; backlog `fly-lplc2-eye-resolution`; before its code and before any run)
+
+Keith: "Yes, merge main and start the eye-resolution round".
+
+**WHY.** Every part of the model's LPLC2 cell has been varied since Part 154, and nothing but a near-switch fits Klapoetke's four growths. Its motion detectors have not been: they compare points one degree apart in a sharp image, where the fly's compare neighbouring columns, about five degrees apart, seen through lenses that blur by about as much.
+
+**SEEN BEFORE THIS WAS WRITTEN:** Parts 1 to 162. **Not seen:** any answer of this model to a blurred image or with its detectors' arms further apart. Nothing was tried.
+
+**THE TWO NUMBERS, looked up and fixed before any code:**
+- **THE BLUR: a Gaussian of 5.7 degrees at half height** (a standard deviation of 2.42). It is the acceptance angle Clark et al. 2011 (Neuron 70:1165) give for the Drosophila ommatidium, and models of T4 and T5 use it citing Stavenga 2003. It was read from search extracts, not from the papers' own pages. **The measured alternative is wider:** Gonzalez-Bellido et al. 2011 (PMC3054003) recorded 8.23 +- 0.54 degrees in R1 to R6, "nearly dark-adapted". Klapoetke's flies watched a lit display, so 5.7 is used and 8.23 is read beside it.
+- **THE ARMS: 5 degrees apart.** Part 49's median spacing of columns is 4.8; Gonzalez-Bellido's median between ommatidia is 4.63; Mano et al. 2021 (PMC8741219) use 5. The model's pixel is one degree, so 5.
+
+**HOW THEY GO IN.** The image is blurred before the detectors' first filter (the kernel cut at 4 standard deviations and made to add up to 1; beyond the frame its edge pixel repeated). A detector's two inputs lie 5 pixels apart about the point it had before (its middle stays half a pixel right of, or below, its pixel), and there is still one at every pixel: this changes what a detector sees, not how densely they lie. The filters, cutoffs, cells and inhibitions are as they stand. The part of the "edge" response to things that appear is taken between a detector's own two inputs, wherever they are.
+
+**THE ARMS OF THE ROUND.**
+- **THE EYE:** both numbers, the cells as they stand, the output squared; only the calcium's decay fitted, on Part 155's 27 values, no rise.
+- **WITH MEASURED FIELDS:** the same with Part 161's measured weights, nothing more fitted.
+- **WITH AN EXPONENT,** labelled as one constant more: THE EYE with the output's exponent in 0.5, 0.75, 1, 1.5, 2, heard by the Giant Fiber too.
+
+**READ BESIDE THEM, never to be adopted from this round:** the miss with the blur alone; with the arms alone; and THE EYE with 8.23 degrees, with arms 3 and with arms 7 apart. If one of those fits and THE EYE does not, that is a reason for a round, not a result.
+
+**THE SCORE:** Part 155's unchanged: FITS at 5.0 or less, NOT SETTLED if a pixel's shift either way changes the word. To beat: 14.19 (12.75 with the measured fields, 10.27 with the exponent).
+
+**HELD OUT, for all three arms whether or not they fit,** as in Part 161: SILENCE and TIMING with no response to things that appear; Part 151's two forms fitted to the held discs' circles; then, with that response in, SILENCE, GROWTHS, TIMING and the SHARE. **The Giant Fiber is not fitted again, and there is nothing in it to fit:** its overall scale is set by each arm's own r/v 40 ms loom, as always (see the correction in Part 162).
+
+**THE CHECKS (nothing is written unless all hold).** With no blur and arms one pixel apart the new detectors give all 135 of Part 155's misses and Part 97's four peak times bit for bit; the map gives back the cells' committed geometry; every reading is finite. A strength of the response that leaves a counted cell with no answer to the growing disc is not admissible, and how many is carried. If one of the three arms leaves a cell with none, the round stops and is written up as that; one of the five read beside them is written as "a cell with no answer".
+
+**THE VERDICT.** `EYE: THE EYE decay a <word> (miss x)<, AT THE EDGE>; WITH MEASURED FIELDS decay b <word> (miss y)<...>; WITH AN EXPONENT p c, decay d <word> (miss z)<...>; SILENCE; TIMING; CIRCLES; WITH THE RESPONSE: SILENCE; GROWTHS; TIMING; SHARE`, three words each in that order.
+
+**WHAT EACH OUTCOME WOULD MEAN.** THE EYE FITS: the growths' shape was the eye's, and the one-degree detector was the mistake; if SILENCE and TIMING are KEPT as well it is proposed for the model. The miss falls without fitting: part of the shape is the eye's. It rises or stays: the front end is not where the small growth's answer is lost, and what is left is the recording's own reference (what 100 % means in Klapoetke's traces) or LPLC2's inputs outside the lobula plate.
+
+**EXPECTATIONS.** THE EYE FITS 7 %; its miss is under 14.19: 50 % (I cannot argue either way). WITH MEASURED FIELDS is under 12.75: 50 %. WITH AN EXPONENT FITS 12 %; under 9.19: 45 %. The arms alone move the miss further than the blur alone: 60 %. For THE EYE: SILENCE KEPT 65 %, TIMING KEPT 40 %, the CIRCLES FIT 12 %, the SHARE TOO SMALL 70 %.
+
+**What it would not say.** Anything about light adaptation, which narrows the lenses' angle by an amount not looked up; the hexagonal lattice and its three axes (the arms stay along x and y); how acceptance and spacing vary over the eye; the eye's sampling (Parts 81 and 84); LC4 or the left side.
+
+**The code, after this is committed:** `brain/lplc2Eye.mjs`, `brain/lplc2Eye-selfcheck.mjs`, and `tools/ship/takeLplc2Eye.mjs [--write --eyemap <json outside this repository> | --read]`, which writes `brain/lplc2EyeRun.json` once.
+
+## Part 164. THE EYE'S OWN RESOLUTION, RESULT OF PART 163 (2026-12-31; `brain/lplc2EyeRun.json`, run once in 2,482 s, committed unread at `1f19b6d4b`, read once)
+
+**VERDICT: `EYE: THE EYE decay 3 s DOES NOT FIT (miss 18.23), AT THE EDGE: decay; WITH MEASURED FIELDS decay 3 s DOES NOT FIT (miss 17.79), AT THE EDGE: decay; WITH AN EXPONENT p 0.5, decay 3 s DOES NOT FIT (miss 13.37), AT THE EDGE: exponent and decay; SILENCE KEPT | KEPT | KEPT; TIMING LOST | LOST | LOST; CIRCLES EDGE g 0.0178 DOES NOT FIT (miss 3.45) | EDGE g 0.0221 DOES NOT FIT (miss 2.75) | EDGE g 0.00205 DOES NOT FIT (miss 2.56); WITH THE RESPONSE: SILENCE KEPT | KEPT | KEPT; GROWTHS KEPT | KEPT | KEPT; TIMING LOST | LOST | LOST; SHARE TOO SMALL | TOO SMALL | TOO SMALL`.** **Nothing is adopted: the eye's own numbers make every reading worse.**
+
+**THE CHECKS HELD:** with no blur and arms a pixel apart, 135 misses are Part 155's and the four peak times Part 97's, bit for bit.
+
+| | Miss, output squared (bar 5) | Miss, any exponent | Ends of the four growths, % |
+|---|---|---|---|
+| The fly | | | 40.4, 82.7, 42.5, 2.0 |
+| The sharp one-degree image | 14.19 | 10.27 | |
+| **THE EYE (5.7 degrees, arms 5 apart)** | **18.23** | **13.37** | 3.1, 48.8, 8.7, 0.0 |
+| WITH MEASURED FIELDS | 17.79 | 12.59 | 8.8, 46.0, 5.6, 0.0 |
+| The blur alone | 17.47 | 13.26 | |
+| The arms alone | 18.44 | 15.49 | |
+| 8.23 degrees | 18.88 | 14.04 | |
+| Arms 3 apart | 17.71 | 13.33 | |
+| Arms 7 apart | 18.99 | 14.18 | |
+
+- **Coarser is worse, both ways and at every value read.** The blur alone and the arms alone each cost 3 to 4, and wider blur or wider arms cost more. The small growth suffers most: the 5-to-20 one ends at 3.1 % where the sharp image gave Part 160's 6 and the fly 40.4. A likely reason, not tested: a disc not much larger than the blur is seen as a fainter one, and the detectors take the square of the contrast.
+- **The Giant Fiber's peaks come late with THE EYE** (2.7, -14.6, -51.2, -127.4 ms; miss 14.11 against 4.26), where Part 161's measured fields made them early. The two errors partly cancel: with both, the miss is 7.02. That is two wrongs meeting, still LOST, and not a finding.
+- **So the model's sharp one-degree image is not an innocent simplification.** It flatters the fit by 4 and the Giant Fiber's timing depends on it. That belongs beside any claim made with it.
+
+**WHAT IT MEANS.** By the registration: the front end is not where the small growth's answer is lost.
+
+**A READING OF THE FLY'S OWN NUMBERS, made after the run and not registered.** The first three growths are the one long growth cut in three, and their ends add up to 165.6 % of its peak. That could have meant a cell that tires over a long growth. It need not: if the calcium only decays, the whole should end at 40.4 e^(-2/tau) + 82.7 e^(-1/tau) + 42.5, which is 95.6 at 1.5 s, **100.8 at 1.7 s** and 104.8 at 1.87 s, and the fly's own traces decay with 1.32 to 2.23. **The recordings are consistent with an output that depends on the disc's size and motion at each moment, added up by a plain leak:** no tiring, and no compression of the calcium (Part 157's idea), is called for. Three numbers and one free constant cannot prove it; they can say where to look.
+
+**CORRECTED 2026-12-31, while registering Part 165: that reading does not hold as it was put.** It took each growth's value at the moment the motion ends and let it only decay, but the fly's traces go on rising for up to half a second after that. Added up as they were recorded, each moved to its place in the long growth, the three traces peak at 149 % of the whole, with no decay assumed at all. So something between the disc and the trace does NOT simply add up. What it is, is Part 165's question.
+
+**WHAT FOLLOWS.** If that holds, the cell's output at every size can be taken straight from the published traces, with no model of the cell at all. Ten parts have guessed at stages and compared the ends; the shape a stage must have can be read first. That is `fly-lplc2-output-by-size` in the backlog.
+
+**PREDICTIONS, GRADED.** THE EYE FITS 7 %: no. Under 14.19 50 %: no. WITH MEASURED FIELDS under 12.75 50 %: no. WITH AN EXPONENT FITS 12 %: no; under 9.19 45 %: no. The arms alone move the miss further than the blur alone 60 %: yes (4.25 against 3.28). SILENCE KEPT 65 %: yes. TIMING KEPT 40 %: no. The CIRCLES FIT 12 %: no. The SHARE TOO SMALL 70 %: yes.
+
+**WHAT IT DOES NOT SAY.** Anything about a hexagonal lattice, light adaptation, contrast gain in the fly's own lamina and medulla (which could undo what the blur does to a small disc, and is not in the model), LC4 or the left side.
+
+## Part 165. WHAT THE RECORDINGS SAY THE CELL PUTS OUT AT EACH SIZE, WITH NO MODEL OF THE CELL, REGISTERED (2026-12-31; backlog `fly-lplc2-output-by-size`; before its code and before any fit)
+
+Keith: "Yes, start the output-by-size round and fix the tinydroid line".
+
+**WHY.** Ten parts changed one stage of the model and compared the outcome. Klapoetke's growths of 5 to 20, 20 to 40 and 40 to 60 degrees are the long growth of 5 to 60 cut in three, so the recordings can be asked directly: what must come out of the cell at each size, and does the whole follow from its parts?
+
+**SEEN BEFORE THIS WAS WRITTEN:** the traces, many times; the ends' sum (Part 164); **the traces added up at their places in the long growth, which peak at 149 % 2.25 s after it starts**; and that with a plain leak the cell would have to go on putting out at full strength for about half a second after the disc of the first growth stops. **Not seen:** any fit below, any arm's prediction, the model's output by size.
+
+**THE CELL'S OUTPUT** is one unknown number for each 5 degrees of growth, 11 in all, none below 0 (a disc's edge moves at 10 degrees/s, so each is a quarter of a second: 3 in the first growth, 4 in each other). A disc that stands still adds nothing (the fly's stand at 6.5 % or less).
+
+**FOUR ARMS, from output to trace.** All have the calcium's decay (Part 155's 26 tenths and 1.87) and one lag (0 to 0.8 s by 0.05). They differ in what the lag is and in whether anything stops the parts adding up:
+- **LINEAR:** the lag is the sensor's rise. Everything adds.
+- **AFTERGLOW:** no rise. When the disc stops, the last output dies away with the lag; while it moves there is none. The long growth never stops until 60, so its parts do not carry each other's afterglow.
+- **COMPRESSED:** LINEAR, and the trace is F(c) = c (100 + K) / (c + K) of the calcium c. K is not fitted to the traces: it is the one for which the whole growth peaks at 100 %.
+- **TIRING:** LINEAR, and each output uses up a store that does not refill within a growth, the output being the drive times what is left. Its one constant is set the same way.
+For each arm the 11 outputs, the decay and the lag are fitted to the three growths' 75 readings (every pair of the grid; the outputs exactly, by non-negative least squares; ties to the smaller lag, then the smaller decay). The 60 to 80 growth is not used. **The whole growth is not in the fit:** LINEAR and AFTERGLOW predict its peak; COMPRESSED and TIRING are tied to it and can claim nothing from it.
+
+**THE READINGS.**
+1. **SUPERPOSITION**, from the raw traces alone: the peak of their sum. **ADDS UP** within 10 of 100 %, else **DOES NOT ADD UP**.
+2. **Each arm's miss** over the 75 readings: FITS at 5.0 or less, else DOES NOT FIT (Part 155's bar, a low one for 11 free outputs; the misses' order is the reading). And for LINEAR and AFTERGLOW the predicted whole, ADDS UP or not.
+3. **An arm is ADMISSIBLE** if it FITS and its whole is within 10 of 100. Read again with the traces a pixel (0.13 s) earlier and later, all fitted afresh; if that changes whether it is, the arm is **NOT SETTLED**.
+4. **THE SHAPE:** the mean output over 5 to 20, 20 to 40 and 40 to 60 degrees, each as a share of the largest of the three. Over the admissible arms, at all three times (a NOT SETTLED arm's own admissible readings count), **SETTLED** if no share spreads by more than 0.20, else **OPEN**, with the range. Single 5-degree outputs are printed and nothing is claimed from them: a lag makes neighbours hard to tell apart.
+5. **THE MODEL BESIDE IT:** the same three shares from the population as it stands (Part 155's 83 cells on the growing disc, each cell's output over its own total), at exponents 2, 0.5 and 0.1. For the 5-to-20 share: **TOO WEAK ON SMALL DISCS** if under half the lowest admissible value, **IN RANGE** if within the admissible range widened by 0.10 each way, else **OFF**.
+
+**THE CHECKS (nothing is written unless all hold).** The population's walk gives Part 155's miss at the model as it stands bit for bit; every arm run forward from its fitted outputs gives back its own miss; the whole growths of COMPRESSED and TIRING peak at 100 to 1e-6; every reading is finite. If no K or no store brings a whole to 100, that arm is written NOT POSSIBLE and is not admissible.
+
+**THE VERDICT.** `OUTPUT: SUPERPOSITION a % <word>; LINEAR miss b, whole c % <words>; AFTERGLOW ...; COMPRESSED miss d <word>, K e; TIRING miss f <word>; ADMISSIBLE <list>; SHAPE <word> x : y : z; MODEL p 2 <word>, p 0.5 <word>, p 0.1 <word>`.
+
+**WHAT EACH OUTCOME WOULD MEAN.** AFTERGLOW alone admissible: the cell's output outlives the motion and is replaced by new motion, a stage the model lacks. COMPRESSED admissible and fitting better than the others: the recording saturates, and the growths' percentages understate the large answers, so the model was scored on a bent scale (Part 157 bent the model's calcium; this asks what the data want without the model). TIRING: a stage with memory. Several at once: the recordings cannot say which, and only what they agree on (the SHAPE) may be used. None: 11 outputs and one curve are not enough, and the readings themselves come into question.
+
+**EXPECTATIONS.** LINEAR DOES NOT ADD UP 97 %. AFTERGLOW is admissible 45 %. COMPRESSED FITS 90 %, and better than LINEAR 70 % (the larger answers fall more slowly in the fly: 2.23 s from 81 %, 1.87 from 51, 1.32 from 44, as a bent scale would make them). TIRING FITS 85 %. The SHAPE is SETTLED 35 %. The model at p 2 is TOO WEAK ON SMALL DISCS 85 %.
+
+**What it would not say.** Which cell or synapse does it; anything about single cells (these are means of ten); other speeds than 10 degrees/s; the discs that appear and stand.
+
+**The code, after this is committed:** `brain/lplc2Output.mjs`, `brain/lplc2Output-selfcheck.mjs`, and `tools/ship/takeLplc2Output.mjs [--write | --read]`, which writes `brain/lplc2OutputRun.json` once.
+
+## Part 166. WHAT THE CELL PUTS OUT AT EACH SIZE, RESULT OF PART 165 (2026-12-31; `brain/lplc2OutputRun.json`, run once in 33 s, committed unread at `75c79d16d`, read once)
+
+**VERDICT: `OUTPUT: SUPERPOSITION 149 % DOES NOT ADD UP; LINEAR miss 3.28 FITS, whole 147 % DOES NOT ADD UP; AFTERGLOW miss 2.31 FITS, whole 104 % ADDS UP; COMPRESSED miss 2.76 FITS, K 87; TIRING miss 3.28 FITS; ADMISSIBLE COMPRESSED, TIRING; NOT SETTLED AFTERGLOW; SHAPE OPEN 0.43-0.80 : 1.00-1.00 : 0.33-0.63; MODEL p 2 TOO WEAK ON SMALL DISCS, p 0.5 IN RANGE, p 0.1 IN RANGE`.** Nothing is adopted; the round proposed nothing to adopt.
+
+**THE CHECKS HELD:** the population's walk gave Part 155's miss bit for bit, every arm run forward gave its own miss back, and the two tied wholes peak at 100.
+
+| Output to trace | Decay, lag | Miss | Whole growth | Shape, 5-20 : 20-40 : 40-60 |
+|---|---|---|---|---|
+| LINEAR | 2.1, 0.25 s | 3.28 | 147 % | 0.80 : 1 : 0.42 |
+| **AFTERGLOW** | 1.6, 0.75 s | **2.31** | **104 %** (103 and 125 a pixel earlier and later) | 0.52 : 1 : 0.58 |
+| COMPRESSED | 1.6, 0.3 s, K 87 | 2.76 | 100, tied | 0.68 : 1 : 0.33 |
+| TIRING | 2.1, 0.25 s, up to 55 % of the store used | 3.28 | 100, tied | 0.80 : 1 : 0.42 (the drives 0.67 : 1 : 0.33) |
+| The model, exponent 2 | | | | **0.09** : 1 : 0.41 |
+| The model, exponent 0.5 | | | | 0.40 : 1 : 0.57 |
+| The model, exponent 0.1 | | | | 0.70 : 1 : 0.68 |
+
+- **The three partial growths do not add up to the whole**, by half as much again, before any assumption about decay. A plain calcium leak behind the cell is ruled out for these recordings, whatever the cell does.
+- **The squared output is wrong on small discs, on every reading.** It puts 0.09 of its peak rate into 5 to 20 degrees where every arm that can stand wants 0.43 to 0.80. This needs no choice between the arms.
+- **AFTERGLOW is the only arm that foretells the whole rather than being tied to it**, with the smallest miss of the four at every timing. But it is NOT SETTLED: with the traces a pixel (0.13 s) later its whole is 125 %.
+- **What cannot be told:** which of the three stands between the disc and the trace. AFTERGLOW, COMPRESSED and TIRING all fit, and the shape stays open by 0.37 because of it. The bar of 5.0 was low, as registered: all four arms pass it.
+- **The single 5-degree outputs mean nothing,** as registered: neighbours trade against each other (85, 0, 204 in LINEAR).
+- **Seen after the run, not registered:** at exponent 0.5 the model's shape (0.40 : 1 : 0.57) lies close to AFTERGLOW's (0.52, 0.43, 0.58 : 1 : 0.58, 0.63, 0.53 over the timings). Part 160 fitted exponent 0.5 with a leak alone and missed by 10.27; an afterglow was never tried on the model.
+
+**THE EXPECTATIONS, GRADED: 6 of 7.** LINEAR does not add up (97 %): yes. AFTERGLOW admissible (45 %): no, not settled. COMPRESSED fits (90 %): yes, and better than LINEAR (70 %): yes. TIRING fits (85 %): yes. The shape settled (35 %): no, as leaned. The model at p 2 too weak on small discs (85 %): yes.
+
+**WHAT FOLLOWS** (backlog `fly-lplc2-afterglow`): the afterglow on the model's own cells, with the exponent and the decay free. It is the one arm with a claim that can fail twice more: on the four growths, and on the Giant Fiber's peak times, which a lingering output would move. COMPRESSED on the model is Part 157's saturating curve, which already failed **(CORRECTED in Part 168: it is not. Part 157 bent the cell's drive before the calcium's leak; COMPRESSED bends the calcium after it, and nobody has tried that on the model)**; TIRING needs a store in the cell and has no reading of its own yet.
+
+## Part 167. THE WHOLE GROWTH'S OWN TRACE AS THE JUDGE, AND AN OUTPUT THAT LINGERS ON THE MODEL'S CELLS, REGISTERED (2026-12-31; backlog `fly-lplc2-afterglow`; before its code and before any prediction or fit)
+
+Keith: "Yes, start the lingering-output round".
+
+**WHY.** Part 166 left three ways from output to recording that fit the three partial growths: an output that lingers when the motion stops, a recording that bends at high signal, a cell that tires. Its backlog entry said to look first for the long growth's own trace, which nobody had read.
+
+**THE TRACE.** It is in the same figure (Klapoetke et al. 2017, Extended Data Figure 4, panel A, stimulus a: the mean of the same ten cells, 5 to 60 degrees). `tools/klapoetke2017FigED4a.py` reads it with panel g's rules into `brain/klapoetke2017FigED4a.json`, both committed with this part; panel g's own tool still gives panel g's file byte for byte. 25 readings, 0 to 6 s. A pixel is 1.19 % and 0.135 s; the grey bar reads 2.79 s for 2.75.
+
+**SEEN BEFORE THIS WAS WRITTEN:** that trace. It peaks at 94.0 % (not 100: each cell is in per cent of its own peak, and they do not all peak together) 2.04 s after the start, when the disc is 46 degrees across and still growing. Beside the partial traces added up (Part 165): 94 against 144 at 2 s, 50 against 73 at 4 s, 34 against 39 at 5 s, 21 against 19 at 6 s, so the two agree in the tail and not at the top. **The first 0.75 s are the same stimulus as the 5 to 20 growth and read 40.1 % against 31.5 at their end:** the figure does not repeat itself better than that. **Not seen:** what any arm predicts for this trace, and any lingering output on the model.
+
+**QUESTION 1: WHICH OF PART 165's ARMS FORETELLS THE TRACE?** The four arms exactly as `brain/lplc2OutputRun.json` holds them (their outputs, decay, lag and constant; nothing is fitted again), run on the whole growth. Each arm's three timings (the traces as they are, a pixel earlier, a pixel later) are compared with the trace read at the same shift. The miss is the root-mean-square over the 25 readings: **FORETOLD at 7.5 or less**, else **NOT FORETOLD**, **NOT SETTLED** if the three timings differ. 7.5 is Part 155's 5.0 and a half more, because these readings do not repeat themselves to 5. COMPRESSED and TIRING were tied to a peak of 100, which is one number of this trace and slightly wrong; LINEAR and AFTERGLOW were tied to nothing. The arms are ranked by the miss as the traces are; a lead of less than 1.0 is called **NO CLEAR LEAD**.
+
+**QUESTION 2: DOES A LINGERING OUTPUT MAKE THE MODEL FIT?** Part 151's 83 centred cells and Part 155's walks. A cell's output y (its sum rectified and raised to the exponent) becomes v, which follows y at once when it rises and falls no faster than its lag: v = max(y, v e^(-dt / lag)). That is the afterglow read frame by frame: new motion takes over from it and does not add to it. A lag of 0 is the model as it is. The leak follows as before.
+- **ONE:** the exponent 2 as it stands; the lag in 0, 0.1, ... 2.0 s and the decay on Part 155's grid.
+- **TWO:** the exponent free as well, on Part 155's 12 values.
+Fitted to the 100 readings of the four partial growths, scored as in Part 155: **FITS at 5.0 or less, NOT SETTLED** if a pixel either way changes it, **AT THE EDGE** named (a lag of 0 is no edge). For each, the best row with no lag beside it, and **LINGERING HELPS** if the lag takes off more than 1.0.
+
+**HELD OUT, for both best rows whether or not they fit:**
+1. **THE WHOLE TRACE**, the model's mean in per cent of each cell's own peak, by question 1's bar and shifts.
+2. The five silent stimuli (**SILENCE**), as Part 155.
+3. The looms' four peak times (**TIMING**), as Part 155, twice: with the Giant Fiber fed the lingering output, and with it fed y, the lingering then belonging to the calcium alone.
+4. Panel h's four circles, **STILL EMPTY** at 1.13 % or less.
+
+**THE CHECKS (nothing is written unless all hold).** With a lag of 0 all 324 misses are Part 155's rows bit for bit; the four peak times at the exponent 2 with no lag are Part 97's; every arm of question 1 gives back its committed miss on the partial growths and its committed whole peak; every reading is finite and every cell answers the growing disc.
+
+**THE VERDICT.** `LINGER: ARMS LINEAR <word> (a), AFTERGLOW .. (b), COMPRESSED .. (c), TIRING .. (d), <the first | NO CLEAR LEAD>; MODEL ONE lag l, decay t <word> (miss e, f without); TWO p, lag, decay <word> (miss g, h without); LINGERING <HELPS | DOES NOT HELP> | <..>; WHOLE <..> (i) | <..> (j); SILENCE <..|..>; TIMING FED <..|..>, NOT FED <..|..>; CIRCLES <..|..>`.
+
+**WHAT EACH OUTCOME WOULD MEAN.** A model arm FITS, foretells the whole and keeps silence and one TIMING: it becomes the population's proposed output (fed or not as the timing says). AFTERGLOW is foretold and the model does not fit: the lingering is right and the model's output by size is still wrong before it. COMPRESSED is foretold and AFTERGLOW not: the recording bends, the growths' percentages must be unbent before any model is scored on them, and Parts 153 to 164 were scored on the bent scale. None: the outputs read in Part 166 are not to be used.
+
+**EXPECTATIONS.** LINEAR NOT FORETOLD 97 %. AFTERGLOW FORETOLD 35 % (it cannot fall before the disc stops unless its outputs do). COMPRESSED FORETOLD 65 %, and the first of the four 60 %. TIRING FORETOLD 40 %. ONE FITS 5 %, TWO FITS 30 %. LINGERING HELPS at ONE 45 %, at TWO 40 % (Part 155 found no rise wanted, and the exponent 0.1 already keeps the cells going). At TWO: the whole FORETOLD 35 %, SILENCE KEPT 75 %, TIMING FED KEPT 20 %, NOT FED KEPT 35 %.
+
+**What it would not say.** Where a lingering would sit (the cell, its terminal, the sensor); anything about single cells; the discs that appear at once, which need a response this model has not got.
+
+**The code, after this is committed:** `brain/lplc2Linger.mjs`, `brain/lplc2Linger-selfcheck.mjs`, and `tools/ship/takeLplc2Linger.mjs [--write | --read]`, which writes `brain/lplc2LingerRun.json` once.
+
+## Part 168. THE WHOLE GROWTH'S TRACE AND A LINGERING OUTPUT, RESULT OF PART 167 (2026-12-31; `brain/lplc2LingerRun.json`, run once in 88 s, committed unread at `d7831c748`, read once)
+
+**VERDICT: `LINGER: ARMS LINEAR NOT FORETOLD (26.78), AFTERGLOW NOT FORETOLD (8.28), COMPRESSED FORETOLD (6.05), TIRING FORETOLD (5.43), FIRST NO CLEAR LEAD; MODEL ONE lag 1.5, decay 0.5 s DOES NOT FIT (miss 10.24, 14.19 without), AT THE EDGE: decay; TWO p 0.1, lag 0.1, decay 1.6 s NOT SETTLED (miss 4.70, 4.78 without); LINGERING HELPS | DOES NOT HELP; WHOLE NOT FORETOLD (14.61) | NOT SETTLED (7.00); SILENCE KEPT | KEPT; TIMING FED LOST | LOST, NOT FED KEPT | LOST; CIRCLES STILL EMPTY | STILL EMPTY`.** **Nothing is adopted.**
+
+**THE CHECKS HELD:** with no lag 324 misses are Part 155's and the looms Part 97's, bit for bit; the four arms gave Part 165's misses and wholes back.
+
+**1. THE ARMS AGAINST THE WHOLE GROWTH'S OWN TRACE** (nothing fitted to it; 7.5 or less is foretold):
+
+| Arm | Miss, and a pixel earlier and later | Peak (the fly's 94.0 at 2.0 s) |
+|---|---|---|
+| LINEAR | 26.8, 27.5, 25.9 | 147 % at 2.25 s |
+| AFTERGLOW | 8.3, 9.2, 10.1 | 104 % at 2.25 s |
+| COMPRESSED | **6.1**, 6.2, 5.6 | 100 % at 2.25 s |
+| TIRING | **5.4**, 5.9, 5.5 | 100 % at 2.0 s |
+
+- **AFTERGLOW, the leader of Part 166, is out by the bar.** It gets the climb and falls too fast after it: 14 % at 5.5 s where the fly's trace is at 24. By little, though, and it was the only one of the three not told where the whole's peak should be; COMPRESSED and TIRING were tied to 100 beforehand.
+- **Two stand: a recording that bends at high signal, and a cell that tires.** This trace does not tell them apart (0.6 between them, and they miss it in different places: COMPRESSED is high at the end of the growth, TIRING low in the tail).
+
+**2. A LINGERING OUTPUT ON THE MODEL'S CELLS.**
+
+| Exponent | Best without a lag | Best with one | Its lag, decay |
+|---|---|---|---|
+| 2 (ONE) | 14.19 | 10.24 | 1.5, 0.5 s |
+| 1 | 12.22 | 6.86 | 1.4, 0.5 s |
+| 0.5 | 10.27 | 5.80 | 0.7, 1.2 s |
+| 0.4 | 9.65 | 5.60 | 0.7, 1.2 s |
+| 0.1 (TWO) | 4.78 | 4.70 | 0.1, 1.6 s |
+
+- **It does not make the model fit.** The best is Part 156's near-switch again, with next to no lag, and its slowest loom is lost as before.
+- **It is the largest help any one constant has given at an ordinary exponent**, 4 to 5 off the miss from 0.4 to 1. But none reaches 5.0, and with a lag alone the 5 to 20 growth still ends far too low (its peak 19 % against the fly's 50).
+- **The Giant Fiber should not hear it:** fed the lingering output its peaks come late (10.4 ms against 4.3 for ONE). With the exponent 2 and the lingering in the calcium alone the timing is untouched, as it must be.
+- SILENCE is kept by both with room, and the circles stay empty.
+
+**THE EXPECTATIONS, GRADED: 10 of 13 on the likelier side.** LINEAR not foretold 97 %: yes. AFTERGLOW foretold 35 %: no. COMPRESSED foretold 65 %: yes; first of the four 60 %: no, there is no clear lead. TIRING foretold 40 %: yes, against my lean. ONE FITS 5 %, TWO FITS 30 %: neither. HELPS at ONE 45 %: yes, against my lean; at TWO 40 %: no. At TWO the whole foretold 35 %: no (not settled); SILENCE KEPT 75 %: yes; TIMING FED 20 % and NOT FED 35 %: neither.
+
+**WHAT IT MEANS.** By the registration, COMPRESSED foretold and AFTERGLOW not says the recording may bend, and then the growths' percentages understate the large answers and Parts 153 to 164 were scored on a bent scale. TIRING foretold as well keeps the other reading open: the cell's answer uses itself up. Either way what is missing lies AFTER the output's size and before the recording, and a plain leak is not it.
+
+**WHAT FOLLOWS** (backlog `fly-lplc2-bend-or-tire`): both on the model's cells, one at a time, with the exponent free, fitted to the four partial growths and judged on the whole trace and the looms. They part at the Giant Fiber: a bend in the recording cannot touch it, a tiring cell must. Part 157's saturation sat before the leak and is neither.
+
+## Part 169. A RECORDING THAT BENDS OR A CELL THAT TIRES, EACH ON THE MODEL'S OWN CELLS, REGISTERED (2026-12-31; backlog `fly-lplc2-bend-or-tire`; before its code and before any fit)
+
+Keith: "Yes, start the flattening-or-tiring round".
+
+**WHY.** Part 168: of four ways from an output to the fly's recordings, a recording that bends at high signal and a cell that tires foretell the whole growth's trace; they lie 0.6 apart and the trace cannot choose. Neither has been on the model's cells. There they part: a bend in the recording cannot reach the Giant Fiber, a tiring cell must.
+
+**SEEN BEFORE THIS WAS WRITTEN:** all of Parts 155 to 168: the partial traces and the whole one; the model's misses with neither (8.18 at the exponent 0.25, 8.79, 9.65, 10.27 at 0.5, 11.39, 12.22 at 1, 13.40, 14.19 at 2); the model's shape by size at the exponents 2, 0.5 and 0.1; that the Giant Fiber's timing is lost at 0.1. **Not seen:** any bend after the leak, or any store, on the model.
+
+**THE MODEL.** Part 151's 83 centred cells, Part 155's walks, each cell's sum rectified and raised to an exponent p, then a plain leak. To that ONE stage is added:
+- **BEND** (one constant, K): each cell's calcium c, in per cent of that cell's own peak to the whole growth, is read as F(c) = c (100 + K) / (c + K). It keeps 0 and 100. K in no bend, then 10^(3.5 - j/4), j = 0 to 14 (3162 down to 1).
+- **TIRE** (one constant, u): each cell has a store, full at the start; its output is y times what is left, and what is left falls by the output's own rate, dR/dt = -u y R / Y, where Y is that cell's y added up over the whole growth. So u is how hard the whole growth tires a cell: with u = 1 it ends with 37 %. u in 0, then 10^(-1.5 + j/4), j = 0 to 12 (0.032 to 32). It does not refill, as in Part 165.
+- **TIRE AND REFILL** (two constants, labelled as such): the store refills as well, with a time of 1.25, 2.5, 5 or 10 s.
+Every arm has p and the decay free. **p is held to 0.25, 0.3, 0.4, 0.5, 0.75, 1, 1.5, 2**: below that the cell is Part 156's switch, which fits by itself and loses the looms. The decay is Part 155's grid. Fitted to the 100 readings of the four partial growths; the best is the least miss, the first of a tie. A constant at the last value of its grid is **AT THE EDGE** (no bend, u = 0, no refill and p = 2 are none).
+
+**THE SCORE:** as Part 155: **FITS at 5.0 or less, NOT SETTLED** if a pixel (0.13 s) either way changes it.
+
+**HELD OUT, for each arm's best whether or not it fits:**
+1. **THE WHOLE TRACE** (Part 167's file, bar of 7.5 and shifts): FORETOLD, NOT FORETOLD, NOT SETTLED. Here nobody is told its peak: the model's mean peaks wherever its cells do.
+2. The five silent stimuli (**SILENCE**), bent or tired like the rest. A bend lifts small answers, so it can lose this.
+3. The looms' four peak times (**TIMING**, Part 155's bar). The Giant Fiber hears y under BEND and the tired output under the other two, each cell's store the same size as in Klapoetke's experiment (the same Y).
+4. Panel h's circles, **STILL EMPTY** at 1.13 % or less.
+
+**AN ARM STANDS** if it FITS, the whole is FORETOLD, and SILENCE and TIMING are KEPT. **THE CHOICE:** the one that stands; if BEND and TIRE both do, the smaller sum of its fit's miss and its whole's, if by more than 1.0, else UNDECIDED; if none, NONE STANDS and the arm failing the fewest of the four is named beside it, or the tie.
+
+**THE CHECKS (nothing is written unless all hold).** With no bend and with u = 0 the 216 misses are Part 155's rows bit for bit; with p 2 and u = 0 the looms peak where Part 97's do; the centred cells and the placed ones are the same cells in the same order; every reading is finite and every cell answers.
+
+**THE VERDICT.** `BEND OR TIRE: BEND K a, p b, decay c <word> (miss d, e without); TIRE u f, p, decay <word> (..); TIRE AND REFILL u, refill, p, decay <word> (..); WHOLE <..|..|..>; SILENCE <..|..|..>; TIMING <..|..|..>; CIRCLES <..|..|..>; <the choice>`.
+
+**WHAT EACH OUTCOME WOULD MEAN.** BEND stands: it becomes the reading of every Klapoetke percentage, and the rounds that scored the model on the straight scale are read again before anything else is changed. TIRE stands: a store becomes the population's proposed stage, and Ache's looms were already fitted with it. Only the refilling one stands: a store, with a second constant to be found elsewhere before it is used. Fits but the timing is lost at BEND: the exponent it needs is wrong for the Giant Fiber, so the two disagree about the cell's own output and the bend alone does not mend it. None fits: the output by size (Part 166) is wrong before either stage.
+
+**EXPECTATIONS.** BEND FITS 35 %, its miss under 7.0 70 %. TIRE FITS 30 %, under 7.0 60 %. REFILL FITS 35 %. The best p is 0.5 or less at BEND 85 %, at TIRE 80 %. The whole FORETOLD: BEND 50 %, TIRE 45 %. SILENCE KEPT: BEND 60 %, TIRE 90 %. TIMING KEPT: BEND 25 %, TIRE 25 %. Something STANDS 8 %.
+
+**What it would not say.** Where a bend sits (the sensor, the calcium, the microscope) or what a store is made of; anything about other speeds: Extended Data Figure 3 C to E has the population's answers at 2.5, 5 and 10 degrees/s, unread, and is the next judge if this round leaves two.
+
+**The code, after this is committed:** `brain/lplc2Bend.mjs`, `brain/lplc2Bend-selfcheck.mjs`, and `tools/ship/takeLplc2Bend.mjs [--write | --read]`, which writes `brain/lplc2BendRun.json` once.
+
+## Part 170. A RECORDING THAT BENDS OR A CELL THAT TIRES, RESULT OF PART 169 (2026-12-31; `brain/lplc2BendRun.json`, run once in 101 s, committed unread at `524b00f1d`, read once)
+
+**VERDICT: `BEND OR TIRE: BEND K 178, p 0.25, decay 1.9 s NOT SETTLED (miss 4.78, 8.18 without), AT THE EDGE: exponent; TIRE u 1, p 0.25, decay 2.1 s NOT SETTLED (miss 4.80, 8.18 without), AT THE EDGE: exponent; TIRE AND REFILL u 1, refill 10 s, p 0.25, decay 2.1 s NOT SETTLED (miss 4.77, 8.18 without), AT THE EDGE: refill and exponent; WHOLE NOT SETTLED (5.79) | FORETOLD (3.22) | FORETOLD (3.03); SILENCE KEPT | KEPT | KEPT; TIMING LOST | LOST | LOST; CIRCLES STILL EMPTY | STILL EMPTY | STILL EMPTY; NONE STANDS (fewest of the four failed: TIRE and TIRE AND REFILL, 2)`.** **Nothing is adopted.**
+
+**THE CHECKS HELD:** with neither stage 216 misses are Part 155's, twice over, and the looms peak where Part 97's do, bit for bit.
+
+| | BEND | TIRE | The fly, or the bar |
+|---|---|---|---|
+| Miss on the partial growths, and a pixel earlier and later | 4.78, 5.14, 5.97 | 4.80, 5.43, 5.89 | 5.0 at all three |
+| Miss on the whole growth, held out | 5.79, 4.79, 8.97 | **3.22**, 6.28, 4.64 | 7.5 at all three |
+| Peaks of the partial growths | 45, 74, 43, 2 % | 50, 81, 47, 3 % | 51, 80, 43, 2 % |
+| Peak of the whole | 97 % at 2.25 s | 98 % at 2.0 s | 94 % at 2.0 s |
+| The looms, r/v 10, 20, 40, 80 ms | -1.3, -19.6, -66.2, **-131.4** | -1.3, -19.6, -66.2, **-108.4** | -2.0, -17.8, -64.1, -163.0 ms |
+
+- **Either stage takes the miss from 8.2 to 4.8 with one constant**, at an exponent that is no longer a switch, and by the bar neither is settled: each is over 5.0 when the traces are moved a pixel. At every exponent either one takes a quarter or more off it.
+- **TIRE foretells the whole growth's trace** without being told its peak, to 3.2 % (5.4 for Part 167's TIRING, which had no model behind it). Its store is of an ordinary size: the whole growth leaves a cell 37 % of its output. A refill adds nothing (0.03), so the TIRE without one is the one to carry on with. BEND has the whole at two timings of three.
+- **They still cannot be told apart on the growths:** 0.02 between them. On the whole growth TIRE leads with the trace as read and with one of its two shifts, BEND with the other.
+- **What fails is the slowest loom, in all three.** The three faster looms peak within 2.1 ms of the fly's; the slowest comes 32 ms late with BEND and 55 with TIRE. With BEND the Giant Fiber hears the exponent 0.25 and nothing else, so that is the exponent's doing before it is the store's.
+- SILENCE is kept with room, and the circles stay empty.
+
+**THE EXPECTATIONS, GRADED: 12 of 13 on the likelier side, and one at even odds.** None FITS (35, 30, 35 %): no, no, no. Under 7.0 (70, 60 %): yes, yes. The best exponent 0.5 or less (85, 80 %): yes, yes. The whole foretold: BEND 50 % no; TIRE 45 % yes, against my lean. SILENCE KEPT (60, 90 %): yes, yes. TIMING KEPT (25, 25 %): no, no. Something stands (8 %): no.
+
+**WHAT IT MEANS.** By the registration, a fit whose timing is lost at BEND says the calcium and the Giant Fiber disagree about the cell's own output: the calcium wants an output that hardly tells a strong drive from a middling one, the Giant Fiber wants the steep one it was fitted with. Parts 156, 160 and 168 ran into the same wall. The two are not heard at the same place: the figure is calcium in the LPLC2 axon, and what the Giant Fiber gets is what the axon RELEASES. Release goes as a steep power of calcium at the synapses where it has been measured. A shallow calcium and a steep release are then one cell.
+
+**WHAT FOLLOWS** (backlog `fly-lplc2-release`): the Giant Fiber fed the calcium signal's drive raised to a release power that is taken from published measurements and not fitted. It costs no walk, and it can fail: the slowest loom must come back without losing the three that are right. (That thought came after the data.) The other judge is still unread: Extended Data Figure 3 C to E, three speeds, where a store and a bend must part.
+
+## Part 171. WHAT THE AXON RELEASES, AND THREE SPEEDS OF GROWTH, REGISTERED (2026-12-31; backlog `fly-lplc2-release`; before its code and before any run)
+
+Keith: "Yes, start the transmitter-release round".
+
+**WHY.** Part 170: with a bend in the recording (BEND) or a cell that tires (TIRE) the model comes within 4.8 of the fly's partial growths, both at the exponent 0.25, and both lose the slowest loom at the Giant Fiber. The recording is calcium in the axon; the Giant Fiber gets what the axon releases, and release goes as a steep power of calcium. And the growths could not choose between the two stages; speed can, because a store empties by what has been given and a leak forgets.
+
+**THE POWER, TAKEN FROM MEASUREMENTS AND NOT FITTED: n = 3.4.** Stewart, Mohtashami, Trimble and Boulianne 2000 (PNAS 97:13955, PMC17682): 3.4 +- 0.2 in wild-type Drosophila larvae, the log-log slope of the evoked current on outside calcium. Paddock et al. 2008 (J Neurosci 28:7458, PMC2949296): 3.2 in their wild-type control, and 3.0 to 3.6 as the span of earlier ones; so **3.0 and 3.6 are the edges read beside it**. Müller and Davis 2012 (Curr Biol 22:1102, PMC4367479) found 2.2 against the calcium signal of a dye in the terminal: read as well, NAMED, NOT COUNTED. **What this borrows:** a motor neuron's synapse in the larva, for a visual cell's in the adult; no number for LPLC2 was found.
+
+**THE RELEASE.** A cell's output y (after its store under TIRE) stands for the calcium at its release sites, which comes and goes in milliseconds; what it releases is y^n, frame by frame, cell by cell, and the Giant Fiber sums that. The recording is the slow leak of y, as before. **Nothing is refitted:** Part 169's best BEND (K 177.8, p 0.25, decay 1.9 s) and TIRE (u 1, p 0.25, decay 2.1 s), Part 44's one scale at r/v 40 ms. **TIMING** by Part 155's bar on the looms' four peak times: KEPT if at 3.4, 3.0 and 3.6; LOST if at none; else NOT SETTLED.
+
+**THE SPEEDS** (`brain/klapoetke2017FigED3.json`, read by `tools/klapoetke2017FigED3.py` off Extended Data Figure 3 before this was written). Panel E: the mean answer against the disc's diameter, 5 to 90 degrees, at edge speeds of 2.5, 5 and 10 degrees/s; every 5 degrees from 10 to 90. 10 degrees/s is the speed of every growth fitted so far. Panel D: mean peaks at 2.5, 5, 10, 50, 100 and 200 degrees/s. Everything, the fly's and the model's, is in per cent of its own mean peak at 10 degrees/s.
+- **SPEEDS:** the root-mean-square miss over the two SLOWER curves, 34 readings. **FORETOLD** at 7.5 or less (Part 167's bar), else NOT FORETOLD. The 10 degrees/s curve's own miss is given beside it, not counted.
+- **PEAKS:** the miss over the five other speeds' peaks, each cell's own peak through the bend and then the mean. FORETOLD at 10 or less. The model has no rise time and its detectors' speed tuning is as it stands, so this is a word, not a judge.
+- **WHICH STAGE:** the smaller SPEEDS miss if by more than 1.5, else NOT TOLD APART.
+
+**SEEN BEFORE THIS WAS WRITTEN:** all of Parts 155 to 170; both panels (the slower growths peak lower, 86 to 88 % of the fast one, and sooner, at 35 to 38 degrees against 49; peaks fall to 47 % at 200). At n = 1 the looms peak at -1.3, -19.6, -66.2 and -131.4 ms (BEND) and -108.4 (TIRE) against the fly's -2.0, -17.8, -64.1, -163.0, and with the exponent 2 as it stands -168.4. **Not seen:** any loom with a power on either stage, any growth at another speed on the model.
+
+**THE CHECKS (nothing is written unless all hold).** At n = 1 both arms' looms are Part 169's bit for bit; the 10 degrees/s course is Part 155's growing disc's, bit for bit, until that one stops; each arm's trace of that disc is Part 169's file's; every cell answers; every number is finite.
+
+**THE VERDICT.** `RELEASE: BEND TIMING <word> (miss a at 3.4), SPEEDS <word> (b), PEAKS <word> (c); TIRE TIMING .., SPEEDS .., PEAKS ..; WHICH STAGE <BEND | TIRE | NOT TOLD APART>; <the choice>`. **THE CHOICE:** an arm with TIMING KEPT and SPEEDS FORETOLD **STANDS, FIT NOT SETTLED** (the fit is Part 169's, over the bar when moved a pixel, and stays so); if both do, WHICH STAGE decides; if none, NONE STANDS. **Nothing is adopted by this round whatever it says:** a standing arm is what the next one builds the population with.
+
+**WHAT EACH OUTCOME WOULD MEAN.** TIMING KEPT and SPEEDS not: the release mends the Giant Fiber, and the stage between is wrong or the detectors' speed tuning is. SPEEDS and not TIMING: the stage is right and the power does not carry over. Neither: Part 170's reading was a guess that failed, and the exponent 0.25 is a fit to one speed.
+
+**EXPECTATIONS.** TIMING KEPT: BEND 70 %, TIRE 45 %. SPEEDS FORETOLD: BEND 10 %, TIRE 30 %. TIRE's SPEEDS miss is the smaller of the two 80 %, and the stage told apart 65 %. PEAKS FORETOLD: BEND 15 %, TIRE 20 %. Something STANDS 15 %.
+
+**The code, after this is committed:** `brain/lplc2Release.mjs`, `brain/lplc2Release-selfcheck.mjs`, and `tools/ship/takeLplc2Release.mjs [--write | --read]`, which writes `brain/lplc2ReleaseRun.json` once.
+
+## Part 172. WHAT THE AXON RELEASES, AND THREE SPEEDS OF GROWTH, RESULT OF PART 171 (2026-12-31; `brain/lplc2ReleaseRun.json`, run once in 49 s, committed unread at `23c8ba853`, read once)
+
+**VERDICT: `RELEASE: BEND TIMING LOST (miss 10.64 ms at 3.4), SPEEDS NOT FORETOLD (15.08), PEAKS NOT FORETOLD (25.27); TIRE TIMING LOST (miss 20.39 ms at 3.4), SPEEDS NOT FORETOLD (18.59), PEAKS NOT FORETOLD (22.00); WHICH STAGE BEND; NONE STANDS`.** **Nothing is adopted.**
+
+**THE CHECKS HELD:** at a power of 1 the looms are Part 169's, the 10 degrees/s course is Part 155's growing disc's and its trace Part 169's, bit for bit.
+
+**1. THE RELEASE DOES NOT MEND THE GIANT FIBER; IT THROWS THE SLOWEST LOOM PAST THE FLY'S.**
+
+| Looms' peaks, ms (the fly's -2.0, -17.8, -64.1, -163.0) | BEND | TIRE |
+|---|---|---|
+| no power (Part 170) | -1.3, -19.6, -66.2, -131.4 | -1.3, -19.6, -66.2, -108.4 |
+| 2.2 (named) | -2.3, -21.6, -67.2, -137.4 | -2.3, -22.6, -91.2, -132.4 |
+| 3.0 | -2.3, -22.6, -79.2, -189.4 | -2.3, -23.6, -90.2, -225.4 |
+| **3.4** | -2.3, -22.6, -75.2, -189.4 | -2.3, -23.6, -90.2, -212.4 |
+| 3.6 | -2.3, -22.6, -75.2, -189.4 | -2.3, -23.6, -90.2, -212.4 |
+
+The slowest peak goes from 32 ms late to 26 early with BEND, by a jump of 50 between the powers 2.2 and 3.0, and the second slowest goes early too. It is lost at every power read. (A jump is what two humps of nearly one height give; the round did not look.)
+
+**2. NEITHER STAGE FORETELLS THE SLOWER GROWTHS**, by twice the bar of 7.5 or more:
+
+| Edge speed | The fly's peak | BEND's, and miss | TIRE's, and miss |
+|---|---|---|---|
+| 2.5 deg/s | 86 % at 35 deg | 95 % at 40, 12.8 | 71 % at 25, 24.5 |
+| 5 deg/s | 82 % at 35 deg | 105 % at 45, 17.1 | 91 % at 35, 9.5 |
+| 10 deg/s | 100 % at 50 deg | 100 % at 50, 8.1 | 100 % at 45, **2.9** |
+
+- **TIRE has the fitted speed to 2.9 %, out to 90 degrees**, 30 past what it was fitted on, and loses the others: its store empties by time spent, so four times the time is far too much. BEND errs the other way: a slower growth piles up more calcium.
+- "WHICH STAGE BEND" is the registered word for 15.1 against 18.6. It is not support: BEND is the worse at 5 and at 10 degrees/s.
+- **Both miss the fast growths worse:** peaks of 54, 37 and 29 % (BEND) and 60, 41 and 31 % (TIRE) at 50, 100 and 200 degrees/s, against the fly's 86, 75 and 47.
+
+**THE EXPECTATIONS, GRADED: 7 of 9 on the likelier side.** TIMING KEPT: BEND 70 % no; TIRE 45 % no, as leaned. SPEEDS FORETOLD 10 and 30 %: no, no. TIRE's miss the smaller 80 %: no. Told apart 65 %: yes. PEAKS 15 and 20 %: no, no. Something stands 15 %: no.
+
+**WHAT IT MEANS.** By the registration, neither: Part 170's thought about release failed its test, and the exponent 0.25 is a fit to one speed. That covers more than this round: **every growth Parts 153 to 170 were fitted to moved at 10 degrees/s**, so none of them could see that.
+
+**WHAT THE FLY'S SPEEDS SAY** (seen after the run, not tested). Up to about 25 degrees the fly's three curves are nearly one curve of the disc's SIZE: 6, 30, 49, 68 % at 10, 15, 20 and 25 degrees at the slowest speed, 5, 20, 44, 64 at four times that; and a growth 40 times shorter than the slowest still gives three quarters of the peak. A cell that adds up its output over time would do that if its output rose about in step with the speed. An exponent of 0.25 presses out nearly all of whatever the detectors know of speed. So speed is a second and independent hold on the exponent, and it pulls the other way from the partial growths.
+
+**WHAT FOLLOWS** (backlog `fly-lplc2-speeds`): first read what the model's detectors themselves do with speed, before any exponent; then fit the exponent, the decay and one stage to the partial growths AND the six speeds together, with the looms held out.
+
+## Part 173. SIX SPEEDS OF GROWTH AND THE DETECTORS BEHIND THEM, REGISTERED (2026-12-31; backlog `fly-lplc2-speeds`; before its code and before any run)
+
+Keith: "Yes, start the growth-speeds round".
+
+**WHY.** Part 172: every growth fitted since Part 153 moved at 10 degrees/s, and the settings those fits chose miss the fly's answers at other speeds by two and a half times the bar. Speed is an independent hold on the exponent and on the motion detectors themselves. The detectors compare points one degree apart; Part 163 gave them the eye's own optics (a blur of 5.7 degrees, arms 5 apart) and judged that at ONE speed, where it lost. How far apart a detector's arms are sets which speeds it likes, so that judgement was the least fair to it.
+
+**SEEN BEFORE THIS WAS WRITTEN:** all of Parts 151 to 172, Extended Data Figure 3 D and E; the eye's misses on the partial growths (18.23 at the exponent 2, 13.37 at 0.5, no stage after); BEND and TIRE at six speeds at the exponent 0.25. **Not seen:** what the detectors do with speed at any exponent; the eye with a stage after it or at another speed; a grating on either.
+
+**1. THE DETECTORS ALONE, no fit.**
+- **GRATINGS:** a sine grating of 30 degrees at full contrast, drifting at 0.25 to 16 Hz; the frequency at which layer 1's mean answer is largest. **AS MEASURED** if from 1.5 to 4 Hz. Measured: T4 and T5's calcium peaks at about 2 to 3 Hz at a wavelength of about 30 degrees, and at 6 to 7 with a drug that stands in for the moving fly's state (Creamer, Mano and Clark 2018, Neuron, PMC6405217); Fisher, Silies and Clandinin 2015 (PMC4664581) found about 20 degrees/s with a grating read as 20 degrees, about 1 Hz. **Both were read through an extract, not in the papers' own words**, so the band is wide.
+- **THE DRIVE WITH SPEED:** each cell's rectified sum, before any exponent, averaged while the disc is 15 to 45 degrees across, at the six speeds; its slope in a log-log plot from 2.5 to 10 and from 10 to 100 degrees/s. With an exponent p the output goes as p times that. A number, not a word.
+
+**2. THE FIT, on both sets at once.** Two layers 1, **SHARP** (as it stands) and **EYE** (Part 163's); after the cell's sum an exponent p in 0.25, 0.3, 0.4, 0.5, 0.75, 1, 1.5, 2, 3; a leak on Part 155's 27 decays; and one of three stages: **PLAIN** (none), **BEND** (Part 169's fifteen K) or **TIRE** (its thirteen uses, no refill). So six arms.
+- **GROWTHS:** the 100 readings of the four partial growths, as Part 155. FITS at 5.0 or less, NOT SETTLED if a pixel either way changes it.
+- **SPEEDS:** panel E's three curves, 51 readings, in per cent of the fast one's mean peak, as Part 171. FIT at 7.5 or less, else DO NOT.
+- **The joint miss** is the root of the mean of the two squared, so each set weighs the same; an arm's setting is its least. **THE BEST ARM** has the least of the six.
+- Beside it, each set's own best exponent in the best arm: if one setting cannot serve both, how far apart they pull.
+
+**HELD OUT, for every arm at its joint best:** **FAST PEAKS** at 50, 100 and 200 degrees/s (panel D, in per cent of the peak at 10; FORETOLD at 10 or less); the **WHOLE** growth's trace (7.5, and shifts); **SILENCE**; **TIMING**, the Giant Fiber hearing the output after the store, if there is one, and no release power.
+
+**THE BEST ARM STANDS** if GROWTHS FIT, SPEEDS FIT and all four held out are passed; else DOES NOT STAND.
+
+**THE CHECKS (nothing is written unless all hold).** SHARP PLAIN's misses on the growths are Part 155's rows and EYE PLAIN's Part 163's wherever the settings are shared, bit for bit; SHARP BEND's and TIRE's are Part 169's; at p 2 the SHARP looms peak where Part 97's do; every cell answers and every reading is finite.
+
+**THE VERDICT.** `SPEEDS: GRATINGS SHARP a Hz <word>, EYE b Hz <word>; DRIVE SHARP slopes c, d, EYE e, f; <each arm: its setting, GROWTHS miss, SPEEDS miss>; BEST <arm> (GROWTHS <word>, SPEEDS <word>, FAST PEAKS <word>, WHOLE <word>, SILENCE <word>, TIMING <word>) <STANDS | DOES NOT STAND>; EXPONENTS growths alone g, speeds alone h`.
+
+**WHAT EACH OUTCOME WOULD MEAN.** The best arm stands: it is proposed for the population. SPEEDS FIT and GROWTHS not (or the other way): the exponents beside it say which set wants what, and if they lie apart in all six arms no stage after the sum serves both. The best arm is an EYE's: Part 163's judgement is reopened, whatever else fails. GRATINGS not as measured: the detectors' own time constants are wrong and come before any stage.
+
+**EXPECTATIONS.** GRATINGS AS MEASURED: SHARP 75 %, EYE 70 %. EYE's slope from 10 to 100 is the steeper 85 %. The best arm has the EYE 65 %, and a stage 90 %. In it: GROWTHS FIT 8 %, SPEEDS FIT 40 %, FAST PEAKS FORETOLD 35 %, WHOLE FORETOLD 35 %, SILENCE KEPT 70 %, TIMING KEPT 25 %. The growths alone want the smaller exponent 85 %. STANDS 3 %.
+
+**The code, after this is committed:** `brain/lplc2Speeds.mjs`, `brain/lplc2Speeds-selfcheck.mjs`, and `tools/ship/takeLplc2Speeds.mjs [--write | --read]`, which writes `brain/lplc2SpeedsRun.json` once.
+
+## Part 174. NO SETTING SERVES THE GROWTHS AND THE SPEEDS, AND THE SPEEDS ALONE WANT THE SAME LOW EXPONENT: PART 173's RESULT (2026-12-31; one run of 289 s, committed unread at d7d52766c)
+
+The checks held: 216 misses are Part 155's bit for bit, 135 Part 163's, 6,048 Part 169's, and the looms peak where Part 97's do.
+
+**THE VERDICT, IN BRIEF:** GRATINGS SHARP 3 Hz AS MEASURED, EYE 3 Hz AS MEASURED; BEST SHARP BEND (GROWTHS DOES NOT FIT, SPEEDS DO NOT FIT, FAST PEAKS NOT FORETOLD, WHOLE NOT SETTLED, SILENCE KEPT, TIMING LOST) **DOES NOT STAND**; EXPONENTS growths alone 0.25, speeds alone 0.4. The whole line is what `--read` prints. **Nothing is adopted.**
+
+| arm at its joint best | exponent, decay, stage | growths (5.0) | speeds (7.5) | fast peaks (10) | whole (7.5) | silence | timing |
+|---|---|---|---|---|---|---|---|
+| SHARP PLAIN | 0.25 (edge), 1.8 s | 8.72 | 12.26 | 39.7 | 7.35, not settled | kept | lost |
+| **SHARP BEND** | 0.4, 1.7 s, K 100 | 5.35 | 11.07 | 22.8 | 5.74, not settled | kept | lost |
+| SHARP TIRE | 0.3, 2.5 s, u 0.56 | 6.11 | 11.27 | 34.9 | 5.67, not settled | kept | lost |
+| EYE PLAIN | 0.25 (edge), 2.2 s | 11.18 | 15.29 | 21.7 | 10.63, not settled | kept | lost |
+| EYE BEND | 0.25 (edge), 1.6 s, K 100 | 6.95 | 12.38 | **7.8** | 8.34, not foretold | lost | lost |
+| EYE TIRE | 0.25 (edge), 2.8 s, u 1 | 7.73 | 13.25 | **8.8** | 9.50, not settled | lost | lost |
+
+**1. ON A GRATING THE DETECTORS ARE ACQUITTED.** Both layers answer a 30-degree grating most at 3 Hz, inside the published band. The eye's blur and wide arms barely move that peak.
+
+**2. ON A GROWING DISC THEIR DRIVE DOES NOT RISE EVENLY WITH SPEED.** Its log-log slope between neighbouring speeds (2.5, 5, 10, 50, 100, 200): SHARP 1.85, 1.19, 0.44, -0.10, -0.38; EYE 2.98, 2.45, 1.47, 0.44, -0.10. Steep when slow and flat or falling when fast. No single exponent makes that even.
+
+**3. PART 172's LEAD WAS WRONG IN ONE HALF.** It said the exponent 0.25 removes the rise with speed the fly shows, so that speeds should ask for a larger one. They do not: fitted alone they choose 0.25 to 0.4 in every arm, and every exponent from 0.75 up is worse on both sets. The drive is already steeper than the fly's output at slow speeds, so a low exponent is what the slow curves want as well. The two sets do not pull apart; both simply miss.
+
+**4. WHERE THE SPEEDS' MISS IS** (after the run). In SHARP BEND 41 % of the squared miss is seven readings: at 2.5 degrees/s, from 60 to 90 degrees, the fly stays at about 20 % and the model goes to 1 %. The model's cell sees 60 degrees and is silent once the edge has left. The same tail is missing in all six arms (18 to 20 points there). Without those seven the miss would still be about 9.2, so it is not the whole of it. The rest is mostly at 5 degrees/s, where the model peaks near 97 and the fly at 82.
+
+**5. THE EYE LOSES ON SLOW DISCS AND WINS ON FAST ONES.** Only the two EYE arms with a stage foretell the fast peaks (BEND 84, 68, 59 against the fly's 86, 75, 47; SHARP BEND 64, 46, 33). Part 163's judgement stands on the growths and is not the whole story.
+
+**EXPECTATIONS GRADED: 12 of 13 on the likely side.** Right: both gratings as measured (75, 70), the EYE's slope from 10 to 100 the steeper (85; 1.16 against 0.28), a stage in the best arm (90), SILENCE KEPT (70), the growths alone wanting the smaller exponent (85). Right by saying unlikely: GROWTHS FIT (8), SPEEDS FIT (40), FAST PEAKS (35), WHOLE (35), TIMING (25), STANDS (3), none of which happened. **Wrong:** the best arm has the EYE (65).
+
+**WHAT FOLLOWS (a lead, after the data).** What is wanted is a drive with a gentler rise at slow speeds that keeps rising at fast ones. The model gives both inputs of every detector the same high-pass of 250 ms and delays one by 50 ms. At 2.5 degrees/s an edge takes 400 ms from one pixel to the next, so most of the first signal has gone when the second comes. Real T5 cells are fed by several cell types with different time courses, one of them (Tm9) described as sustained; a sustained arm would still be there. Those filters have been measured, so they can be put in without fitting. That is `fly-lplc2-input-filters`. The tail at large sizes is a second question, of how far the cell sees, and is named there.
+
+## Part 175. T5'S MEASURED INPUTS IN PLACE OF THE MODEL'S ONE FILTER, REGISTERED (2026-12-31; backlog `fly-lplc2-input-filters`; before its code and before any run)
+
+Keith: "Yes, start the input-filters round".
+
+**WHY.** Part 174: no exponent, decay or stage gives LPLC2's calcium on the partial growths and on several speeds together, because the detectors' drive rises too steeply for slow discs and goes flat for fast ones. The model gives both arms of every detector one high-pass (250 ms) and delays one (50 ms). T5's real inputs have each been measured.
+
+**THE SOURCE, READ IN FULL THIS TIME:** Arenz, Drews, Richter, Ammer and Borst 2017 (Current Biology 27:929), reprinted with its supplement in G. Ammer's thesis (LMU Munich, edoc 22356). Table S2: Tm1, Tm2 and Tm4 are band-pass, Tm9 a pure low-pass; each with a field of a centre (7 to 11 degrees across at half height) less a surround about half as strong in sum. The numbers are in `brain/arenz2017T5.json`. **Weak spots:** the table's times have the calcium indicator divided out as a low-pass of 350 ms, and for Tm9 that leaves 17 ms with a fit of R2 0.27, so Tm9's sustained answer is certain and its delay is not. Its flies were not treated with CDM unless said; nor were LPLC2's, as far as we know, so CONTROL is the state fitted.
+
+**A TEST OF THE DETECTORS NOBODY HERE HAD:** the same paper's Figure 3G gives T5's own answer to a dark edge at 3, 6, 12, 30, 60, 120 and 300 degrees/s: 0.96, 0.89, 0.74, 0.44, 0.15, 0.08, 0.04 of its largest (read off the page). It is largest for the SLOWEST edge. The best grating (24 degrees) is 1 Hz, and 2.5 Hz with CDM.
+
+**A CORRECTION TO PART 174.** It acquitted the detectors on a grating at 3 Hz, from an extract giving 2 to 3 Hz. This paper, read in full, gives 1 Hz for flies in the control state. By that the present detectors are about three times too fast, and the acquittal is withdrawn. A different wavelength (30 against 24 degrees) does not account for it if the tuning is to temporal frequency.
+
+**SEEN BEFORE THIS WAS WRITTEN:** all of Parts 151 to 174, Table S2, Figure 3. **Not seen:** what any detector below does with anything, and what the present ones do with an edge at Figure 3G's speeds.
+
+**1. THE DETECTORS.** Each input cell sees the frame through its own centre-surround field and its own filter, then OFF and ON are split. Arms are 5 degrees apart, as in the paper's own simulations. Opponent, as now: rightward less leftward.
+- **TM1**: Tm1 on the far arm times Tm2. **TM9**: Tm9 on the far arm times Tm2.
+- **THREE**: the paper's own favourite: Tm1 far, times Tm2 in the middle, divided by (Tm9 on the near arm + c). The paper does not print c. It is chosen from 0.01, 0.03, 0.1, 0.3 and 1 of the background's brightness by the EDGES miss below, on T5's data and before any LPLC2 fit.
+- The ON path uses the same filters (as the model's does; the real one has its own cells). Only edges that brighten are touched by that.
+
+**2. ALONE, NO FIT,** for SHARP, EYE and these three, in the control state (and beside it, for the three, with CDM's filters and the raw ones):
+- **EDGES:** one detector's answer to a passing dark edge, positive part, through the indicator's 350 ms, its peak, in per cent of the largest over the seven speeds; the miss is the rms against Figure 3G, each in per cent of its own largest. **AS MEASURED** at 10 or less.
+- **GRATINGS:** the best frequency of a square wave of 24 degrees. **AS MEASURED** from 0.5 to 1.5 Hz.
+- **THE DRIVE'S SLOPES** on the growing disc between neighbouring speeds, as Part 174.
+
+**3. THE FIT** is Part 173's to the letter: the same exponents, decays, three stages, joint miss, bars and hold-outs, for TM1, TM9 and THREE. Nine arms. **THE BEST ARM** is the least joint miss of the nine; the number to beat is Part 174's 8.69 (growths 5.35, speeds 11.07). **IT STANDS** on Part 173's six demands. **IT IS BETTER** if its joint miss is under 8.69.
+
+**THE CHECKS (nothing is written unless all hold).** SHARP PLAIN, walked again, gives Part 174's 243 rows bit for bit; every cell answers the growing disc; every reading is finite.
+
+**THE VERDICT.** `INPUTS: EDGES SHARP a, EYE b, TM1 c, TM9 d, THREE e (c at f) <words>; GRATINGS <five> Hz <words>; <each arm: setting, growths, speeds>; BEST <arm> <six words> <STANDS | DOES NOT STAND>, <BETTER | NOT BETTER> than Part 174's 8.69`.
+
+**WHAT EACH OUTCOME WOULD MEAN.** The best arm stands: proposed for the population, with the Giant Fiber's constants looked at again. A detector is AS MEASURED on edges and its fit is better: the inputs were part of the fault. AS MEASURED and no better: T5 is right and the fault is after it, in how LPLC2 sums. None AS MEASURED: filters and a product alone do not make a T5, and the drive should be built from Figure 3G itself.
+
+**EXPECTATIONS.** EDGES AS MEASURED: SHARP 5 %, EYE 5 %, TM1 10 %, TM9 25 %, THREE 20 %. Of the five the least miss is TM9's 50 %. GRATINGS AS MEASURED: TM1 40 %, TM9 50 %, THREE 40 %. The best arm is a TM9 45 %, has a stage 85 %, is BETTER 40 %. In it: GROWTHS FIT 10 %, SPEEDS FIT 15 %, FAST PEAKS FORETOLD 35 %, WHOLE FORETOLD 30 %, SILENCE KEPT 55 %, TIMING KEPT 10 %. STANDS 2 %.
+
+**The code, after this is committed:** `brain/lplc2Inputs.mjs`, `brain/lplc2Inputs-selfcheck.mjs`, and `tools/ship/takeLplc2Inputs.mjs [--write | --read]`, which writes `brain/lplc2InputsRun.json` once.
+
+## Part 176. THE PAPER'S THREE-ARMED DETECTOR FITS THE PARTIAL GROWTHS, AND NOTHING ELSE THAT WAS ASKED: PART 175's RESULT (2026-12-31; one run of 1,077 s, committed unread at 6c8a79307)
+
+The check held: SHARP PLAIN's 243 settings are Part 174's bit for bit.
+
+**THE VERDICT, IN BRIEF:** EDGES: none of the five AS MEASURED. GRATINGS: SHARP 1.5 Hz AS, TM9 1 Hz AS, EYE 3, TM1 2 and THREE 2 Hz NOT AS. BEST THREE BEND (GROWTHS FITS, SPEEDS DO NOT FIT, FAST PEAKS NOT FORETOLD, WHOLE NOT SETTLED, SILENCE LOST, TIMING LOST) **DOES NOT STAND, BETTER** than Part 174's 8.69 (7.67). **Nothing is adopted.**
+
+| detector | edges' miss (10) | best grating (0.5 to 1.5 Hz) | best arm | growths (5.0) | speeds (7.5) | fast peaks (10) | silence | timing |
+|---|---|---|---|---|---|---|---|---|
+| SHARP (Part 174) | 27.2 | 1.5 | BEND | 5.35 | 11.07 | 22.8 | kept | lost |
+| EYE (Part 174) | 71.8 | 3 | BEND | 6.95 | 12.38 | 7.8 | lost | lost |
+| TM1 | 67.0 | 2 | BEND | 9.31 | 11.07 | 8.4 | kept | lost |
+| TM9 | 38.6 | 1 | TIRE | 11.53 | 10.63 | 18.2 | kept | lost |
+| **THREE** | 55.8 | 2 | BEND | **3.92** | 10.12 | 37.6 | lost | lost |
+
+**1. THE GROWTHS FIT, AND STAY FITTED WHEN THE FIGURE IS SHIFTED A PIXEL** (3.92; 4.42 and 4.79). No fit on record had done both. It needs almost no stage: with none at all THREE misses by 4.08 (5.01 at one shift). So Part 170's bend and store were standing in for something in the detector.
+
+**2. IT PAYS FOR THAT.** THREE answers patterns the fly's cells ignore (b and d 17 %, g and i 12 %, e 8 %), its fast peaks are half the fly's, and the looms' peaks miss the fly's by -10, -21, +4, +16 ms from the fastest loom to the slowest (minus is early). Its constant is 0.01, **the end of its grid**, where the division is at its most violent; a smaller one was not tried. It was chosen on the edges, where every value misses by 55 or more.
+
+**3. NO DETECTOR ANSWERS EDGES AS T5 DOES.** T5 answers the slowest edge most; every one of the five answers it less than some faster one (46, 1, 2, 41 and 6 % at 3 degrees/s, against 100). The old SHARP is the nearest of them.
+
+**4. ONE READING BESIDE THE ROUND DOES** (after the data, and outside the verdict). TM9 with the paper's RAW filters, the indicator left in: 90, 100, 79, 35, 15, 6, 2 against T5's 100, 92, 77, 46, 16, 8, 4, a miss of **6.4**. Tm9's delay is then 462 ms in place of 17, and 17 was the number the table itself fits worst (R2 0.27). Against it: its best grating is 0.25 Hz, where T5's is 1. No raw detector was walked under LPLC2.
+
+**5. A CORRECTION TO PART 175's OWN TEXT.** It withdrew Part 174's acquittal and said the present detectors are about three times too fast on gratings, whatever the wavelength. On the paper's own grating SHARP is best at 1.5 Hz and nearly flat from 1 to 3 (98, 100, 100, 96 %). That claim was wrong: the grating's shape and the way it was read did account for it. SHARP passes on gratings and fails on edges.
+
+**6. THE SLOW TAIL IS STILL MISSING.** From 60 to 90 degrees at 2.5 degrees/s the fly holds about 20 %, and all nine arms fall to 1 or 2 %.
+
+**EXPECTATIONS GRADED: 14 of 17 on the likely side** (two more were set at 50 %: TM9 the least miss on edges, no; TM9's grating as measured, yes). **Wrong:** BETTER (40), GROWTHS FIT (10), SILENCE KEPT (55).
+
+**WHAT FOLLOWS.** `fly-lplc2-slow-inputs`: the raw filters under LPLC2, where the one detector that answers edges as T5 does has never been tried, with THREE's constant given a longer grid. The tail is a question of how far the cell sees and stays named there.
+
+## Part 177. TM9'S SLOW FILTER UNDER LPLC2, REGISTERED (2026-12-31; backlog `fly-lplc2-slow-inputs`; before its code and before any run)
+
+Keith: "Yes, start the slow-filters round".
+
+**WHY.** Part 176: detectors made of T5's measured inputs fit the partial growths and fail everything else, and none answers a moving edge as T5 does. Read beside the round, TM9 with the paper's RAW filters does (a miss of 6.4). It was never walked under LPLC2.
+
+**HOW THE INDICATOR IS COUNTED, SAID FIRST.** The paper imaged each input with GCaMP6f. Its raw times still hold that indicator's own slowness (about 350 ms); its corrected times have it divided out. A real detector does not see the indicator, so the corrected times are the right ones in principle. But the correction leaves Tm9 with 17 ms and a fit of R2 0.27, against 0.89 for Tm1 and Tm2: for Tm9 alone the corrected number is close to no number. So there are two states here:
+- **RAW**: every input's raw times, as read beside Part 176. Its physics is doubtful, and it is the one that matched.
+- **MIXED**: Tm1 and Tm2 corrected, and only Tm9 raw (462 ms). It replaces the one number that is badly known by an upper bound for it.
+
+**THE DETECTORS**, all as Part 175's code: **TM9 RAW, TM9 MIXED, THREE RAW, THREE MIXED**. (TM1 is left out: its raw edges miss by 54.) THREE's constant is chosen for each state on T5's edges, as before, now from 0.0001, 0.0003, 0.001, 0.003, 0.01, 0.03, 0.1, 0.3 and 1, since Part 176 ended at the low end of its grid.
+
+**SEEN BEFORE THIS WAS WRITTEN:** all of Parts 151 to 176, with the edges and gratings of TM9 RAW and of THREE RAW at the constant 0.01. **Not seen:** MIXED at anything, THREE RAW at another constant, and any of the four under LPLC2.
+
+**THE READINGS** are Part 175's to the letter: EDGES (AS MEASURED at 10 or less), GRATINGS (0.5 to 1.5 Hz), the drive's slopes; then Part 173's fit with PLAIN, BEND and TIRE to the partial growths and the three slow speeds together, and its hold-outs. Twelve arms. **THE BEST ARM** is the least joint miss; it **STANDS** on the six demands; it is **BETTER** under Part 176's **7.67**.
+
+**THE CHECKS (nothing is written unless all hold).** TM9 RAW's edges and gratings, and THREE RAW's edges at 0.01, are Part 176's bit for bit; SHARP PLAIN, walked again, gives Part 174's 243 rows bit for bit; every cell answers the growing disc; every reading is finite.
+
+**THE VERDICT.** `SLOW: EDGES <four, with THREE's constants> <words>; GRATINGS <four> Hz <words>; <each arm: setting, growths, speeds>; BEST <arm> <six words> <STANDS | DOES NOT STAND>, <BETTER | NOT BETTER> than Part 176's 7.67`.
+
+**WHAT EACH OUTCOME WOULD MEAN.** A detector AS MEASURED on edges is BETTER: T5's own edge curve is the thing to build on. It is AS MEASURED and no better: answering edges like T5 does not give LPLC2's calcium, and the fault is in how the cell sums or in the leak after it; the detectors are then left alone. MIXED does as well as RAW: the doubtful physics is not needed. SILENCE LOST again in THREE: its division is what answers the ignored patterns.
+
+**EXPECTATIONS.** EDGES AS MEASURED: TM9 RAW 100 % (seen), TM9 MIXED 30 %, THREE RAW 10 %, THREE MIXED 10 %. THREE's constant at the low end of the longer grid in either state 45 %. GRATINGS AS MEASURED: TM9 MIXED 35 %. The best arm is a THREE 60 %, MIXED 55 %, BETTER 35 %. In it: GROWTHS FIT 40 %, SPEEDS FIT 20 %, FAST PEAKS FORETOLD 20 %, WHOLE FORETOLD 30 %, SILENCE KEPT 45 %, TIMING KEPT 8 %. STANDS 2 %. TM9 RAW's best joint miss is under TM9's 11.09 of Part 176: 55 %.
+
+**The code, after this is committed:** `brain/lplc2Slow.mjs`, `brain/lplc2Slow-selfcheck.mjs`, and `tools/ship/takeLplc2Slow.mjs [--write | --read]`, which writes `brain/lplc2SlowRun.json` once.
+
+## Part 178. THE DETECTOR THAT ANSWERS EDGES AS T5 DOES GIVES LPLC2'S CALCIUM WORST OF ALL: PART 177's RESULT (2026-12-31; one run of 949 s, committed unread at b8c514827)
+
+The checks held: TM9 RAW and THREE RAW alone are Part 176's, and SHARP PLAIN's 243 settings Part 174's, bit for bit.
+
+**THE VERDICT, IN BRIEF:** EDGES: TM9 RAW 6.44 AS MEASURED, the other three not. GRATINGS: TM9 MIXED and THREE RAW (0.5 Hz each) AS, TM9 RAW (0.25) and THREE MIXED (2) NOT AS. BEST THREE MIXED BEND (GROWTHS NOT SETTLED, SPEEDS DO NOT FIT, FAST PEAKS NOT FORETOLD, WHOLE NOT SETTLED, SILENCE LOST, TIMING LOST) **DOES NOT STAND, BETTER** than Part 176's 7.67 (7.56). **Nothing is adopted.**
+
+| detector | edges' miss (10) | best arm | growths (5.0) | speeds (7.5) | joint | fast peaks (fly 86, 75, 47 %) | silence |
+|---|---|---|---|---|---|---|---|
+| **TM9 RAW** | **6.4** | TIRE | 18.81 | 16.30 | **17.60** | 59, 41, 25 | kept |
+| TM9 MIXED | 25.0 | TIRE | 12.75 | 10.87 | 11.85 | 65, 51, 43 | lost |
+| THREE RAW | 31.7 | BEND | 9.20 | 12.52 | 10.99 | 40, 20, 11 | lost |
+| THREE MIXED | 63.4 | BEND | 4.73 | 9.59 | **7.56** | 56, 34, 19 | lost |
+
+**1. THE REGISTRATION'S SECOND OUTCOME HOLDS.** A detector is AS MEASURED on edges and no better: answering edges as T5 does does not give LPLC2's calcium. The order is close to reversed: of the four, the nearest to T5 fits worst and the farthest fits best. **As registered, the detectors are now left alone**: the fault is in how the cell sums, or in what follows.
+
+**2. WHY, IN ONE COMPARISON** (after the data). From 10 to 100 degrees/s of edge speed T5's own calcium falls about eightfold (Figure 3G, 78 % to 10 %). LPLC2's falls by a quarter (100 % to 75 %). No detector that follows T5 can give that by itself; whatever turns T5's answer into LPLC2's has to hold up fast edges a great deal. The powers chosen here (0.25 to 0.5) do some of it and are not enough.
+
+**3. "BETTER" IS A HOLLOW WORD THIS TIME.** The gain is 0.11. THREE MIXED's constant went to the very end of the longer grid (0.0001), and between 0.0001 and 1 its edge miss moves only from 63.4 to 65.0, so that test does not choose it at all. It answers patterns the fly's cells ignore at 37 % (b, d) and 18 % (g, i), twice Part 176's. The partial growths no longer survive a pixel's shift (4.73, then 4.92 and 5.60).
+
+**4. THE SLOW TAIL IS STILL MISSING**, in all 21 arms of Parts 176 and 178: 0 to 4 % at 90 degrees where the fly holds about 20 %.
+
+**EXPECTATIONS GRADED: 12 of 16 on the likely side** (TM9 RAW's edges were already seen and are not counted). **Wrong:** a constant at the low end (45, it was), TM9 MIXED's grating (35, it passed), BETTER (35), TM9 RAW under 11.09 (55, it was 17.60).
+
+**THE CODE:** cells that share a window now share its readings (`sums177`): V.sum161's bits in 1.6 ms where 83 cells took 6.
+
+**WHAT FOLLOWS.** `fly-lplc2-output-by-speed`: Part 165's question at three speeds in place of one. With only the leak assumed, the fly's curves at 2.5, 5 and 10 degrees/s say what the cell's output must be at each size AND speed. If that table is one curve of size times one of speed, the second can be laid beside T5's; if it is not, no stage of the kind tried so far can work. No walk is needed.
+
+## Part 179. THE OUTPUT AT EACH SIZE AND EACH SPEED, FROM THE RECORDINGS ALONE, REGISTERED (2026-12-31; backlog `fly-lplc2-output-by-speed`; before its code and before any fit)
+
+Keith: "Yes, start the output-by-size-and-speed round".
+
+**WHY.** Part 178 left the detectors alone: the one that answers edges as T5 does fits LPLC2 worst. Part 165 asked the recordings directly what the cell puts out at each size, at one speed. Here the same question at three speeds: **is the output one curve of size times one number for each speed, R(d, v) = f(d) g(v)?** If so, g can be laid beside T5's own.
+
+**A CORRECTION FIRST, to Part 178's point 2.** It set T5's eightfold fall from 10 to 100 degrees/s against LPLC2's fall by a quarter as if they were one quantity. They are not. T5's number is the peak of one small field that an edge crosses in less time the faster it goes, read through a 0.35 s leak; LPLC2's is the peak over a whole growth, read through a leak of a second or two. Both have to be turned into a RATE first, and this part does it. The round's result does not rest on that sentence: the detectors were run on the real stimuli.
+
+**THE DATA IN THE FIT:** the three curves of Extended Data Figure 3 E at 2.5, 5 and 10 degrees/s of edge speed, 17 diameters each (10 to 90 degrees), 51 readings, in per cent of the 10 degrees/s curve's largest.
+
+**THE OUTPUT:** f is one number for each 5 degrees of growth from 5 to 90 (17, none below 0), constant within the 5 degrees (1, 0.5 and 0.25 s at the three speeds). g is 1 at 10 degrees/s and free at the other two. A disc standing still adds nothing.
+
+**THREE ARMS from output to reading,** each with Part 165's leak (its 27 decays) and the sensor's rise (0 to 0.6 s by 0.1): **LEAK**, nothing more; **BEND**, the reading is F(c) = c (100 + K) / (c + K), K in 31.6, 56.2, 100, 178, 316, 1000; **TIRE**, a store emptied by the drive and not refilled, with e^-u of it left after the whole growth at 10 degrees/s, u in 0.25, 0.5, 1, 2, 4. At every setting f and g are fitted by least squares (f as squares, Levenberg and Marquardt's steps, two starts, the better kept). The best setting is the least miss; ties to the first.
+
+**BESIDE THEM, THE TABLE:** through the plain leak with no rise, each speed's curve given its own 17 outputs, none below 0 (exact, by pooling neighbours). It is the least miss any output at all can have there. If it is over 5.0, the leak itself is wrong.
+
+**THE READINGS.**
+1. **PRODUCT HOLDS** at a miss of 5.0 or less over the 51 readings, else **FAILS**.
+2. **g, SETTLED or OPEN.** Over every setting of the arm within 0.5 of its best miss, g(2.5) and g(5) each keep within a factor of 1.5 (largest over smallest): SETTLED. The slope of g is the straight line through the three speeds on two logarithms: **RISES** above 0.2, **FALLS** below -0.2, else **FLAT**.
+3. **HELD OUT, THE FAST PEAKS** at 50, 100 and 200 degrees/s (86, 75, 47 % of the peak at 10): g carried on along that line, the growth from 5 to 90 run at each speed. **FORETOLD** at a miss of 10 or less.
+4. **HELD OUT, THE FOUR PARTIAL GROWTHS** of Extended Data Figure 4 g (100 readings, another experiment on the same kind of cell at 10 degrees/s): the same f over 5 to 20, 20 to 40, 40 to 60 and 60 to 80, in per cent of the peak to a growth from 5 to 60. **FORETOLD** at 7.5 or less.
+5. **AGAINST T5.** The g each fast peak needs by itself is found (or IMPOSSIBLE, where no output gives it), so g is known at six speeds. T5's rate at speed v is taken from Figure 3G as A(v) / (1 - e^(-w / (0.35 v))), an answer that lasts while the edge crosses w degrees, for w of 5, 10 and 20; below 3 degrees/s its value at 3. A growing disc's edge keeps a band of w degrees answering at that rate at any speed, so the rate is what g would be if LPLC2 only added T5 up. **FOLLOWS T5** if at some w the ratio of the two keeps within a factor of 2 over the speeds, else **DOES NOT**, with the factor.
+An arm **STANDS** on 1, 3 and 4. The best arm is the least miss of 1.
+
+**SEEN BEFORE THIS WAS WRITTEN:** the curves, peaks and traces, many times; Part 166 (a plain leak makes the partial growths add up to 147 %, so LEAK is likely to fail reading 4). Worked out in the head: with a plain leak of 1.5 s, g must rise about threefold from 10 to 100 degrees/s to hold the peak at 75 %, where T5's rate falls by about half. **Not seen:** any fit below.
+
+**THE CHECKS (nothing is written unless all hold).** Each arm, its best setting run forward afresh, gives its miss back; the arm is given its own best curves as data and finds g again within 2 % and a miss under 0.1; the TABLE is no worse than LEAK at the same decay and no rise; every reading is finite.
+
+**THE VERDICT.** `BY SPEED: TABLE a; <each arm: miss, HOLDS | FAILS; g at 2.5, 5, SETTLED | OPEN; slope s <word>; FAST b <word>; PARTIALS c <word>; T5 <word> (factor f at w)>; BEST <arm> <STANDS | DOES NOT STAND>`.
+
+**WHAT EACH OUTCOME WOULD MEAN.** The product HOLDS and g RISES: a faster edge makes LPLC2 put out more where T5 puts out less, so there is a stage after T5 that favours speed (or an input other than T5), and g is its curve. It HOLDS and FOLLOWS T5: T5 added up is enough, and the model's fault is in f. It FAILS in every arm: size and speed do not come apart, and every stage tried since Part 153 (a fixed output of the drive, then leak, bend or store) is ruled out for these recordings. It HOLDS and the partial growths are NOT FORETOLD: the two experiments want something with a memory of when the motion began.
+
+**EXPECTATIONS.** The TABLE is under 2.0: 75 %. The product HOLDS in LEAK 60 %, in BEND 75 %, in TIRE 75 %. The best arm is LEAK 5 %, BEND 45 %, TIRE 50 %. In the best arm: g SETTLED 45 %; its slope RISES 80 %; the FAST PEAKS FORETOLD 35 %; the PARTIALS FORETOLD 40 %; FOLLOWS T5 15 %. LEAK foretells the partials 10 %. Some arm STANDS 15 %.
+
+**The code, after this is committed:** `brain/lplc2BySpeed.mjs`, `brain/lplc2BySpeed-selfcheck.mjs`, and `tools/ship/takeLplc2BySpeed.mjs [--write | --read]`, which writes `brain/lplc2BySpeedRun.json` once.
+
+## Part 180. THE OUTPUT IS ONE CURVE OF SIZE TIMES ONE OF SPEED, AND SPEED RAISES IT WHERE T5 FALLS: PART 179's RESULT (2026-12-31; one run of 68 s, committed unread at a6ef64d5d)
+
+The checks held. **One number was seen before the run:** the gate, trying its report on the real curves, printed the TABLE's miss (0.00). Nothing was changed after it.
+
+**THE VERDICT, IN BRIEF:** the product **HOLDS** in all three arms. BEST BEND (1.65 over 51 readings; g SETTLED, RISES; FAST PEAKS FORETOLD; PARTIALS NOT FORETOLD; DOES NOT FOLLOW T5) **DOES NOT STAND**. Nothing is adopted; the round proposed nothing to adopt.
+
+| arm | miss (5.0) | g at 2.5, 5 (10 is 1) | slope | fast peaks (10) | partial growths (7.5) | apart from T5 by |
+|---|---|---|---|---|---|---|
+| LEAK, decay 0.9 s | 2.09 | 0.63, 0.68 | 0.33 | 16.6 | 15.5 | 6.1 |
+| **BEND**, decay 0.7 s, K 100 | **1.65** | 0.56, 0.60 | 0.42 | **7.3** | 15.2 | 5.9 |
+| TIRE, decay 0.5 s, u 0.25 | 2.90 | 0.87, 0.76 | 0.10 | 20.0 | 21.7 | 3.2 |
+
+**1. SIZE AND SPEED COME APART.** One curve of size and two numbers give all three speeds, where the best of the walked model's settings in Parts 174, 176 and 178 misses the same 51 readings by 9.5. f rises to its largest at 30 to 35 degrees and falls to about a seventh of it by 75, **where it stays**: that is the slow tail every arm so far has lacked. It is not a decay: the calcium's fall from 60 to 80 degrees looks like one of 5.1, 2.9 and 1.9 s at 2.5, 5 and 10 degrees/s, so it goes by size, not by time.
+
+**2. SPEED RAISES THE OUTPUT, AND T5'S RATE FALLS.** What the peaks need, in BEND: 0.56, 0.60, 1, 1.78, 2.44, 2.38 at 2.5 to 200 degrees/s. T5's rate, worked out from its edges: 0.95, 0.94, 1, 0.80, 0.71, 0.80 at the kindest width. They part by a factor of 5.9. Between T5 and LPLC2's calcium something favours fast edges, or something besides T5 drives the cell. The fast peaks were foretold by carrying g's line on from the three slow speeds, which nothing before had done with a passing score but two arms on the EYE and two on TM1.
+
+**3. THE PARTIAL GROWTHS FAIL, AND ONE REASON IS IN PLAIN SIGHT** (after the data). The fits choose decays of 0.5 to 0.9 s; after a disc stops, the partial growths and the whole one die away over about 2 s. At 2 s the product still HOLDS (LEAK 4.16, g 0.50 and 0.58) and the partial growths miss by 8.95, or 8.11 with a slight bend, close to the bar. So the speed curves were fitted with a decay the other panel contradicts, and nobody had asked both at once. What a longer decay would not mend: a growth from 60 to 80 degrees by itself gives 1 %, and f there is not 0 (7 % foretold even at 2 s). The tail past 60 degrees may need a growth that began small.
+
+**4. THE TABLE SAID NOTHING.** At decays up to 1.5 s any of these curves can be had exactly; it only begins to miss at 2 s (0.18) and is at 2.03 at 3 s. The bar on it was no test.
+
+**EXPECTATIONS GRADED: 9 of 12 on the likely side. Wrong:** the best arm (TIRE leaned at 50, BEND it was), g SETTLED (45), the FAST PEAKS (35, foretold).
+
+**WHAT IS OUT:** a store that empties (TIRE has the worst miss and the worst of both held-out readings, and takes the least emptying it was offered). **WHAT IS NOT SAID:** what makes g rise; anything about the Giant Fiber or the ignored patterns, which this round had no way to ask.
+
+**WHAT FOLLOWS.** `fly-lplc2-both-experiments`: the same f and g fitted to the speed curves and the partial growths together, one decay for both, and the whole growth's trace and the fast peaks kept back. If that stands, f and g are LPLC2's output for a growing disc as measured, and the model's own output by size and speed can be laid beside it to see which of the two is wrong.
+
+## Part 181. BOTH EXPERIMENTS AT ONCE, AND THE MODEL'S OWN SIZE AND SPEED CURVES LAID BESIDE THE FLY'S, REGISTERED (2026-12-31; backlog `fly-lplc2-both-experiments`; before its code and before any fit or walk)
+
+Keith: "yes, start in 35 minutes" (to the round that fits both experiments together).
+
+**WHY.** Part 180: the fly's curves at 2.5, 5 and 10 degrees/s are one curve of size times one number a speed, R = f(d) g(v). The four partial growths were not foretold, and the fits had taken a shorter decay than those show. Nobody has asked for both at once.
+
+**QUESTION 1: IS THERE ONE f, ONE g AND ONE DECAY FOR BOTH?** The data in the fit: the 51 readings of the speed curves and the 100 of the partial growths (every 0.25 s for 6 s; per cent of the peak to a growth from 5 to 60 at 10 degrees/s). Part 179's f (17 numbers, none below 0), g (free at 2.5 and 5) and its grids of decay, rise and K. The two sets count alike whatever their size: the joint miss is the root of the mean of the two misses squared.
+**FOUR ARMS**, in this order: **LEAK**; **BEND**; **LEAK HELD**; **BEND HELD**. HELD: a growth that begins at 20, 40 or 60 degrees (its disc has stood there 2 s) puts out f times a number of its own, a(20), a(40), a(60), 0 or more; a growth that begins at 5 has 1. It is the plainest way to say that the past matters, and it is there because the fly's growth from 60 to 80 gives 1 % where its long growths are still putting out.
+**THE CHOSEN ARM** is the first in that order whose joint miss is within 0.5 of the least of the four: an extra has to earn its place.
+
+**THE READINGS.**
+1. **SPEEDS** and **PARTIALS**, each HOLDS at 5.0 or less. Read again with the partial growths' figure a pixel earlier and later (f, g and a fitted afresh at the same setting): **NOT SETTLED** if that changes a word.
+2. **HELD OUT:** the **WHOLE** growth's trace (Extended Data Figure 4 a, 25 readings; FORETOLD at 7.5) and the **FAST PEAKS** at 50, 100 and 200 degrees/s with g carried on along its line (FORETOLD at 10).
+3. The arm **STANDS** if both hold and are settled and both held-out readings are foretold.
+
+**QUESTION 2: WHICH OF THE TWO DOES THE MODEL GET WRONG?** The 83 centred cells walked at six speeds (2.5 to 200 degrees/s, Part 171's growth from 5 to 90) under five detectors: SHARP (the model as it stands) and Part 177's TM9 RAW, TM9 MIXED, THREE RAW and THREE MIXED at that run's constants. A cell's output is its rectified sum to a power p, on Part 155's 12 exponents, in units of its own total at 10 degrees/s; then the mean over cells.
+- **ITS OWN f:** the mean output in each 5 degrees, the average over the three slow speeds after each is divided by its mean over size; in per cent of its largest. **SIZE** is the rms between it and the target f in per cent of its largest, over the 17: **RIGHT** at 10 or less, else **WRONG**.
+- **ITS OWN g:** everything it puts out from the start of the growth to half a second after its end, over the growth's length, against that at 10. **SPEED** is the largest over the smallest ratio of it to the target g over the six speeds: **RIGHT** at 1.5 or less, else **WRONG**.
+- **Do its own come apart?** The rms between its outputs at the three slow speeds and f times g, in per cent of the largest: printed.
+**THE TARGET** is the chosen arm's f and g (at 50 to 200, the g each fast peak needs). Each detector is read at the power where SIZE is least and at the power where SPEED is least. **ONE POWER DOES BOTH** if some power has both RIGHT.
+
+**THE CHECKS (nothing is written unless all hold).** The chosen setting run forward afresh gives its misses back; fitted to its own output it gives g back within 2 %; LEAK fitted here to the speed curves alone gives Part 179's miss; SHARP's drives at the six speeds are Part 174's bit for bit; every cell answers; every number is finite. A peak a g cannot reach leaves that speed out of SPEED, and is named.
+
+**THE VERDICT.** `BOTH: <each arm: joint, speeds, partials>; CHOSEN <arm> (decay; g at 2.5, 5; a if held) SPEEDS a <word>, PARTIALS b <word>, WHOLE c <word>, FAST d <word> <STANDS | DOES NOT STAND>; MODEL <each detector: SIZE e <word> at p, SPEED f <word> there; SPEED g <word> at p, SIZE h <word> there>; ONE POWER DOES BOTH <list | none>`.
+
+**SEEN BEFORE THIS WAS WRITTEN:** all of Part 180, and after its run: at a decay of 2 s the product fitted to the speeds alone misses them by 4.16 and the partial growths by 8.95 (8.11 with a slight bend); the whole growth's trace, many times; the model's drives and their slopes by speed (Part 174). **Not seen:** any joint fit; the model's output by size at any speed but 10.
+
+**WHAT EACH OUTCOME WOULD MEAN.** STANDS without HELD: f and g are LPLC2's output to a growing disc, and the model has a target with no free stage. STANDS only with HELD: the standing disc before the growth changes the cell, and every fit to the partial growths so far (Parts 153 to 178) left that out. Neither: the two experiments do not agree under anything this simple, and the partial growths should not be fitted together with the speeds again. SIZE RIGHT and SPEED WRONG: the way the cell sums is sound and the fault is in time; the other way about: it is in the sub-fields.
+
+**EXPECTATIONS.** Joint miss under 5: LEAK 45 %, BEND 60 %, LEAK HELD 80 %, BEND HELD 88 %. The chosen arm is a HELD 60 %; its decay is 1.5 s or more 70 %. In it SPEEDS HOLD 88 %, PARTIALS HOLD 75 %, WHOLE FORETOLD 55 %, FAST FORETOLD 40 %, STANDS 20 %. In a HELD arm a(60) under 0.3: 75 %. The model: SHARP's SIZE RIGHT at some power 25 %, its SPEED RIGHT at some power 25 %; some detector's SIZE RIGHT 40 %, some SPEED RIGHT 35 %; ONE POWER DOES BOTH for any 4 %.
+
+**The code, after this is committed:** `brain/lplc2Both.mjs`, `brain/lplc2Both-selfcheck.mjs`, and `tools/ship/takeLplc2Both.mjs [--write | --read]`, which writes `brain/lplc2BothRun.json` once.
+
+## Part 182. ONE OUTPUT NEARLY SERVES BOTH EXPERIMENTS, AND THE MODEL FALLS SHORT OF IT AT BOTH ENDS OF SPEED: PART 181's RESULT (2026-12-31; one run of 589 s, committed unread at be8f37530)
+
+The checks held. The gate's row on the committed run was red when it first saw it: it asked for a largest of exactly 100 where rounding gives 100.00000000000001. The row was corrected, the run was not touched.
+
+**THE VERDICT, IN BRIEF:** CHOSEN **BEND** (decay 1.8 s, rise 0.1 s, K 100): SPEEDS 5.29 **FAIL**, PARTIALS 3.88 HOLD, WHOLE 6.43 FORETOLD, FAST 8.72 FORETOLD: **DOES NOT STAND**, by 0.29. MODEL: THREE MIXED's SIZE RIGHT (9.9 at p 0.5); no detector's SPEED RIGHT; ONE POWER DOES BOTH none. Nothing is adopted.
+
+| arm | joint | speeds (5.0) | partials (5.0) | whole (7.5) | fast (10) |
+|---|---|---|---|---|---|
+| LEAK | 6.23 | 5.08 | 7.20 | 8.0 | 15.2 |
+| **BEND** | 4.64 | 5.29 | **3.88** | **6.4** | **8.7** |
+| LEAK HELD | 5.04 | 5.04 | 5.04 (not settled) | 4.5 | 17.5 |
+| BEND HELD | 4.45 | 5.10 | 3.69 | 8.1 | 7.5 |
+
+**1. IT IS A NEAR MISS, AND IT IS A MISS.** Everything else the arm was asked it did, the two readings held out among them. After the data: of BEND's 1,134 settings one has both under 5 (4.93 and 4.84), and 20 of BEND HELD's. The registration picks by the joint miss, so none of them counts. What is left over in the speed curves is not noise: at 2.5 degrees/s the arm is about 10 too low from 60 to 75 degrees, and at 10 as much too high from 80 on. The long tail at slow speeds is still not had.
+
+**2. THE STANDING DISC IS NOT NEEDED.** HELD's own numbers bring the joint miss down by 0.19 with the bend, less than the half it had to earn. The growth from 60 to 80, which Part 180 thought would need it, comes out at 5 % at most in BEND (the fly 1 %).
+
+**3. THE BEND IS.** Without it neither held-out reading nor either set is had (LEAK). Part 180's two halves of an answer agree now: the decay both experiments want is 1.6 to 2.2 s (BEND's settings within 0.25 of its best), and g is 0.45 to 0.49 at 2.5 and 0.52 to 0.55 at 5 over them.
+
+**4. THE MODEL, SIZE AGAINST SPEED.** Its own f and g at p 0.5, beside the target:
+
+| | size, rms (10) | g over the fly's at 2.5, 5, 10, 50, 100, 200 |
+|---|---|---|
+| SHARP (as it stands) | 13.0 | 0.63, 1.16, 1, 0.63, 0.50, 0.63 |
+| THREE MIXED | **9.9** | 0.51, 0.94, 1, 1.00, 0.70, 0.58 |
+
+Both give too little at the slowest edge and at the fastest two, and nothing at all past 65 to 70 degrees, where the fly's f is 0 to 13 % of its largest. The fly's g is nearly level from 2.5 to 5, climbs seven or eight times over from 5 to 100, and is level again. TM9 RAW, the only one that answers edges as T5 does, is the furthest from the fly's f (46): it is largest from 40 to 55 degrees, the fly from 15 to 35. TM9 MIXED is like it. So the filters that suit T5's figure put LPLC2's answer at the wrong SIZE too, which Part 178 could not see.
+
+**HOW FAR THE TARGET CAN BE TRUSTED.** f and the slow g hardly move between arms; g at 50, 100 and 200 does (2.4 to 3.0, 3.5 to 5.0, 3.3 to 6.0). Against BEND HELD's target (after the data) no word changes for THREE MIXED (size 7.6 at p 1, speed 1.77 at p 0.4), nor for the others: still no power does both.
+
+**EXPECTATIONS GRADED: 12 of 17 on the likely side. Wrong:** LEAK HELD under 5 (80; 5.04), a HELD arm chosen (60), SPEEDS HOLD (88), the FAST PEAKS (40; foretold), some detector's SIZE RIGHT (40; one is).
+
+**WHAT FOLLOWS.** `fly-lplc2-detectors-beside-target`: the same comparison, which needs six growths and no fit, for the detectors this round left out and for THREE's constant.
+
+## Part 183. TWENTY-SIX DETECTORS BESIDE THE FLY'S OWN SIZE AND SPEED CURVES, REGISTERED (2026-12-31; backlog `fly-lplc2-detectors-beside-target`; before its code and before any walk)
+
+Keith: "yes" (to the round that compares the remaining detectors).
+
+**WHY.** Part 182 left a target, LPLC2's f(size) and g(speed), and five detectors beside it: THREE MIXED has the size RIGHT and no detector the speed. The target reads a detector without fitting a cell, so the ones left out can be read cheaply.
+
+**THE DETECTORS (26), each under the 83 centred cells at the six speeds:**
+- **EYE** (Part 163).
+- **TM1** with its inputs' filters in three states from the paper's table: CONTROL (the indicator taken out), CDM (the same in flies given the octopamine agonist: the active state, which is faster), RAW (as imaged). **TM9** in CONTROL and CDM (RAW and MIXED are Part 182's).
+- **THREE** in CONTROL, CDM, MIXED and RAW, at five constants each: 0.0001, 0.001, 0.01, 0.1, 1.
+
+**HOW THE CELLS ARE WALKED.** The filters run on every frame of 1 ms. A detector has no memory of its own past them, so its maps and the cells' sums are read only every 20, 10 and 5 ms at 2.5, 5 and 10 degrees/s (50 readings in each 5 degrees) and every 1 ms above, and each reading stands for the frames since the last. EYE keeps its own state and is walked whole.
+
+**THE READING.** Part 181's own f and g on its 12 powers, beside the target (BEND's in `brain/lplc2BothRun.json`): SIZE (rms, RIGHT at 10) and SPEED (largest over smallest ratio, RIGHT at 1.5). One number for both: the **SCORE** is the larger of SIZE / 10 and ln SPEED / ln 1.5; it is 1 or less exactly when both are RIGHT. A detector is read at its power of least score.
+- **BEST** is the least score of the 26. **BOTH RIGHT** at 1 or less, else **SIZE ONLY**, **SPEED ONLY** or **NEITHER**. **SETTLED** if the word is the same beside BEND HELD's target (the same detector, its own least score there), else **NOT SETTLED**.
+- **BETTER** if its score is at least 0.1 under THREE MIXED's of Part 182 (1.65), else **NOT BETTER**.
+- **THE ENDS:** the best's g over the fly's at 2.5, 100 and 200, taken at the speed 10 as 1: which of the three are within a factor of 1.5.
+- **AT THE EDGE** if the best is a THREE at 0.0001 or 1.
+
+**THE CHECKS (nothing is written unless all hold).** EYE's drives are Part 174's bit for bit. THREE MIXED at 0.0001 and THREE RAW at 0.001, read thinly, give Part 182's own f within 1 point and g within 2 % at every power (this is what says the thin reading is good enough). Every cell answers at 10 degrees/s; every number is finite.
+
+**THE VERDICT.** `BESIDE: <EYE, each TM1 and TM9, each state of THREE at its best constant: score (size, speed) at p>; BEST <detector> at p <n> <BOTH RIGHT | SIZE ONLY | SPEED ONLY | NEITHER> <SETTLED | NOT SETTLED>, ENDS <those had, or none>, <BETTER | NOT BETTER> than 1.65`.
+
+**SEEN BEFORE THIS WAS WRITTEN:** all of Part 182; the drives of EYE, TM1, TM9 and THREE in CONTROL by speed (Parts 174 and 176), and what those detectors made of LPLC2's traces through fitted stages. **Not seen:** any detector in CDM under LPLC2; the size curve of any of the new ones; THREE at another constant than its chosen one.
+
+**WHAT EACH OUTCOME WOULD MEAN.** BOTH RIGHT: a detector with nothing after it but a power gives LPLC2's output; the next round walks it through every test. BETTER, not RIGHT: that one replaces THREE MIXED as the one to build on, and the ends say what is missing. NOT BETTER: no state of these inputs gives g its shape, and what is missing is another input or a stage that acts on speed.
+
+**EXPECTATIONS.** The best is a THREE 85 %, in CDM 40 %, CONTROL 30 %, MIXED 27 %. BOTH RIGHT 8 %; BETTER 50 %. It has the end at 2.5: 25 %, at 100: 55 %, at 200: 45 %. EYE's score over 2: 80 %. Every TM9 over 3: 70 %. The best is at the edge of the constants 35 %. The checks hold at the first run 85 %.
+
+**The code, after this is committed:** `brain/lplc2Beside.mjs`, `brain/lplc2Beside-selfcheck.mjs`, `tools/ship/takeLplc2Beside.mjs [--write | --read]`, which writes `brain/lplc2BesideRun.json` once; `own181` is split in two so that a worker can hand back one speed (its numbers must not move).
+
+## Part 184. ONE DETECTOR NEARLY HAS BOTH, ANOTHER HAS EVERY SPEED: PART 183's RESULT (2026-12-31; one run of 306 s, committed unread at 87252569d)
+
+The checks held at the first run: read thinly, the two known detectors are within 0.73 points of f and 0.26 % of g of Part 182's whole walks.
+
+**THE VERDICT, IN BRIEF:** BEST **THREE MIXED at 0.01** (p 0.4): score **1.17**, SIZE 10.9 against 10 and SPEED 1.61 against 1.5: **NEITHER**, SETTLED, ENDS 100 and 200 had, **BETTER** than 1.65. Nothing is adopted.
+
+| detector, at its best power | score (1 is both RIGHT) | size (10) | speed (1.5) | g over the fly's at 2.5, 5, 10, 50, 100, 200 |
+|---|---|---|---|---|
+| **THREE MIXED 0.01** | **1.17** | 10.9 | 1.61 | 0.66, 1.06, 1, 0.92, 0.70, 0.73 |
+| THREE CONTROL 1 | 1.33 | 13.4 | 1.66 | 0.62, 1.03, 1, 0.93, 0.73, 0.79 |
+| THREE MIXED 0.0001 (Part 182's) | 1.65 | 9.9 | 1.95 | 0.51, 0.94, 1, 1.00, 0.70, 0.58 |
+| EYE | 1.80 | 18.0 | 1.87 | 0.67, 1.15, 1, 0.83, 0.77, 1.26 |
+| **THREE CDM 0.0001** | 1.83 | 18.4 | **1.36** | 0.88, 1.20, 1, 1.13, 1.04, 1.15 |
+| TM1, TM9 (any state) | 2.42 to 6.05 | 15.9 and more | 1.93 and more | |
+
+**1. IT IS A NEAR MISS ON BOTH COUNTS**, with nothing after the detector but a power. What THREE's constant does is the news: Part 177 took 0.0001 because T5's own edge curve asked for it, and LPLC2's asks for one a hundred times larger, which lifts the fast end. From 0.001 to 0.1 the score is 1.62, 1.17, 1.20.
+
+**2. IN THE ACTIVE STATE THE SPEEDS ARE RIGHT, ALL SIX.** THREE with the filters measured under CDM (the octopamine agonist) is within 1.36 of the fly's g from 2.5 to 200 degrees/s, the first detector whose SPEED is RIGHT, at three constants. It is not a small thing to have both ends of a curve that climbs ninefold. Its size curve is wrong: it gives 60 % of its largest at 5 to 10 degrees, the fly 17. **It hangs on the one number fitted, the power:** 1.36 at 0.3, but 1.97 at 0.2 and 2.68 at 0.4 (THREE MIXED 0.01 likewise: 2.09, 1.61 and 2.20 at 0.3, 0.4 and 0.5). Whether the flies behind LPLC2's figure were in that state has not been looked up.
+
+**3. WHAT EVERY DETECTOR LACKS.** At their best powers they give 0 to 3 % past 75 degrees, the fly 0 to 13; and the THREEs give 26 to 78 % at 5 to 10 degrees where the fly gives 17 (RAW at a constant of 1 alone is under it, at 15). Size is what the cell's own layout does with the detectors' edges, so with the speeds had, the sub-fields and what they subtract are the next suspects.
+
+**4. THE SECOND TARGET.** Beside BEND HELD's the best keeps its word (1.32) and its place is taken by THREE MIXED 0.001 (1.28): the constant is known to a factor of ten, not better.
+
+**EXPECTATIONS GRADED: 6 of 10 on the likely side (BETTER stood at 50).** Wrong: the state (CDM leaned at 40; MIXED it was), the end at 200 (45; had), EYE over 2 (80; 1.80), every TM9 over 3 (70; CDM 2.78).
+
+**WHAT FOLLOWS.** `fly-lplc2-two-candidates`: THREE MIXED 0.01 and THREE CDM 0.001 walked through every test Part 177 set (the partial growths, the speeds, the ignored patterns, the Giant Fiber's timing), which the target cannot ask.
+
+## Part 185. THE TWO CANDIDATES THROUGH EVERY TEST, REGISTERED (2026-12-31; backlog `fly-lplc2-two-candidates`; before its code and before any walk)
+
+Keith: "yes" (to the round that puts the two detectors through the full tests).
+
+**WHY.** Part 184 read detectors beside LPLC2's own size and speed curves: THREE MIXED at 0.01 misses both by a little, THREE CDM has every speed and not the size. The target cannot ask about the partial growths as recorded, the patterns the cells ignore, or the Giant Fiber.
+
+**LOOKED UP SINCE PART 184:** Klapoetke et al. 2017, Methods (PMC7457385, the author manuscript), read by a helper that quoted it: the imaging saline and preparation name no octopamine, no chlordimeform and no other drug; the flies were head-fixed, their front legs cut. So the filters measured without the agonist are the ones that apply to LPLC2's figure, and CDM is a candidate only for what it shows about speed. A fly may be aroused without a drug; the paper does not say.
+
+**THE CANDIDATES:** **THREE MIXED 0.01** and **THREE CDM 0.001**, each with nothing after it but a power and the calcium (**PLAIN**) and with the recording's bend (**BEND**). TIRE is left out (Part 180). The walks, the grids and the fit are Part 173's: 12 powers, 27 decays, K; the joint miss over the partial growths and the three slower speeds.
+
+**THE READINGS** (Part 173's, at each arm's best): GROWTHS (5.0, and a pixel either way), SPEEDS (7.5), FAST PEAKS (10), WHOLE (7.5, and a pixel either way), SILENCE (the five patterns), TIMING (the Giant Fiber at four looms). An arm STANDS if all six pass. **BEST** is the least joint miss of the four; **BETTER** if at least 0.25 under Part 178's best, 7.56.
+- **THE POWER:** AGREES if the fitted power is within one step of the grid of the one Part 184 read against the target (0.4 for THREE MIXED 0.01, 0.3 for THREE CDM 0.001), else DISAGREES. It says whether the target and the fit are telling one story.
+
+**THE CHECKS (nothing is written unless all hold).** THREE MIXED at 0.0001 walks along: its PLAIN and BEND fits, all of them, are Part 178's bit for bit. The candidates' own f and g from these walks are Part 184's within 1 point and 2 %. Every cell answers the growing disc; every fit is finite; the scan and the traces agree at each best setting.
+
+**THE VERDICT.** `CANDIDATES: <each arm: setting: growths, speeds>; BEST <arm> (GROWTHS .., SPEEDS .., FAST PEAKS .., WHOLE .., SILENCE .., TIMING ..) <STANDS | DOES NOT STAND>, <BETTER | NOT BETTER> than 7.56 (joint); POWER <each candidate, at its better stage: p AGREES | DISAGREES>`.
+
+**SEEN BEFORE THIS WAS WRITTEN:** all of Parts 178, 182 and 184. THREE MIXED at 0.0001 loses the silence (35 % to the expanding and the drifting pattern b and d) and the timing (peaks up to 180 ms early at the slowest loom). **Not seen:** either candidate under the partial growths, the patterns or the looms.
+
+**WHAT EACH OUTCOME WOULD MEAN.** GROWTHS and SPEEDS both pass with SILENCE lost: the drive is right for a growing disc and the cell's opponency is not, so the sub-fields are next. SILENCE kept: the old constant was the fault there too. TIMING lost alone: what reaches the Giant Fiber is not the recorded output (the release step, Part 171, may be asked again on a cell that fits). Neither better: the target misleads, and the reason is to be found before it is used again.
+
+**EXPECTATIONS.** The best is a THREE MIXED 0.01 85 %. BETTER 60 %. In the best: GROWTHS FITS 40 %, SPEEDS FIT 50 %, FAST FORETOLD 30 %, WHOLE FORETOLD 50 %, SILENCE KEPT 7 %, TIMING KEPT 7 %, STANDS 1 %. THREE CDM's GROWTHS FIT 12 %. The power AGREES for THREE MIXED 70 %, for THREE CDM 55 %.
+
+**AMENDED BEFORE ANY WALK (2026-12-31; found by the gate's first draft, nothing seen):** the fit's grid is Part 173's, as said, but that is **9** powers, 0.25 to 3, not the 12 written above (those are Part 183's). It stays 9, so that the check against Part 178 holds bit for bit; a best at 0.25 is said to be AT THE EDGE.
+
+**AMENDED AFTER A STOPPED RUN (2026-12-31).** The first whole run walked every stimulus and stopped at a registered check: THREE CDM 0.001's own f is 1.04 points off Part 184's, where 1 was allowed. Nothing was written, and no growth, fit, pattern or loom has been seen. (An attempt before it crashed at the first loom, which has no wait; fixed.)
+- **Why:** Part 184 read slow growths every 20, 10 and 5 ms, and what that costs had been measured for two THREEs in other states, not for CDM. Walked again on its own and read on Part 184's frames, the detector gives Part 184's numbers bit for bit; read on every frame it is off by 1.04 points at p 0.05 (which this round does not fit), 0.78 at 0.3, and its score moves from 1.838 to 1.821. No word of Part 184 changes.
+- **The check becomes the stricter one it should have been:** each candidate's walks, read on Part 184's frames, give Part 184's f and g **bit for bit**. How far the whole reading is from the thin one is reported and stops nothing.
+
+**The code, after this is committed:** `brain/lplc2Candidates.mjs`, `brain/lplc2Candidates-selfcheck.mjs`, `tools/ship/takeLplc2Candidates.mjs [--write | --read]`, which writes `brain/lplc2CandidatesRun.json` once; `course183` learns to take a timed frame, as `course177` does.
+
+## Part 186. NEITHER CANDIDATE IS BETTER, AND WHY THE TARGET SAID SO: PART 185's RESULT (2026-12-31; one run of 606 s, committed unread at 706361488)
+
+**THE VERDICT, IN BRIEF:** BEST **THREE MIXED 0.01 BEND** (p 0.3, decay 2.5 s): GROWTHS 4.77 NOT SETTLED (5.64 a pixel late), SPEEDS 9.69 DO NOT FIT, FAST PEAKS NOT FORETOLD, WHOLE NOT SETTLED, SILENCE LOST, TIMING LOST: **DOES NOT STAND, NOT BETTER** (7.64 against 7.56). POWER: both AGREE. Nothing is adopted.
+
+| | Part 178's best (THREE MIXED 0.0001 BEND) | THREE MIXED 0.01 BEND | THREE CDM 0.001 BEND | bar |
+|---|---|---|---|---|
+| partial growths | 4.73 | 4.77 | 6.10 | 5.0 |
+| three slower speeds | 9.59 | 9.69 | 10.03 | 7.5 |
+| fast peaks | 33.9 | 29.2 | **12.4** | 10 |
+| strongest wrong answer, % (pattern) | 36.7 (b, d) | 37.7 (b, d) | **8.7** (e) | the fly's highest cell, 4.6 to 6.6 |
+| the Giant Fiber's peaks, off by | 13.8 ms | 20.3 ms | **5.4 ms** | 1 ms over 4.26 |
+
+**1. THE TARGET DID NOT LIE; IT WAS ASKED SOMETHING ELSE.** Its score rose for the fast end of g, and the joint miss has no fast speed in it: there the candidates did gain (33.9 to 29.2 and 12.4). Its other half, SIZE, went from 9.9 to 10.9 and 18.4. A lower score is not a lower joint miss, and Part 184 should have said so.
+
+**2. EVERY THREE STOPS AT THE SAME WALL.** The slower speeds miss by 9.59, 9.69 and 10.03, and alone never under 9.58, whatever the constant or the state. Over half of the squared miss is in the last 8 of the 17 readings, where the disc is past some 50 degrees and the fly still answers (about 20 % at the slowest speed) and the cell has gone silent; 14 to 23 % is in the first 4, where the cell answers small discs too soon. No detector moves either; how the cell lays out and subtracts its inputs is what is left untried.
+
+**3. THE ACTIVE STATE COMES NEAREST ELSEWHERE, WITHOUT BEING FITTED TO IT.** THREE CDM has the least wrong answers of the three-cell detectors (5 % to the patterns b and d, where the control state gives 36 and more) and the Giant Fiber's peaks at -9, -21, -61 and -154 ms beside the fly's -2, -18, -64 and -163. The flies behind LPLC2's figure had no agonist (Part 185), so this is not a reason to take it; it says that shorter filters do these things. It passes neither: the timing is 5.40 ms off where 5.26 passes, and the darkening disc (e) gets 9 to 10 % where the fly's highest cell gives 4.9.
+
+**A CORRECTION TO PART 185:** b and d are the CONTRACTING discs, dark and bright, not an expanding and a drifting pattern.
+
+**EXPECTATIONS GRADED: 9 of 10 on the likely side (two stood at 50).** Wrong: BETTER (60).
+
+**WHAT FOLLOWS.** `fly-lplc2-cell-layout`: the sub-fields' radius and offset and what they subtract, varied under one detector against the size curve alone, which needs no fit.
+
+## Part 187. THE CELL'S OWN LAYOUT UNDER THE THREE-CELL DETECTOR, REGISTERED (2026-12-31; backlog `fly-lplc2-cell-layout`; before its code and before any walk)
+
+Keith: "yes" (to the cell-layout round).
+
+**WHY.** Part 186: twenty-six detectors and three later stages leave the slower speeds missed by about 9.6, over half of it past 50 degrees, where the fly still answers and the cell is silent. A centred disc's edge leaves the sub-fields at a diameter of about twice their reach, so the layout is the first suspect. Part 154 varied reach, overlap and both subtractions under the SHARP layer against the four ends alone and found them nearly idle; none has been varied under THREE, nor against the speeds; and the synapses' own weights (Part 161, MEASURED) have met only SHARP and EYE.
+
+**SEEN BEFORE THIS WAS WRITTEN:** Parts 154, 162, 164, 178 and 186. **Not seen:** any layout but the one that stands, under any THREE.
+
+**THE DETECTOR** is THREE MIXED at 0.0001, Part 178's best, held fixed.
+
+**THE LAYOUTS (18), each a change to all 83 cells at once:**
+- **DISCS:** the offset of every sub-field times 0.5, 1 or 1.5 and its radius times 0.75, 1, 1.25 or 1.5 (12; AS IT STANDS is 1 and 1).
+- **SUBTRACTION:** as it stands with both inhibitions' weights times 0, 2 or 4 (3).
+- **MEASURED:** Part 161's weights from the synapses' own places, with the subtraction times 0, 1 or 2 (3). The eye map (Zhao et al. 2025) stays outside the repository; no per-column angle is written.
+
+**WHAT THE SYNAPSES ALLOW,** fixed now: the drive's shares by 5-degree ring from the cell's centre (Part 161's `shares161`), averaged over the cells. A layout is **ALLOWED** if half the summed difference of its shares from MEASURED's is at most **0.10** (as it stands it is 0.035, from Part 162's committed rings). The subtractions' weights are not limited by this: nothing here measures them.
+
+**STAGE 1, THE SCREEN.** The lesson of Part 186 is to score by the thing itself. Every layout is walked at once on the growing disc, the four partial growths and the three slower speeds, the filters on every frame and the cells every 5 ms (10 at 5 degrees/s, 20 at 2.5), each reading standing for the frames since the last; then Part 173's PLAIN fit, 9 powers by 27 decays, and its **joint miss**. Beside it the misses over the first 4, the middle 5 and the last 8 of the speeds' readings.
+
+**STAGE 2, EVERY TEST,** every frame read, PLAIN and BEND, exactly as Part 185: for the **BEST ALLOWED** layout, for MEASURED with the subtraction as it stands, and for the **BEST OF ALL** if that is another. At most three.
+
+**THE CHECKS (nothing is written unless all hold).** The eye map gives back Part 66's sub-fields (1e-9). AS IT STANDS in the screen is within 0.25 of Part 178's own PLAIN joint miss at every setting where that is under 15. In stage 2 each layout's best PLAIN joint miss is within 0.25 of its screen's. Every number finite. A layout that leaves a cell with no answer to the growing disc is not admissible and is named.
+
+**THE VERDICT.** `LAYOUT: AS IT STANDS <joint>; BEST ALLOWED <layout> <joint>; BEST OF ALL <layout> <joint> <ALLOWED | RULED OUT>; MEASURED <joint>; ` then for each layout of stage 2, at its better stage, `<layout> (GROWTHS .., SPEEDS .., FAST PEAKS .., WHOLE .., SILENCE .., TIMING ..) <STANDS | DOES NOT STAND>, <BETTER | NOT BETTER> than 7.56`. BETTER is at least 0.25 under, as in Part 185.
+
+**WHAT EACH OUTCOME WOULD MEAN.** An ALLOWED layout is BETTER and its SPEEDS FIT: the layout was the wall, and it becomes the cell to build on. The best of all is much better and RULED OUT: the figure asks for input from farther out than the lobula plate's synapses, which leaves LPLC2's lobula inputs, never modelled, or an answer that is not motion's. Nothing helps: the tail is not the layout's.
+
+**EXPECTATIONS.** The best of all has a radius over 1: 75 %; is BETTER 65 %; is RULED OUT 65 %; its SPEEDS FIT (7.5) 30 %. The best ALLOWED is not as it stands 80 %; is BETTER 35 %. MEASURED is under AS IT STANDS 60 %. A subtraction moves the joint by more than 0.25 either way 35 %. Any layout STANDS 2 %; keeps SILENCE 10 %; keeps TIMING 10 %.
+
+**AMENDED AFTER A STOPPED RUN (2026-12-31).** The screen was walked and stopped at its check: AS IT STANDS was up to 1.67 off Part 178's joint miss, where 0.25 was allowed. Nothing was written; no other layout's number has been seen. AS IT STANDS was then walked whole in scratch and read each way:
+- **The thinning is not to blame** (0.04). The screen had set the 2 s before each growth, when the disc has appeared and stands still, to nought. The whole walks keep it, and there the disc's APPEARANCE leaves calcium that is still falling when the growth begins.
+- **Part 178's best fit leans on that.** THREE MIXED 0.0001 PLAIN: growths **4.89 with the wait, 8.91 without**; the speeds hardly change (9.56, 9.62).
+- **And it is false.** At that fit the appearance of a disc of 5, 20, 40 or 60 degrees gives 8.0, 27.5, 31.2 and 2.5 % of the growing disc's peak; the fly's figure gives 3.6, 6.5, 3.0 and 1.1. Parts 151 to 164 asked this (the CIRCLES); Part 173's list of tests dropped it, and Parts 174 to 186 did not look. **So the GROWTHS words of those Parts, first of all Parts 176, 178 and 186, stand on an answer the fly does not give, by an amount measured here for THREE MIXED 0.0001 only.**
+
+**WHAT CHANGES.**
+- The screen reads the wait too, as thinly as the rest, and its check against Part 178 stands as registered.
+- **The choice is made WITHOUT the appearance:** the joint miss with the wait set to nought (AS IT STANDS: about 9.27), so that no layout is picked for a false answer. The joint miss with it is given beside.
+- **A seventh test, APPEARANCE:** the peaks in the wait, in per cent of the growing disc's, against the fly's four; FITS at an rms of 1.0 or less, Part 151's bar (first written here as 1.13, which is Part 153's limit on a largest circle and not on a miss; corrected before any run). It is needed to STAND.
+- **BETTER** is now, without the appearance, at least 0.25 under AS IT STANDS in the same screen.
+- The verdict carries both joint misses, and APPEARANCE among the words. The expectations stand as written; APPEARANCE FITS for any layout: 3 %.
+
+**The code, after this is committed:** `brain/lplc2Layout.mjs`, `brain/lplc2Layout-selfcheck.mjs`, `tools/ship/takeLplc2Layout.mjs [--write --eyemap <json outside this repository> | --read]`, which writes `brain/lplc2LayoutRun.json` once.
+
+
+## Part 188. THE LAYOUT IS NOT THE WALL, AND THE GROWTHS' FITS LEANED ON A FALSE ANSWER: PART 187's RESULT (2026-12-31; one run of 1,935 s, committed unread at 5e96be4ba, after one that stopped at its check and wrote nothing)
+
+**THE VERDICT, IN BRIEF** (joint misses without the disc's appearance; with it in brackets): AS IT STANDS 9.27 (7.60), which is also the BEST ALLOWED. BEST OF ALL: OFFSET 1.5 RADIUS 1, 8.87 (8.35), RULED OUT by the measured synapses (rings off by 0.159). MEASURED 10.21 (8.67). None of the three taken through every test STANDS. **Nothing is adopted.**
+
+**THE CHECKS HELD:** the screen of AS IT STANDS within 0.042 of Part 178 over 66 settings; read whole, the three layouts within 0.024 of their screens. All 18 layouts were admissible.
+
+**1. NO LAYOUT ANSWERS A LARGE, SLOW DISC.** At 2.5 deg/s the fly is at 19 to 22 % over the last four readings. The model's last is between 0.4 and 3.4 % in all eighteen. The best of the last-third misses is 10.1, which is AS IT STANDS's own (10.1; two others equal it to a decimal).
+- Moving the sub-fields out, widening them, or taking away all they subtract does not make a tail. Radius 1.5 is worse at every offset (13.9 to 14.8).
+- So the first suspicion of Part 186, that a large disc's edge has left the sub-fields, is not enough to explain it: fields half as far out again, or half as wide again, go as silent. **Not tried:** both farther than that, or an input that is not motion's.
+
+**2. THE MEASURED SYNAPSES ARE WORSE THAN THE DISCS HERE** (10.21 against 9.27), though they were better under the earlier detector (Part 162: 12.75 against 14.19). Whether they help depends on the detector, so neither is evidence about the cell.
+
+**3. THE BEST OF ALL IS BETTER BY 0.40 AND IS NO LEAD.** It gains on the growths (7.10 against 8.90) and loses on the speeds (10.35 against 9.61), its silence and looms are lost, and the synapses rule it out.
+
+**4. THE APPEARANCE FAILS EVERYWHERE.** At the best fits the discs that appear at 20 and 40 degrees give 13 to 42 and 4 to 39 % of the growing disc's peak; the fly gives 6.5 and 3.0. The rms miss is 16.3 to 29.3 where 1.0 fits and no answer at all is 4.0. With exponents of 0.25 to 0.4 the cell is nearly a switch, and a brief burst counts almost as much as a long one.
+
+**CORRECTIONS.**
+- **The GROWTHS words of Parts 174 to 186 were given without looking at the appearance.** Measured here for THREE MIXED 0.0001: 4.89 with it, 8.90 without. For the other detectors, first of all Part 176's THREE BEND (3.92, "the first fit that also stays fitted when the figure is shifted"), it is NOT measured, and those words are not to be relied on until it is.
+- Part 182's target is not the model's walk but was read from the figure's growths; whether it is touched has not been looked at.
+
+**EXPECTATIONS GRADED: 8 of 12 on the likely side.** Right: the best of all BETTER (65), RULED OUT (65), its SPEEDS do not FIT (30); the best allowed not BETTER (35); none STANDS (2), keeps SILENCE (10), keeps TIMING (10), and no APPEARANCE FITS (3). **Wrong:** its radius over 1 (75: it is 1, with the offset 1.5); the best allowed not AS IT STANDS (80; SUBTRACTION 0 lost by 0.01); MEASURED under AS IT STANDS (60); a subtraction moves the joint by more than 0.25 (35: 0.80 at 2, 2.01 at 4).
+
+**WHAT FOLLOWS.** The appearance was a constraint and it had fallen out of the fit. Before another stage is tried, the detectors are to be fitted again with the appearance counted, from walks that need no new part (backlog `fly-lplc2-appearance`). It pulls the exponent up, where the growths and the speeds pull it down; if no exponent serves all three, a power on the cell's sum is the wrong form, whatever feeds it.
+
+## Part 189. THE FITS OF PARTS 174 TO 186 WITH THE DISC'S APPEARANCE COUNTED, REGISTERED (2026-12-31; backlog `fly-lplc2-appearance`; before its code and before any walk)
+
+**WHY.** Part 188: THREE MIXED 0.0001's fit of the partial growths is 4.89 with the calcium the disc's appearance leaves behind and 8.90 without, and that appearance is four to ten times the fly's. The other detectors have not been looked at.
+
+**SEEN BEFORE:** every published fit of Parts 174, 176, 178 and 186; THREE MIXED 0.0001's appearance (8.0, 27.5, 31.2, 2.5 % against 3.60, 6.47, 3.02, 1.13) and that of 18 layouts under it. Read since: Part 182's target does not lean on this, its chosen arm having no answer to a standing disc at all. Nothing else.
+
+**THE DETECTORS, eleven, each as published:** SHARP and EYE (Part 174); TM1, TM9 and THREE 0.01 on the control filters (Part 176); TM9 RAW, TM9 MIXED, THREE RAW 0.001, THREE MIXED 0.0001 (Part 178); THREE MIXED 0.01, THREE CDM 0.001 (Part 186). The cells as they stand. The growing disc, the four partial growths and the three slower speeds, the wait included, read every 5 ms (10 at 5 deg/s, 20 at 2.5) as Part 187 read them.
+
+**THE THREE MISSES, all in per cent of the growing disc's peak:** GROWTHS (Part 155's) and SPEEDS (Part 173's) as published; APPEARING, the root-mean-square miss of the four peaks in the waits from the fly's four circles, through the arm's own stage (the bend on the readings, the store on the outputs).
+
+**1. THE PUBLISHED FITS LOOKED AT AGAIN**, 31 of them (each detector's best PLAIN, BEND and TIRE; Part 186 ran no TIRE), at their own settings: APPEARING, and the growths' miss with the wait set to nought. A fit whose growths were 5.0 or less is **LEANED** if without the appearance they are over 5.0, else **HOLDS**.
+
+**2. FITTED AGAIN** over Part 173's whole grid (9 exponents, 27 decays, the bend's and the store's constants), every detector and stage, by the root mean square of the three misses, each counted once. They are in the same unit, so no weights are chosen.
+
+**3. DOES ANY SETTING SERVE ALL THREE?** GROWTHS 5.0, SPEEDS 7.5, APPEARING 1.0, the bars as they have always been. **THE PRICE:** the least joint miss (growths and speeds) over all settings, over those with APPEARING at 1.0 or less, and over those at 4.04 or less (no worse than a cell that does not answer an appearance at all). The exponent each of the three would choose alone is given for every detector.
+
+**THE CHECKS (nothing is written unless all hold):** at every setting a published run holds with a joint miss under 15, the growths-and-speeds joint miss is within 0.25 of it. A detector that is off by more is walked again with every frame read and must then agree within 0.01; it is named. Every number finite.
+
+**THE VERDICT:** `APPEARANCE: PUBLISHED FITS <n> LEANED, <m> HOLD; REFIT BEST <arm> <setting>: GROWTHS <..>, SPEEDS <..>, APPEARING <..>; ALL THREE <SERVED by n settings | NOT SERVED>; PRICE <any> ANY, <..> NO WORSE THAN NONE, <..> APPEARING HAD`.
+
+**WHAT EACH OUTCOME WOULD MEAN.** SERVED: a cell to take through the other tests. NOT SERVED, and the price of having the appearance is high: a power on the cell's sum, with or without a bend or a store after it, is the wrong form for these detectors; the next stage tried must tell a brief burst from a lasting drive (a slow rise, or a detector that answers a flash less). NOT SERVED but the price is small: the false answer was a convenience, not a need, and the trouble lies in the growths and speeds as before. **No looms and no silent patterns are walked:** nothing can STAND on this round alone.
+
+**EXPECTATIONS.** ALL THREE SERVED 2 %. Every published fit at 5.0 or less LEANED 80 %; Part 176's THREE BEND (3.92) goes over 7 without 70 %. The best refit is one of the THREEs 65 %; its exponent is over 0.3 70 %; its joint is under 10 50 %; its stage is not PLAIN 60 %. Some setting has APPEARING at 1.0 or less 60 %; the least joint among them is over 12, or there is none, 75 %. The least joint at 4.04 or less is under 10 35 %. Without its appearance SHARP's growths lose less than THREE's (BEND) 60 %. No detector has to be walked again whole 75 %.
+
+**The code, after this is committed:** `brain/lplc2Appearance.mjs`, `brain/lplc2Appearance-selfcheck.mjs`, `tools/ship/takeLplc2Appearance.mjs [--write | --read]`, which writes `brain/lplc2AppearanceRun.json` once.
+
+## Part 190. EVERY FIT OF THE GROWTHS LEANED ON THE APPEARANCE, AND WITH IT COUNTED THE PLAIN DETECTOR IS THE BEST AGAIN: PART 189's RESULT (2026-12-31; one run of 1,128 s, committed unread at ad8f32213)
+
+**THE VERDICT, IN BRIEF:** PUBLISHED FITS **8 LEANED, 0 HOLD**; REFIT BEST **SHARP BEND** (p 0.4, decay 1.7 s, K 100): GROWTHS 5.34, SPEEDS 11.12, APPEARING 4.04; ALL THREE **NOT SERVED** by any of 77,517 settings; PRICE 7.57 ANY, 8.72 NO WORSE THAN NONE, and NO SETTING has the appearance. **Nothing is adopted.**
+
+**THE CHECKS HELD:** no published joint miss is off by more than 0.107, and none had to be walked again whole. TM9 RAW has no published setting under 15, so for it that check was empty; its three published fits came back within the same 0.25, and the gate has its walk bit for bit.
+
+| fit called FITS or near it | growths, published | without the appearance | the appearance (fly 3.6, 6.5, 3.0, 1.1) |
+|---|---|---|---|
+| THREE 0.01 BEND (Part 176's best) | 3.92 | **7.02** | 9.1, 30.9, 36.6, 4.3 |
+| THREE MIXED 0.0001 BEND (Part 178's) | 4.73 | **8.54** | 8.5, 28.8, 32.6, 2.6 |
+| THREE MIXED 0.01 BEND (Part 186's) | 4.77 | **8.56** | 8.7, 30.6, 37.2, 5.6 |
+| SHARP BEND (Part 174's) | 5.35 | 5.34 | 0, 0, 0, 0 |
+
+The other five that leaned are the same three detectors without a stage or with the store: 7.34 to 8.93 without the appearance.
+
+**1. THE THREE-ARMED DETECTORS' LEAD IS GONE.** Every one of them answers a disc that only appears, by 20 to 60 % of the growing disc at 20 and 40 degrees, and no exponent, decay, bend or store on the grid brings any of them down to a cell that does not answer at all (4.04): the least is 4.55, for THREE RAW at the exponent 3. The two-armed ones without Tm9 (SHARP, EYE, TM1) answer nothing or next to it; Tm9's two-armed ones answer at 5 and 20 degrees only.
+- By the three misses together: SHARP 7.49, EYE 8.54, TM1 8.65, TM9 9.60, TM9 MIXED 9.97; the best three-armed one 10.37 (THREE CDM 0.001), the rest 11.89 to 17.45.
+- **So "BETTER than Part 174's 8.69" in Parts 176 and 178, and what Part 186 was measured against, were bought with the appearance.** Without that help the detector the engine has always had is not beaten.
+
+**2. NO DETECTOR HAS THE FLY'S SMALL ANSWER.** The least miss on the four circles anywhere is 1.86 (TM9 MIXED), where 1.0 fits. The fly's cells answer weakly at every size; the models answer strongly or not at all.
+
+**3. WHAT IS LEFT IS THE SPEEDS.** SHARP BEND's growths are 0.34 over the bar and owe nothing to the appearance. Its speeds miss by 11.12 where 7.5 fits.
+
+**NOT TOUCHED BY THIS:** Parts 182 and 184 compare each detector's own size and speed curves from the growth's start on, so the appearance is not in them.
+
+**EXPECTATIONS GRADED: 8 of 11 on the likely side** (one more was set at 50 %: the best refit's joint under 10, yes, 8.72). Right: not SERVED (2); all LEANED (80); THREE BEND over 7 (70; 7.02, barely); the best exponent over 0.3 (70); its stage not PLAIN (60); no setting with the appearance under a joint of 12 (75; there is none at all); SHARP's growths lose less (60; 0.01); none walked whole (75). **Wrong:** the best refit a THREE (65); some setting has the appearance (60); the price of being no worse than none is 10 or more (65; 8.72).
+
+**WHAT FOLLOWS.** Three arms is the arrangement Arenz's authors favoured for T5, so its answer to a disc that only appears is either real in T5 and taken away before LPLC2, or false. T5's answers to flashes are published. The next round looks one detector at a time (backlog `fly-lplc2-flash`), before any further fit.
+
+## Part 191. IS THE THREE-ARMED DETECTOR'S FLASH T5's OWN? REGISTERED (2026-12-31, before any code; backlog `fly-lplc2-flash`)
+
+**THE QUESTION.** Part 190: every three-armed detector answers a disc that only appears by 20 to 60 % of the growing disc, the fly's LPLC2 by 1 to 6 %. Is that answer already too large in one detector beside one T5 cell, or does T5 give it too and something later take it away?
+
+**THE FLY'S SIDE.** Gruntman, Romani and Reiser 2019 (eLife 8:e50706), the recordings behind their Figure 4 (FigShare 10.25378/janelia.11328086.v1, CC BY-NC 4.0; kept outside the tree, the 17 files the same bytes as December's): membrane voltage of 17 T5 cells to a dark bar flashed at one place and stepping across. Wienecke, Leong and Clandinin 2018 (Neuron, PMC6107374) saw the same shape by voltage imaging. In both, a dark bar depolarizes on the side motion in the preferred direction comes from and hyperpolarizes on the other. **Neither gives calcium to a flash, so this round compares voltage.**
+
+**SEEN BEFORE THIS WAS WRITTEN:** December's ratios of peaks for every cell and condition (`brain/gruntman2019T5.json`: 0.934 at 9 degrees and 160 ms, cells 0.84 to 1.29; 0.80 at 40 ms, cells 0.31 to 0.96); the stimulus lists and sampling times of the files; both papers' words. **Not seen:** any area, any trace, any detector on a flashed bar but December's SHARP, which gives 0 because its two halves cancel. So the PEAK reading's fly side is known and the other two are not.
+
+**THE STIMULI, both sides:** a dark bar 9 by 20.25 degrees on mid-grey, shown 160 ms (the reading) and 40 ms (reported) at one place, or in steps of 2.25 degrees at the same time a step in the preferred direction (the model's: 13 steps). The model's T5 is one pixel of the map at the middle row, preferring +x, the dark path only, its positive part; one flash's row of pixels is every position of the bar. 1 ms steps, half a second of grey first.
+
+**THREE NUMBERS, the same rule on both sides.** Of an answer only what lies above a tenth of the moving bar's own peak counts, from the bar's appearance to 300 ms after it is gone.
+1. **PEAK:** the flash's largest peak over positions, over the moving bar's peak.
+2. **AREA:** the area under the flash's answer at that same position, over the moving bar's.
+3. **POOL:** the areas of the flash's answers added over all positions, times the 2.25 degrees between them, over the moving bar's area: how many degrees' worth of T5 cells answer the flash as they answer a bar passing. This is what a cell that adds up many T5s has to deal with. Only cells with ten or more positions a pixel apart; fewer than 8 of them: the reading is not given.
+
+**THE DETECTORS:** ten of Part 189's eleven, with its constants. EYE is left out: it does not keep its dark path apart from its bright one, and it gave no appearance in Part 190.
+
+**THE VERDICT, for each detector, at 160 ms:** a number is AS T5 inside the smallest and largest of the cells', else TOO LARGE or TOO SMALL. **T5'S OWN** if all three are AS T5; **TOO LARGE** if any is; else **TOO SMALL**. SIDE is said beside it: whether the flash's positive answers lie, by their centre, on the side motion comes from. For the round, over the five THREEs: **THE FLASH IS T5'S** if one or more is T5'S OWN; **THE DETECTOR'S FAULT** if all five are TOO LARGE; else **MIXED**.
+
+**REPORTED:** each at 40 ms; POOL with every answer squared and cubed first, on both sides (T5's calcium is more selective than its voltage, so its output rises faster than its voltage; a power is the simplest guess at that); the three-armed ones with the Tm9 division taken off, and with the Tm2 gate taken off.
+
+**WHAT EACH WOULD MEAN.** T5'S: keep the three arms, and look for what LPLC2 does with T5's flash. THE DETECTOR'S FAULT: the arrangement or its constant is wrong for a flash, the THREEs are put down, and the work goes back to SHARP and its speeds. MIXED: the ones that are not too large go on.
+
+**CHECKS:** December's ten ratios of peaks at 9 degrees come back to 0.0001 from the new reader; a mirrored bar gives the mirrored map; SHARP's flash is 0.
+
+**EXPECTATIONS:** at least one THREE is T5'S OWN 25 %; all five TOO LARGE 45 %; every THREE's SIDE is where motion comes from 85 %; PEAK over 1.29 for THREE MIXED 0.0001 65 %; the fly's POOL median is between 5 and 20 degrees 65 %; the TM9s are TOO SMALL or T5'S OWN, not TOO LARGE 55 %; TM1 TOO SMALL 80 %; taking the division off brings POOL down for every THREE 60 %; squaring lowers the fly's POOL by less than half 70 %.
+
+## Part 192. T5 DOES ANSWER A FLASH; THE THREE-ARMED DETECTORS OVERDO IT AND THE OTHERS HARDLY DO IT: PART 191's RESULT (2026-12-31; one run of 40 walks, committed unread at 627ef2284)
+
+**THE VERDICT: MIXED.** Four of the five THREEs are TOO LARGE, THREE RAW is TOO SMALL, and none of the ten detectors is T5'S OWN. **Nothing is adopted.** The first try stopped at the mirror check, which allowed SHARP its half pixel and not the other two-armed detectors; the check was mended, and nothing had been written or read.
+
+**A dark bar of 9 degrees for 160 ms, over the same bar stepping past** (the fly: smallest, middle and largest cell; 14 cells, 10 for the pool):
+
+| | peak | area | pool, degrees | pool after squaring |
+|---|---|---|---|---|
+| **T5** | 0.84, **0.93**, 1.29 | 0.17, **0.24**, 0.38 | 2.7, **3.6**, 5.6 | 1.9, **3.0**, 7.0 |
+| THREE 0.01 | 2.48 | 1.38 | 4.5 | 9.9 |
+| THREE MIXED 0.0001 | 2.48 | 1.19 | 3.3 | 8.3 |
+| THREE MIXED 0.01 | 2.48 | 1.19 | 5.1 | 12.4 |
+| THREE CDM 0.001 | 11.97 | 6.99 | 24.0 | 267 |
+| THREE RAW 0.001 | 0.67 | 0.27 | 0.7 | 0.3 |
+| TM9 | 0.18 | 0.07 | 0.2 | 0.1 |
+| TM1, TM9 RAW, TM9 MIXED, SHARP | 0.05 or less | 0 | 0 | 0 |
+
+**1. T5'S FLASH IS REAL, AND THE THREES HAVE ITS SHAPE BUT NOT ITS SIZE.** All of them answer on the side motion comes from, as both papers' cells do. At the best place they are 2.7 times too strong and last too long (5 times the area). At 40 ms three of them have the peak and the area right and the pool too small, so the fault is in the time as much as in the size.
+
+**2. THE TWO-ARMED DETECTORS ARE WRONG THE OTHER WAY.** SHARP, the best under LPLC2 in Part 190, does not answer a flash at all where T5 answers it as strongly as a passing bar. Its silence to a disc that only appears is not T5's behaviour.
+
+**3. ADDED UP OVER A FIELD THE THREES ARE ABOUT RIGHT.** Three of them have the pool inside the cells' own range. So a cell that simply added up T5's voltage would get about the flash from the fly's T5 that it gets from the model's, and LPLC2's small answer to a disc appearing is then not explained by the detector alone: something after T5's voltage takes most of it away. The model's cell does the opposite: its power on the sum (0.3 to 0.4 in the fits) lifts a small answer towards a large one. **Limits:** voltage and not calcium; a bar for 160 ms and not a disc for 2 s; the pool leaves out what falls below a tenth of the peak.
+
+**4. THE GATE IS WHAT OVERDOES IT, NOT THE DIVISION (reported, read after the fact).** Without the division the pool goes up in every THREE. Without the Tm2 gate the peak falls to 1.58, the area to about 0.47, the pool stays at 3.0 to 3.5 and its square comes to 4.6 to 5.1, inside the cells' range. Still too large by the peak and the area, and the nearest there is.
+
+**EXPECTATIONS GRADED: 7 of 9 on the likely side.** Right: none T5'S OWN (25); not all five TOO LARGE (45); every THREE on the leading side (85); THREE MIXED 0.0001's peak over 1.29 (65); the TM9s not TOO LARGE (55); TM1 TOO SMALL (80); squaring takes less than half off the fly's pool (70; 3.6 to 3.0). **Wrong:** the fly's pool between 5 and 20 degrees (65; 3.6); the division's removal bringing the pool down (60; it goes up).
+
+**WHAT FOLLOWS.** By the registration the THREEs that are not too large go on, and that is THREE RAW alone, which fitted worst in Part 190. The better road is the one these recordings open: they hold bars of three widths at up to four step times, both ways. The detector can be settled on T5's own recordings, with no LPLC2 in it (backlog `fly-t5-own-detector`).
+
+## Part 193. A DETECTOR SETTLED ON T5's OWN RECORDINGS, REGISTERED (2026-12-31, before any code; backlog `fly-t5-own-detector`)
+
+**THE QUESTION.** Part 192: no detector the project has answers a flash as T5 does. Does any arrangement of the measured input cells give T5's own answers to bars that flash and pass, with no LPLC2 in the fit?
+
+**THE FLY'S NUMBERS.** The recordings of Part 191 (Gruntman et al. 2019; the 14 cells that have the 9 degree bar passing at 160 ms a step). Each number is a cell's largest voltage in one condition over its largest to that 9 degree bar in the preferred direction (the REFERENCE); then the middle cell, and the spread (standard deviation over the cells). AREA and POOL are Part 191's.
+- **THE FIT, fifteen numbers:** passing in the preferred direction, 2.25 degrees at 40 and 160 ms, 9 degrees at 40; in the null direction, both widths at both times; flashed, both widths at both times (the best place); AREA and POOL of the 9 degree flash at both times.
+- **HELD OUT, twelve numbers:** everything 4.5 degrees wide (both directions at 40, 80 and 160 ms; flashed at 40 and 160), and 2.25 and 9 degrees at 80 ms in both directions.
+
+**SEEN BEFORE THIS WAS WRITTEN:** the flash over the passing bar at the same width and time for every cell (December), so two parts of several numbers but not their size beside the REFERENCE; AREA and POOL; which cells have which stimuli. **Not seen:** any answer in the null direction, anything at 80 ms, how the answers change with width or speed.
+
+**THE DETECTOR, one form.** T5's voltage is close to a sum and saturates (both papers), where every detector so far multiplies. So: an excitation from the side motion comes from and one from the middle, an inhibition from the far side, on one membrane:
+`V = (a X(-5) + m Y(0) - r i Z(+5)) / (1 + a X(-5) + m Y(0) + i Z(+5))`,
+the distances in degrees as in Part 175's detectors, X, Y and Z the dark path of measured input cells (Arenz et al. 2017), every weight 0 or more. X is Tm1 or Tm9; Y is Tm1, Tm2 or Tm4; Z is Tm1 or Tm9; the filters are control, raw, or raw for Tm9 alone (mixed): **36 arrangements**, four free numbers each. No other time constant, and no opposite detector taken off: that comes after T5.
+
+**THE SEARCH.** a, m and i each over 0, 0.1, 0.3, 1, 3, 10, 30, r over 0, 0.1, 0.25, 0.5, 1; then from each arrangement's best, one number at a time by a factor of 1.25 (r by 0.05) until nothing gets better. The score is the root mean square of (model less middle cell) over the spread.
+
+**THE WORDS.**
+- **FITS:** the score on the fifteen is 1.0 or less. **PREDICTS:** ten or more of the twelve held-out numbers lie between the smallest and the largest cell.
+- **EDGES:** Arenz's own moving edges, 3 to 300 degrees/s, on the winner's positive part through the indicator's 0.35 s: AS MEASURED at a miss of 10 or less (Part 175's bar); with the output squared, reported.
+- **T5'S OWN DETECTOR** if all three hold; **T5'S VOLTAGE ONLY** if the first two do; else **NOT T5'S**, naming what failed. Arrangements within a tenth of the winner's score are named beside it: if they differ in X, Y or Z the cells are **NOT SETTLED**, whatever the word.
+
+**REPORTED:** the ten detectors of Part 191 and the THREEs without their gate, scored on the same numbers as they stand; the winner with each of its three parts taken off; how far the winner's score rises with each number moved by its step.
+
+**WHAT EACH WOULD MEAN.** T5'S OWN: it goes under LPLC2 next. VOLTAGE ONLY: the step from T5's voltage to its output is what is missing, and Arenz's edges are there to settle it. NOT T5'S: the measured filters or the three places are not enough, and the held-out conditions say where.
+
+**CHECKS:** the flash's numbers over the same passing bar's come back to December's; a detector scored through this round's reader gives Part 191's AREA and POOL to 1 % (the sampling is 5 ms here, as in the recordings, where it was 1); no weight ends on the edge of what the search can reach without being named.
+
+**EXPECTATIONS:** FITS 65 %; PREDICTS, given that it fits, 60 %; EDGES as measured 25 %; T5'S OWN 12 %; the inhibition is needed (the score without it at least a quarter higher) 75 %; the winner's X is Tm9 60 %; its filters are not the control ones 55 %; the cells NOT SETTLED 70 %; the best of the old detectors scores over 3 70 %.
+
+**AMENDMENT TO PART 193 (2026-12-31, before the round has run; no number of the fly's file and no score of a detector has been read).** Tried on made-up targets, the registered search stopped 0.05 to 0.18 above a score of nought on six arrangements of six, because i and r make up for one another. So: it starts from each arrangement's three best grid settings, moves one or two numbers at a time, and when nothing gets better it halves the step (the factor's square root, half of 0.05) and goes on, five times over. The step of the reported "one step of one number" stays 1.25 and 0.05. Nothing else changes.
+
+**SECOND AMENDMENT TO PART 193 (2026-12-31).** The run stopped at its second check with nothing searched, written or read: sampled every 5 ms, the older detectors' AREA and POOL are up to 3.7 % from Part 191's, where the check asked for 1 %. Sampled every 1 ms they are Part 191's to the last digit shown, so the reader is right and the 1 % was a wrong guess at what the sampling costs. The check is now two: at 1 ms within a millionth, at 5 ms within 5 %. Only those differences were seen, for detectors whose numbers Part 192 had already given.
+
+**A LIMIT ADDED (2026-12-31).** The run was stopped by its time limit after nine minutes, with nothing written or read: the search crept along flat valleys for gains of a billionth. "Until nothing gets better" now means better by 0.0001 of score or more.
+
+**THAT LIMIT TAKEN OUT AGAIN (2026-12-31).** The reason given for it was wrong. A search takes under a second with it or without it. What hung, twice, was the command: it cleared every listener of a worker between two batches, Node's own among them, and the worker never answered again. Mended there; the search is the first amendment's. Still nothing written or read.
+
+## Part 194. A DETECTOR THAT ANSWERS AS T5's VOLTAGE DOES: PART 193's RESULT (2026-12-31; one run of 46 s, committed unread at d74ac1b83)
+
+**THE VERDICT: T5'S VOLTAGE ONLY.** FITS 0.49 (1.0 or less); PREDICTS 10 of 12 (10 needed, so just); EDGES NOT AS MEASURED, 14.6 (10 or less). The cells are NOT SETTLED. **Not adopted anywhere yet:** no LPLC2 has been put on it.
+
+**THE WINNER:** Tm9 on the side motion comes from, Tm2 in the middle, an inhibition with Tm9's signal on the far side; Tm9 with its slow, uncorrected filter. a 1.93, m 1.93, i 4.89, r 0.30.
+
+| over the reference | model | T5: middle (smallest to largest cell) |
+|---|---|---|
+| passing, preferred, 2.25 degrees, 40 / 160 ms | 0.50 / 0.54 | 0.50 (0.28 to 0.97) / 0.56 (0.22 to 0.80) |
+| passing, null, 9 degrees, 40 / 160 ms | 0.38 / 0.58 | 0.37 (0.17 to 0.81) / 0.55 (0.24 to 0.77) |
+| flashed, 9 degrees, 40 / 160 ms | 0.87 / 0.87 | 0.81 (0.49 to 1.17) / 0.93 (0.84 to 1.29) |
+| AREA of that flash | 0.23 / 0.25 | 0.29 / 0.24 |
+| POOL of that flash, degrees | 3.8 / 3.6 | 4.0 / 3.6 |
+
+**HELD OUT, the two that are out:** 4.5 degrees passing at 80 ms, 0.749 where the smallest cell is 0.750; the same bar flashed for 160 ms, 0.69 where the smallest is 0.74.
+
+**1. THE FORM WAS THE FAULT.** The older detectors, which multiply, score 2.6 (THREE RAW) to 38 and have none to four of the twelve held-out numbers; taking the THREEs' gate off brings the best to 1.9. A membrane that adds two excitations and lets an inhibition shunt them has them all to half a cell's spread, with filters that were measured elsewhere and four free numbers.
+
+**2. EVERY PART IS NEEDED.** Refitted without the leading arm the score is 1.64, without the middle 1.09, without the inhibition 1.04.
+
+**3. WHICH CELLS IS HALF SETTLED.** The far side is Tm9's signal in the best nine arrangements. The middle is not told apart: Tm2 0.49, Tm4 0.52, Tm1 0.54 (just outside the tenth). The best nine all use the slow filter for Tm9, and none of the best thirteen is all control. i and r trade with one another (0.49 to 0.58 for a step of either), so neither means much alone.
+
+**4. THE EDGES WANT A STEEPER OUTPUT (reported, not a pass).** The voltage alone answers fast edges too well: 40, 30 and 24 % at 60, 120 and 300 degrees/s where T5's calcium has 16, 8 and 4. Squared it misses by **8.57, inside the bar of 10**. The bar is about calcium and the fit about voltage, and Wienecke et al. (2018) found T5's calcium more than twice as selective as its voltage, so a step of that kind is expected; the exponent 2 was only the one tried.
+
+**5. WHERE IT IS STILL WRONG.** Its flash is as large at 40 ms as at 160 at every width, where T5's grows by 0.1 to 0.3: something slow is missing on the voltage's way up. In the null direction at 80 ms it is low at every width (0.24, 0.15 and 0.32 for 0.43, 0.27 and 0.42).
+
+**LIMITS.** The cells differ a great deal, so "inside the cells' range" is a kind test, and ten of twelve is exactly the bar. One laboratory's cells at the resting state, one bar height, dark bars only; the light path is not touched.
+
+**ON THE WAY** the round was amended three times before it was read (a better search; a check that asked 1 % of a coarser sampling; a limit put in for a wrong reason and taken out), each written above. The hang behind the third was the command's workers.
+
+**EXPECTATIONS GRADED: 8 of 9 on the likely side.** Right: FITS (65); PREDICTS (60); EDGES not as measured (25); not T5'S OWN (12); the inhibition needed (75; twice the score without it); X is Tm9 (60); not the control filters (55); cells not settled (70). **Wrong:** the best older detector over 3 (70; 2.6).
+
+**WHAT FOLLOWS.** It goes under LPLC2, with its output squared as Arenz's edges ask, and nothing of T5 refitted (backlog `fly-lplc2-on-t5`).
+
+## Part 195. LPLC2 ON A DETECTOR THAT ANSWERS AS T5 DOES, REGISTERED (2026-12-31; backlog `fly-lplc2-on-t5`; before its code and before any walk)
+
+**WHY.** Every LPLC2 fit so far stood on a detector that is not T5's. Part 194's membrane answers bars as T5's voltage does, and squared it has Arenz's edges. This asks what the same LPLC2 cells do on it.
+
+**SEEN BEFORE:** Parts 190 to 194 as written. No disc of any kind has been shown to this detector.
+
+**THE DETECTOR.** Part 194's membrane, its numbers taken from brain/t5VoltageRun.json and not refitted, once for each of the four directions: an excitation 5 degrees on the side the motion comes from, one in the middle, a shunting inhibition 5 degrees on the far side; negative voltages nought; then the power. The map LPLC2's cells read is rightward less leftward, and downward less upward, as every earlier detector gave it. **The bright path** has the same membrane on the bright signals, as every earlier detector had: T4's own is not measured here, so the answers to bright edges are a borrowed guess.
+
+**SIX, the first three CANDIDATES, the others only reported:** T5 TM2 (Tm9, Tm2, Tm9), T5 TM4, T5 TM1 (Tm4 and Tm1 in the middle), all three with Tm9's slow filter and the output squared; then T5 TM2 with the voltage itself (POWER 1), with its cube (POWER 3), and squared with the dark path alone (DARK).
+
+**THE CELLS** as they stand (83), and Parts 173 and 189's grid: 9 exponents, 27 decays, PLAIN and BEND. (The store is left out: it fitted worst in Part 180 and won nothing in Part 190.) Each arm at its least root mean square of the three misses, GROWTHS, SPEEDS and APPEARING, the appearance counted from the start.
+
+**THE TESTS of each arm at that setting, bars as they have always been:** GROWTHS 5.0 at the three timings; SPEEDS 7.5; **APPEARING 1.0**; FAST PEAKS 10; WHOLE 7.5; SILENCE; TIMING. It STANDS if it passes all seven. BETTER if its three misses together are under SHARP's 7.49 (Part 190) by 0.25 or more.
+
+**ALSO REPORTED:** the growths' miss without the appearance; what the cells' summed drive does while a disc stands: its largest value in the first half second and its value at the end of the two seconds, over its largest during the growing disc; and each detector's own size and speed curves beside Part 182's target (SIZE 10, SPEED 1.5).
+
+**HOW IT IS READ.** Centred discs every 5 ms (10 at 5 degrees/s, 20 at 2.5; every ms at 50 and more), the looms every ms.
+
+**THE CHECKS (nothing is written unless all hold):** THREE MIXED 0.01 walks along through the same code: its joint misses within 0.25 of Part 186's at every setting under 15, its loom peaks within a ms of Part 186's at Part 186's own setting; the dark rightward map equals `layer193`'s on an edge, bit for bit; every setting there, every number finite; every cell answers the growing disc.
+
+**THE VERDICT:** `ON T5: BEST <arm> <setting>: GROWTHS <..> <word>, SPEEDS <..> <word>, APPEARING <..> <FITS | DOES NOT FIT>, FAST PEAKS <word>, WHOLE <word>, SILENCE <word>, TIMING <word>: <STANDS | DOES NOT STAND>, <BETTER | NOT BETTER> than 7.49 (<..>)`, the best being the candidates' least. If the other two candidates' words on STANDS and BETTER differ, `MIDDLE CELL MATTERS`, else `WHICHEVER THE MIDDLE CELL`.
+
+**WHAT EACH OUTCOME WOULD MEAN.** STANDS: a cell to propose for the engine. BETTER only: keep this detector and work on the cell. NOT BETTER, with the drive still high at the end of a standing disc: Tm9's slow signal never lets go, T5's own recordings (flashes of 160 ms at most) cannot say whether T5's does, and something must; the next round looks for a long flash. NOT BETTER with a drive that dies: the fault is the cell's own.
+
+**WORKED OUT, NOT SEEN:** Tm9 has no high-pass filter, so inside the edge of a disc that stands the leading arm stays on where the opposite direction is shunted. The drive should therefore last, and point outward.
+
+**EXPECTATIONS.** STANDS 2 %. BETTER 25 %. APPEARING at 1.0 or less for any of the six 5 %; the best candidate's over 4.04 (worse than no answer at all) 80 %. The drive at the end of a standing 20 degree disc is over a tenth of the growing disc's largest 75 %. SPEEDS 7.5 or less 15 %; under SHARP's 11.12 60 %. GROWTHS without the appearance over 5 80 %. TIMING LOST 75 %. SILENCE LOST 70 %. SIZE or SPEED right against the target for one of the three 35 %. WHICHEVER THE MIDDLE CELL 85 %. The best arm is BEND 65 %.
+
+**The code, after this is committed:** `brain/lplc2OnT5.mjs`, `brain/lplc2OnT5-selfcheck.mjs`, `tools/ship/takeLplc2OnT5.mjs [--write | --read]`, which writes `brain/lplc2OnT5Run.json` once.
+
+## Part 196. IT DOES WORSE THAN EVERY DETECTOR BEFORE IT, BECAUSE IT DOES NOT LET GO OF A DISC THAT STANDS: PART 195's RESULT (2026-12-31; one run of 433 s, committed unread at 7f87a37e2)
+
+**THE VERDICT, IN BRIEF:** BEST **T5 TM1 PLAIN** (p 3, the end of the grid; decay 1 s): GROWTHS 15.56, SPEEDS 25.93, APPEARING 16.27, none fits; FAST PEAKS and WHOLE NOT FORETOLD, SILENCE and TIMING LOST: **DOES NOT STAND, NOT BETTER** (19.83 against 7.49); WHICHEVER THE MIDDLE CELL. Nothing is adopted. The eleven older detectors' bests ran from 7.49 to 17.45, so this is the worst yet.
+
+**THE CHECKS HELD:** THREE MIXED 0.01 is within 0.055 of Part 186's joint misses over 672 settings and on its loom peaks; the maps are `layer193`'s.
+
+| at each detector's best | growths | speeds | appearing | together |
+|---|---|---|---|---|
+| T5, Tm1 in the middle, squared | 15.6 | 25.9 | 16.3 | **19.8** |
+| T5, Tm4 | 16.7 | 27.5 | 19.2 | 21.7 |
+| T5, Tm2 (Part 194's winner) | 24.0 | 31.8 | 31.2 | 29.2 |
+| that, the voltage itself / its cube / dark path only | 20.1 / 31.7 / 28.8 | 27.7 / 30.8 / 32.5 | 23.9 / 38.9 / 36.2 | 24.1 / 34.0 / 32.7 |
+| SHARP (Part 190) | 5.3 | 11.1 | 4.0 | 7.5 |
+
+**1. THE DRIVE OF A DISC THAT STANDS DOES NOT DIE; IT GROWS.** Over the growing disc's largest, Tm2's form: at 20 degrees 40 % in the first half second and **59 % two seconds on**; at 40 degrees 55 and **76 %**; at 5 and 60 degrees 2 to 4 %. The other two middle cells end at 45 to 48 and 59 to 64 %. This was worked out before the run: Tm9's measured filter has no high-pass, so inside a standing edge the leading arm stays on, pointing outward, and the opposite direction is shunted. The fits run to the grid's highest power to push it down.
+
+**2. IT SPOILS THE SPEEDS THE SAME WAY.** A drive that lasts gives a slow edge more: the detector's speed curve is off by a factor of 5.0 to 5.4 where 1.5 is right, and its size curve by 36 where 10 is. At 2.5 degrees/s the cell peaks at 98 to 124 % of its 10 degrees/s answer, where the fly has 86.
+
+**3. WHAT IT DOES GET.** The Giant Fiber's peaks: Tm2's form is 3.0 ms off the fly's four looms, where 4.26 is what the engine has without the change, and 2.0 ms with the dark path alone. A loom never stands still.
+
+**WHAT PART 194 COULD NOT SEE.** T5 was fitted and tested on bars of at most 160 ms. A detector that holds on for seconds and one that lets go in a second look alike there. **So Part 194's detector is T5's for brief things only**, and nothing here says whether T5 itself lets go.
+
+**LIMITS.** The bright path borrows the dark one's form; leaving it out changes nothing that matters. The squared output is Arenz's edges' asking, tried at 1 and 3 too. Tm9's filter is as imaged through a calcium indicator (0.46 s), one paper's.
+
+**EXPECTATIONS GRADED: 11 of 13 on the likely side.** Right: not STANDS (2); not BETTER (25); APPEARING fits for none (5); the best candidate's over 4.04 (80); the drive at 20 degrees over a tenth (75); SPEEDS over 7.5 (15); GROWTHS over 5 without the appearance (80); TIMING LOST for the best (75); SILENCE LOST (70); neither SIZE nor SPEED right (35); WHICHEVER (85). **Wrong:** SPEEDS under SHARP's 11.12 (60); the best arm BEND (65).
+
+**WHAT FOLLOWS.** Whether T5 lets go. The recordings Part 194 used hold what it left out, for lasting stimuli: moving and standing gratings in eleven of the cells each, two-bar stimuli up to 480 ms in one cell and 320 in two more, one cell's flash of 320 ms, and what every voltage does after its bar has gone. None of it has been read (backlog `fly-t5-lets-go`).
+
+## Part 197. DOES T5 LET GO, AND WOULD THAT BE ENOUGH? REGISTERED (2026-12-31; backlog `fly-t5-lets-go`; before its code)
+
+**WHY.** Part 196: under LPLC2 Part 194's detector fails because Tm9, which has no high-pass in Arenz's table, holds on to a disc that stands.
+
+**WHAT WAS LOOKED AT BEFORE REGISTERING.** (a) Gruntman's gratings are as brief as the bars (40 and 160 ms), so they cannot say. Timings only, no voltage read. The longest single bar is 320 ms, in cell 17 alone. (b) Kohn et al. (Curr Biol 2021, 31:5249) patched the four input cells and showed them 10 s flashes: "their responses return to baseline during the course of the stimulation", Tm9 too, against its being low-pass under a calcium indicator. No time constant is given. The traces are Figure 2.4B of Kohn's thesis (Columbia 2021, 10.7916/d8-ajp7-w789), and **that figure has been seen**: Tm9 peaks at some 9 mV within half a second, is at about half after 1.5 to 2 s and at nought after about 5. The figure stays out of the repository; only fitted numbers go in.
+
+**1. THE DECAY.** The dark OFF traces (saline) of Tm1, Tm2, Tm4 and Tm9 are read off the figure, one reading a pixel column, and each fitted with A(exp(-t/T) - exp(-t/L)) from 0.1 to 6 s, all three numbers free. **T of Tm9 is MEASURED**: it becomes the high-pass of Tm9's raw filter, whose spread and low-pass (0.462 s) stay Arenz's. The others' T are only reported.
+
+**2. WHAT T5'S OWN RECORDINGS ALLOW.** HOLD: at the place of the largest peak, a flashed bar's voltage meaned over the last 20 ms it is on, over that peak: 9 degrees for 160 ms in the fourteen cells, and the 320 ms flash of cell 17 at its widest bar. The detector's own HOLD beside it for no high-pass, MEASURED, 1, 0.5 and 0.25 s; and its score on Part 193's fifteen numbers (FITS 1.0) and twelve held out (10), nothing refitted. A T is ALLOWED if it FITS, has ten of the twelve, and its two HOLDs are inside the cells' range (for the single cell, within 0.2).
+
+**3. LPLC2 ON IT**, by Part 195's command, cells, grid, tests, bars and checks. CANDIDATES: Tm2, Tm4 and Tm1 in the middle, squared, Tm9 with MEASURED. Only reported, to ask how fast it would have to be: Tm2 with Tm9's high-pass at 1, 0.5 and 0.25 s.
+
+**THE VERDICT:** `LETS GO: Tm9 T <..> s; ALLOWED <which>; ` then Part 195's words for the best candidate, against 7.49; then `; FASTER: 1 s <..>, 0.5 s <..>, 0.25 s <..>` (each one's three misses together), and `ENOUGH AT <the slowest of the four at which it is BETTER> | NOT ENOUGH AT ANY`.
+
+**WHAT EACH OUTCOME WOULD MEAN.** MEASURED is BETTER: Part 195's fault was Tm9's filter; go on with this detector. NOT, but a faster one that T5 ALLOWS is: look for what makes T5 or LPLC2 let go sooner. NOT ENOUGH AT ANY: letting go is not what is missing (or not alone); LPLC2 itself must treat what appears and what moves unlike, and the detector is not the place to look.
+
+**EXPECTATIONS.** T of Tm9 between 1.5 and 3 s 85 % (the figure was seen). MEASURED is ALLOWED 70 %; 0.25 s ALLOWED 25 %. T5's middle HOLD at 160 ms over 0.7 70 %. The best candidate with MEASURED: under Part 196's 19.83 by 0.25 80 %; BETTER than 7.49 4 %; STANDS 1 %; its drive at the end of a standing 20 degree disc under a third of the growing disc's largest 60 %; APPEARING at 4.04 or less 8 %. The three misses fall at every step from MEASURED to 0.25 s 65 %. Something is BETTER at some T 20 %.
+
+**The code, after this is committed:** `tools/kohn2021Tm10s.py` (writes `brain/kohn2021Tm10s.json`), `tools/gruntman2019T5Hold.py` (writes `brain/gruntman2019T5Hold.json`), `brain/t5LetsGo.mjs` with its gate, and `tools/ship/takeLplc2OnT5.mjs --round 197` (its `--write` once, to `brain/t5LetsGoRun.json`).
+
+## Part 198. RESULT: IT LETS GO, IN ABOUT TWO SECONDS, AND THAT IS NOT ENOUGH (2026-12-31; Part 197 run once, 458 s)
+
+`LETS GO: Tm9 T 1.73 s; ALLOWED NONE; BEST T5 TM1 MEASURED BEND p 2, decay 2.9 s, K 1780: GROWTHS 11.16 DOES NOT FIT, SPEEDS 27.08 DO NOT FIT, APPEARING 18.45 DOES NOT FIT, FAST PEAKS NOT FORETOLD, WHOLE NOT FORETOLD, SILENCE KEPT, TIMING LOST: DOES NOT STAND, NOT BETTER than 7.49 (19.98); WHICHEVER THE MIDDLE CELL; FASTER: 1 s 21.85, 0.5 s 21.11, 0.25 s 19.59; NOT ENOUGH AT ANY`
+
+**THE INPUT CELLS LET GO SLOWLY, ALL OF THEM.** Time constants off Kohn's figure: Tm9 1.73 s, Tm2 1.86, Tm1 1.38; half the peak is left after 2 s. Tm4 is faster and undershoots, which the fitted shape cannot do, so its 0.46 says nothing (21 % left at 2 s).
+
+**THE STANDING DISC WAS A FAULT, NOT THE FAULT.** With Tm2 in the middle its drive after two seconds falls from 59 and 76 % (20 and 40 degrees) to 28 and 38 % at the measured speed and to nought at 0.25 s; the three misses together stay between 19.6 and 21.9 (Part 196: 19.83 for the best). Three things remain whatever Tm9 does: (a) the disc's appearing itself, 42 to 62 % and 59 to 106 % of the growing disc's largest in its first half second; (b) the growths fail even without the appearance (13.3 at best); (c) the speeds (19.3 at best): at 2.5 deg/s the model peaks at 25 to 46 %, the fly at 86.
+
+**T5 ITSELF SAYS SOMETHING ELSE IS WRONG, AND THE OTHER WAY ROUND.** HOLD, the share of its peak left when a flashed bar goes: T5 0.93 (0.72 to 0.98) after 160 ms and 0.88 after 320 (one cell); Part 194's detector 0.67 and 0.44, whatever Tm9's high-pass, so NOT ALLOWED even as it was. **The detector lets go too SOON of a brief bar and, through Tm9, too late of a lasting one.** Part 193's fifteen numbers are peaks and areas and did not see it. The cause is at hand (looked at after the run): under a 320 ms bar the middle cell's signal, with Arenz's control filters (high-pass 0.15 to 0.3 s, off calcium with the indicator taken out), falls from 0.58 to 0.05 for Tm2, while in Kohn's voltage it fades over more than a second. Full field against a bar, so the surrounds differ; not proof.
+
+**CORRECTIONS.** Part 196 and the backlog said the recordings hold lasting gratings; they were shown 40 and 160 ms. Part 196 laid the detector's failure on Tm9 holding on; that is a small part of it. Part 197's own reading of NOT ENOUGH AT ANY, "the detector is not the place to look", does not follow either: the detector fails T5's own HOLD.
+
+**AGAINST WHAT WAS EXPECTED.** Right: T of Tm9 in 1.5 to 3 s (85 %); T5's middle HOLD over 0.7 (70 %); the best candidate's drive at the end of a standing 20 degree disc under a third (60 %; 19 %); nothing BETTER, nothing STANDS, no APPEARING at 4.04. Wrong: MEASURED is ALLOWED (70 %); the best candidate under 19.83 by 0.25 (80 %; 19.98); the misses fall at every step (65 %; 21.4, 21.9, 21.1, 19.6). 0.25 s ALLOWED (25 %) did not happen.
+
+**WHAT FOLLOWS** (backlog `fly-t5-voltage-inputs`). Give the detector input cells as patched, not as imaged: Kohn's decays for all of them, his 20 to 160 ms flashes for the rise if they can be read, and the two HOLDs among the numbers fitted; ask whether it still foretells Part 193's twelve; only then LPLC2, where slower inputs should raise the slow growths and cannot by themselves remove the appearance.
+
+## Part 199. T5 FROM INPUT CELLS AS PATCHED, REGISTERED (2026-12-31; backlog `fly-t5-voltage-inputs`; before its code)
+
+**THE QUESTION.** Part 198: Part 194's detector lets go of a brief bar too soon (HOLD 0.67 and 0.44 where T5 has 0.93 and 0.88), and its input cells' filters are calcium's. Does T5's voltage come out better from input cells whose own voltage was recorded?
+
+**SEEN BEFORE THIS WAS WRITTEN.** Figure 2.4B of Kohn's thesis (Part 197) and now Figure 3.2A: the four cells' voltage under full-field dark flashes of 20, 40, 80 and 160 ms, saline. By eye only: all rise in tens of ms; 20 ms gets most of what 160 does; Tm1, Tm2 and Tm4 swing to minus a third or a half of the peak for a second afterwards; Tm9 does not and falls slowly. Read in the text: the authors fit these same T5 recordings by a positive sum of Tm1 and Tm9, well with flash answers taken in octopamine, less well in saline. Nothing has been measured off Figure 3.2A.
+
+**1. THE CELLS.** Each is Arenz's own chain (field, one high-pass T, one low-pass L; the fields stay his) with **one thing added, a saturation**: V = g u / (1 + u/K) for u above 0, g u below. One filter with a ceiling can stay up for seconds, peak early and swing under; a linear one cannot. T, L, K and g are fitted for each cell to five traces at once, the four flashes and the 10 s one (0 to 6 s), every trace counting the same. A reading is a pixel column's stretch of the line less half a stroke at each end; the miss is the gap between it and the model's stretch over that column. **A cell FITS** at a miss of 10 % of its 160 ms peak or less. The same without the ceiling is reported. The figures stay out of the repository; the fitted numbers go in.
+
+**2. T5.** Part 193's membrane, search, fifteen fitted and twelve held-out numbers, **with the two HOLDs fitted too: seventeen**. The spread of the 320 ms one, a single cell's, is taken as the 160 ms one's. The input signal is u (1 + K) / (K + u), so that 1 stays 1. Two sets: PATCHED, the four fitted cells in Part 193's twelve arrangements; IMAGED, its thirty-six with Arenz's filters, fitted again to the seventeen.
+A set's best is **MET** if its score is 1.0 or less, ten of the twelve are inside, HOLD after 160 ms is inside the cells' range and after 320 within 0.2. **PATCHED IS BETTER** if its score is 0.9 of IMAGED's or less; WORSE the other way round; else NO DIFFERENCE. Arenz's edges with the output to the power 1, 2 and 3 are reported.
+
+**3. LPLC2**, only if something is MET: the MET set with the least score goes through Part 195's command, cells, tests and bars (`--round 199`): its best arrangement with each middle cell, squared, are the three candidates; nothing else is walked.
+
+**THE VERDICT:** `INPUTS: <cells that FIT>; PATCHED <score> <MET | what fails>, IMAGED <score> <...>: PATCHED <BETTER | WORSE | NO DIFFERENCE>; ` then Part 195's words against 7.49, or `LPLC2 NOT ASKED`.
+
+**WHAT EACH WOULD MEAN.** PATCHED MET and BETTER: the voltage inputs stay, whatever LPLC2 says. MET but LPLC2 no better: with a detector that is T5's on 29 numbers and in time, what fails is between T5's voltage and LPLC2. NEITHER MET: the membrane's form (no slowness of its own, three places) is what T5 breaks.
+
+**EXPECTATIONS.** All four cells FIT 50 %; without the ceiling at least one and a half times the miss for Tm1 80 %, for Tm9 60 %. PATCHED: HOLD at 160 inside 70 %, MET 35 %, BETTER 45 %. IMAGED MET 25 %. Something MET 45 %. LPLC2 if asked: the three misses under 19.6 by 1 60 %, under 12 15 %, BETTER 4 %; SPEEDS under 19.3 60 %; the 40 degree disc's early drive under half of the growing disc's 25 %.
+
+**The code, after this is committed:** `tools/kohn2021TmFlash.py` (writes `brain/kohn2021TmFlash.json`), a `K` for `lplc2Inputs.inputs175` and a HOLD for `t5Voltage.numbers193` (nothing changes without them), `brain/t5Patched.mjs` with its gate, `tools/ship/takeT5Patched.mjs` (`--write` once, to `brain/t5PatchedRun.json`).
+
+## Part 200. RESULT: THE HOLD CAN BE MET, BY THE IMAGED CELLS, AND LPLC2 IS NO BETTER FOR IT (2026-12-31; Part 199's fits run once, 68 s; under LPLC2 once, 300 s)
+
+`INPUTS: Tm2, Tm4 FIT; PATCHED 0.62 HOLD 160 OUT, IMAGED 0.52 MET: PATCHED WORSE; BEST T5 TM2 REFITTED PLAIN p 1.5, decay 2.2 s: GROWTHS 10.35 DOES NOT FIT, SPEEDS 21.36 DO NOT FIT, APPEARING 24.97 DOES NOT FIT, FAST PEAKS NOT FORETOLD, WHOLE NOT FORETOLD, SILENCE LOST, TIMING KEPT: DOES NOT STAND, NOT BETTER than 7.49 (19.89); WHICHEVER THE MIDDLE CELL`
+
+**1. THE CELLS AS PATCHED ARE NOT ARENZ'S CHAIN WITH A CEILING.** Misses of the 160 ms peak: Tm2 7 %, Tm4 9 % (FIT); Tm1 14 %, Tm9 15 %. Tm9's fit is a poor description: a high-pass of 100 s (the search's edge, so it never lets go, where the 10 s trace does in 1.7 s) and a ceiling so low that the 160 ms peak comes out at 4.6 mV for 10.5. A second, global search found the same misses for all four, so it is the form and not the search. In two cells (Tm2; Tm1 in the second search, with the same miss) the two time constants change places: they are not settled apart.
+**So PATCHED WORSE says that THIS description of the patched cells is worse, not that voltage is.** Its low ceilings hold everything up: HOLD 1.00 and 1.00 in nearly every arrangement, above T5's range (0.98).
+
+**2. A DETECTOR THAT IS T5's IN TIME TOO.** Arenz's filters, fitted to all seventeen: Tm9/Tm4/Tm9 mixed, score 0.52, 10 of 12 held out in, HOLD 0.96 and 0.90 (T5 0.93 and 0.88). Part 194's had 0.67 and 0.44. The edges stay outside their bar of 10: 15.5 squared, 12.8 cubed.
+
+**3. UNDER LPLC2.** Best with each middle cell: Tm2 19.89, Tm1 20.80, Tm4 22.77 (Part 196: 19.83; SHARP 7.49). **Of the three candidates only Tm4's is itself MET**; the other two hold 0.996 and 0.993 at 160 ms, over the range. The rule sent a set's best with each middle cell without asking that, which I should have registered; the MET one is the worst of the three.
+- The best one lets go of a standing disc (4 and 7 % after two seconds) and keeps the looms' TIMING (a miss of 4.86 ms, KEPT).
+- **The appearance stays**: 51 and 76 % of the growing disc's largest drive for 20 and 40 degrees, 27 and 49 % of LPLC2's peak against the fly's 6.5 and 3.0.
+- **The fast growths fall away**: 30, 13 and 5 % at the three fast speeds where the fly has 86, 75 and 47. At 2.5 deg/s it peaks at 55 (fly 86): better than Part 198's 25 to 46, and still low.
+
+**WHAT IT MEANS, AS REGISTERED.** With a detector that is T5's on 29 numbers and in time, what fails is between T5's voltage and LPLC2. T5's own flash answer is 0.93 of its moving one (9 degree bar), so nothing that reads one T5 cell's height alone, a power or a threshold, can take the appearance out and leave the motion.
+
+**CORRECTION.** Part 198 gave a cause for the short HOLD "at hand": the middle cell's filter, off calcium. **It is not the filter.** The same filters hold 0.96 and 0.90 once the fit is asked; Part 193's fifteen numbers never asked.
+
+**HOW IT WAS RUN.** The first start under LPLC2 stopped within two seconds, nothing walked and nothing written: the detector that walks along as a check had not been given its inputs. Mended, and the gate asks. Tm1's 160 ms trace has a short stretch of its peak behind a dashed line in the figure; it was read across it.
+
+**AGAINST WHAT WAS EXPECTED.** Right: without the ceiling at least 1.5 times the miss for Tm1 (80 %; 1.51); nothing BETTER (4 %), nothing under 12 (15 %), no early 40 degree drive under half (25 %; 55 at the least). Wrong: PATCHED HOLD at 160 inside (70 %; 1.00); the ceiling for Tm9 (60 %; 1.23); LPLC2 under 18.6 (60 %; 19.89); SPEEDS under 19.3 (60 %; 21.36). Even or against the odds: all four FIT (50 %, no); PATCHED MET (35 %, no), BETTER (45 %, no); IMAGED MET (25 %, yes); something MET (45 %, yes).
+
+**WHAT FOLLOWS** (backlog `fly-t5-to-lplc2`). Keep the MET detector as it is and look only at the step after it, with no cell fitted: which way of reading many T5 cells together tells an appearing disc from a growing one? A flash drives all four directions at one moment; a growing edge drives one, place after place.
+
+## Part 201. FROM MANY T5 VOLTAGES TO LPLC2: EIGHT WAYS, REGISTERED (2026-12-31; backlog `fly-t5-to-lplc2`; before its code)
+
+**THE QUESTION.** Part 200: a detector that meets T5's voltage gives LPLC2 40 and 56 % of a growing disc's largest drive when a disc of 20 or 40 degrees only appears (calcium 22 and 42 %, the fly 6.5 and 3.0), and 41, 16 and 5 % at the fast growths where the fly has 86, 75 and 47. Which way of handing T5's voltage on mends either?
+
+**WHAT IS PUBLISHED.** Read as web pages, not the figures.
+- Mishra et al. 2023 (J Neurosci 43:2497, PMC10082464), voltage and calcium of T4c for the same gratings and edges: calcium is voltage through a high-pass of 0.45 s, a threshold, a low-pass of 2.41 s and a power of 2.53 (error 22 %; without the power 39 %). For Mi1, same indicator, the low-pass is 0.41 s. No flash was shown. T4, not T5; bright, not dark.
+- Fisher et al. 2015 (PMC4664581), T5's calcium: static dark bars drive it more the wider they are, up to 15 degrees; a surround "completely abrogates" the answer to a full-screen change.
+- Klapoetke et al. 2017 (PMC7457385): LPLC2 does not answer a motion-free darkening matched in luminance; each arm is inhibited by inward motion, not by darkening.
+Neither gives T5's flash over its motion in calcium.
+
+**THE DETECTOR**, the same for all: Part 200's MET one (Tm9/Tm4/Tm9 mixed, brain/t5PatchedRun.json), nothing refitted. V is its voltage, never under 0, for each of four directions, dark and bright paths apart. What goes to the cells is, for each axis, one direction less its opposite, as ever.
+
+**THE EIGHT WAYS**
+1. `AS IT STANDS`: V squared, then the difference. Must repeat Part 200's arms to 1e-9, or the round stops.
+2. `SUBTRACTED FIRST`: the difference, then squared with its sign.
+3. `STEP 2.41`: V through T4's measured step (high-pass 0.45 s, cut at 0, low-pass 2.41 s, to the power 2.53), then the difference. The threshold (0.34 % of the dye's light) has no counterpart here and is taken as 0.
+4. `STEP 0.41`: the same with Mi1's low-pass, as if the rest were the indicator's.
+5. `STEP 0`: the same with none.
+6. `SURROUND 15`: from V its own mean over the square of 15 degrees to each side (same direction and path), cut at 0, squared, then the difference. A full-field flash gives exactly 0 inside, as Fisher saw. The 15 is Fisher's width; that the surround is square, of the same cells and at full strength is assumed.
+7. `SURROUND 7`: 7 degrees to each side.
+8. `SURROUND 15 STEP 0.41`: 6's subtraction, then 4's step.
+
+**THE RUN.** Part 195's command as it is (`--round 201`): the cells, the stimuli, the two arms (PLAIN, BEND), the fits, tests and bars. Once, to brain/lplc2WaysRun.json.
+
+**THE BARS.** Part 195's for STANDS and BETTER (7.49 less 0.25). And for each way, its better arm: **THE APPEARANCE GOES** if APPEARING is 4.29 or less (no answer at all is 4.04); **THE FAST STAY** if the fast peaks' miss is 22.8 or less (the best of the original detector, Part 174).
+
+**THE VERDICT:** `APPEARANCE GOES: <ways | NONE>; FAST STAY: <ways | NONE>; BEST <way, arm, setting>: ` and Part 195's words against 7.49.
+
+**WHAT EACH WOULD MEAN.** A way with both: the step is found, and its numbers are next. Appearance only: the fast growths are a separate fault, before or after. SURROUND but not STEP: it is space and not time that tells the two apart. NONE of either: not a step of T5's, look at LPLC2's own arms.
+
+**EXPECTATIONS.** AS IT STANDS repeats Part 200 97 %. The appearance goes for some way 55 %; for SURROUND 15 45 %; for a STEP alone 10 %. SURROUND 7 leaves less appearance than SURROUND 15 60 %. The fast stay for some way 12 %; STEP 2.41 has the worst fast peaks of the eight 55 %. SUBTRACTED FIRST changes the three misses together by under 2 65 %. The best way is one with a SURROUND 65 %. BETTER than 7.49 12 %; under 15 50 %; STANDS 1 %. TIMING KEPT for the best 30 %.
+
+**The code, after this is committed:** `brain/lplc2Ways.mjs` with its gate, a maker of maps for `lplc2OnT5.walk195` (nothing changes without one), `--round 201` in `tools/ship/takeLplc2OnT5.mjs`.
+
+## Part 202. RESULT: NONE OF THE EIGHT, AND IT IS THE RIM (2026-12-31; Part 201 run once, 621 s)
+
+`APPEARANCE GOES: NONE; FAST STAY: NONE; BEST STEP 0 PLAIN p 0.4, decay 3 s (AT THE EDGE: decay): GROWTHS 10.01 DOES NOT FIT, SPEEDS 13.37 DO NOT FIT, APPEARING 29.87 DOES NOT FIT, FAST PEAKS NOT FORETOLD, WHOLE NOT SETTLED, SILENCE LOST, TIMING LOST: DOES NOT STAND, NOT BETTER than 7.49 (19.76)`
+
+AS IT STANDS repeats Part 200's arms exactly (0). Nothing is adopted. Each way's better arm:
+
+| way | three | APPEARING (bar 4.29) | fast peaks (bar 22.8) |
+|---|---|---|---|
+| AS IT STANDS | 22.77 | 21.17 | 49.43 |
+| SUBTRACTED FIRST | 37.40 | 45.26 | 68.50 |
+| STEP 2.41 | 22.99 | 20.67 | 64.33 |
+| STEP 0.41 | 22.64 | 28.18 | 46.85 |
+| STEP 0 | 19.76 | 29.87 | 24.22 |
+| SURROUND 15 | 39.91 | 49.49 | 57.59 |
+| SURROUND 7 | 46.60 | 60.72 | 40.73 |
+| SURROUND 15 STEP 0.41 | 22.34 | 30.73 | 56.14 |
+
+**1. THE SURROUND MAKES IT WORSE.** Alone, at either reach, it more than doubles the appearance and lets a standing disc drive the cell as much as a growing one (up to 115 %). It takes the inside of a disc away, and the inside was not the trouble.
+
+**2. IT IS THE RIM** (looked at after the run, dark path, outward cells and inward ones over the whole disc). A 40 degree disc that appears gives outward 110, inward 7.6; a 20 degree one 58 and 0.4; one growing at 10 deg/s, as it passes 42, 150 and 4.8. So the appearing disc's drive is outward already, 0.72 of the growing one's, and still so after 580 ms. At a dark disc's rim the outward detector has its two excitatory places on the dark and its inhibitory one on the light: **a standing edge looks to it like a moving one.** It also rules out what I would have tried next, inhibition by inward T5 cells read before the subtraction: there is next to nothing inward to inhibit with.
+
+**3. T4'S STEP IS NO CURE.** The slow build-up costs the fast growths (12, 3 and 1 % for the fly's 86, 75 and 47). What helps them is the 0.45 s fade alone (STEP 0): 64, 44 and 30 %, a miss of 24.2, or 23.5 with the bend, just over the bar; the three slower speeds come to 13.4 from 28.6. It pays with the appearance (44 and 49 % at 20 and 40 degrees). The fade is worth remembering once the appearance is dealt with.
+
+**AS REGISTERED:** NONE of either: not a step of T5's, look at LPLC2's own arms. Point 2 puts one question before that: whether T5 does answer a lasting wide edge as this detector does. The bars it was fitted to are 9 degrees at most and stood 160 ms (one cell 320); a disc's rim is outside all of that.
+
+**AGAINST WHAT WAS EXPECTED.** Right: AS IT STANDS repeats (97 %); no STEP alone removes the appearance (10 %); the fast stay for none (12 %); nothing BETTER (12 %), nothing STANDS (1 %), TIMING LOST for the best (30 % KEPT). Wrong: SURROUND 7 less appearance than 15 (60 %); STEP 2.41 the worst fast peaks (55 %; SUBTRACTED FIRST is); SUBTRACTED FIRST within 2 (65 %; 14.6 worse); the best has a SURROUND (65 %; STEP 0). At even odds or under, and no: the appearance goes for some way (55 %), for SURROUND 15 (45 %); under 15 (50 %).
+
+**WHAT FOLLOWS** (backlog `fly-t5-standing-edge`). Gruntman's recordings hold standing and moving gratings in 11 cells, which no fit here has used: wide dark and light bands with an edge between. Foretell them with the MET detector as it is. If T5 answers standing edges less than the detector, the detector is at fault and those numbers go into the fit; if as much, T5 really does this, and LPLC2 must tell the two apart.
+
+## Part 203. DOES THE REAL T5 ANSWER A STANDING EDGE AS THE DETECTOR DOES?, REGISTERED (2026-12-31; written after the recordings' stimulus parameters were listed, before any of these responses was read)
+
+Part 202: at the rim of a disc that only stands, the detector that meets T5's bars drives as at a moving edge. This asks T5's own recordings (Gruntman, Romani and Reiser 2019, FigShare 10.25378/janelia.11328086.v1, CC BY-NC 4.0; they stay outside this repository, only ratios go in).
+
+**A CORRECTION TO PART 202'S LAST PARAGRAPH.** It calls the gratings' bands wide. They are 4 pixels dark and 4 of background: 9 degrees, no wider than the widest bar fitted. What is wider is in the two-bar stimuli: two 9 degree bars side by side, on together, are one standing bar of 18 degrees. By the parameters, cells 7, 8, 9 and 14 saw it for 160 ms, cells 5 and 6 for 40.
+
+**THE NUMBERS**, one a cell, REF being its largest voltage to the 9 degree bar passing in the preferred direction at 160 ms a step (Part 193's):
+- STAND 160, STAND 40: the largest voltage to a standing grating at its best of eight phases, over REF. STAND HOLD 160: at that phase the mean over the last 20 ms it is on, over its peak.
+- RUN PD 160, RUN PD 40, RUN ND 160, RUN ND 40: the largest voltage to the moving grating within its second cycle (steps 9 to 16), the mean of its two starting phases, over REF.
+- RIM = STAND 160 over RUN PD 160. RIM HELD = RIM times STAND HOLD 160.
+- WIDE 160, WIDE 40: the largest voltage to the 18 degree bar over the larger of its two halves' own (the same protocol's single bar where it was shown, else the single-bar protocol's), at the pair whose better half answers most. WIDE HOLD 160: the mean of the last 20 ms over its peak.
+
+**THE DETECTOR.** Part 200's MET one, unchanged (T5 TM4 REFITTED); its Tm1 and Tm2 companions beside it, reported only. It sees each cell's own patterns at the cell's own places. Its place 0 is where a 4.5 degree bar flashed for 160 ms answers most, as the paper sets its own; positive is the preferred direction's way (the paper's script). A bar's place is taken as its centre, and all is done again with the patterns one pixel (2.25 degrees) either way.
+
+**THE READING.** For each number the detector's middle value over the cells that have it: OVER above the highest cell, UNDER below the lowest, INSIDE otherwise. It is FIRM when it reads the same at all three places. Then:
+- **DETECTOR AT FAULT** when RIM, RIM HELD or WIDE 160 is firmly OVER.
+- **T5 DOES THIS** when all three are firmly INSIDE.
+- **NOT SETTLED** otherwise.
+
+**WHAT IT CANNOT SAY.** Nothing here stands longer than 160 ms; the disc of the calcium recordings stood two seconds. WIDE 160 rests on four cells, WIDE 40 on two. A range over cells is lenient, so the detector's distance from the middle cell is reported beside it.
+
+**WHAT FOLLOWS.** At fault: the numbers go into a refit, then Part 195's command. T5 does this: LPLC2 has to tell a standing rim from a moving one, and that is the next round. Not settled: said so, and which place it hangs on.
+
+**EXPECTED:** T5 DOES THIS 55 %, AT FAULT 25 %. RIM's middle cell over 0.7: 65 %. WIDE 160's middle cell under 1: 60 %; the detector's WIDE 160 at 1 or more: 70 %. RUN PD over RUN ND in every cell at 160 ms: 70 %.
+
+## Part 204. RESULT: THE REAL T5 DOES IT TOO (2026-12-31; Part 203 run once, 17 s)
+
+`VERDICT: T5 DOES THIS` (Part 200's MET detector, T5 TM4 REFITTED, nothing refitted)
+
+| number | the fly's middle cell (range, cells) | the detector at -1, 0, 1 pixel | |
+|---|---|---|---|
+| **RIM** (standing over running) | 1.60 (0.99 to 2.73, 11) | 1.89, 1.83, 1.84 | INSIDE |
+| **RIM HELD** | 1.45 (0.92 to 2.25, 11) | 1.82, 1.78, 1.78 | INSIDE |
+| **WIDE 160** (18 degrees over 9) | 0.99 (0.80 to 1.15, 4) | 1.07, 0.98, 0.93 | INSIDE |
+| STAND 160 | 0.91 (0.78 to 1.35, 11) | 0.91, 0.91, 0.91 | INSIDE |
+| STAND 40 | 0.78 (0.64 to 1.09, 11) | 0.85, 0.85, 0.85 | INSIDE |
+| STAND HOLD 160 | 0.93 (0.76 to 0.98, 11) | 0.96, 0.96, 0.97 | INSIDE |
+| RUN PD 160 | 0.61 (0.43 to 0.78, 11) | 0.48, 0.50, 0.50 | INSIDE |
+| RUN PD 40 | 0.53 (0.46 to 0.72, 11) | 0.47, 0.47, 0.45 | INSIDE, NOT FIRM |
+| RUN ND 160 | 0.43 (0.31 to 0.63, 11) | 0.38, 0.39, 0.39 | INSIDE |
+| RUN ND 40 | 0.43 (0.25 to 0.54, 11) | 0.35, 0.37, 0.36 | INSIDE |
+| WIDE 40 | 1.15 (1.05 to 1.24, 2) | 0.97, 0.97, 0.98 | UNDER |
+| WIDE HOLD 160 | 0.86 (0.42 to 0.97, 4) | 0.94, 0.68, 0.64 | INSIDE |
+
+**1. A T5 CELL ANSWERS A STANDING PATTERN MORE THAN A MOVING ONE.** The standing grating at its best phase gives 1.6 times the running one's second cycle in the middle cell, and in ten of eleven cells more than 1 (the eleventh 0.99). After 160 ms, 93 % of it is still there. A bar of 18 degrees gives what one of 9 does. So the detector is not at fault for Part 202's rim, as far as these recordings reach.
+
+**2. THE DETECTOR FORETOLD IT.** None of these numbers was in its fit, and eleven of twelve are inside the cells' range. WIDE 40 is under both cells that have it. The range is lenient: the detector's RIM is 1.83 where the middle cell's is 1.60, and its running gratings are weaker than the middle cell's in all four. Its companions fare worse: Tm1's and Tm2's are NOT SETTLED (WIDE 160 hangs on the place for both, and Tm2's RIM HELD is OVER at one pixel).
+
+**3. WHAT IT DOES NOT SAY.** Nothing stood longer than 160 ms, WIDE 160 is four cells, and the bands of the gratings are 9 degrees. It is voltage; LPLC2 is driven by what T5 releases.
+
+**AGAINST WHAT WAS EXPECTED.** Right: T5 DOES THIS (55 %); RIM's middle cell over 0.7 (65 %); WIDE 160's under 1 (60 %, by a hundredth); PD over ND in all eleven cells (70 %). Wrong: the detector's WIDE 160 at 1 or more (70 %; 0.98).
+
+**WHAT FOLLOWS** (backlog `fly-lplc2-appearing-disc`). LPLC2, or what T5 releases onto it, has to tell a disc that appears from one that grows. Part 202 has shown what the difference is not: not the inside, not inward motion, not a fade alone (the appearance is over after two seconds but larger at first). Before another stage is built, the recording is to be read again: whether the disc of Klapoetke's partial growths truly comes on at once, and what the calcium does in the first half second. Then the two stimuli are to be put side by side at LPLC2's own inputs, arm by arm and moment by moment, to see what differs at all.
+
+## Part 205. AN APPEARING DISC BESIDE A GROWING ONE AT LPLC2's INPUTS, REGISTERED (2026-12-31; backlog `fly-lplc2-appearing-disc`; before its code and before any walk)
+
+**THE RECORDING, READ AGAIN FIRST.** Klapoetke et al. 2017 (PMC7457385, Methods): "All stimuli included a 2 second pre- and post-motion holding window", put there "to decouple the visual response from the appearance of a new visual stimulus versus the motion of that stimulus", at least 8 s of 50 % grey between stimuli. The page does not say whether a disc fades in. Extended Data Figure 4g draws its size from 2 s before the growth, starting at once, and the mean trace of the 20 degree disc makes a small step there and stays level until the growth. So the disc comes on at once as the model shows it, and the fly's 3.6, 6.5, 3.0 and 1.1 % are what the cells do. The recording is not the fault.
+
+**THE QUESTION.** Under the detector that meets T5 (Parts 200, 204), does anything that can be read off its voltages differ between a disc that appears and one that grows, by as much as the cells do? This is a comparison, not a fit: no exponent, no gain, nothing chosen.
+
+**THE CANDIDATES,** eleven, each put through the 83 cells as they stand (arms, inhibition):
+- **SUM:** outward less inward, each voltage squared: the engine's way.
+- **FADE:** the same after Part 202's STEP 0 (0.45 s high-pass, power 2.53).
+- **PLACES d t** (d 5, 10, 15 degrees; t 0.1, 0.3, 1 s): a T5 cell counts only after the one d degrees behind it on its own way has answered. Its voltage times a MARK left there, the mark being the larger of that cell's voltage now and its last mark, fading with t. An appearing rim lights one ring of cells together; a growing one lights them in turn. **PLACES 10 0.3 is named as the guess.**
+
+**THE NUMBERS.** The cell's summed drive, rectified, power 1, through a calcium that decays in 1.8 s (Part 182's), and the peak a per cent of the same cell's to the disc growing at 10 degrees/s; the mean of the cells. APPEAR 5, 20, 40, 60: the two seconds a disc stands before it grows. GROW 5 to 20, 20 to 40, 40 to 60, 60 to 80: from the growth's start on, the calcium at nought there. SPEED 2.5, 5, 50, 100, 200, over 10's, likewise.
+- **SEPARATION:** the least of GROW 5 to 20, 20 to 40, 40 to 60 and SPEED 50, 100, 200, over the greatest of APPEAR. The fly's: 43.3 over 6.5, 6.7.
+- **MISS:** the rms over the thirteen numbers, reported.
+
+**THE READING.** SEPARATES at 3 or more, PARTLY from 1.5, else NO; FIRM when a decay of 1 s and one of 3 s say the same. SUM's courses are printed beside each other at 50, 100, 200, 500, 1000 and 2000 ms, appearing and growing.
+- **A STAGE IS WORTH BUILDING** when a candidate SEPARATES firmly: the one of least MISS among them goes into the next round, fitted and through every test, silence and timing with it.
+- **NOTHING LOCAL WILL DO** when none reaches 1.5: LPLC2 must then be told by something these T5 cells do not carry.
+- **HALF AN ANSWER** otherwise.
+
+**CHECKS (nothing is written unless all hold).** SUM and FADE come out of the walk as Part 201's own AS IT STANDS and STEP 0 at the growing disc, bit for bit. Every number finite; no cell without an answer to the growing disc under SUM.
+
+**WHAT IT CANNOT SAY.** PLACES is a guess at a mechanism; that it separates would not show that the fly has it.
+
+**EXPECTED:** SUM NO 97 %, FADE NO 97 %. Some PLACES SEPARATES firmly 55 %; PLACES 10 0.3 does 40 %; every PLACES 5 does worse than its PLACES 15 80 %. SPEED 200 is what limits the best candidate 60 %. NOTHING LOCAL 15 %.
+
+## Part 206. RESULT: NOTHING LOCAL WILL DO (2027-01-01; Part 205 run once, 345 s)
+
+`VERDICT: NOTHING LOCAL WILL DO`
+
+The checks held: SUM and FADE are Part 201's own, bit for bit. Per cents of the disc growing at 10 degrees/s:
+
+| | separation (bar 3) | appear 5, 20, 40, 60 | grow 5-20, 20-40, 40-60, 60-80 | speed 2.5, 5, 50, 100, 200 | miss |
+|---|---|---|---|---|---|
+| **THE FLY** | **6.69** | 3.6, 6.5, 3.0, 1.1 | 51, 80, 43, 1.5 | 88, 86, 86, 75, 47 | |
+| SUM | 0.11 | 4, 62, 81, 3 | 100, 131, 47, 1 | 156, 132, 34, 18, 9 | 46.7 |
+| FADE | 0.01 | 2, 48, 75, 3 | 25, 49, 1, 0 | 14, 44, 154, 105, 56 | 42.2 |
+| PLACES 5, t 0.1, 0.3, 1 | 0.17, 0.18, 0.21 | | | | 41.4, 40.7, 33.5 |
+| PLACES 10, t 0.1, 0.3, 1 | 0.29, **0.32**, 0.28 | 1, 58, 70, 5 (0.3) | 80, 97, 31, 0 | 126, 116, 54, 38, 23 | 34.1, 32.7, 28.8 |
+| PLACES 15, t 0.1, 0.3, 1 | 0.28, 0.30, 0.21 | | | | 47.6, 45.7, 50.2 |
+
+Every one is NO, firmly, and the best is a tenth of the bar. The appearing disc of 40 degrees gives more than the growth at 200 degrees/s in all eleven, where the fly's cells give a sixteenth of it.
+
+**SUM side by side** (per cent of the growing disc's greatest drive, at 50, 100, 200, 500, 1000, 2000 ms): growing 4, 6, 9, 25, 64, 89; 20 degrees appearing 20, 29, 35, 41, 49, 54; 40 degrees appearing 34, 49, 56, 59, 65, 70. The appearing disc is ahead for the first second and has not let go after two.
+
+**WHY PLACES FAILS** (looked at after the run; the rightward voltage along the middle row of a 40 degree disc). When the disc appears, the detectors over its whole inside answer, 0.50 from 15 degrees left of the middle to 15 right of it, and still 0.2 after 300 ms. So the place behind the rim has always answered already. And at 1.9 s the standing rim is at 0.55; the rim of one growing at 10 degrees/s, as it passes, 0.53. **A word of Part 202 is put right:** it said the inside of the disc was not the trouble. That holds for outward less inward, where the inside cancels; for anything that remembers a place it is the trouble.
+
+**WHAT IT SAYS.** Not one of these readings of the T5 detector's voltage tells the two apart, and two facts stand in the way of any other of their kind: at first everything under the disc answers at once, and later the standing rim does not let go. The first is in T5's own recordings (Part 192). The second is the detector's word alone: nobody has recorded T5 for two seconds of a standing edge that we hold (Part 198 put 1.4 to 1.9 s on its inputs' fading), so part of the fault may still be there. But the fly's cells ignore the disc in its first half second too, when the recordings do speak.
+
+**WHAT IT DOES NOT SAY.** Eleven readings are not all readings. T5's release was taken as its voltage or T4's published step. T4 and the lobula's inputs are not in this at all.
+
+**AGAINST WHAT WAS EXPECTED.** Right: SUM NO (97 %), FADE NO (97 %), SPEED 200 limits the best (60 %), every PLACES 5 worse than its PLACES 15 (80 %; at t 1 only by 0.2053 against 0.2054). Wrong: some PLACES SEPARATES (55 %). Not so, as more likely than not: PLACES 10 0.3 SEPARATES (40 %). NOTHING LOCAL had 15 %, and is what came.
+
+**WHAT FOLLOWS** (backlog `fly-lplc2-other-inputs`). What LPLC2 has and the model does not: its inputs in the lobula. Before one is put in, they are to be listed from the male connectome, each with its count on LPLC2 and its transmitter, and what is published of its answer to a dark disc appearing. T2, the strongest, is excited by a flash and would make this worse. What is wanted is an inhibitory cell with many synapses on LPLC2 that answers a disc's appearance and its standing, and answers growth less. If there is none, the two facts above put the fault back on T5's release.
+
+## Part 207. IS THERE AN INHIBITORY INPUT THAT COULD TELL LPLC2 A DISC HAS APPEARED, REGISTERED (2027-01-01; backlog `fly-lplc2-other-inputs`; before its code and before any value of the new table is read)
+
+**WHAT WAS ALREADY KNOWN, missed when the backlog item was written.** FOLLOW-UP 3 of `brain/FLY_VISUAL_INPUTS_WIP.md` (2026-12-05) listed LPLC2's inhibitory inputs: 23.2 % of 354,150 synapses; PVLP011 2.73 % (on the terminals), TmY5a 2.62, Tm37 2.53, LPi43 1.69, Tm5c 1.28, Li17 0.92, Tlp11 0.70, LPi2d 0.60, Y11 0.54. Those are seen. So is T2's place as the strongest lobula input (46,366 on LC4 and LPLC2). Not seen: what drives any of them but PVLP011.
+
+**THE DATA.** `male-cns:v1.0`'s public tables (the three of FOLLOW-UP 1, the same sha256; neuPrint itself now answers 401), outside the repository. `tools/maleCnsLplc2Drives.py` writes `vendor/male-cns/lplc2-drives.json` once: for the 185 LPLC2 cells their input synapses by type, transmitter (`consensus_nt`) and superclass; and for every optic-lobe type (superclass `ol_intrinsic`) with at least 0.25 % of them, all its cells' input synapses by type. Committed unread. `brain/lplc2Drives.mjs` reads it.
+
+**THE CLASSES,** set from what is published of the early cells, before the table is read:
+- **DARK,** the cells that answer a dark spot coming on: L2, L3, L4, Tm1, Tm2, Tm4, Tm9, T2, T2a, T3.
+- **MOTION:** T4a to d, T5a to d.
+- A type is **DARK-FED** when it is one of DARK, or when DARK gives at least 30 % of its typed input and at least three times what MOTION gives; **MOTION-FED** when MOTION gives at least 30 %; else **MIXED**.
+
+**THE QUESTIONS.**
+1. **WHO:** the inhibitory (GABA, glutamate) optic-lobe types with at least 0.5 % of LPLC2's input that are DARK-FED.
+2. **THE BALANCE:** LPLC2's synapses from DARK-FED inhibitory types over those from DARK-FED excitatory (acetylcholine) ones. A disc's appearance excites both. Under 0.5 the appearance is, by count, pushed up and not down: **OUTWEIGHED**; over 2, **HELD DOWN**; else **LEVEL**.
+3. **WHAT IS PUBLISHED** of each of WHO's answer to a dark spot or flash, and to motion, each with its source and how far it was read. Looked up after the table is read, for WHO's types alone, and for PVLP011's LC17.
+
+**THE READING.** **A CANDIDATE** when a WHO type has a published answer to a dark spot coming on; **BY WIRING ONLY** when WHO is not empty and nothing published says so; **NONE** when WHO is empty. The balance is said beside it, and a candidate that is OUTWEIGHED is not built before the excitation it comes with is.
+
+**CHECKS.** The three files' sha256. The table's synapses on LPLC2 from PVLP011, TmY5a, Tm37, LPi43, Tm5c within 2 % of FOLLOW-UP 3's. 185 cells.
+
+**WHAT IT CANNOT SAY.** Counts are not strengths; transmitters are predicted; glutamate is read as inhibitory by inference. Which of LPLC2's branches an input lands on is not in these tables. The flies of the wiring are male, one animal.
+
+**EXPECTED:** WHO is not empty 75 %; Tm37 in it 45 %, TmY5a 35 %, Li17 65 %, LPi43 5 %. The balance OUTWEIGHED 80 %, LEVEL 18 %. A CANDIDATE 40 %, BY WIRING ONLY 40 %, NONE 20 %.
+
+## Part 208. RESULT: ONE CELL TYPE, BY WIRING ONLY -- Li17 (2027-01-01; Part 207's table, committed unread at `7f5d37918`, then read once)
+
+`WHO: Li17; THE BALANCE: OUTWEIGHED, 0.23; VERDICT: BY WIRING ONLY`
+
+The checks held: the three files' sha256, 185 cells, the five known counts within 2 % (351,434 synapses here, 354,150 in neuPrint's answer).
+
+**LI17.** GABA; 22 cells; 3,243 synapses on LPLC2, 0.92 % of its input, 17 or 18 a cell, all in the lobula, and it reaches all 185 LPLC2 cells, about 16 of them from each Li17 (FOLLOW-UP 3's file). Its input: **Tm3 37.6 %, Tm4 29.1 %**, then MeLo2 4.0; T4 and T5 nothing. Tm3 answers light coming on and Tm4 dark, so by its wiring it is a cell for any sudden change, pooled over a field, which is the kind that was wanted. It gives LC4 as much (3,348). It passed close to its line: dark 31.0 % where 30 was asked.
+
+**THE OTHERS ARE NOT IT.**
+- The LPi cells, Tlp11 to 13, Y11 and Y12 are fed by T4 and T5 (35 to 86 %): they are the inward motion Part 202 found nearly silent when a disc appears.
+- **TmY5a** (2.64 %) is a mixture, dark 18.8 %; **Tm37** (2.55 %) is fed by Tm5c, a colour cell, dark 1.3 %; **Tm5c** (1.29 %) by L3, dark 27.5 %, short of the line.
+- **PVLP011** (2.7 %) sits on LPLC2's terminals in the brain. Klapoetke et al. imaged single axons between the lobula plate and the lobula, before the terminals, so it is not what kept their traces flat.
+
+**THE BALANCE.** Dark-fed inhibition is 3,243 synapses; dark-fed excitation 14,209 (Tm4 7,758, MeLo2, T2a): 4.4 to 1. So the lobula inputs the model leaves out would, by count, add to its answer to an appearing disc.
+
+**WHAT IS PUBLISHED OF LI17.** No recording was found. Searched: the open web, three times. Opened: Staedele et al. 2020 and Morimoto et al. 2020 (in part): Li17 is not named in what was read. **Could not be opened:** Nern et al. 2025 and Klapoetke et al. 2022, the two likeliest. So this is "not found", not "never recorded". LC17's answers were not found either.
+
+**PUT RIGHT: T2 IS NOT LPLC2's.** Part 206 called T2 its strongest input in the lobula, and the round of 2026-12-23 built a term on it. The 46,366 synapses were LC4's and LPLC2's together: **46,156 are LC4's, 210 LPLC2's.** The largest lobula input of LPLC2 is Tm5Y (7.7 %), which is not dark-fed.
+
+**AGAINST WHAT WAS EXPECTED.** Right: WHO not empty (75 %), Li17 in it (65), OUTWEIGHED (80); not in it, as more likely than not: Tm37 (45), TmY5a (35), LPi43 (5). BY WIRING ONLY had 40 %, level with A CANDIDATE.
+
+**WHAT IT DOES NOT SAY.** Counts are not strengths: 18 synapses of GABA near the cell's trunk can weigh more than 77 of acetylcholine out on its twigs. A third of an input is a line drawn by hand, and Li17 is on it.
+
+**WHAT FOLLOWS** (backlog `fly-lplc2-li17-ceiling`). The strength is not known, so ask whether any strength would do: Li17's two inputs as recorded, pooled over its own field, taken off the drive or dividing it, and Part 205's thirteen numbers. A growth at 200 degrees/s darkens as much in a fifth of a second as a disc that appears, so an inhibition by sudden change may stop both. If no strength does it, this cell is closed without a recording.
+
+## Part 209. COULD AN INHIBITION LIKE Li17's DO IT AT ANY STRENGTH, REGISTERED (2027-01-01; backlog `fly-lplc2-li17-ceiling`; before its code and before any number of it)
+
+**THE QUESTION.** Part 208 left one inhibitory cell, Li17, with no recording of it. Take it at its best: is there any strength at which it keeps LPLC2 quiet for a disc that appears and lets it answer growth?
+
+**ITS DRIVE.** Tm3 and Tm4 give two thirds of its input. Tm3 answers light coming on; every stimulus here is a dark disc on grey that only comes on or grows, so Tm3 is taken as silent (its fall below rest, which would only weaken the inhibition, is left out: in Li17's favour for the appearing disc and for growth alike). So its drive is Tm4's answer to dark, pooled:
+- **Tm4** in two forms: VOLTAGE, the filter that the detector which meets T5 uses (Kohn's recording, Part 199), and IMAGED, Arenz's with the indicator taken out (Part 175's), which is faster.
+- **The pool**, read from the wiring and not chosen: each right Li17 reaches some LPLC2 cells (`lc-inhibition.json`), whose places are known (Part 48's calibration); s is the spread, an axis, of those places about their middle, weighted by synapses, over the Li17 that reach at least three, corrected for small numbers. Li17 is taken to gather over what it gives to. A Li17 that reaches an LPLC2 cell is s from it, and its input s from there, so that cell's inhibition is a bell of s times the root of 2 about its own middle. Also half and double that width.
+
+**WHAT IT ACTS ON.** SUM and FADE of Part 205, each cell's drive S. Two ways: **SUB**, S less k I, and **DIV**, S over 1 + k I. I is in parts of its greatest for the disc growing at 10 degrees/s, and for SUB k is in parts of that cell's own greatest S for it. k runs from 1/32 to 128 in steps of the root of 2, 25 values. At DIV's end only the quotient is left. A k is ALIVE when every cell still answers the growing disc and their mean answer is at least a tenth of what it is at k 0; only such k are looked at.
+
+**THE NUMBERS.** Part 205's thirteen, its calcium (1.8 s), its separation and its miss. Bases 2, forms 2, ways 2, widths 3, strengths 25.
+
+**THE READING,** at the measured width, over everything else:
+- **A STRENGTH DOES IT** when the best separation is at least 3, and is so with decays of 1 and 3 s at the same k, and at half and double width at their own best k.
+- **NO STRENGTH DOES IT** when the best of all, all three widths, is under 1.5. Li17 as modelled here is then closed without its recording.
+- **HALF** otherwise.
+
+**CHECKS.** At k 0 SUM and FADE give Part 206's numbers again within 1e-9. Every number finite.
+
+**WHAT IT CANNOT SAY.** Nothing about a Li17 whose own answer is not its input's sum: a threshold, a long tail, a delay. Nothing about other inhibition.
+
+**EXPECTED:** NO STRENGTH 75 %, HALF 20 %, A STRENGTH 5 %. DIV's best over SUB's 55 %. FADE's best over SUM's 50 %. The limit at the best is 200 degrees/s, 60 %. s between 8 and 20 degrees, 75 %.
+
+**AMENDED (2027-01-01), after the run of `14d23a3b3` was read: NO STRENGTH DOES IT, the best 0.10.** That run asked one form of Tm4 twice. The registration says the detector that meets T5 uses Kohn's voltage; it does not (Part 200: the set that goes is IMAGED, its Tm4 Arenz's), and the command took the detector's. The gate did not ask whether the two forms differ. So:
+- VOLTAGE is Kohn's Tm4 as fitted in Part 199 (0.606 s, 0.153 s, its ceiling), taken by name. Nothing else changes: no bar, no width, no strength.
+- The round is run again into the same file; the first is in the history at `14d23a3b3`. Its twelve IMAGED arms must come out bit for bit.
+- The command stops when the two forms' pools are the same, and the gate asks that the run's are not.
+
+EXPECTED of it: NO STRENGTH still, 93 %; VOLTAGE, slower and held longer, worse for the fast growths and so no better than IMAGED, 70 %.
+
+## Part 210. RESULT: NO STRENGTH DOES IT; Li17 AS ITS INPUT'S SUM IS CLOSED (2027-01-01; Part 209 as amended, run again at `12c6d4096`, 202 s)
+
+`VERDICT: NO STRENGTH DOES IT`
+
+The checks held: with no inhibition SUM and FADE are Part 206's; the twelve IMAGED arms are the first run's bit for bit.
+
+**THE FIELD, from the wiring:** ten right Li17 reach at least three placed LPLC2 cells, 22 each; spread 16.5 degrees an axis, so a bell of 23.4.
+
+| best separation at the measured width (bar 3, fly 6.7) | VOLTAGE | IMAGED | with no inhibition |
+|---|---|---|---|
+| SUM, taken off | 0.10 | 0.08 | 0.11 |
+| SUM, divided | 0.11 | 0.10 | 0.11 |
+| FADE, taken off | 0.01 | 0.01 | 0.01 |
+| FADE, divided | 0.02 | 0.02 | 0.01 |
+
+Half and double width: nothing over 0.11. **On SUM every best is at the weakest strength tried,** 1/32: any inhibition of this kind makes the separation worse. On FADE dividing helps a little and ends at 0.04.
+
+**WHY** (looked at after the run). Li17's drive, in parts of its greatest for the disc growing at 10 degrees/s: a 40 degree disc appearing gives 1.0 by voltage and 3.6 imaged; a growth at 200 degrees/s gives **2.3 and 7.1**. The fast growth ends at 90 degrees and darkens twice the field in the same moment, so an inhibition by darkening comes down twice as hard on the growth LPLC2 answers as on the appearance it ignores. No strength mends that, and neither would a cell of any other width that sums darkening.
+
+**WHAT IT DOES NOT SAY.** Nothing of a Li17 that is not its input's sum (a threshold would favour the larger signal, and that is the growth's; a ceiling could at best make them even). Tm3's third is taken as silent. What is ruled out is that the cell tells LPLC2 a disc has appeared, not that it inhibits it.
+
+**AGAINST WHAT WAS EXPECTED.** Right: NO STRENGTH (75 %), DIV over SUB (55), the limit at 200 degrees/s (60), s between 8 and 20 (75). Level-odds and no: FADE over SUM (50). After the amendment: NO STRENGTH still (93), right; VOLTAGE no better than IMAGED (70), wrong by a hair (0.11 and 0.10).
+
+**WHERE THIS LEAVES THE APPEARANCE.** T5's voltage carries it (Parts 192, 204); no reading of that voltage removes it (202, 206); the one inhibitory cell whose wiring fits cannot (here). What is left is between T5's voltage and what it releases, which was taken as the voltage itself or as T4's step. Backlog `fly-lplc2-t5-calcium`: what is published of T5's own CALCIUM for a flash beside a moving edge. If calcium answers a flash as voltage does, this line should stop and say so.
+
+## Part 211. DOES T5's OWN CALCIUM ANSWER A FLASH AS ITS VOLTAGE DOES, REGISTERED (2027-01-01; backlog `fly-lplc2-t5-calcium`; before any look-up of it)
+
+**THE QUESTION.** T5's voltage to a dark bar flashed at its best place is 0.93 of its voltage to the bar passing (Part 192). What is that ratio, r, in T5's calcium, which stands nearer to its release? If small, the appearance could be lost between T5 and LPLC2; if not, this line has nowhere left to look in T5.
+
+**HOW SMALL WOULD HAVE TO BE,** from Part 206's numbers for SUM, scaling everything that appears by r / 0.93 and leaving the growths:
+- the 40 degree disc gives 81 and the growth at 200 degrees/s 8.8: a separation of 3 needs **r of 0.034 or under**;
+- with the three fast speeds left out the weakest growth is 46.6: that needs **r of 0.18 or under**.
+
+**WHAT COUNTS AS A READING.** One study, one indicator, T5's own axons or dendrites: the answer to a dark bar, spot or region a T5 cell sees, appearing and staying or flashed for 100 ms or more, over the answer to a dark edge or bar moving in the preferred direction, both the largest change, both local (a full screen is not: its surround silences T5, Fisher et al. 2015, already on file). Flashed at the best place. Read from the text or a table, or off a figure to within a tenth of its axis. Gratings standing and moving are noted and do not count. Another indicator's or T4's is noted and does not count.
+
+**WHERE I LOOK,** at least: Fisher, Silies and Clandinin 2015; Haag, Mishra and Borst 2017 (eLife), which as I remember it flashes bars at single places on T4 and T5; Leong et al. 2016; Wienecke, Leong and Clandinin 2018; Salazar-Gatzimas et al. 2016 and 2018; Maisak et al. 2013; and what a search for T5, calcium and flash gives beyond them.
+
+**THE VERDICT,** on the middle r of the studies that count:
+- **LOST IN CALCIUM**, r of 0.034 or under: one step from voltage to calcium is fitted on T5's own numbers and put through Part 205's.
+- **PARTLY LOST**, over that and 0.18 or under: the same step is fitted; the fast growths are said to be out of its reach beforehand.
+- **NOT LOST**, over 0.18: no step is fitted. The line `fly-lplc2-*` on the appearance is closed: what T5 sends does carry it, and what silences it in LPLC2 is not known.
+- **NOT KNOWN**, no study counts: the line is closed too, and the one recording that would open it again is named.
+
+No command, no library and no gate: this is a look-up. Nothing of the engine changes by it, whatever the verdict.
+
+**EXPECTED:** NOT LOST 65 %, NOT KNOWN 20 %, PARTLY LOST 13 %, LOST 2 %. Haag et al. count 65 %.
+
+## Part 212. RESULT: NOT LOST; T5's CALCIUM ANSWERS A DARK FLASH AT ABOUT HALF, AND THE LINE ON THE APPEARANCE IS CLOSED (2027-01-01; Part 211's look-up)
+
+`VERDICT: NOT LOST` (r about 0.5, where 0.18 would have helped the slow growths and 0.034 all of them)
+
+| study, cells, indicator | one dark flash, best place | motion | r |
+|---|---|---|---|
+| Fisher, Silies and Clandinin 2015, Figure 3A: axons in layer C, GCaMP6f, dark bars for 0.5 s | 0.53 dF/F (the other place 0.34); base 0.09 | 1.06, two bars in the preferred order, 8 ms between | **0.50; 0.45 over the base** |
+| Haag, Mishra and Borst 2017, Figure 2a: one T5 cell, GCaMP6m, dark spots of 5 degrees for 0.47 s | 1.4 | 2.6, two spots in the preferred order | **0.54** |
+| the same, Figure 2e and f, the cells' mean: the two parts' sum is the answer less its nonlinear part, so each is at least half of that | 0.59 or more at 5 degrees; 0.49 or more at 8 | 1.08; 1.52 | 0.55 or more; 0.32 or more |
+
+Read off the figures by eye, each to within a tenth of its axis.
+
+**WHAT IS SOFT IN IT.**
+- **The motion is one step.** Neither study shows, in the same units, a bar or edge that goes on moving; the registration did not foresee that. A longer motion may give more and r would be less: 2.6 times more for 0.18, 14 times for 0.034. Read strictly, no study counts and the word would be NOT KNOWN; that closes the line too.
+- Fisher's axons are T4's and T5's together; the bars are dark, and T4 could answer their going.
+
+**NOTED, NOT COUNTED.** Fisher's Figure 7: a grating that stands 1.5 s and then moves at 20 degrees/s, axons of layer A: 0.20 standing and 0.85 moving, base 0.03, **0.21 of it**. **And the standing answer hardly falls in 1.5 s, 0.20 to 0.16.** That is the nearest thing held to T5's answer to a lasting edge, and it says T4 and T5 do not let go quickly either: Part 206's second fact is no longer the detector's word alone. Their Figure 4: a standing dark bar 7 to 13 degrees wide gives 0.55 to 0.65, a full screen nothing above the floor. Maisak et al. 2013: nothing to a full field, layer by layer answers to a grating that reverses.
+
+**LOOKED AT AND SILENT ON IT:** Wienecke et al. 2018 (flashes in voltage, calcium for moving gratings alone; calcium there more than twice as selective for direction as voltage), Leong et al. 2016 (noise), Salazar-Gatzimas et al. 2016 (noise and edges). **NOT READ:** Salazar-Gatzimas et al. 2018 (no open copy found) and Agrochao et al. 2020 (PNAS 117:23044; every copy tried refused the reader), whose abstract says T4 and T5's calcium encodes the place and polarity of stationary edges: the same way, in words.
+
+**WHAT IT SAYS.** Calcium does take something off the flash: 0.93 of motion in voltage, about 0.5 here. That would divide the appearing disc by two where the slow growths need five and the fast ones twenty-seven. No step is fitted.
+
+**THE LINE IS CLOSED** (Parts 189 to 212). What T5 sends carries a disc that appears, in voltage and in calcium; no reading of the T5 detector tried separates it from growth; Li17 cannot. LPLC2's near silence to it is real (Klapoetke et al. 2017) and **its cause is not known from anything I could find published.** What would open it again: T5's axons and LPLC2 imaged for the same dark disc that appears, stands two seconds and grows; or a recording of Li17. The engine is as it was before the line.
+
+**AGAINST WHAT WAS EXPECTED.** Right: NOT LOST (65 %), and Haag et al. count (65 %).

@@ -492,3 +492,9 @@ The fetch then ran `tools/maleCnsTasteExtract.py` twice, both at once (`python3 
 The extract's own line: 211577 bodies, 166700 with a superclass, 146271 of the brain; 25568639 weight rows read, 25560079 between two classed bodies, 21868526 in the brain; hers: 138639 neurons, 15091983 connections.
 
 It is the data that A Day in the Life's stage 19 tests (`brain/FLY_DAY_DEMO_WIP.md` section 31), and it was committed **UNREAD**. No taste cell, motor neuron, sum or scale in it was read before the registered read; the reader (`tools/flyDayStage19aAgg.mjs`) was committed before the fetch (d696b805a). Only the extract's own line above, the fetch's printed hashes, and the record's versions, hashes and times were seen. Same licence and caution as the files above.
+
+## What feeds LPLC2's inputs -- lplc2-drives.json (2027-01-01)
+
+`lplc2-drives.json` holds, for the 185 LPLC2 cells, their input synapses by type, transmitter (`consensus_nt`) and superclass, and for each of the 41 optic-lobe types with at least 0.25 % of them, all its cells' input synapses by type. Built once by
+`tools/maleCnsLplc2Drives.py` from the public flat tables (significant-only weights, annotations, transmitters; their sha256 are in the file and in the tool), which are not in the repository. Read by `brain/lplc2Drives.mjs` (Parts 207 and 208 of `brain/FLY_RETINOTOPY_RF_WIP.md`).
+Transmitters are predictions and counts are not strengths. Same licence and citation as the files above (CC-BY-4.0, Janelia FlyEM male-cns:v1.0).

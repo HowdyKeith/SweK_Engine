@@ -1233,6 +1233,37 @@ export const SHAPE_AT_V4480 = Object.freeze({
     // 2026-12-30 (your own front door, with the scanned rooms behind it). Read off the gate.
     // 2026-12-30 (). Read off the gate.
     // 2027-01-01 (FSR 1 in the main engine): gates 3518 -> 3519, usesOk 3483 -> 3484, definesOk 3323 -> 3324, nameFirst 3206 -> 3207. Read off the gate.
+    // 2026-12-31 (H196 and H197, NeDO's rigid step at equal time, and fly Part 155's decay): gates 3518 -> 3521, usesOk 3483 -> 3486, definesOk 3323 -> 3326, nameFirst 3206 -> 3209. Read off the gate.
+    // 2026-12-31 (fly Part 157's calcium): gates 3521 -> 3522, usesOk 3486 -> 3487, definesOk 3326 -> 3327, nameFirst 3209 -> 3210. Read off the gate.
+    // 2026-12-31 (fly Part 159's limit): gates 3522 -> 3523, usesOk 3487 -> 3488, definesOk 3327 -> 3328, nameFirst 3210 -> 3211. Read off the gate.
+    // 2026-12-31 (fly Part 161's weights): gates 3523 -> 3524, usesOk 3488 -> 3489, definesOk 3328 -> 3329, nameFirst 3211 -> 3212. Read off the gate.
+    // 2026-12-31 (fly Part 163's eye): gates 3524 -> 3525, usesOk 3489 -> 3490, definesOk 3329 -> 3330, nameFirst 3212 -> 3213. Read off the gate.
+    // 2026-12-31 (fly Part 165's output by size): gates 3525 -> 3526, usesOk 3490 -> 3491, definesOk 3330 -> 3331, nameFirst 3213 -> 3214. Read off the gate.
+    // 2026-12-31 (fly Part 167's lingering output): gates 3526 -> 3527, usesOk 3491 -> 3492, definesOk 3331 -> 3332, nameFirst 3214 -> 3215. Read off the gate.
+    // 2026-12-31 (fly Part 169's bend and store): gates 3527 -> 3528, usesOk 3492 -> 3493, definesOk 3332 -> 3333, nameFirst 3215 -> 3216. Read off the gate.
+    // 2026-12-31 (fly Part 171's release and speeds): gates 3528 -> 3529, usesOk 3493 -> 3494, definesOk 3333 -> 3334, nameFirst 3216 -> 3217. Read off the gate.
+    // 2026-12-31 (fly Part 173's speeds and detectors): gates 3529 -> 3530, usesOk 3494 -> 3495, definesOk 3334 -> 3335, nameFirst 3217 -> 3218. Read off the gate.
+    // 2026-12-31 (fly Part 175's measured inputs): gates 3530 -> 3531, usesOk 3495 -> 3496, definesOk 3335 -> 3336, nameFirst 3218 -> 3219. Read off the gate.
+    // 2026-12-31 (fly Part 177's slow filter): gates 3531 -> 3532, usesOk 3496 -> 3497, definesOk 3336 -> 3337, nameFirst 3219 -> 3220. Read off the gate.
+    // 2026-12-31 (fly Part 179's output by speed): gates 3532 -> 3533, usesOk 3497 -> 3498, definesOk 3337 -> 3338, nameFirst 3220 -> 3221. Read off the gate.
+    // 2026-12-31 (fly Part 181's two experiments at once): gates 3533 -> 3534, usesOk 3498 -> 3499, definesOk 3338 -> 3339, nameFirst 3221 -> 3222. Read off the gate.
+    // 2026-12-31 (fly Part 183's detectors beside the target): gates 3534 -> 3535, usesOk 3499 -> 3500, definesOk 3339 -> 3340, nameFirst 3222 -> 3223. Read off the gate.
+    // 2026-12-31 (fly Part 185's two candidates): gates 3535 -> 3536, usesOk 3500 -> 3501, definesOk 3340 -> 3341, nameFirst 3223 -> 3224. Read off the gate.
+    // 2026-12-31 (fly Part 187): +1 gate, brain/lplc2Layout-selfcheck.mjs. Read off recordDrift.
+    // 2026-12-31 (fly Part 189): +1 gate, brain/lplc2Appearance-selfcheck.mjs. Read off recordDrift.
+    // 2026-12-31 (fly Part 191): +1 gate, brain/lplc2Flash-selfcheck.mjs. Read off recordDrift.
+    // 2026-12-31 (fly Part 193): +1 gate, brain/t5Voltage-selfcheck.mjs. Read off recordDrift.
+    // 2026-12-31 (fly Part 195): +1 gate, brain/lplc2OnT5-selfcheck.mjs. Read off recordDrift.
+    // 2026-12-31 (fly Part 197): +1 gate, brain/t5LetsGo-selfcheck.mjs. Read off recordDrift.
+    // 2026-12-31 (fly Part 199): +1 gate, brain/t5Patched-selfcheck.mjs. Read off recordDrift.
+    // 2026-12-31 (fly Part 201): +1 gate, brain/lplc2Ways-selfcheck.mjs. Read off recordDrift.
+    // 2026-12-31 (fly Part 203): +1 gate, brain/t5Standing-selfcheck.mjs. Read off recordDrift.
+    // 2027-01-01 (fly Part 205): +1 gate, brain/lplc2SideBySide-selfcheck.mjs. Read off recordDrift.
+    // 2027-01-01 (fly Part 207): +1 gate, brain/lplc2Drives-selfcheck.mjs. Read off recordDrift.
+    // 2027-01-01 (fly Part 209): +1 gate, brain/lplc2Li17-selfcheck.mjs. Read off recordDrift.
+    // 2027-01-01 (escape round 41): +1 gate, tools/ship/flyEscapePounce-selfcheck.mjs. Read off recordDrift.
+    // 2027-01-01 (escape round 40): +1 gate, tools/ship/flyEscapeEvery-selfcheck.mjs. Read off recordDrift.
+    // 2027-01-01 (escape round 42): +1 gate, tools/ship/flyEscapeStalk-selfcheck.mjs. Read off recordDrift.
     gates: 3528, usesOk: 3492, definesOk: 3330, importsOk: 0,
     distinctDefinitions: 100, nameFirst: 3213, condFirst: 101, unknownSignature: 178,
     suspects: 0,
