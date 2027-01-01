@@ -1,0 +1,19 @@
+{
+ "version": 1,
+ "id": "gate-flyrealcost-1ab0ee50-tqxxvg",
+ "kind": "gate",
+ "gate": "tools/ship/flyRealCost-selfcheck.mjs",
+ "target": {
+  "gpu": "any",
+  "peers": [
+   "Greener",
+   "greener"
+  ],
+  "platform": "win32"
+ },
+ "created": "2027-01-01T03:04:28Z",
+ "commit": "1ab0ee50b03785eb901dcdc2083f980e707e7a2a",
+ "by": "vm",
+ "timeoutS": 600,
+ "note": "Flying fly with wings at half size, and the first picture: RA5 to RA7, RB2, RB3"
+}
