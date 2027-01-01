@@ -18,7 +18,7 @@
   button, a.b { background:#1c3557; color:#e8f0fb; border:1px solid #3a567f; border-radius:6px; padding:7px 10px; font:inherit; cursor:pointer; text-decoration:none; } button:hover, a.b:hover { border-color:#8fc7ff; } [hidden] { display:none !important; }
   #board { position:fixed; left:50%; bottom:44px; transform:translateX(-50%); max-width:min(80vw,600px); background:#0d1726e6; border:1px solid #2f486c; border-radius:10px; padding:8px 16px; font-size:18px; text-align:center; z-index:2; }
   #pad { position:fixed; right:16px; bottom:96px; display:grid; grid-template-columns:repeat(3,58px); gap:6px; z-index:2; touch-action:none; user-select:none; -webkit-user-select:none; } #pad button { height:58px; font-size:22px; opacity:.85; } #pad [data-go=up] { grid-column:2; } #pad [data-go=left] { grid-column:1; }
-  button[aria-pressed=true] { background:#2f6fb0; border-color:#8fc7ff; } body.out #said, body.out #ask, body.out #find, body.out #what, body.out #list, body.out #house { display:none; } canvas { touch-action:none; }
+  button[aria-pressed=true] { background:#2f6fb0; border-color:#8fc7ff; } body.out #said, body.out #ask, body.out #find, body.out #what, body.out #list, body.out #house { display:none; } #plants { margin-top:10px; } #plants summary { cursor:pointer; } #plants select { background:#07101c; color:#e8f0fb; border:1px solid #3a567f; border-radius:6px; padding:7px; font:inherit; max-width:100%; } #plants a { color:#8fc7ff; } canvas { touch-action:none; }
   #list { max-height:30vh; overflow:auto; margin-top:6px; } #list button { display:block; width:100%; text-align:left; margin-top:4px; }
   #what { min-height:1.4em; } #credit { position:fixed; left:0; bottom:0; background:#0d1726e6; padding:2px 8px; font-size:12px; z-index:2; border-radius:0 6px 0 0; } #credit a { color:#8fc7ff; }
 </style>
@@ -34,6 +34,7 @@
   <div id="list"></div>
   <p id="what"></p>
   <div id="house" class="row"><button id="mine" type="button" hidden>This is my house</button><button id="go" type="button" hidden>Go to my house</button><a id="bomber" class="b" href="/bomber-city.html?city=home" hidden>Bomber over my town</a></div>
+  <div id="plants" hidden></div>
 </div>
 <div id="board" role="status" hidden></div>
 <div id="pad" hidden><button type="button" data-go="up" aria-label="Forward">▲</button><button type="button" data-go="left" aria-label="Left">◀</button><button type="button" data-go="down" aria-label="Back">▼</button><button type="button" data-go="right" aria-label="Right">▶</button></div>
@@ -44,7 +45,7 @@ import { OrbitControls } from "/vendor/three/jsm/controls/OrbitControls.js";
 import { townFromMap, houseAt, housesNamed, inside } from "/render/townFromMap.mjs";
 import { home, setHome, ownTown, findAddress, HALF } from "/render/cityPick.mjs";
 import { loadGround, tile, paint, drawGround, trees, drawTrees, CREDIT as HEIGHTS } from "/render/townGround.mjs"; import { createVisit } from "/ui/townVisit.mjs";
-import { creditNodes } from "/render/bomberCity.mjs";
+import { creditNodes } from "/render/bomberCity.mjs"; import { createMyTownPlants, besideHouse } from "/ui/myTownPlants.mjs";   // 2026-12-31 -- alien plants by your house
 const $ = (id) => document.getElementById(id), scene = new THREE.Scene(), camera = new THREE.PerspectiveCamera(50, 1, 1, 14000), renderer = new THREE.WebGLRenderer({ antialias: true }), M = 111320;
 scene.background = new THREE.Color(0xa9c8e6); scene.fog = new THREE.Fog(0xa9c8e6, 900, 3800); renderer.setPixelRatio(Math.min(devicePixelRatio, 2)); renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap; document.body.prepend(renderer.domElement);
 scene.add(new THREE.HemisphereLight(0xdfeeff, 0x6a7350, 1.5)); const sun = new THREE.DirectionalLight(0xfff0d8, 2.6), S = sun.shadow; sun.castShadow = true; S.mapSize.set(2048, 2048); S.camera.near = 10; S.camera.far = 1200; S.bias = -0.0004; S.normalBias = 0.3; Object.assign(S.camera, { left: -260, right: 260, top: 260, bottom: -260 }); scene.add(sun, sun.target);
@@ -55,6 +56,7 @@ const visit = createVisit({ THREE, scene, camera, canvas: renderer.domElement, t
 let land = null, woods = null, up = { at: () => 0 };
 let town = null, at = null, picked = null, dirty = 2, loads = 0;
 const say = (t) => { $("said").textContent = t; }, xz = (la, lo) => [(lo - at[1]) * M * Math.cos(at[0] * Math.PI / 180), -(la - at[0]) * M], latlon = ([x, z]) => ({ lat: at[0] - z / M, lon: at[1] + x / (M * Math.cos(at[0] * Math.PI / 180)) });
+const plants = createMyTownPlants({ scene, host: $("plants"), store: localStorage, to: xz, back: latlon, up: (x, z) => up.at(x, z), changed: () => { dirty = 2; }, where: () => { if (visit.mode !== "above") return { at: [visit.you.x, visit.you.z], what: "where you are" }; if (!picked) return null; const at = besideHouse(picked, plants.taken(), (x, z) => !!houseAt(town.buildings, x, z, 0)); return at && { at, what: "by the house" }; } });
 /** Marks a house in colour, says what it is, and goes to it. */
 function show(h, go = true) {
   picked = h; mark.visible = glow.visible = !!h; $("mine").hidden = !h; $("list").replaceChildren(); if (!h) { $("what").textContent = ""; dirty = 2; return; }
@@ -71,7 +73,7 @@ async function open(point, { first = "" } = {}) {
     $("credit").replaceChildren(...creditNodes(town.credit.html), ...(real ? [" | ", ...creditNodes(HEIGHTS)] : [])); const named = town.buildings.filter((h) => h.address).length;
     say(town.buildings.length ? `${town.buildings.length} buildings within ${HALF / 1000} km, ${named} with an address. Drag to turn, scroll to zoom, click a house.` : "The map has no buildings here. It may not have been drawn yet; try a point nearby."); if (!real) $("said").textContent += " The heights did not come, so the ground is flat.";
     turn.target.set(0, 0, 0); camera.position.set(160, Math.max(150, up.at(160, 220) + 60), 220); const typed = first && /\d/.test(first) ? housesNamed(town.buildings, first.split(",").slice(0, 2).join(" ")) : [], h = typed[0] || houseAt(town.buildings, 0, 0); if (h) show(h); else show(null); buttons(); dirty = 2;
-    visit.open(town.plan, real, h ? h.centre : [0, 0], h); $("ways").hidden = !town.plan.roads.length; woods = drawTrees(THREE, trees(town.plan, visit.places.free), up.at); scene.add(woods.group); if (alone) visit.set("tour", { loop: true });
+    visit.open(town.plan, real, h ? h.centre : [0, 0], h); $("ways").hidden = !town.plan.roads.length; woods = drawTrees(THREE, trees(town.plan, visit.places.free), up.at); scene.add(woods.group); if (alone) visit.set("tour", { loop: true }); $("plants").hidden = false; plants.opened();
   } catch (e) { if (n === loads) say(`Your town did not come: ${String((e && e.message) || e).slice(0, 200)}. Try again in a minute.`); }
 }
 const buttons = () => { const h = home(); $("go").hidden = !(h && h.chosen); $("forget").hidden = !(h && h.chosen); $("bomber").hidden = !h; };
@@ -87,7 +89,7 @@ for (const k of ["tour", "walk", "drive", "above"]) $(k).onclick = () => { visit
 let down = null; renderer.domElement.addEventListener("pointerdown", (e) => { down = [e.clientX, e.clientY]; }); renderer.domElement.addEventListener("pointerup", (e) => { if (visit.mode !== "above" || !town || !town.layers.buildings || !down || Math.hypot(e.clientX - down[0], e.clientY - down[1]) > 5) return; const r = new THREE.Raycaster(); r.setFromCamera(new THREE.Vector2(e.clientX / innerWidth * 2 - 1, 1 - e.clientY / innerHeight * 2), camera); const hit = r.intersectObject(town.layers.buildings)[0]; if (hit) { const n = hit.face.normal, h = houseAt(town.buildings, hit.point.x - n.x * 0.05, hit.point.z - n.z * 0.05, 1); if (h) show(h, false); } });
 const fit = () => { renderer.setSize(innerWidth, innerHeight); camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix(); dirty = 2; }; addEventListener("resize", fit); fit(); turn.addEventListener("change", () => { dirty = 2; });
 const clock = new THREE.Clock(), v3 = new THREE.Vector3(); renderer.setAnimationLoop(() => { if (visit.step(clock.getDelta())) dirty = 2; else turn.update(); if (dirty <= 0) return; dirty--; const below = visit.mode === "above"; if (below && land) { const y = up.at(camera.position.x, camera.position.z) + 2; if (camera.position.y < y) camera.position.y = y; } sun.target.position.copy(below ? turn.target : v3.set(visit.you.x, up.at(visit.you.x, visit.you.z), visit.you.z)); mark.visible = glow.visible = !!picked && below; sun.position.copy(sun.target.position).add(new THREE.Vector3(-260, 420, 300)); renderer.render(scene, camera); });   // drawn when something moved, and not otherwise
-window.__myTown = { visit, scene, renderer, get up() { return up; }, get woods() { return woods; }, get land() { return land; }, get town() { return town; }, get picked() { return picked; }, open, show, home, camera, turn };
+window.__myTown = { plants, visit, scene, renderer, get up() { return up; }, get woods() { return woods; }, get land() { return land; }, get town() { return town; }, get picked() { return picked; }, open, show, home, camera, turn };
 const h = home(); buttons(); if (h) open(h, { first: h.address }); else say("Type your address to see your own house and street in 3D, walk down it, or be shown round. It is looked up with OpenStreetMap, and kept only on this computer.");
 </script>
 </body>

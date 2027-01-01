@@ -21,9 +21,9 @@
   }
  },
  "counts": {
-  "page": 559,
+  "page": 560,
   "demo": 49,
-  "builtin": 40
+  "builtin": 41
  },
  "entries": [
   {
@@ -96,6 +96,14 @@
    "display": "Alexa",
    "href": "/alexa.html",
    "section": "Smart Home",
+   "collision": false
+  },
+  {
+   "kind": "page",
+   "id": "alien-plants.html",
+   "display": "Alien Plants",
+   "href": "/alien-plants.html",
+   "section": "Recent New Pages",
    "collision": false
   },
   {
@@ -1639,7 +1647,7 @@
    "id": "fly-real.html",
    "display": "Fly Real",
    "href": "/fly-real.html",
-   "section": "Recent New Pages",
+   "section": null,
    "collision": false
   },
   {
@@ -4959,6 +4967,14 @@
    "id": "living_fly",
    "display": "A FLY LIVES HERE — Eyes, Wings And A Jump",
    "href": "/?go=living_fly",
+   "section": null,
+   "collision": false
+  },
+  {
+   "kind": "builtin",
+   "id": "voxel_plants",
+   "display": "ALIEN PLANTS GROW HERE — Every One From A Seed",
+   "href": "/?go=voxel_plants",
    "section": null,
    "collision": false
   },

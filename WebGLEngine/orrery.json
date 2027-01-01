@@ -63,6 +63,714 @@
    ]
   },
   {
+   "name": "astrobotany",
+   "arrived": "2026-12-31",
+   "sha": "6a7e67082fa67283e393d247acac3af1997cc28c",
+   "bytes": 3397904,
+   "files": [
+    {
+     "path": "LICENSE",
+     "bytes": 1070
+    },
+    {
+     "path": "PROVENANCE.txt",
+     "bytes": 1157
+    },
+    {
+     "path": "src/afflict/bake.js",
+     "bytes": 12154
+    },
+    {
+     "path": "src/afflict/growth.js",
+     "bytes": 25880
+    },
+    {
+     "path": "src/afflict/kinds.js",
+     "bytes": 8859
+    },
+    {
+     "path": "src/afflict/network.js",
+     "bytes": 10344
+    },
+    {
+     "path": "src/afflict/sim.js",
+     "bytes": 16920
+    },
+    {
+     "path": "src/afflict/skin.js",
+     "bytes": 6181
+    },
+    {
+     "path": "src/core/budget.js",
+     "bytes": 39385
+    },
+    {
+     "path": "src/core/color.js",
+     "bytes": 2393
+    },
+    {
+     "path": "src/core/foldpath.js",
+     "bytes": 1472
+    },
+    {
+     "path": "src/core/implicit.js",
+     "bytes": 8295
+    },
+    {
+     "path": "src/core/math.js",
+     "bytes": 3418
+    },
+    {
+     "path": "src/core/mesh.js",
+     "bytes": 52018
+    },
+    {
+     "path": "src/core/noise.js",
+     "bytes": 1524
+    },
+    {
+     "path": "src/core/palette.js",
+     "bytes": 7654
+    },
+    {
+     "path": "src/core/rng.js",
+     "bytes": 1504
+    },
+    {
+     "path": "src/core/shapes.js",
+     "bytes": 8916
+    },
+    {
+     "path": "src/core/skeleton.js",
+     "bytes": 15005
+    },
+    {
+     "path": "src/dim/warp.js",
+     "bytes": 23421
+    },
+    {
+     "path": "src/elements/matter.js",
+     "bytes": 27034
+    },
+    {
+     "path": "src/elements/table.js",
+     "bytes": 33112
+    },
+    {
+     "path": "src/families/adrift.js",
+     "bytes": 41049
+    },
+    {
+     "path": "src/families/between.js",
+     "bytes": 67074
+    },
+    {
+     "path": "src/families/bloom.js",
+     "bytes": 30511
+    },
+    {
+     "path": "src/families/canopy.js",
+     "bytes": 8460
+    },
+    {
+     "path": "src/families/editions.js",
+     "bytes": 4032
+    },
+    {
+     "path": "src/families/fruits.js",
+     "bytes": 19635
+    },
+    {
+     "path": "src/families/fungi.js",
+     "bytes": 65048
+    },
+    {
+     "path": "src/families/geology.js",
+     "bytes": 20081
+    },
+    {
+     "path": "src/families/meadow.js",
+     "bytes": 7742
+    },
+    {
+     "path": "src/families/mire.js",
+     "bytes": 7666
+    },
+    {
+     "path": "src/families/netwood.js",
+     "bytes": 883
+    },
+    {
+     "path": "src/families/reef.js",
+     "bytes": 6506
+    },
+    {
+     "path": "src/families/registry.js",
+     "bytes": 5480
+    },
+    {
+     "path": "src/families/rot.js",
+     "bytes": 26696
+    },
+    {
+     "path": "src/families/structures.js",
+     "bytes": 6048
+    },
+    {
+     "path": "src/families/swell.js",
+     "bytes": 35318
+    },
+    {
+     "path": "src/families/tide.js",
+     "bytes": 5147
+    },
+    {
+     "path": "src/features.js",
+     "bytes": 17559
+    },
+    {
+     "path": "src/gem.js",
+     "bytes": 8580
+    },
+    {
+     "path": "src/genome.js",
+     "bytes": 10118
+    },
+    {
+     "path": "src/grow.js",
+     "bytes": 11719
+    },
+    {
+     "path": "src/motion.js",
+     "bytes": 41832
+    },
+    {
+     "path": "src/moves-live.js",
+     "bytes": 26716
+    },
+    {
+     "path": "src/moves.js",
+     "bytes": 6571
+    },
+    {
+     "path": "src/names.js",
+     "bytes": 2465
+    },
+    {
+     "path": "src/parts/armour.js",
+     "bytes": 18831
+    },
+    {
+     "path": "src/parts/arms.js",
+     "bytes": 4588
+    },
+    {
+     "path": "src/parts/between-air.js",
+     "bytes": 14152
+    },
+    {
+     "path": "src/parts/between-sea.js",
+     "bytes": 29591
+    },
+    {
+     "path": "src/parts/between.js",
+     "bytes": 5572
+    },
+    {
+     "path": "src/parts/bloom-bell.js",
+     "bytes": 9245
+    },
+    {
+     "path": "src/parts/bloom-fire.js",
+     "bytes": 9917
+    },
+    {
+     "path": "src/parts/bloom-globe.js",
+     "bytes": 13086
+    },
+    {
+     "path": "src/parts/bloom-lotus.js",
+     "bytes": 11240
+    },
+    {
+     "path": "src/parts/bloom-mask.js",
+     "bytes": 15351
+    },
+    {
+     "path": "src/parts/bloom-spire.js",
+     "bytes": 14350
+    },
+    {
+     "path": "src/parts/bloom-star.js",
+     "bytes": 16829
+    },
+    {
+     "path": "src/parts/bloom.js",
+     "bytes": 24279
+    },
+    {
+     "path": "src/parts/canopy-bottlewood.js",
+     "bytes": 10789
+    },
+    {
+     "path": "src/parts/canopy-cordwood.js",
+     "bytes": 21454
+    },
+    {
+     "path": "src/parts/canopy-helixwood.js",
+     "bytes": 15830
+    },
+    {
+     "path": "src/parts/canopy-parasol.js",
+     "bytes": 23562
+    },
+    {
+     "path": "src/parts/canopy-plumepalm.js",
+     "bytes": 14798
+    },
+    {
+     "path": "src/parts/canopy-spirewood.js",
+     "bytes": 14829
+    },
+    {
+     "path": "src/parts/canopy-weeper.js",
+     "bytes": 16717
+    },
+    {
+     "path": "src/parts/canopy.js",
+     "bytes": 10543
+    },
+    {
+     "path": "src/parts/colony.js",
+     "bytes": 34065
+    },
+    {
+     "path": "src/parts/covers.js",
+     "bytes": 5118
+    },
+    {
+     "path": "src/parts/crown.js",
+     "bytes": 11404
+    },
+    {
+     "path": "src/parts/cut-wood.js",
+     "bytes": 15863
+    },
+    {
+     "path": "src/parts/element-exotics-kit.js",
+     "bytes": 1043
+    },
+    {
+     "path": "src/parts/element-kit.js",
+     "bytes": 20955
+    },
+    {
+     "path": "src/parts/element-motifs.js",
+     "bytes": 7784
+    },
+    {
+     "path": "src/parts/element-soak.js",
+     "bytes": 8210
+    },
+    {
+     "path": "src/parts/exotic-acts.js",
+     "bytes": 20893
+    },
+    {
+     "path": "src/parts/fruits-berry.js",
+     "bytes": 45081
+    },
+    {
+     "path": "src/parts/fruits-core.js",
+     "bytes": 26459
+    },
+    {
+     "path": "src/parts/fruits-exotic.js",
+     "bytes": 45049
+    },
+    {
+     "path": "src/parts/fruits-orchard.js",
+     "bytes": 34677
+    },
+    {
+     "path": "src/parts/fruits-pass.js",
+     "bytes": 41805
+    },
+    {
+     "path": "src/parts/fruits-tropical.js",
+     "bytes": 44339
+    },
+    {
+     "path": "src/parts/fruits.js",
+     "bytes": 1179
+    },
+    {
+     "path": "src/parts/fungi.js",
+     "bytes": 82143
+    },
+    {
+     "path": "src/parts/geology-alien.js",
+     "bytes": 39388
+    },
+    {
+     "path": "src/parts/geology-crystal.js",
+     "bytes": 27375
+    },
+    {
+     "path": "src/parts/geology-forms-alien.js",
+     "bytes": 69049
+    },
+    {
+     "path": "src/parts/geology-forms-crystal.js",
+     "bytes": 39378
+    },
+    {
+     "path": "src/parts/geology-forms-geode.js",
+     "bytes": 25413
+    },
+    {
+     "path": "src/parts/geology-forms-ore.js",
+     "bytes": 27858
+    },
+    {
+     "path": "src/parts/geology-forms-rock.js",
+     "bytes": 71051
+    },
+    {
+     "path": "src/parts/geology-forms.js",
+     "bytes": 20126
+    },
+    {
+     "path": "src/parts/geology-geode.js",
+     "bytes": 22092
+    },
+    {
+     "path": "src/parts/geology-kit.js",
+     "bytes": 44367
+    },
+    {
+     "path": "src/parts/geology-ore.js",
+     "bytes": 14414
+    },
+    {
+     "path": "src/parts/geology-rock.js",
+     "bytes": 50479
+    },
+    {
+     "path": "src/parts/goo-matter.js",
+     "bytes": 12032
+    },
+    {
+     "path": "src/parts/goo-parts.js",
+     "bytes": 28772
+    },
+    {
+     "path": "src/parts/growths.js",
+     "bytes": 2279
+    },
+    {
+     "path": "src/parts/leaves.js",
+     "bytes": 1874
+    },
+    {
+     "path": "src/parts/lifestage.js",
+     "bytes": 41898
+    },
+    {
+     "path": "src/parts/matter-parts.js",
+     "bytes": 20859
+    },
+    {
+     "path": "src/parts/matter.js",
+     "bytes": 8282
+    },
+    {
+     "path": "src/parts/meadow-ember.js",
+     "bytes": 14366
+    },
+    {
+     "path": "src/parts/meadow-fan.js",
+     "bytes": 11921
+    },
+    {
+     "path": "src/parts/meadow-fern.js",
+     "bytes": 20177
+    },
+    {
+     "path": "src/parts/meadow-grass.js",
+     "bytes": 16911
+    },
+    {
+     "path": "src/parts/meadow-moss.js",
+     "bytes": 20868
+    },
+    {
+     "path": "src/parts/meadow-puff.js",
+     "bytes": 13302
+    },
+    {
+     "path": "src/parts/meadow-reed.js",
+     "bytes": 16295
+    },
+    {
+     "path": "src/parts/meadow-thorn.js",
+     "bytes": 16405
+    },
+    {
+     "path": "src/parts/meadow.js",
+     "bytes": 13638
+    },
+    {
+     "path": "src/parts/mire-bog.js",
+     "bytes": 28307
+    },
+    {
+     "path": "src/parts/mire-dry.js",
+     "bytes": 31446
+    },
+    {
+     "path": "src/parts/mire-sky.js",
+     "bytes": 23255
+    },
+    {
+     "path": "src/parts/mire-stone.js",
+     "bytes": 12554
+    },
+    {
+     "path": "src/parts/mire.js",
+     "bytes": 32118
+    },
+    {
+     "path": "src/parts/nest.js",
+     "bytes": 39736
+    },
+    {
+     "path": "src/parts/organs.js",
+     "bytes": 3561
+    },
+    {
+     "path": "src/parts/phyllo.js",
+     "bytes": 49891
+    },
+    {
+     "path": "src/parts/reef-brain.js",
+     "bytes": 12425
+    },
+    {
+     "path": "src/parts/reef-drift.js",
+     "bytes": 15826
+    },
+    {
+     "path": "src/parts/reef-fan.js",
+     "bytes": 14915
+    },
+    {
+     "path": "src/parts/reef-kit.js",
+     "bytes": 21368
+    },
+    {
+     "path": "src/parts/reef-pipe.js",
+     "bytes": 15708
+    },
+    {
+     "path": "src/parts/reef-shelf.js",
+     "bytes": 17606
+    },
+    {
+     "path": "src/parts/reef-stag.js",
+     "bytes": 16395
+    },
+    {
+     "path": "src/parts/reef-tube.js",
+     "bytes": 17780
+    },
+    {
+     "path": "src/parts/reef.js",
+     "bytes": 315
+    },
+    {
+     "path": "src/parts/ride.js",
+     "bytes": 2236
+    },
+    {
+     "path": "src/parts/roots.js",
+     "bytes": 10062
+    },
+    {
+     "path": "src/parts/rot-bracket.js",
+     "bytes": 21478
+    },
+    {
+     "path": "src/parts/rot-lamp.js",
+     "bytes": 23352
+    },
+    {
+     "path": "src/parts/rot-murmur.js",
+     "bytes": 18541
+    },
+    {
+     "path": "src/parts/rot-orb.js",
+     "bytes": 19386
+    },
+    {
+     "path": "src/parts/rot-shard.js",
+     "bytes": 13745
+    },
+    {
+     "path": "src/parts/rot-veil.js",
+     "bytes": 22402
+    },
+    {
+     "path": "src/parts/rot-wyrm.js",
+     "bytes": 15889
+    },
+    {
+     "path": "src/parts/rot.js",
+     "bytes": 44171
+    },
+    {
+     "path": "src/parts/singularity.js",
+     "bytes": 50592
+    },
+    {
+     "path": "src/parts/stems.js",
+     "bytes": 11293
+    },
+    {
+     "path": "src/parts/structures-families.js",
+     "bytes": 37926
+    },
+    {
+     "path": "src/parts/structures-util.js",
+     "bytes": 13724
+    },
+    {
+     "path": "src/parts/swell.js",
+     "bytes": 8462
+    },
+    {
+     "path": "src/parts/tide-anemone.js",
+     "bytes": 23733
+    },
+    {
+     "path": "src/parts/tide-bell.js",
+     "bytes": 10491
+    },
+    {
+     "path": "src/parts/tide-kelp.js",
+     "bytes": 17759
+    },
+    {
+     "path": "src/parts/tide-kit.js",
+     "bytes": 5603
+    },
+    {
+     "path": "src/parts/tide-lily.js",
+     "bytes": 12911
+    },
+    {
+     "path": "src/parts/tide-pen.js",
+     "bytes": 11397
+    },
+    {
+     "path": "src/parts/tide-ribbon.js",
+     "bytes": 12241
+    },
+    {
+     "path": "src/parts/tide-softree.js",
+     "bytes": 10896
+    },
+    {
+     "path": "src/parts/tide.js",
+     "bytes": 4824
+    },
+    {
+     "path": "src/parts/turing.js",
+     "bytes": 12790
+    },
+    {
+     "path": "src/pipeline/limbs.js",
+     "bytes": 23735
+    },
+    {
+     "path": "src/saw.js",
+     "bytes": 83599
+    },
+    {
+     "path": "src/surface/choose.js",
+     "bytes": 6578
+    },
+    {
+     "path": "src/surface/dress.js",
+     "bytes": 9861
+    },
+    {
+     "path": "src/surface/field.js",
+     "bytes": 8459
+    },
+    {
+     "path": "src/surface/patterns.js",
+     "bytes": 28352
+    },
+    {
+     "path": "src/surface/recipes.js",
+     "bytes": 9448
+    },
+    {
+     "path": "src/surface/tile.js",
+     "bytes": 3706
+    },
+    {
+     "path": "src/three/detail.js",
+     "bytes": 2573
+    },
+    {
+     "path": "src/three/fourth.js",
+     "bytes": 5879
+    },
+    {
+     "path": "src/three/gem.js",
+     "bytes": 23046
+    },
+    {
+     "path": "src/three/goo-skin.js",
+     "bytes": 8054
+    },
+    {
+     "path": "src/three/gust-dials.js",
+     "bytes": 2222
+    },
+    {
+     "path": "src/three/instance.js",
+     "bytes": 1991
+    },
+    {
+     "path": "src/three/lens.js",
+     "bytes": 31170
+    },
+    {
+     "path": "src/three/material.js",
+     "bytes": 62964
+    },
+    {
+     "path": "src/three/plant.js",
+     "bytes": 8286
+    },
+    {
+     "path": "src/three/stir.js",
+     "bytes": 4865
+    },
+    {
+     "path": "src/three/surface.js",
+     "bytes": 11519
+    },
+    {
+     "path": "THIRD_PARTY.md",
+     "bytes": 9346
+    }
+   ]
+  },
+  {
    "name": "atlantis",
    "arrived": "2026-12-05",
    "sha": "cac0e6bc3d6dab895d4c8d46512e059bdd83b9e1",

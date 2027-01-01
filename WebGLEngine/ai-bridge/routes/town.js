@@ -8,6 +8,7 @@
 //   GET, POST /town/home   the owner's real lamps and switches: ai-bridge/townHome.js says what is on the list and who may use it
 //   GET, POST /town/clip, GET /town/clip/<name>   a film on its way to a TV (ai-bridge/townClips.js): this computer and its own network only
 //   POST /town/screen, /town/screen/next   the big screen's pictures one by one, for whoever a direct link does not reach
+//   GET /town/machines   the owner's SweK computers, which are on and what they do (ai-bridge/townMachines.js): the owner only
 //   GET, POST, DELETE /town/house   a scanned house friends may see, when its owner says so
 //   POST /town/scan/pair   a code for a phone to send one video with (room-scan.html)
 //   POST /town/scan/corners/pair, GET /town/scan/corners   a code and an https address for a phone to tap the room's corners with (room-corners.html, ai-bridge/phoneDoor.js), and the room that came of it: the owner only
@@ -35,6 +36,10 @@
 // 2026-12-30 -- FRIENDS' VOICES (ui/townVoice.mjs). `voice` in a step is { id, mail }: id is a word for the microphone that is on, or "", and stands with that person in everybody's answer, so that all see whose is on. Only whoever's
 // microphone it is may offer its sound under that word, and only they are written to about it. Where no direct line stands, it comes in pieces of at most PIECE bytes to POST /town/voice and is fetched from /town/voice/next: the last
 // KEPT of them are held in memory, two seconds or so, and none once it is off.
+//
+// 2026-12-31 -- THE ALIEN GARDEN (world/townGarden.mjs). A room's nine beds, in memory: { bed, recipe, when it was planted, by whom }. `garden` in a step is { seen, do?: [[bed, recipe or ""]], offer?: [[bed, recipe,
+// seconds old]] }; the first who speaks of a garden brings theirs, and may dig up anything in it, everybody else only what they planted; an empty bed is anybody's. In the answer { v, may, made?, beds? }, beds only when
+// they are not the ones that page has. A recipe is held to letters, numbers and ( * ) . here, and read for good by whoever draws it, so nobody can plant anything but a plant.
 const GONE = 9000, MOST = 8, ROOMS = 24, KEEP = 40, rooms = new Map();
 // a path on this bridge only: "//host/a.glb" is another site's address, and one that climbs is nobody's
 const num = (v, lo, hi) => (Number.isFinite(+v) ? Math.max(lo, Math.min(hi, +v)) : 0), text = (v, n) => String(v == null ? "" : v).replace(/[\u0000-\u001f\u007f\u200b-\u200f\u202a-\u202e\u2066-\u2069]/g, " ").trim().slice(0, n);
@@ -75,6 +80,17 @@ function labOut(r, p, see, now) {
     if (see.things === true) return { by: L.by, run: L.run, things: L.things }; const out = { by: L.by, run: L.run, id: L.id, set: L.set, status: L.status, q: L.q, quiet: now - L.at }; if (L.by === p.n) return { ...out, has: L.look ? L.look.key : 0, asks: L.asks.splice(0) };
     const same = see.run === L.run; if (L.look && !(same && see.look === L.look.key)) out.look = L.look; return { ...out, things: L.things, frames: L.frames.filter((f) => !same || !(f[0] <= see.q)).map(([, t, k, b]) => [t, k, b]) };
 }
+
+// ---- the garden
+const BEDS = 9, RECIPE = /^(?=.{5,160}$)[(]{0,7}[a-z]{3,20}\.[1-9]\d{0,5}(?:[*(a-z.)\d]{0,160})$/, recipeOf = (v) => (typeof v === "string" && RECIPE.test(v) ? v : ""), bedOk = (v) => whole(v, 0, BEDS - 1);
+function gardenIn(r, p, d, now) {
+    if (d.look === true) return false;   // a guest with a brain of its own (town-brain.html) only looks: no garden becomes a fly's
+    let G = r.garden, made = false; if (!G) { if (!Array.isArray(d.offer)) return; G = r.garden = { v: 1 + Math.floor(now / 1000) % 9e8 /* never the count of a garden that stood here before */, host: p.n, beds: new Map() }; made = true; for (const q of d.offer.slice(0, BEDS)) if (Array.isArray(q) && bedOk(q[0]) && recipeOf(q[1])) G.beds.set(q[0], { recipe: q[1], at: now - 1000 * num(q[2], 0, 1e7), by: p.n }); }
+    if (!manOf(r, G.host)) G.host = p.n;   // whose it was has gone: somebody has to be able to tidy it
+    for (const q of Array.isArray(d.do) ? d.do.slice(0, 4) : []) { if (!Array.isArray(q) || !bedOk(q[0])) continue; const was = G.beds.get(q[0]); if (q[1] === "") { if (was && (was.by === p.n || G.host === p.n)) { G.beds.delete(q[0]); G.v++; } } else if (!was && recipeOf(q[1])) { G.beds.set(q[0], { recipe: q[1], at: now, by: p.n }); G.v++; } else G.v++; }   // refused: the next answer says how it stands
+    return made;
+}
+const gardenOut = (r, p, seen, made, now) => { const G = r.garden; return G ? { v: G.v, may: G.host === p.n, ...(made ? { made } : {}), ...(seen === G.v ? {} : { beds: [...G.beds].map(([i, b]) => [i, b.recipe, Math.round((now - b.at) / 1000), b.by === p.n]) }) } : null; };
 
 // ---- the big screen
 const SCREEN = { MAIL: 8, BOX: 24, SDP: 16000, PICTURE: 400000, EVERY: 90, WAIT: 4000 }, SHOWN = new Set(["webcam", "window", "film", "pinball", "quake", "doom"]), sdpOf = (v) => (typeof v === "string" && v.length <= SCREEN.SDP && /^v=0\r?\n[\x20-\x7e\r\n]*$/.test(v) ? v : ""), manOf = (r, n) => [...r.folk.values()].find((q) => q.n === n) || null;
@@ -132,16 +148,17 @@ function step(d, now = Date.now()) {
     let p = r.folk.get(key); if (!p) { if (r.folk.size >= MOST) return [{ ok: false, error: `this town is full: ${MOST} at once` }, 503]; r.folk.set(key, p = { n: r.next++, spoke: 0 }); }
     if (d.leave === true) { voiceOff(p); r.folk.delete(key); if (!r.folk.size) rooms.delete(id); return [{ ok: true, you: p.n, folk: [], lines: [], at: r.said - 1 }, 200]; }
     Object.assign(p, manFrom(d), { at: now });
-    const lab = d.lab && typeof d.lab === "object" ? d.lab : null; if (lab) labIn(r, p, lab, now); const screen = d.screen && typeof d.screen === "object" ? d.screen : null; if (screen) screenIn(r, p, screen); const voice = d.voice && typeof d.voice === "object" ? d.voice : null; if (voice) voiceIn(r, p, voice);
+    const lab = d.lab && typeof d.lab === "object" ? d.lab : null; if (lab) labIn(r, p, lab, now); const screen = d.screen && typeof d.screen === "object" ? d.screen : null; if (screen) screenIn(r, p, screen); const voice = d.voice && typeof d.voice === "object" ? d.voice : null; if (voice) voiceIn(r, p, voice); const garden = d.garden && typeof d.garden === "object" ? d.garden : null, made = garden ? gardenIn(r, p, garden, now) : false;
     const line = text(d.say, 200); if (line && now - p.spoke > 700) { p.spoke = now; r.lines.push({ id: r.said++, n: p.n, name: p.name, text: line }); if (r.lines.length > KEEP) r.lines.shift(); }
     const since = Number.isInteger(d.since) ? d.since : r.said - 1;   // whoever has just come is not told what was said before
-    return [{ ok: true, you: p.n, at: r.said - 1, lines: r.lines.filter((l) => l.id > since && l.n !== p.n).map(({ id: i, n, name, text: t }) => ({ id: i, n, name, text: t })), folk: [...r.folk.values()].filter((q) => q !== p).map(({ n, name, avatar, x, y, z, head, doing, aboard, hands, pose, game, voice: v }) => ({ n, name, avatar, x, y, z, head, doing, aboard, ...(hands ? { hands } : {}), ...(pose ? { pose } : {}), ...(game ? { game } : {}), ...(v ? { voice: v.id } : {}) })), ...(voice ? { voice: { mail: (p.vbox || []).splice(0) } } : {}), ...(lab ? { lab: labOut(r, p, lab.see && typeof lab.see === "object" ? lab.see : {}, now) } : {}), ...(screen ? { screen: screenOut(r, p) } : {}) }, 200];
+    return [{ ok: true, you: p.n, at: r.said - 1, lines: r.lines.filter((l) => l.id > since && l.n !== p.n).map(({ id: i, n, name, text: t }) => ({ id: i, n, name, text: t })), folk: [...r.folk.values()].filter((q) => q !== p).map(({ n, name, avatar, x, y, z, head, doing, aboard, hands, pose, game, voice: v }) => ({ n, name, avatar, x, y, z, head, doing, aboard, ...(hands ? { hands } : {}), ...(pose ? { pose } : {}), ...(game ? { game } : {}), ...(v ? { voice: v.id } : {}) })), ...(voice ? { voice: { mail: (p.vbox || []).splice(0) } } : {}), ...(lab ? { lab: labOut(r, p, lab.see && typeof lab.see === "object" ? lab.see : {}, now) } : {}), ...(screen ? { screen: screenOut(r, p) } : {}), ...(garden ? { garden: gardenOut(r, p, garden.seen, made, now) } : {}) }, 200];
 }
 /** What a town of another SweK box answers to a step, copied field by field as a page's own word is above: an avatar is the path of a .glb and nothing else, for our page fetches it here, and a look that does not add up is left out. */
 function heard(j) {
     const some = (v, most) => (Array.isArray(v) ? v.slice(-most) : []).filter((x) => x && typeof x === "object"), n = (v) => (whole(v, 0, 1e12) ? v : 0); if (!j || typeof j !== "object" || j.ok !== true) return { ok: false, error: text(j && j.error, 200) || "that is no town" };
-    const l = j.lab, s = j.screen, v = j.voice, look = l && typeof l === "object" && l.look ? lookOf(l.look) : null, said = (k, f) => (l[k] === undefined ? {} : { [k]: f(l[k]) }); return { ok: true, you: n(j.you), at: n(j.at), lines: some(j.lines, KEEP).map((q) => ({ id: n(q.id), n: n(q.n), name: text(q.name, 24), text: text(q.text, 200) })), folk: some(j.folk, MOST).map((p) => { const { hands, pose, game, ...m } = manFrom(p); return { n: n(p.n), ...m, ...(hands ? { hands } : {}), ...(pose ? { pose } : {}), ...(game ? { game } : {}), ...(runOf(p.voice) ? { voice: runOf(p.voice) } : {}) }; }),
+    const l = j.lab, s = j.screen, v = j.voice, g = j.garden, look = l && typeof l === "object" && l.look ? lookOf(l.look) : null, said = (k, f) => (l[k] === undefined ? {} : { [k]: f(l[k]) }); return { ok: true, you: n(j.you), at: n(j.at), lines: some(j.lines, KEEP).map((q) => ({ id: n(q.id), n: n(q.n), name: text(q.name, 24), text: text(q.text, 200) })), folk: some(j.folk, MOST).map((p) => { const { hands, pose, game, ...m } = manFrom(p); return { n: n(p.n), ...m, ...(hands ? { hands } : {}), ...(pose ? { pose } : {}), ...(game ? { game } : {}), ...(runOf(p.voice) ? { voice: runOf(p.voice) } : {}) }; }),
         ...(v && typeof v === "object" ? { voice: { mail: some(v.mail, VOICE.BOX).filter((q) => runOf(q.id) && /^(want|offer|answer|slow|bye)$/.test(q.kind)).map((q) => ({ from: n(q.from), id: q.id, kind: q.kind, ...(q.sdp === undefined ? {} : { sdp: sdpOf(q.sdp) }) })) } } : {}),
+        ...(g && typeof g === "object" && whole(g.v, 1, 1e9) ? { garden: { v: g.v, may: g.may === true, ...(g.made === true ? { made: true } : {}), ...(Array.isArray(g.beds) ? { beds: g.beds.slice(0, BEDS).filter((q) => Array.isArray(q) && bedOk(q[0]) && recipeOf(q[1])).map((q) => [q[0], q[1], num(q[2], 0, 1e7), q[3] === true]) } : {}) } } : {}),
         ...(l && typeof l === "object" && runOf(l.run) ? { lab: { by: n(l.by), run: l.run, ...said("id", nameOf), ...said("set", setOf), ...said("status", (v) => text(v, 600)), ...said("q", n), ...said("quiet", (v) => num(v, 0, 1e9)), ...said("things", (v) => thingsOf(v) || []), ...(look ? { look } : {}), ...said("frames", (v) => some(v, LAB.FRAMES).filter(frameOk)), ...said("asks", (v) => some(v, LAB.ASKS).filter(askOk)), ...said("has", n) } } : {}),
         ...(s && typeof s === "object" ? { screen: { on: s.on && runOf(s.on.id) && SHOWN.has(s.on.what) ? { by: n(s.on.by), id: s.on.id, what: s.on.what, name: text(s.on.name, 24) } : null, mail: some(s.mail, SCREEN.BOX).filter((q) => runOf(q.id) && /^(want|offer|answer|slow|bye)$/.test(q.kind)).map((q) => ({ from: n(q.from), id: q.id, kind: q.kind, ...(q.sdp === undefined ? {} : { sdp: sdpOf(q.sdp) }) })) } } : {}) };
 }
@@ -149,11 +166,14 @@ function heard(j) {
 const { fromHere } = require("../fromHere.js");
 const fs = require("fs");
 const { HOUSE_MOST } = require("../townScan.js");
-module.exports = function townRoutes(req, res, { sendJson, readJson, _isTrustedReq, _isRemoteReq = () => false, links, home = null, clips = null, owner = () => false, scan = null, corners = null, movie = null, scanOwner = () => false, keys = null, quake = null, doom = null, vegas = null }) {
+module.exports = function townRoutes(req, res, { sendJson, readJson, _isTrustedReq, _isRemoteReq = () => false, links, home = null, clips = null, owner = () => false, scan = null, corners = null, movie = null, scanOwner = () => false, keys = null, quake = null, doom = null, vegas = null, machines = null }) {
     const u = req.url.split("?")[0]; if (!u.startsWith("/town/") && !/^\/(quake|doom)(\/|$)/.test(u)) return false;
     if (u === "/town/home" && home && (req.method === "GET" || req.method === "POST")) {
         const mine = owner(req), broke = (e) => sendJson({ ok: false, error: String((e && e.message) || e) }, 500); if (req.method === "GET") { home.list({ mine }).then((l) => sendJson(l)).catch(broke); return true; }
         if (!fromHere(req)) { sendJson({ ok: false, error: "not from this page" }, 403); return true; } readJson((d) => home.act(d && typeof d === "object" ? d : {}, { mine }).then(([o, code]) => sendJson(o, code)).catch(broke)); return true;
+    }
+    if (u === "/town/machines" && machines) {   // 2026-12-31 -- the owner's other computers: for the owner only, and anybody else is told that and nothing more
+        if (req.method !== "GET") { sendJson({ ok: false, error: "GET" }, 405); return true; } if (!scanOwner(req)) { sendJson({ ok: true, yours: false, rows: [] }); return true; } machines.list().then((rows) => sendJson({ ok: true, yours: true, rows })).catch((e) => sendJson({ ok: false, error: String((e && e.message) || e) }, 500)); return true;
     }
     if (clips && (u === "/town/clip" || u.startsWith("/town/clip/"))) {
         const mine = owner(req), get = req.method === "GET" || req.method === "HEAD"; if (u === "/town/clip" && get) { sendJson({ ok: true, yours: mine, largest: clips.largest }); return true; } if (!mine || (!get && !fromHere(req))) { sendJson({ ok: false, error: mine ? "not from this page" : "only the computer that runs this engine, and its own network" }, 403); return true; }

@@ -1,7 +1,7 @@
 {
  "version": 1,
  "generated": "derived by tools/ship/buildPageIndex.mjs -- DO NOT HAND-EDIT, the group comes from tools/ship/pageSections.mjs",
- "count": 559,
+ "count": 560,
  "pages": [
   {
    "f": "AudioLab.html",
@@ -73,6 +73,14 @@
    "d": "Type a command and an Echo carries it out, as if you had said it. Goes through Home Assistant.",
    "g": "smarthome",
    "s": "home",
+   "p": 0
+  },
+  {
+   "f": "alien-plants.html",
+   "t": "Alien Plants",
+   "d": "Grow alien plants from a seed, with their glass and glow, breed two into a third, and take one to Avatar Town, to your own town, or away as a model.",
+   "g": "recentnew",
+   "s": "worlds",
    "p": 0
   },
   {
@@ -1615,7 +1623,7 @@
    "f": "fly-real.html",
    "t": "SweK &middot; Real Fly (the published fruit fly model, moving)",
    "d": "A lifelike fruit fly, female or male: the published flybody model with skin, bristles and clear wings, that stands, cleans itself, walks, feeds, sings and flies. Both are also choices in the avatar corner, where they do what the host says.",
-   "g": "recentnew",
+   "g": "",
    "s": "avatars",
    "p": 0
   },

@@ -18602,6 +18602,28 @@ export const SWEEP_SINCE_V4297 = Object.freeze({
         widened: Object.freeze([]),
         verdict: "the notes of the versions stay out of main.js and brain/brain.js, and the next version is written in both with the line before it put on top of the notes; five planted faults, each red by name. No file of the bridge names what nobody defines: seven did in v4954, and one of them meant that no peer's zip was ever hashed. The 106 parts of the bridge in ai-bridge/routes/ are handed what they take, six planted faults, each red by name. The 32 parts of main.js in main/ the same, and nothing is handed over before it is made: six more. An Android app opens in a window of this computer after one press and one yes, from pinned files, without the keys of SweK: thirteen planted faults, each red by name.",
     }),
+    // 2026-12-31 -- the alien garden in Avatar Town and the plant page (vendor/astrobotany).
+    since765: Object.freeze({
+        at: "2026-12-31 (the alien garden and the plant page)", swept: 2, green: 2, red: 0,
+        added: Object.freeze([
+            "tools/ship/plantPage-selfcheck.mjs",
+            "tools/ship/townGarden-selfcheck.mjs",
+        ]),
+        redOnArrival: Object.freeze([]),
+        widened: Object.freeze([]),
+        verdict: "a plant is its recipe, the same on every computer; friends in one town see one garden, and a visitor cannot dig up what is not theirs, by the page or past it. Two are bred into a third, which is saved as a model and stands by your house in My Town. Thirty planted faults; two went unseen at first and are caught since the checks were mended. It found two faults of the garden itself on its first day: a planting lost with a step that did not arrive, and a garden that never came back after the bridge restarted.",
+    }),
+    // 2026-12-31 -- the garden that lives, a house for each SweK computer, alien plants on the submarines' floor and in the voxel world.
+    since774: Object.freeze({
+        at: "2026-12-31 (the garden that lives, the houses, plants elsewhere)", swept: 2, green: 2, red: 0,
+        added: Object.freeze([
+            "tools/ship/plantsElsewhere-selfcheck.mjs",
+            "tools/ship/townMachines-selfcheck.mjs",
+        ]),
+        redOnArrival: Object.freeze([]),
+        widened: Object.freeze([]),
+        verdict: "the garden seeds itself by the clock, the same on every page, and never loses what somebody planted; the owner alone is told of the computers, and nothing of them is on the air; a place in the voxel world always has the same plant. Thirty-eight planted faults; three went unseen at first and are caught since the checks were mended.",
+    }),
 });
 
 export function coversRegressions(sweptGates, knownRedGates) {

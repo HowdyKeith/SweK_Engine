@@ -48,3 +48,10 @@ Scored by new rows in `tools/ship/voxelFly-selfcheck.mjs`, from directions, heig
 | W6 | **HELD** | a look with somebody near: 1.87 ms, 1.59 before |
 
 By section 2's rule the four views stay. W2 was forecast from comings at 3 blocks a second, where the seam lets most through; at 4 and 6.5 it is narrower. The standing gate, `tools/ship/voxelFlyWall-selfcheck.mjs`, holds W1 and W3 to W6 and flies the old eyes from the two heights where they fail, to show that it can tell.
+
+## Joined with the other chat's mend (v4956, 2027-01-01)
+
+The same day claude/busy-wozniak-3g5zgb mended the same fault with twelve tilted views, at 30 and 60 degrees, and with views that stay where they look while the fly turns on the spot. Two rows of that chat's gate ask for what four views at 45 degrees do not give: who comes at head height (it jumped at 2.4 blocks where 2.5 is asked) and who comes at a fly under a block (3 of 8). So the joined fly has the twelve. By this note's rows, on the joined fly:
+
+* W1: 128 of 128, the nearest jump at 5.0 blocks (4.1 with the four). W3: 42 of 42, nearest 5.0. W4: 94 of 96. W6: 1.02 times as long as without them.
+* **W5 is MISSED**: who only passes scares it in 12 of 60, against 7 with nine views, where 11 was the most allowed. Flown again with other seeds, 240 passings each: at 45 degrees up 16 of 48 and 16 of 48, at 0, 25 and 65 degrees none and none, **straight over its head, 4.5 blocks up, 32 of 48 against 12**. That is the whole difference, and the price of seeing who comes at head height, who takes the same way through its views until late. The gate keeps the limit for who passes at the fly's side and prints the other.

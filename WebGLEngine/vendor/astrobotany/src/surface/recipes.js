@@ -1,0 +1,47 @@
+// The surfaces, as plain data. Anyone may write their own: { ...SURFACES.chitin, relief: 1.6 }, and nothing here needs three.js.
+//   height  the shape: a name in PATTERNS (patterns.js) and its dials
+//   depth   how far the highest point stands over the deepest hollow, in tiles; relief multiplies it when it is lit
+//   tile    how big the pattern is (1: about two and a half times round a stem's radius); fine: [layer, times finer, strength] close to the eye
+//   low, high   colour of hollows and high places against the plant's own: [brightness, saturation, hue turn in degrees]
+//   rough   [in the hollows, on the high places] 0..1; keep: how much of the plant's own gloss still counts
+//   wet     how high water stands in the hollows, 0 none .. 1 drowned; dust: pale dry stuff in them; worn: high places rubbed bright
+//   light   { core, halo, deep, run, tint } light IN the surface: its bright middle, its soft spill, how far under the skin it lies (tiles),
+//           how much of it travels, and 0..1 from the plant's vein light towards the colour of its own skin
+//   sheen   velvet's edge light; clear: light passes; film: thin-film colours; metal
+const S = (about, height, o) => ({ about, height: Array.isArray(height) ? height : [height, {}], depth: 0.04, relief: 1, tile: 1, fine: ['pores', 5, 0.35], low: [0.6, 1.15, 0], high: [1.12, 0.95, 0], rough: [0.75, 0.55], keep: 0.4, wet: 0, dust: 0, worn: 0.2, sheen: 0, clear: 0, film: 0, metal: 0, ...o, light: { core: 0, halo: 0, deep: 0, run: 0.5, tint: 0, ...o.light } })
+export const SURFACES = {
+  pored: S('soft skin with slack folds and pores that gather in fields', 'pored', { depth: 0.045, low: [0.62, 1.25, -12], high: [1.1, 0.95, 4], rough: [0.42, 0.62], wet: 0.12, clear: 0.25, light: { core: 0.35, halo: 0.25, deep: 0.02, run: 0.4 } }),
+  veined: S('a thin membrane over branching veins that carry light', 'veined', { depth: 0.042, low: [0.78, 1.2, 8], high: [1.12, 1.05, -6], rough: [0.4, 0.5], clear: 0.5, fine: ['pores', 6, 0.25], light: { core: 0.55, halo: 0.32, deep: 0.012, run: 0.9 } }),
+  chitin: S('lapped armour plates with growth lines and worn lips', 'chitin', { depth: 0.085, tile: 1.15, low: [0.34, 1.3, -20], high: [1.15, 0.9, 6], rough: [0.62, 0.2], worn: 0.55, film: 0.3, fine: ['pores', 6, 0.18], light: { core: 0.1, halo: 0.4, deep: 0.02, run: 0.5 } }),
+  horn: S('uneven growth rings over fine grooves; light follows the rings', 'horn', { depth: 0.04, low: [0.46, 1.25, -8], high: [1.18, 0.85, 5], rough: [0.7, 0.36], dust: 0.25, worn: 0.45, fine: ['hair', 3, 0.4], light: { core: 0.55, halo: 0.32, deep: 0.01, run: 1 } }),
+  livingmetal: S('brushed metal that grew, its seams healed like welds', 'livingmetal', { depth: 0.03, low: [0.55, 1.1, 14], high: [1.1, 1, -10], rough: [0.42, 0.24], keep: 0.15, film: 0.4, metal: 0.85, worn: 0.3, fine: ['hair', 4, 0.2], light: { core: 0.9, halo: 0.35, run: 0.9 } }),
+  ceramic: S('still, glassy glaze with burst pits and runs', 'ceramic', { depth: 0.04, low: [0.42, 1.35, -14], high: [1.08, 0.95, 0], rough: [0.5, 0.13], keep: 0.1, dust: 0.15, worn: 0.1, fine: ['grit', 5, 0.08], light: { core: 0.3, halo: 0.3, deep: 0.01, run: 0.3 } }),
+  crackle: S('glaze split by long cracks and short ones, lit from inside', 'crackle', { depth: 0.036, low: [0.4, 1.3, -10], high: [1.08, 0.95, 0], rough: [0.7, 0.17], keep: 0.1, worn: 0.25, fine: ['grit', 5, 0.08], light: { core: 0.85, halo: 0.45, deep: 0.012, run: 0.55 } }),
+  waxbloom: S('powdery wax bloom, rubbed glossy in patches', 'waxbloom', { depth: 0.02, low: [0.72, 1.35, -6], high: [1.18, 0.62, 8], rough: [0.24, 0.85], keep: 0.1, worn: 0, clear: 0.4, fine: ['grit', 4, 0.3], light: { halo: 0.18, deep: 0.03, run: 0.2, tint: 0.5 } }),
+  velvet: S('a short nap, combed light and dark', 'velvet', { depth: 0.022, low: [0.66, 1.2, -8], high: [1.12, 1, 6], rough: [0.95, 0.92], keep: 0, worn: 0, sheen: 0.9, fine: ['hair', 4, 0.6], light: { halo: 0.08, deep: 0.02, run: 0.3, tint: 0.4 } }),
+  weave: S('strands over and under, a few of them light guides', 'weave', { depth: 0.06, tile: 0.85, low: [0.32, 1.2, -10], high: [1.12, 0.95, 5], rough: [0.9, 0.62], keep: 0.15, sheen: 0.25, worn: 0.3, fine: ['hair', 5, 0.35], light: { core: 0.7, halo: 0.25, run: 1 } }),
+  shingle: S('keeled scales in lapped rows, no two alike', 'shingle', { depth: 0.045, low: [0.36, 1.3, -24], high: [1.15, 1, 10], rough: [0.6, 0.27], worn: 0.5, film: 0.25, fine: ['pores', 6, 0.18], light: { core: 0.15, halo: 0.5, deep: 0.012, run: 0.6 } }),
+  druse: S('crystals crowding out of a bed, light in their hearts', 'druse', { depth: 0.075, low: [0.4, 1.35, -18], high: [1.3, 0.8, 8], rough: [0.6, 0.12], keep: 0.1, worn: 0.35, clear: 0.55, film: 0.15, fine: ['grit', 4, 0.06], light: { core: 0.25, halo: 0.5, deep: 0.03, run: 0.35 } }),
+  slime: S('a wet film with beads on it and soft light hanging inside', 'slime', { depth: 0.05, low: [0.7, 1.4, -10], high: [1.1, 1, 8], rough: [0.06, 0.1], keep: 0, wet: 0.35, worn: 0, clear: 0.7, fine: ['grit', 3, 0.03], light: { core: 0.1, halo: 0.55, deep: 0.06, run: 0.4, tint: 0.25 } }),
+  frost: S('feathers of ice grown over bare skin', 'frost', { depth: 0.022, low: [0.85, 1.1, 0], high: [1.55, 0.35, 6], rough: [0.4, 0.62], worn: 0, clear: 0.2, fine: ['grit', 5, 0.3], light: { halo: 0.2, deep: 0.015, run: 0.4 } }),
+  barklight: S('long bark plates lifting at their edges, light in the cracks', 'barklight', { depth: 0.095, tile: 1.1, low: [0.24, 1.3, -14], high: [1.15, 0.85, 5], rough: [0.95, 0.8], keep: 0.15, dust: 0.2, worn: 0.35, fine: ['hair', 4, 0.6], light: { core: 1, halo: 0.3, run: 0.6 } }),
+  circuit: S('sap channels that climb, step aside and end in nodes', 'circuit', { depth: 0.026, low: [0.4, 1.2, 0], high: [1.08, 1, 0], rough: [0.55, 0.38], worn: 0.3, fine: ['pores', 6, 0.2], light: { core: 1.2, halo: 0.4, deep: 0.004, run: 1 } }),
+  labyrinth: S('wandering ridges like brain coral, light between', 'labyrinth', { depth: 0.036, low: [0.42, 1.3, -22], high: [1.16, 0.9, 10], rough: [0.6, 0.5], wet: 0.1, worn: 0.2, fine: ['pores', 5, 0.3], light: { core: 0.25, halo: 0.45, deep: 0.008, run: 0.7 } }),
+  reticulate: S('thin walls round open cells, some with a lamp inside', 'reticulate', { depth: 0.044, low: [0.4, 1.35, -16], high: [1.2, 0.85, 8], rough: [0.4, 0.55], wet: 0.12, worn: 0.4, clear: 0.25, light: { core: 0.35, halo: 0.55, deep: 0.02, run: 0.45 } }),
+  crust: S('a cooled crust, wrinkled and split over something hot', 'crust', { depth: 0.075, tile: 1.1, low: [0.22, 1.2, -6], high: [1, 0.8, 0], rough: [0.92, 0.75], keep: 0.1, dust: 0.3, worn: 0.15, fine: ['grit', 5, 0.6], light: { core: 1.3, halo: 0.4, run: 0.5 } }),
+  nacre: S('sheet on sheet of pearl, their fronts like contour lines', 'nacre', { depth: 0.045, tile: 1.5, low: [0.8, 1.2, -10], high: [1.12, 0.85, 10], rough: [0.3, 0.16], keep: 0.1, worn: 0.1, film: 0.75, metal: 0.2, fine: ['grit', 4, 0.05], light: { halo: 0.1, run: 0.6 } }),
+  papillae: S('shoals of raised bumps with clear, lit tips', 'papillae', { depth: 0.055, low: [0.6, 1.25, -14], high: [1.2, 1, 12], rough: [0.6, 0.26], clear: 0.35, worn: 0.1, light: { core: 0.7, halo: 0.35, deep: 0.004, run: 0.7 } }),
+  sparkice: S('clear ice with flaws and sparks at every depth', 'sparkice', { depth: 0.034, low: [0.7, 1.3, -12], high: [1.25, 0.7, 6], rough: [0.2, 0.08], keep: 0, worn: 0.15, clear: 0.8, film: 0.12, fine: ['grit', 4, 0.05], light: { core: 1, halo: 0.45, deep: 0.09, run: 0.3 } }),
+  fibre: S('cords that part round knots and close again', 'fibre', { depth: 0.055, low: [0.34, 1.25, -12], high: [1.14, 0.9, 5], rough: [0.88, 0.62], keep: 0.2, worn: 0.35, fine: ['hair', 4, 0.5], light: { core: 0.5, halo: 0.25, run: 1 } }),
+  sinew: S('bundles that swell and taper, banded with running light', 'sinew', { depth: 0.07, low: [0.38, 1.35, -16], high: [1.12, 0.95, 8], rough: [0.35, 0.4], wet: 0.12, worn: 0.1, clear: 0.35, fine: ['hair', 4, 0.25], light: { core: 0.35, halo: 0.3, deep: 0.01, run: 1 } }),
+  // Stone. Their light number is not light but grain: each mineral's own shade, with veins at the top (src/three/gem.js).
+  brokenstone: S('rock broken along its own planes, sharp edged, with a vein here and there', 'fracture', { depth: 0.11, low: [0.5, 1.05, 0], high: [1.15, 0.92, 0], rough: [0.95, 0.72], keep: 0.1, dust: 0.3, worn: 0.4, fine: ['grit', 5, 0.55] }),
+  bedded: S('thin beds that stand out and break back, one over another', 'bedded', { depth: 0.1, low: [0.55, 1.1, -4], high: [1.12, 0.95, 3], rough: [0.97, 0.85], keep: 0.05, dust: 0.4, worn: 0.25, fine: ['grit', 6, 0.7] }),
+  graincut: S('interlocked grains, some flat and bright, some dark', 'graincut', { depth: 0.045, low: [0.7, 1, 0], high: [1.1, 0.95, 0], rough: [0.9, 0.45], keep: 0.1, worn: 0.2, fine: ['grit', 4, 0.4] }),
+  scoria: S('cooled lava, pitted by gas and split across', 'scoria', { depth: 0.08, low: [0.45, 1.05, 0], high: [1.08, 0.95, 0], rough: [0.98, 0.8], keep: 0.1, dust: 0.25, worn: 0.3, fine: ['grit', 5, 0.6] }),
+  // The three finest layers. They ride on the others and are not meant to be worn alone.
+  grit: S('fine grit', 'grit', { depth: 0.022, hidden: true }), pores: S('fine pores', 'pores', { depth: 0.022, hidden: true }), hair: S('fine fibre', 'hair', { depth: 0.022, hidden: true }),
+}
+for (const id in SURFACES) SURFACES[id].id = id
+/** The names a plant may wear. */
+export const SURFACE_NAMES = Object.keys(SURFACES).filter(id => !SURFACES[id].hidden)

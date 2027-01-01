@@ -194,7 +194,7 @@ import { carryOnPlatform } from "./physics/character/capsuleCollide.mjs";
 import { slabCloud } from "./physics/splat/splatMesh.mjs";
 import * as reproParams  from "./engine/reproParams.js";   // v1986 — ?seed/?cam/?preset deterministic repro
 import { makeGamepadInput } from "./input/gamepadInput.js";   // v1409 — XInput / gamepad
-import { VoxelWorld }     from "./world/world.js";
+import { VoxelWorld, WATER_LEVEL } from "./world/world.js";
 import { ChunkStreamer }  from "./world/ChunkStreamer.js";    // round 332
 // PATCH-B2c -- legal attack sets for the GPU brain snapshot (single
 // source of truth shared with KaijuManager's suggestion validation)
@@ -3591,6 +3591,11 @@ const voxelFly = { it: null, wants: false,
     },
     sight(visible, t) { if (this.it && !_stageHidesBackground()) this.it.sight(this.land(visible, t)); } };
 window.voxelFly = voxelFly;
+// 2026-12-31 -- alien plants on the land, in whatever world is there (ui/voxelPlants.mjs, world/plantsAbout.mjs). Only drawn: no block changes. The demo ALIEN PLANTS GROW HERE begins with them.
+const voxelPlants = { it: null, wants: false,
+    async start() { this.wants = true; try { this.it = this.it || (await import("./ui/voxelPlants.mjs")).createVoxelPlants({ gl, world, camera, renderer, water: WATER_LEVEL, hour: () => weatherSystem.timeOfDay }); if (this.wants) this.it.start(); } catch (e) { console.warn("[voxelPlants]", e); } },
+    stop() { this.wants = false; if (this.it) this.it.stop(); }, draw() { if (this.it && this.it.on && !_stageHidesBackground()) this.it.draw(); } };
+window.voxelPlants = voxelPlants;
 import("./ui/flyVisits.mjs").then((m) => m.watchFlyGuests({ here: () => !!(voxelFly.it && voxelFly.it.family) })).catch(() => {});   // 2026-12-30 -- another SweK's flies want to visit (ai-bridge/flyVisits.js): a card
 import("./ui/tvPeerAsk.mjs").then((m) => m.watchTvAsks()).catch(() => {});   // 2026-12-29 -- another SweK in the house asks for the TVs of this computer (ai-bridge/tvPeers.js): a card with yes and no
 window.cruise = {
@@ -3704,7 +3709,7 @@ window.demoRotation = {
 };
 window.demoRotation._load();
 
-const DEMO_MODES = demoModes({ ambientNPCs, aquariumDemo, assetLoader, asteroidsDemo, boidsDemo, buildControllerLabWorld, buildSplatWalkWorld, camera, canvas, captureLevel, carryOnPlatform, CentipedeArcade, centipedeManager, cloudToParsedSplats, CONTROLLER_LAB_SPAWN, controllerLabVoxelColumns, cruiseDemo, dungeonDemo, FERRY, ferryTransformAt, FlowDemo, gl, lifeDemo, lorenzDemo, lunarDemo, main, mazeDemo, missileCommandDemo, MolDemo, MtoDemo, NrcDemo, ogreScenario, onDeck, openSeaDemo, OvmDemo, P3dDemo, persistence, PLATFORM_CARRY_RESPAWN_Y, PLATFORM_CARRY_SPAWN, platformCarryVoxelColumns, platformWorldAt, renderer, router, ShowcaseDemo, slabCloud, SnakeDemo, SPLAT_WALK_SPAWN, SPLAT_WALL_LOOK, splatScene, toaster, TronDemo, TURNTABLE, turntableTransformAt, VOXEL, voxelFly, voxelizeSplats, weatherSystem, WndDemo, world });
+const DEMO_MODES = demoModes({ ambientNPCs, aquariumDemo, assetLoader, asteroidsDemo, boidsDemo, buildControllerLabWorld, buildSplatWalkWorld, camera, canvas, captureLevel, carryOnPlatform, CentipedeArcade, centipedeManager, cloudToParsedSplats, CONTROLLER_LAB_SPAWN, controllerLabVoxelColumns, cruiseDemo, dungeonDemo, FERRY, ferryTransformAt, FlowDemo, gl, lifeDemo, lorenzDemo, lunarDemo, main, mazeDemo, missileCommandDemo, MolDemo, MtoDemo, NrcDemo, ogreScenario, onDeck, openSeaDemo, OvmDemo, P3dDemo, persistence, PLATFORM_CARRY_RESPAWN_Y, PLATFORM_CARRY_SPAWN, platformCarryVoxelColumns, platformWorldAt, renderer, router, ShowcaseDemo, slabCloud, SnakeDemo, SPLAT_WALK_SPAWN, SPLAT_WALL_LOOK, splatScene, toaster, TronDemo, TURNTABLE, turntableTransformAt, VOXEL, voxelFly, voxelPlants, voxelizeSplats, weatherSystem, WndDemo, world });
 
 // v1157 — platform reach per demo. Nothing is code-locked; every demo renders
 // through the same WebGL2 canvas. This captures realistic *usability* by input +
@@ -9065,6 +9070,7 @@ function loop(t, xrFrame) {
         // v876 — magic carpet (singleton; renders if magicCarpet.mount() was called)
         try { window.magicCarpetMain?.update?.(); } catch (e) {}
         try { window.magicCarpetMain?.drawOverlays?.(camera.viewProj, gl); } catch (e) {}
+        try { voxelPlants.draw(); } catch (e) {}   // 2026-12-31 -- alien plants on the land
         try { voxelFly.draw(); } catch (e) {}   // 2026-12-29 -- the fly that lives here
         // v796 — beam ribbons. Iterate kaijuManager._activeBeams (set by camera
         // while LMB held + beam attack). Skipped when no entries.
@@ -9343,6 +9349,7 @@ function loop(t, xrFrame) {
         // v876 — magic carpet (singleton; renders if magicCarpet.mount() was called)
         try { window.magicCarpetMain?.update?.(); } catch (e) {}
         try { window.magicCarpetMain?.drawOverlays?.(camera.viewProj, gl); } catch (e) {}
+        try { voxelPlants.draw(); } catch (e) {}   // 2026-12-31 -- alien plants on the land
         try { voxelFly.draw(); } catch (e) {}   // 2026-12-29 -- the fly that lives here
         // v796 — beam ribbons. Iterate kaijuManager._activeBeams (set by camera
         // while LMB held + beam attack). Skipped when no entries.

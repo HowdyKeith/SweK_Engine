@@ -1,0 +1,17 @@
+https://github.com/AdamJSturrock/AstrobotanyJS
+author: Adam Sturrock
+
+Recorded 2026-12-31, from a clone of the upstream at commit b0306fa (2026-12-28, version 0.1.0, not on npm).
+
+TAKEN, byte for byte and in the same layout: src/grow.js, src/genome.js, src/motion.js, src/core/budget.js and
+src/three/plant.js, thirteen files of plant families (src/families: netwood, swell, adrift, canopy, bloom, meadow,
+mire, rot, fungi, reef, tide, between, geology), and every module those import: 172 files. Nothing in them was changed.
+Used by world/plantForge.mjs (Avatar Town's garden) and by /alien-plants.html.
+
+NOT TAKEN: the other families (more than 900 kinds), the pantry, kitchen, knife, gorge, whole worlds, exporters,
+engine plugins, games, the Earth twins' table, docs, pictures and tests: some 15 MB. src/index.js, which imports it all.
+
+EVIDENCE:
+  - LICENSE is the MIT License, unmodified, copied from the upstream root.
+  - THIRD_PARTY.md is the upstream's own list of what its code derives from (ProcThreeTree, Onyro Tools, Ravine and
+    others, all under the MIT licence), unmodified. It names files that were not taken too; it goes with the code.
