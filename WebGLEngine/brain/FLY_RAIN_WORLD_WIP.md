@@ -2350,3 +2350,22 @@ U1, U2 and U3 held: the page's fly gets this eye, and the picture of what the fl
 ### 27.6 What it will not say
 
 That a real fly sees an attacker from below this well: the eye's two numbers are published, the rest of the chain is this repo's. That the time constant is right at dusk, where a real one is four times slower. And nothing about the colour of light.
+
+### 27.7 RESULT (2027-01-01): the forecast that decides missed by one flight, and the page keeps its eye
+
+145 flights, each drawn once and read twice, 2,719 s; committed unread (`brain/fly_adapt.json`, 4ef08de47), then read once.
+
+| id | as it is | gets used | |
+|---|---|---|---|
+| U1 from below, in time, of 40 | 32 | 34 | **MISSED**: 34 is above the 33 asked for, but 2 more, where 3 were asked for |
+| U2 every other way a dark one comes, of 45 | 45 | 45 | held |
+| U3 startles at nobody, or at nothing to flee from, in 46 flights | 3 | 0 | held |
+| U4 as the sun goes or comes back, of 8 | 8 | 8 | held |
+| U5 the attacker's width when it is fled from, degrees, in the 77 both saw in time | 42.7 | 42.7 | held |
+| U6 a fifth of the contrast, of 10 | 8 | 8 | held |
+
+**By 27.5 the page's fly keeps the eye it has.** The practice had said 38 against 30; in fresh gardens it was 34 against 32. The eye as it is did better here than in section 26's gardens and the new one worse than in practice, so most of the practice's gain was those gardens.
+
+Read after the scoring, so it decides nothing: no flight was lost to the new eye, two from below were won, and the three false startles it did away with were all in two of the twelve ten-second sits. Of the six from below that neither saw in time, five come from its right (3 of 4 from 30 degrees to the right and 60 below, 2 of 4 from 90 to the right and 45 below); from the same places on its left, none of 8. Section 26 had found the right side the worse one too. That is the next thing to look at: what stands on that side of the limb's end.
+
+`brain/flyAdapt.mjs` stays, with its gate, for who wants to try it again; nothing on a page uses it. A new try needs a new registration and gardens from 1599 on (no garden had to be replaced in this round).
