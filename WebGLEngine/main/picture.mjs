@@ -4,13 +4,14 @@
 // starts, and hands over by name what they lean on. What main.js changes later, or has not made yet, stands behind "main", which reads and sets the variable itself.
 // Gate: tools/ship/mainParts-selfcheck.mjs. To read main.js as the one text it was: mainText() in tools/ship/mainText.mjs.
 
-export function picture1({ BloomPass, BTCADDR, canvas, Fsr1Pass, FxaaPass, gl, GRASS_CPU, GRASS_UNIFORM_DEFAULTS, main, makeGrassMaterial, makeSwiftShaderPass, PhosphorPass, RunnerPanel, SECP, SLOPE_CULL, SLOPE_SHOULDER, SmaaPass, SWIFT_CPU, SWIFT_DEFAULTS, SWIFT_KNOBS, swiftShaderNames }) {
+export function picture1({ BloomPass, BTCADDR, canvas, Fsr1Pass, Fsr2Pass, FxaaPass, gl, GRASS_CPU, GRASS_UNIFORM_DEFAULTS, main, makeGrassMaterial, makeSwiftShaderPass, PhosphorPass, RunnerPanel, SECP, SLOPE_CULL, SLOPE_SHOULDER, SmaaPass, SWIFT_CPU, SWIFT_DEFAULTS, SWIFT_KNOBS, swiftShaderNames }) {
 main.bloomPass   = new BloomPass(gl, canvas.width, canvas.height);
 main.phosphorPass = new PhosphorPass(gl, canvas.width, canvas.height);   // v1074
 main.fxaaPass = new FxaaPass(gl, canvas.width, canvas.height);
 main.smaaPass = new SmaaPass(gl, canvas.width, canvas.height);
 main.fsr1Pass = new Fsr1Pass(gl);   // the upscaler switch's FSR 1; where its shaders do not compile the switch goes to the browser stretch, and the choice stays stored
-if (!main.fsr1Pass.ok && window.__swekEngineUpscaler?.get() === "fsr1") window.__swekEngineUpscaler.set("bilinear", { from: "no-fsr1", persist: false });
+main.fsr2Pass = new Fsr2Pass(gl);   // ...and its FSR 2, the same way
+if ((!main.fsr1Pass.ok && window.__swekEngineUpscaler?.get() === "fsr1") || (!main.fsr2Pass.ok && window.__swekEngineUpscaler?.get() === "fsr2")) window.__swekEngineUpscaler.set("bilinear", { from: "no-fsr1", persist: false });
 console.log("[smaa] " + (main.smaaPass && main.smaaPass.ok ? "ready -- GFX panel's SMAA toggle (off by default; used instead of FXAA when on)" : "unavailable (shader compile failed)"));
 console.log("[fxaa] " + (main.fxaaPass && main.fxaaPass.ok ? "ready -- GFX panel's Anti-aliasing toggle (off by default)" : "unavailable (shader compile failed)"));
 // v1074 — true GL CRT/phosphor pass. Bloom composites into the phosphor FBO,

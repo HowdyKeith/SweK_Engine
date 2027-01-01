@@ -1,0 +1,247 @@
+// render/fsr2Pass.js -- 2027-01-01 -- FSR 2 in the main engine, its first step: a jittered camera, the camera's own motion from depth, a history, and RCAS, in WebGL2.
+//
+// The engine's upscaler switch on fsr2. The scene is drawn at the same two thirds as under FSR 1 (render/fsr1Pass.js says what that asks of the scene), but each
+// frame through a camera moved by a fraction of a pixel, and the frames are added up at display size. It takes the anti-aliasing slot's place and FSR 1's.
+//
+// A FRAME, in main.js's order:
+//   resize(w, h, W, H)   the scene's size and the display's
+//   begin(camera)        moves the camera's matrices by this frame's jitter, IN PLACE: whatever draws the scene reads those arrays. viewProj is the matrix without it
+//   end(camera)          gives the matrices back. Nothing outside the scene -- picking, labels, the next frame's motion -- may see the jitter
+//   render(depthTex)     after bloomPass's composite has written inputFBO: the history, the sharpened picture to outputFBO (null = screen), this frame's depth
+//
+// WHAT THE SHADER DOES at a display pixel (tools/ship/fsr2Pass-selfcheck.mjs holds the parts to their CPU twins, and the whole to a picture with 64 samples a pixel):
+//   - this frame, resolved from the nine nearest scene pixels by where they REALLY were (render/temporalResolve.mjs's Lanczos2 and its box against ringing)
+//   - the nearest surface among the closest four says where this pixel was a frame ago (render/motionVectors.mjs's reprojection, render/dilate.mjs's choice; of all
+//     nine, the ground a pixel beside a wall would move as the wall does, and smear). The sky has no place, only a direction: it turns with the camera, no more
+//   - the history there, by Catmull-Rom, held inside the YCoCg box of the nine, and worth less the further out it was; none where the frame before did not see this surface: off the picture, or something
+//     nearer stood there (render/temporalReject.mjs's disocclusion, but as a RATIO of distances, which is one rule near and far)
+//   - the two added by weight: how near a sample landed, against how much the history has gathered, which its alpha carries
+//
+// *** WHAT IT DOES NOT HAVE YET. *** Only the camera's motion is known. What moves by itself -- creatures, debris, water, particles, clouds, a block's animation --
+// is looked up where it would have been had it stood still, and only the box keeps its old picture from trailing. And no locks, so a line thinner than a scene
+// pixel may shimmer. Both are rows in tools/ship/nextRounds.mjs.
+import { makeJitterState, jitterCurrent, advanceJitter } from "./jitter.mjs";
+import { FSR1_VERT_GLSL, RCAS_FRAG_GLSL } from "./fsr1Pass.js";
+
+/** RCAS's strength: a gathered picture has more to show than one frame enlarged, and sharpening it as hard as FSR 1's would bring the steps back. */
+export const FSR2_SHARPNESS = 0.5;
+/** The most a history may weigh, in frames whose sample fell right on the pixel. */
+export const FSR2_MAX_WEIGHT = 5;
+/** A sample this far off still counts for this much. */
+export const FSR2_MIN_CONFIDENCE = 0.05;
+/** Nearer than this share of the distance expected, and what the last frame saw there was something else. */
+export const FSR2_NEARER = 0.9;
+/** How fast a history forgets where the box had to correct it: what it had gathered, less this times the correction. */
+export const FSR2_FORGET = 8;
+/** The share of a scene pixel the camera's own step must have slid a nearer thing by, before the strict question is asked. */
+export const FSR2_SLID = 0.1;
+/** At and past this depth there is only sky. */
+export const FSR2_SKY = 0.999999;
+
+const f1 = (v) => (Number.isInteger(v) ? v + ".0" : String(v));
+
+/** For the next frame to ask: the distance (clip w) of the nearest surface within one pixel, and the pixel's own. */
+export const FSR2_DEPTH_GLSL = `#version 300 es
+precision highp float;
+precision highp int;
+uniform highp sampler2D uDepth;
+uniform vec2 uToInvW;      // depth * x + y = 1 / distance
+out vec4 frag;
+void main() {
+  ivec2 at = ivec2(gl_FragCoord.xy), top = textureSize(uDepth, 0) - 1;
+  float d = 1.0;
+  for (int i = 0; i < 9; i++) d = min(d, texelFetch(uDepth, clamp(at + ivec2(i % 3, i / 3) - 1, ivec2(0), top), 0).r);
+  frag = vec4(1.0 / (vec2(d, texelFetch(uDepth, at, 0).r) * uToInvW.x + uToInvW.y), 0.0, 1.0);
+}`;
+
+export const FSR2_ACCUM_GLSL = `#version 300 es
+precision highp float;
+precision highp int;
+uniform sampler2D uTex;              // this frame, at the scene's size
+uniform highp sampler2D uDepth;
+uniform highp sampler2D uHist;       // rgb, and how much it has gathered
+uniform highp sampler2D uWas;        // the last frame's distances
+uniform vec2 uOut, uJit, uJitWas;    // the display's size; this frame's jitter and the last one's, in scene pixels
+uniform vec2 uToInvW;
+uniform mat4 uBack, uBackSky;        // this frame's clip space to the last one's: for a place, and for a direction
+uniform float uStep;                 // how far the eye went, times the scene pixels a unit covers at distance 1
+uniform bool uFresh;                 // no history yet
+out vec4 frag;
+
+float lz(float x) { x = abs(x); if (x < 1e-4) return 1.0; if (x >= 2.0) return 0.0; x *= 3.14159265; return 2.0 * sin(x) * sin(x * 0.5) / (x * x); }
+vec3 toY(vec3 c) { return vec3(0.25 * c.r + 0.5 * c.g + 0.25 * c.b, 0.5 * c.r - 0.5 * c.b, -0.25 * c.r + 0.5 * c.g - 0.25 * c.b); }
+vec3 toRGB(vec3 y) { float t = y.x - y.z; return vec3(t + y.y, y.x + y.z, t - y.y); }
+
+// Catmull-Rom over 4 x 4, in nine bilinear reads
+vec4 smoothHist(vec2 uv) {
+  vec2 p = uv * uOut, c = floor(p - 0.5) + 0.5, f = p - c;
+  vec2 w0 = f * (-0.5 + f * (1.0 - 0.5 * f)), w1 = 1.0 + f * f * (-2.5 + 1.5 * f), w2 = f * (0.5 + f * (2.0 - 1.5 * f)), w3 = f * f * (-0.5 + 0.5 * f), w12 = w1 + w2;
+  vec2 x0 = (c - 1.0) / uOut, x12 = (c + w2 / w12) / uOut, x3 = (c + 2.0) / uOut;
+  #define H(a, b) textureLod(uHist, vec2(a, b), 0.0)
+  return (H(x0.x, x0.y) * w0.x + H(x12.x, x0.y) * w12.x + H(x3.x, x0.y) * w3.x) * w0.y
+       + (H(x0.x, x12.y) * w0.x + H(x12.x, x12.y) * w12.x + H(x3.x, x12.y) * w3.x) * w12.y
+       + (H(x0.x, x3.y) * w0.x + H(x12.x, x3.y) * w12.x + H(x3.x, x3.y) * w3.x) * w3.y;
+}
+
+void main() {
+  ivec2 size = textureSize(uTex, 0), top = size - 1;
+  vec2 uv = gl_FragCoord.xy / uOut, p = uv * vec2(size) - 0.5 + uJit;
+  ivec2 at = ivec2(floor(p + 0.5)), near = at;
+  vec3 sum = vec3(0.0), lo = vec3(1e9), hi = vec3(-1e9), ylo = lo, yhi = hi;
+  float all = 0.0, dn = 2.0;
+  for (int i = 0; i < 9; i++) {
+    ivec2 t = at + ivec2(i % 3, i / 3) - 1, k = clamp(t, ivec2(0), top);
+    vec3 c = texelFetch(uTex, k, 0).rgb, y = toY(c);
+    vec2 o = p - vec2(t);
+    float w = lz(o.x) * lz(o.y), d = texelFetch(uDepth, k, 0).r;
+    sum += c * w; all += w; lo = min(lo, c); hi = max(hi, c); ylo = min(ylo, y); yhi = max(yhi, y);
+    if (d < dn && abs(o.x) < 1.0 && abs(o.y) < 1.0) { dn = d; near = k; }
+  }
+  vec3 now = clamp(sum / max(all, 1e-4), lo, hi);
+  vec2 off = p - vec2(at);
+  float conf = max(1.0 - length(off), ${f1(FSR2_MIN_CONFIDENCE)});
+  conf *= conf;
+  frag = vec4(now, conf);
+  if (uFresh) return;
+
+  vec2 was = (vec2(near) + 0.5 - uJit) / vec2(size);
+  vec4 q = (dn >= ${f1(FSR2_SKY)} ? uBackSky : uBack) * vec4(was * 2.0 - 1.0, dn * 2.0 - 1.0, 1.0);
+  if (q.w <= 0.0) return;
+  vec2 h = uv + q.xy / q.w * 0.5 + 0.5 - was;
+  if (any(lessThan(h, vec2(0.0))) || any(greaterThanEqual(h, vec2(1.0)))) return;
+  // how far off this surface should have been, and what stood there: the nearest within a pixel, where the eye's step can have slid that off this surface, and else the
+  // pixel itself -- asked strictly of a still camera, the jitter alone would throw every edge's history away, and the edges flicker.
+  float inv = dn * uToInvW.x + uToInvW.y;
+  vec2 two = texelFetch(uWas, clamp(ivec2(floor(h * vec2(size) + uJitWas)), ivec2(0), top), 0).rg;
+  float far = q.w / inv, seen = uStep * (1.0 / two.x - 1.0 / far) > ${f1(FSR2_SLID)} ? two.x : two.y;
+  if (seen < far * ${f1(FSR2_NEARER)}) return;
+
+  vec4 old = smoothHist(h);
+  vec3 had = toY(old.rgb), fits = clamp(had, ylo, yhi), kept = toRGB(fits);
+  float gathered = clamp(old.a, 0.0, ${f1(FSR2_MAX_WEIGHT)}) * max(1.0 - ${f1(FSR2_FORGET)} * length(had - fits), 0.0);
+  frag = vec4((kept * gathered + now * conf) / (gathered + conf), min(gathered + conf, ${f1(FSR2_MAX_WEIGHT)}));
+}`;
+
+const mul = (a, b) => { const o = new Float64Array(16); for (let c = 0; c < 4; c++) for (let r = 0; r < 4; r++) for (let k = 0; k < 4; k++) o[c * 4 + r] += a[k * 4 + r] * b[c * 4 + k]; return o; };
+const dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2], cross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
+
+/**
+ * This frame's clip space to the last one's, from the two view-projections without jitter and where the eye was and is: { back, sky, toInvW }, or null.
+ *
+ * *** FROM THE EYE, IN DOUBLES. *** The matrices hold the eye's place in 32 bits, and the inverse of one times the other subtracts numbers in the thousands to find
+ * a motion of a fraction of a pixel: with the camera still, render/motionVectors.mjs's mat4Invert far from the origin answers a shift where there is none, and the
+ * history walks. Seen from the eye there is no place in the matrix, only the lens and the way it looks, and a still camera gives the identity.
+ */
+export function fsr2Reprojection(vp, vpWas, eye, eyeWas) {
+    const row = (m, i) => [m[i], m[4 + i], m[8 + i]], F = row(vp, 3), X = row(vp, 0), Y = row(vp, 1);
+    const lens = (m) => { const f = row(m, 3), a = dot(row(m, 2), f) / dot(f, f); return [a, m[14] - a * m[15]]; };      // clip z is a * w + b at every point, by how the matrix is made
+    const [a, b] = lens(vp), [aW, bW] = lens(vpWas), YF = cross(Y, F), FX = cross(F, X), XY = cross(X, Y), det = dot(X, YF);
+    if (!det || !b) return null;
+    // clip (x, y, z, w) of this frame -> (the way from the eye, 1) / distance
+    const inv = new Float64Array(16); for (let k = 0; k < 3; k++) { inv[k] = YF[k] / det; inv[4 + k] = FX[k] / det; inv[12 + k] = XY[k] / det; } inv[11] = 1 / b; inv[15] = -a / b;
+    const was = new Float64Array(16), Fw = row(vpWas, 3), Xw = row(vpWas, 0), Yw = row(vpWas, 1); for (let k = 0; k < 3; k++) { was[k * 4] = Xw[k]; was[k * 4 + 1] = Yw[k]; was[k * 4 + 2] = aW * Fw[k]; was[k * 4 + 3] = Fw[k]; } was[14] = bW;
+    const go = Float64Array.from([1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, eye[0] - eyeWas[0], eye[1] - eyeWas[1], eye[2] - eyeWas[2], 1]);
+    return { back: mul(was, mul(go, inv)), sky: mul(was, inv), toInvW: [2 / b, (-1 - a) / b] };
+}
+
+/** `m` with clip x and y moved by (dx, dy) of its w: the picture shifts by that much of the screen's half, at every depth. In place. */
+function shift(m, dx, dy) { for (let c = 0; c < 16; c += 4) { m[c] += dx * m[c + 3]; m[c + 1] += dy * m[c + 3]; } }
+
+export class Fsr2Pass {
+    constructor(gl) {
+        this.gl = gl;
+        this.ok = false;
+        this.outputFBO = null;   // phosphorPass.inputFBO when the CRT pass follows (null = screen)
+        this.sharpness = FSR2_SHARPNESS;
+        this.width = this.height = this.outWidth = this.outHeight = 0;
+        this.src = null; this.hist = []; this.was = [];   // { tex, fbo }: the scene's picture; the history and the distances, each this frame's and the last one's
+        this.viewProj = null;    // the camera's matrix without the jitter, from begin() to end()
+        this.still = 0;          // frames since the camera last moved
+        try {
+            if (!gl.getExtension("EXT_color_buffer_float")) throw new Error("no float render targets (EXT_color_buffer_float)");
+            this.prog = {}; for (const [k, src] of [["depth", FSR2_DEPTH_GLSL], ["accum", FSR2_ACCUM_GLSL], ["rcas", RCAS_FRAG_GLSL]]) { const p = this._compile(src); this.prog[k] = { p, at: (n) => (this.prog[k][n] ??= gl.getUniformLocation(p, n)) }; }
+            this.vao = gl.createVertexArray();
+            this.ok = true;
+        } catch (e) { console.warn("[fsr2] off --", e && e.message); }
+    }
+
+    _compile(fsSrc) {
+        const gl = this.gl, mk = (type, src) => { const s = gl.createShader(type); gl.shaderSource(s, src); gl.compileShader(s); if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) { const log = gl.getShaderInfoLog(s); gl.deleteShader(s); throw new Error("compile: " + log); } return s; };
+        const vs = mk(gl.VERTEX_SHADER, FSR1_VERT_GLSL), fs = mk(gl.FRAGMENT_SHADER, fsSrc), p = gl.createProgram();
+        gl.attachShader(p, vs); gl.attachShader(p, fs); gl.linkProgram(p); gl.deleteShader(vs); gl.deleteShader(fs);
+        if (!gl.getProgramParameter(p, gl.LINK_STATUS)) { const log = gl.getProgramInfoLog(p); gl.deleteProgram(p); throw new Error("link: " + log); }
+        return p;
+    }
+
+    _target(w, h, format, filter) {
+        const gl = this.gl, tex = gl.createTexture(), fbo = gl.createFramebuffer();
+        gl.bindTexture(gl.TEXTURE_2D, tex); gl.texStorage2D(gl.TEXTURE_2D, 1, format, w, h);
+        for (const [k, v] of [[gl.TEXTURE_MIN_FILTER, filter], [gl.TEXTURE_MAG_FILTER, filter], [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE]]) gl.texParameteri(gl.TEXTURE_2D, k, v);
+        gl.bindFramebuffer(gl.FRAMEBUFFER, fbo); gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, tex, 0);
+        gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.bindTexture(gl.TEXTURE_2D, null);
+        return { tex, fbo };
+    }
+
+    /** The scene's size, and the display's. */
+    resize(w, h, W, H) {
+        if (!this.ok || (w === this.width && h === this.height && W === this.outWidth && H === this.outHeight)) return;
+        this.release();
+        const gl = this.gl;
+        [this.width, this.height, this.outWidth, this.outHeight] = [w, h, W, H];
+        this.src = this._target(w, h, gl.RGBA8, gl.NEAREST);
+        this.hist = [0, 1].map(() => this._target(W, H, gl.RGBA16F, gl.LINEAR)); this.was = [0, 1].map(() => this._target(w, h, gl.RG32F, gl.NEAREST));
+        this.jitter = makeJitterState(W / w);
+        this.reset();
+    }
+
+    /** The five textures given back; the next resize makes them again. */
+    release() {
+        for (const t of [this.src, ...this.hist, ...this.was]) if (t) { this.gl.deleteFramebuffer(t.fbo); this.gl.deleteTexture(t.tex); }
+        this.src = null; this.hist = []; this.was = []; this.width = this.height = this.outWidth = this.outHeight = 0; this.last = this.now = null;
+    }
+
+    /** Forget the history: the next frame starts one. */
+    reset() { this.last = null; this.still = 0; }
+
+    get inputFBO() { return this.src && this.src.fbo; }
+    /** Is the picture still gathering? A frame skipped because nothing moved would leave it at what it has. */
+    get settling() { return !!this.src && this.still < this.jitter.phaseCount; }
+
+    /** This frame's jitter into the camera's matrices. `jitter` overrides the sequence (tests). */
+    begin(camera, jitter = null) {
+        if (!this.ok || !this.src) return;
+        const [jx, jy] = jitter || jitterCurrent(this.jitter), vp = Float32Array.from(camera.viewProj), e = camera.viewEye || camera.position;
+        this.now = { vp, proj: camera.projMatrix && Float32Array.from(camera.projMatrix), jit: [jx, jy], eye: [e.x, e.y, e.z] };
+        this.viewProj = vp;
+        for (const m of [camera.viewProj, camera.projMatrix]) if (m) shift(m, 2 * jx / this.width, 2 * jy / this.height);
+        if (!jitter) advanceJitter(this.jitter);
+    }
+
+    end(camera) {
+        if (!this.viewProj) return;
+        camera.viewProj.set(this.now.vp); if (this.now.proj) camera.projMatrix.set(this.now.proj);
+        this.viewProj = null;
+    }
+
+    render(depthTex) {
+        if (!this.ok || !this.src || !this.now) return;
+        const gl = this.gl, now = this.now, last = this.last, r = fsr2Reprojection(now.vp, last ? last.vp : now.vp, now.eye, last ? last.eye : now.eye);
+        if (!r) return;
+        this.still = last && last.vp.every((v, i) => v === now.vp[i]) ? this.still + 1 : 0;
+        gl.disable(gl.DEPTH_TEST); gl.disable(gl.BLEND); gl.disable(gl.SCISSOR_TEST); gl.disable(gl.CULL_FACE); gl.colorMask(true, true, true, true);
+        gl.bindVertexArray(this.vao);
+        const on = (k, fbo, w, h, texs) => { const P = this.prog[k]; gl.useProgram(P.p); gl.bindFramebuffer(gl.FRAMEBUFFER, fbo); gl.viewport(0, 0, w, h); texs.forEach(([n, t], i) => { gl.activeTexture(gl.TEXTURE0 + i); gl.bindTexture(gl.TEXTURE_2D, t); gl.uniform1i(P.at(n), i); }); return P.at; };
+        let at = on("depth", this.was[0].fbo, this.width, this.height, [["uDepth", depthTex]]);
+        gl.uniform2f(at("uToInvW"), ...r.toInvW); gl.drawArrays(gl.TRIANGLES, 0, 3);
+        at = on("accum", this.hist[0].fbo, this.outWidth, this.outHeight, [["uTex", this.src.tex], ["uDepth", depthTex], ["uHist", this.hist[1].tex], ["uWas", this.was[1].tex]]);
+        gl.uniform2f(at("uOut"), this.outWidth, this.outHeight); gl.uniform2f(at("uJit"), ...now.jit); gl.uniform2f(at("uJitWas"), ...(last || now).jit); gl.uniform2f(at("uToInvW"), ...r.toInvW);
+        gl.uniformMatrix4fv(at("uBack"), false, Float32Array.from(r.back)); gl.uniformMatrix4fv(at("uBackSky"), false, Float32Array.from(r.sky)); gl.uniform1i(at("uFresh"), last ? 0 : 1);
+        gl.uniform1f(at("uStep"), last ? Math.hypot(...now.eye.map((v, i) => v - last.eye[i])) * Math.hypot(now.vp[1], now.vp[5], now.vp[9]) * this.height / 2 : 0);
+        gl.drawArrays(gl.TRIANGLES, 0, 3);
+        at = on("rcas", this.outputFBO || null, this.outWidth, this.outHeight, [["uTex", this.hist[0].tex]]);
+        gl.uniform1f(at("uSharp"), this.sharpness); gl.drawArrays(gl.TRIANGLES, 0, 3);
+        for (let i = 3; i >= 0; i--) { gl.activeTexture(gl.TEXTURE0 + i); gl.bindTexture(gl.TEXTURE_2D, null); }
+        gl.bindVertexArray(null);
+        this.hist.reverse(); this.was.reverse(); this.last = now; this.now = null;
+    }
+}

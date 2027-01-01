@@ -78,12 +78,13 @@ const safe = (f, d = null) => { try { return f(); } catch { return d; } };
  * The main engine (main.js, index.html): what its scene is drawn at, over the CSS size times the device pixel ratio. Native at 1. Bilinear at 2/3
  * (FSR's "quality"), the canvas's backing store with it, the browser stretching that to its CSS size with bilinear filtering. FSR1 at the same 2/3, so the
  * two cost the scene the same and differ in the upscale alone: there the canvas keeps its size (canvasScaleFor) and render/fsr1Pass.js fills it.
+ * FSR2 the same again, with render/fsr2Pass.js.
  * Any other mode is not on that page.
  */
-export const ENGINE_RENDER_SCALE = Object.freeze({ native: 1, bilinear: 2 / 3, fsr1: 2 / 3 });
+export const ENGINE_RENDER_SCALE = Object.freeze({ native: 1, bilinear: 2 / 3, fsr1: 2 / 3, fsr2: 2 / 3 });
 export function renderScaleFor(id) { if (!(id in ENGINE_RENDER_SCALE)) throw new Error(`upscalerSwitch: the main engine has no "${id}" mode -- ${Object.keys(ENGINE_RENDER_SCALE).join(", ")}`); return ENGINE_RENDER_SCALE[id]; }
-/** ...and what its canvas's backing store is: the scene's, except under FSR1, whose pass writes at display size. */
-export const canvasScaleFor = (id) => { const k = renderScaleFor(id); return id === "fsr1" ? 1 : k; };
+/** ...and what its canvas's backing store is: the scene's, except under FSR1 and FSR2, whose passes write at display size. */
+export const canvasScaleFor = (id) => { const k = renderScaleFor(id); return id === "fsr1" || id === "fsr2" ? 1 : k; };
 
 /**
  * Mount the switch on a page: a button (top right, "Upscaler: <label>") whose pop-up lists EVERY mode -- the page's available ones to

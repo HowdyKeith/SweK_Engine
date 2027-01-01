@@ -249,7 +249,7 @@ async function main() {
         const slot = /const aaPass = smaaPass && smaaPass\.ok && smaaPass\.enabled \? smaaPass : fxaaPass;/.test(mainSrc);
         ok("the composite branch redirects bloom's output into fxaaPass.inputFBO when fxaa is on (through the anti-aliasing slot, which holds fxaaPass unless SMAA is on)", slot && /bloomPass\.outputFBO = _fxOn \? aaPass\.inputFBO : upIn;/.test(mainSrc));
         ok("!! *** AND THE PHOSPHOR-ALSO-ON CASE CHAINS THROUGH IT: fxaaPass redirects into phosphorPass.inputFBO ***",
-           slot && /const crtIn = _phOn \? phosphorPass\.inputFBO : null, upIn = _fsrOn \? fsr1Pass\.inputFBO : crtIn;/.test(mainSrc) && /if \(_fxOn\) \{ aaPass\.outputFBO = upIn; aaPass\.render\(\);/.test(mainSrc));
+           slot && /const crtIn = _phOn \? phosphorPass\.inputFBO : null, upIn = _upPass \? _upPass\.inputFBO : crtIn;/.test(mainSrc) && /if \(_fxOn\) \{ aaPass\.outputFBO = upIn; aaPass\.render\(\);/.test(mainSrc));
         const gfxSrc = fs.readFileSync(path.join(ENG, "ui", "graphicsSettings.js"), "utf8");
         ok("ui/graphicsSettings.js registers the \"fxaa\" toggle, default OFF", /fxaa:\s*false/.test(gfxSrc));
         ok("and exposes it as a settings-panel row", /\["fxaa",/.test(gfxSrc));

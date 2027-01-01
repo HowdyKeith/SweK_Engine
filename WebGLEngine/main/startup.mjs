@@ -372,6 +372,9 @@ frameDirty.addSource("tint", () => {
     try { return (main.tintFX?._base?.size || 0) > 0 || (main.tintFX?._flash?.size || 0) > 0; } catch (e) { return true; }
 }, { covers: ["tintFX"] });
 
+// FSR 2 adds frames up: a picture that stops as soon as nothing moves stops at its first, coarsest one. One round of its jitter, then it may rest.
+frameDirty.addSource("fsr2", () => !!main.fsr2Pass?.settling);
+
 /**
  * *** THE DOM, WHICH ELEVEN SOURCES ABOVE HAD NO IDEA EXISTED. *** Every other probe here asks about the 3D
  * scene -- camera, particles, water, weather, agents. Meanwhile this tree carries 86 distinct @keyframes
