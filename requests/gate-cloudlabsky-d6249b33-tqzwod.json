@@ -1,0 +1,19 @@
+{
+ "version": 1,
+ "id": "gate-cloudlabsky-d6249b33-tqzwod",
+ "kind": "gate",
+ "gate": "tools/ship/cloudLabSky-selfcheck.mjs",
+ "target": {
+  "gpu": "any",
+  "peers": [
+   "Greener",
+   "greener"
+  ],
+  "platform": "win32"
+ },
+ "created": "2027-01-02T04:33:49Z",
+ "commit": "d6249b33ea027c91d8978661c35c9a0d66ffea2b",
+ "by": "vm",
+ "timeoutS": 600,
+ "note": "Times the real clouds for the towns on the GTX 1080 (C1 and C2 of docs/rain-skies.md). Under a minute."
+}
