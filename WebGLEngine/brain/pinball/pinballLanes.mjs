@@ -45,10 +45,14 @@ export function laneSoon(s, within = 0.5, g = HOME.g) { const d = s.y - LINE, v 
 /** AIMED: the same hands, and when the lane that the ball is about to go through is lit already, one press that brings an unlit one there. */
 export function aimed() { let was = false; return (g) => { const s = g.sim, hold = flips(null, s); if (hold[0] || hold[1]) { was = true; return hold; } if (was) { was = false; return [false, false]; } const i = laneSoon(s); if (i < 0 || !g.lit[i] || g.lit.every((l) => !l) || s.y < 20) return [false, false]; was = true; return g.lit[(i + 1) % COUNT] ? [false, true] : [true, false]; }; }
 
+/** What a brain sees before its first ball moves. */
+export const RESTING = Object.freeze([(LANE_X + W) / 20 - 1, (1.5 + R + 0.01) / 20 - 1, 0, 0, 0, 0, ...Array(COUNT).fill(-1)]);
+/** A brain's hands: act(what it sees) -> [left, right, ...], pressed above 0. untold: every light is shown to it as out. */
+export function brainHands(act, { untold = false } = {}) { let first = true; return (g) => { const o = first ? [...RESTING] : g.observe(); first = false; if (untold) o.fill(-1, 6); const a = act(o); return [a[0] > 0, a[1] > 0]; }; }
 /** What a training is paid for a ball: seconds of play up to `limit`, and `row` for every row, `light` for every light. */
 export class LaneEnv {
     constructor({ limit = 60, row = 0, light = 0, maxSteps = (limit + LANE_GRACE) * SUB / ACT_EVERY } = {}) { Object.assign(this, { limit, row, light, maxSteps, obsDim: OBS, actDim: 3, sim: null, game: null, ret: 0 }); }
-    reset(seed) { this.seed = seed; this.sim = null; this.ret = 0; return [(LANE_X + W) / 20 - 1, (1.5 + R + 0.01) / 20 - 1, 0, 0, 0, 0, ...Array(COUNT).fill(-1)]; }
+    reset(seed) { this.seed = seed; this.sim = null; this.ret = 0; return [...RESTING]; }
     step(a) {
         if (!this.sim) { this.sim = new PinballSimV({ table: LANES, seed: this.seed, strength: STRENGTH, timeLimit: this.limit }); this.game = new LaneGame({ sim: this.sim }); }
         const g = this.game, s = this.sim, p0 = s.play, e = g.tick(a[0] > 0, a[1] > 0), reward = s.play - p0 + this.row * e.rows + this.light * e.lights; this.ret += reward;
