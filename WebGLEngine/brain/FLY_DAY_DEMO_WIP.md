@@ -10472,3 +10472,127 @@ Recomputed on **days already spent and already read** (stages 20d to 20j's recor
 - **Nothing in this round bears on any living fly**, nor on behaviour, rest, or a fly doing the same thing twice.
 
 **The order:** this section, then the code, then the run (committed unread), then the read, once. Files: `brain/flyClockDepth.mjs`, `tools/flyClockDepthRun.mjs`, `tools/ship/flyClockDepth-selfcheck.mjs`, `brain/flyDay-stage20k.run.json`.
+
+### 56.5 RESULT -- read once, 2027-01-02
+
+**UNDECIDED, and it is the middle outcome 56.4 named in advance.** Eleven of the twelve rows came; **THE CUT IS THE WIDER ARM missed**, and it is one of the two rows the SUPPORTED leg needs. Brier **0.1090** over the twelve rows and the claim. The run took **14,823 s for 1,248 hours -- 11.88 s an hour**, finishing in **4 h 7 m** against the registered 4 h 12 m to 5 h 22 m.
+
+| row | outcome | what the run said |
+|---|---|---|
+| CELLS | CAME | WHOLE 24, FULL 24, FLAT 3, TONE 1 days of 24 hours, 1,248 hours; days 54 to 77; seeds 1296 to 1871, none of 0 to 1295; the cut takes 12 cells |
+| SILENT TONE | CAME | all 24 hours of the tone alone fire 0 spikes |
+| REACHES | CAME | the descending cells fire in 576 of 576 hours, median 3.87 Hz a cell |
+| CALM | CAME | the most 714,974 spikes an hour, of 2,000,000 |
+| DAY AGAIN | CAME | the clock arm agrees with itself at 0.482 over 276 pairs, of 0.40 |
+| NIGHT AGAIN | CAME | the cut raises the night on **24 of 24** days, median 2.34, of 21 |
+| THE DEPTH FALLS ON MOST DAYS BUT NOT NEARLY ALL | CAME | the cut lowers the same day's depth on **20 of 24** days, of the band 16 to 22 |
+| AND IS NOT SMALL | CAME | the median of the 24 paired losses is 1.50, of 1.0 |
+| **THE CUT IS THE WIDER ARM** | **MISSED** | the cut's per-day depth has sd **0.905** against the clock's **0.942** |
+| THE CLOCK DAY DOES NOT PREDICT THE CUT DAY | CAME | a day's clock depth and that same day's cut depth correlate at **-0.091** over 24 days, of the 0.30 band |
+| STILL LESS REPEATABLE | CAME | over all 276 fresh day-pairs the clock arm correlates better on 195, median 0.149, of 166 |
+| FLAT UNSHAPED | CAME | the flat control agrees at 0.182 over 3 pairs |
+
+**THE ROW THAT MISSED WAS DECIDED BY LESS NOISE THAN IT TAKES TO MEASURE, AND THAT IS A FAULT IN HOW I SET IT, NOT A FINDING.** The two spreads came in at **0.905 and 0.942 -- a difference of 0.037** on twenty-four days. The standard error of a standard deviation estimated from 24 points is about `sd / sqrt(2n)`, which here is roughly **0.13**, three and a half times the gap that decided the row. So the row as registered -- a bare strict inequality between two sample spreads, with no margin at all -- could not have been answered by 24 days whichever way it fell. **52.5's lesson was "a row that can be won by 0.016 is a row badly set"; this is the same fault with the sign reversed, and I walked into it one round after writing that sentence down.** A row comparing two spreads owes a margin, exactly as the depth row owes a band and the correlation row owes ±0.30. The honest form would have been *the cut's spread exceeds the clock's by at least a quarter*, which the practice's 0.98 against 0.65 would have met comfortably and this round's reading would have missed cleanly, saying something. As registered it said nothing, and I scored it MISSED rather than quietly reinterpreting it.
+
+**BUT THE ROW THE CLAIM REALLY RESTS ON CAME, AND IT IS THE ONE ARITHMETIC DOES NOT FORCE.** A day's clock depth and that same day's cut depth correlate at **-0.091** over the twenty-four fresh days, against the practice's **-0.052** over the forty-nine recorded ones. Two independent readings, fifty days apart in the seed range, both indistinguishable from zero. **Knowing how deep the clock made a day tells you nothing whatever about how deep the cut leaves it** -- and the refute leg needed 0.50, so scaling is not merely unsupported here, it is a long way off. What the round cannot now say is the other half: whether the cut's substituted depth is drawn from a *wider* spread than the clock's or a similar one. On these days the two spreads are the same to within the noise.
+
+**AND THE BAND WORKED, WHICH IS THE ONE PIECE OF INSTRUMENT DESIGN THIS ROUND GOT RIGHT.** The depth fell on **20 of 24** days -- 0.833, inside the registered 16-to-22 band, and a fifth of the way up from the practice's 0.796. 55.4's floor of 16-of-18 would have read 0.833 against 0.889 and **failed for the second round running** on a quantity it was never able to locate. The band located it: somewhere near four-fifths, to about a tenth, which is all 56.4 claimed it could do. **The four days on which the depth did not fall are days 55, 65, 67 and 75**, and their losses were small -- -1.19, -0.44, -0.15 and -0.78 -- not reversals of the effect so much as days where the cut happened to leave a depth as large as the clock's.
+
+**THE CLAIM RULE READ UNDECIDED WITHOUT BEING ASKED TO, AND THAT IS WHAT IT WAS FOR.** The four basics came; one of the two SUPPORTED rows came and one missed; the refute leg's correlation is nowhere near 0.50. So the rule fell through to UNDECIDED and the runner printed the middle-outcome line 56.4 registered for exactly this case. A rule that resolved this reading -- by taking the correlation row alone, say, or by reading the near-tie as "not wider, therefore refuted" -- would have turned a 0.037 difference into a verdict.
+
+**What it cannot say**, beyond everything 48.4 to 56.4 list.
+
+- **Nothing about the cut arm's spread.** The row that would have settled it was unanswerable as set, and the reading it produced (0.905 against 0.942) is consistent with the cut being wider, narrower or identical. The practice's 0.98-against-0.65 ordering is **not confirmed and not overturned** -- it is untested.
+- **The proportion is located to about a tenth and no better**, as registered. 20 of 24 and 17 of 24 are the same reading to this round.
+- **The correlation is two readings of zero, not a proof of zero.** -0.091 on 24 days and -0.052 on 49 are both inside the noise of no relation, and also inside the noise of a true relation of about 0.2.
+- **The 276 pairs remain a dependent statistic**, each day in 23 of them.
+- **Nothing here is a mechanism**, and nothing here bears on any living fly.
+
+**Seen after the read (not registered, scores nothing)**
+
+- **THE STRONGEST NUMBER IN THE READING IS ALSO THE MOST CIRCULAR, AND 56.1 PREDICTED WHICH ONE IT WOULD BE.** A day's night rise and that day's depth loss correlate at **+0.893** over the twenty-four days -- by far the largest correlation anywhere in this round. It is close to forced. The night is the lowest window in both arms, so `depthOf` is (middle minus night) in each, and the loss expands to **(clock middle - cut middle) + (cut night - clock night)** -- the night rise is literally a term in the loss. The four days whose depth did not fall are **four of the five smallest night rises** (0.48, 0.53, 0.84, 0.93 against a median of 2.34), which is the same fact restated. The correlations of the loss with each arm's own depth read +0.751 and -0.726 here against the practice's +0.582 and -0.842, and are circular for the reason 56.1 gave. **The only number in the set that is free of it is the -0.091**, which is why it is the only one a row was allowed to turn on.
+- **The cut raised the night on all 24 days**, taking the series to **71 of 73 paired days across ten day sets**. This is the most robust thing in sections 51 to 56 and it has never needed a band.
+- **The clock's own agreement with itself came in at 0.482** over 276 pairs, sitting in the 0.473-to-0.564 range the seven six-day sets gave -- at the bottom of it, which is what a 276-pair reading of a quantity previously read on 15 pairs at a time should look like.
+- **The cut's agreement was 0.321**, inside the 0.199-to-0.522 range of the earlier sets. Over ten day sets the clock arm's agreement now sits in **0.473 to 0.564** and the cut's in **0.199 to 0.522** -- the control still the narrower of the two, as 55.5's reversal of 55.2 left it.
+- **The flat control read 0.182**, back above zero after 20j's -0.090, on three pairs, which is the eighth reminder in this file how little three pairs say.
+- **The clock's own firing is untouched by the cut for the ninth round running**: WHOLE 21.4 against FULL 22.7, FLAT 22.2, TONE 0.0 Hz a cell.
+- **The tone alone fired 0 spikes in all 24 hours for the ninth round running.**
+- **At 11.88 s an hour this was the fastest of the nine clock runs** (20c 13.86, 20d 12.47, 20e 12.27, 20f 12.12, 20g 12.92, 20h 15.45, 20i 13.94, 20j 12.69, 20k 11.88) -- narrowly, and on the largest run in the file, so the rate does not appear to degrade with length.
+
+## 57. STAGE 20L -- IS THE CUT'S DEPTH DRAWN FROM A WIDER SPREAD THAN THE CLOCK'S? (registered 2027-01-02, before any of its code is written; Keith chose it from the two rounds 56.5 left open: "Spread with margin")
+
+**Why.** Section 56.5's one missed row, THE CUT IS THE WIDER ARM, asked for a bare strict inequality between two sample spreads and got **0.905 against 0.942** -- a gap of 0.037 where the standard error of a spread estimated from 24 days is about 0.13. The row could not have been answered by that run whichever way it fell, so the quantity is **untested, not refuted**, and it is half of section 56's claim: a cut that *replaces* the day's depth rather than scaling it should draw from a wider spread. The other half -- that a day's clock depth carries no information about that same day's cut depth -- has now come twice, at **-0.091** on 24 fresh days and **-0.052** on 49 recorded ones. This round finishes the claim, and it is the first round in this file whose design exists because the previous round's row was **badly set rather than wrong**.
+
+### 57.1 What makes it a test and not a restatement
+
+1. **New days again.** Stages 20c to 20k spent seeds 0 to 1871. This stage runs **days 78 to 125, seeds 1872 to 3023** -- forty-eight fresh days, twice the widest round in the file. A row refuses the run if any seed is one of the 1,872 already spent.
+2. **AND THE MARGIN I PROMISED YESTERDAY WOULD HAVE REPEATED 56's FAULT, WHICH RECOMPUTING THE PRACTICE SHOWED BEFORE ANY CODE WAS WRITTEN.** 56.5 said a spread row owes a margin and named "at least a quarter" as the natural bar. **Folding 20k's own 24 days into the record moves the pooled spread ratio from 1.51 over 49 days to 1.266 over 73** -- so a bar at 1.25 would sit **on top of** the best pooled estimate of the very quantity it measures, and the row would be a coin flip decided by the third decimal. That is 56's fault with a margin bolted on, not 56's fault fixed. **I am correcting my own stated plan here, in the registration, before the code**, and the round uses two instruments instead, neither of which needs a margin to mean something.
+3. **THE FIRST INSTRUMENT IS A SIGN COUNT OVER DISJOINT SUB-SETS, WHICH HAS AN EXACT NULL AND NEEDS NO MARGIN AT ALL.** The forty-eight days split into **eight disjoint six-day sets**, and the row counts on how many the cut's per-day depth spread is the wider. Under "the two spreads are the same" each set is a coin flip, so the count has a null that does not depend on estimating anything: **6 of 8 has p = 0.1445 and 7 of 8 has p = 0.0352.** The practice below reads **8 of 11** over every six-day reading on record, and at that rate a bar of 6 of 8 has about a 0.62 chance of coming. This is the instrument section 51 introduced when it replaced pooled ratios with sign counts, applied to a new quantity.
+4. **THE SECOND IS THE RATIO ON ALL FORTY-EIGHT DAYS AT ONCE, REGISTERED AS A BAND -- 56.5's OWN LESSON, APPLIED TO THE ROW THAT TAUGHT IT.** The band is **1.10 to 1.90**. "The spreads are equal" (1.00) falls below it, "the cut's spread is nearly double the clock's" falls above it, and the practice's within-set median (1.500) sits inside. At 48 days the standard error of the log ratio is 1/sqrt(48) = 0.144, so the band runs from **0.66 to 4.45 standard errors above equality** and its half-width is 1.89 standard errors -- wide on purpose, because the quantity is not well estimated by anything on record and a narrow band would be the 0.037 mistake again.
+5. **THE SIX-DAY RATIO IS NEARLY USELESS ON ITS OWN, AND 20k's OWN DATA PROVES IT, WHICH IS WHY THE SUB-SET ROW COUNTS SIGNS AND NOTHING ELSE.** Splitting stage 20k's twenty-four days into four disjoint six-day sets -- one run, one box, one build of the code, one set of days -- gives ratios of **0.33, 1.73, 0.64 and 2.25**, a factor of seven apart, with the cut wider on 2 of 4 against that run's own 24-day reading of 0.961. So the nine earlier sets' "cut wider on 8 of 9" is built from readings whose individual spread is enormous. **A count of signs survives that; a median or a mean of six-day ratios does not, and neither is registered.**
+6. **I checked whether the two instruments restate each other and they do not.** A ratio of 1.5 driven by two extreme cut days can sit beside a sub-set count of 3 of 8, and a count of 8 of 8 can sit beside a ratio of 1.05 if every set is wider by a hair. The gate owes a fixture in which they disagree, and the claim rule below reads UNDECIDED when they do. **No row below presupposes another row's outcome**, which is 54.5's fault kept as a rule for the third round running.
+7. **No new measure.** `depthOf` is section 51's, `sdOf` and `depthsOf` are section 56's, `corrOf` is section 49's, `pairDropOf` is section 53's -- all imported unchanged. The new functions are **readings**: the sub-set split and the ratio.
+
+### 57.2 The practice, which scores nothing
+
+Recomputed on **days already spent and already read** (stages 20d to 20k, seeds 0 to 1871) before this section was written, with section 51's `depthOf` and section 56's `sdOf` unchanged. It weighs nothing, and it is written out so the rows above cannot be set to suit the fresh data.
+
+| day set | days | sd clock | sd cut | ratio | the cut wider? |
+|---|---|---|---|---|---|
+| stage 20d | 3 | 0.211 | 0.707 | 3.344 | yes |
+| stage 20e | 4 | 0.707 | 0.968 | 1.368 | yes |
+| stage 20f | 6 | 0.782 | 1.230 | 1.572 | yes |
+| stage 20g | 6 | 0.863 | 0.725 | **0.841** | **no** |
+| stage 20h | 6 | 0.506 | 0.759 | 1.500 | yes |
+| stage 20i | 6 | 0.372 | 0.495 | 1.330 | yes |
+| stage 20j A | 6 | 0.632 | 0.780 | 1.235 | yes |
+| stage 20j B | 6 | 0.536 | 1.079 | 2.012 | yes |
+| stage 20j C | 6 | 0.442 | 0.972 | 2.201 | yes |
+| **stage 20k** | **24** | **0.942** | **0.905** | **0.961** | **no** |
+| **all 73 recorded paired days pooled** | **73** | **0.761** | **0.964** | **1.266** | -- |
+
+**The cut is the wider arm on 8 of the 10 recorded day sets, at a median ratio of 1.434 -- and the one reading with enough days to mean anything is one of the two exceptions.** The eight that favour the cut are three to six days each. Over every six-day reading on record -- the seven six-day sets above plus stage 20k's own four disjoint sub-sets (0.33, 1.73, 0.64, 2.25) -- the count is **8 of 11 wider, median 1.500, range 0.33 to 2.25**. Over the same 73 paired days the night rose on **71** and the depth fell on **59**, median loss **1.402**, and the two arms' depths correlate at **-0.055**.
+
+### 57.3 The fixed choices
+
+- **The clock's day, the tone, the band, the jitter, the phases, the read-outs, the trial, the weight, the four windows, the depth, the night rise, the depth loss, the day-pair drop and the spread are sections 47 to 56's, unchanged**, and imported rather than written again. **No new measure is defined.**
+- **The cut is the same twelve cells**, DN1pA's eight and DN1pB's four, silenced together.
+- **The days are 78 to 125**; the seed of an hour is `day * 24 + h`, so the seeds are **1872 to 3023**, 1,152 distinct. **The eight disjoint six-day sub-sets are 78 to 83, 84 to 89, 90 to 95, 96 to 101, 102 to 107, 108 to 113, 114 to 119 and 120 to 125**, fixed here and not chosen after the read. **FLAT takes days 78 to 80 and TONE day 78.**
+- **Four arms, 2,400 hours, much the longest run in this file.** The arithmetic, spelled out because 53.3's hour count was wrong and had to be corrected in place: **WHOLE 48 and FULL 48** is **96 arm-days**; plus **FLAT 3** and **TONE 1** is **100 arm-days**; 100 times 24 is **2,400 hours**. The distinct days are 48 and the distinct seeds 1,152, because the clock and cut arms run **the same days at the same seeds** -- which is what makes the loss a paired difference. Over the nine clock runs the rate has sat in 11.88 to 15.45 s an hour on three workers (20k read 11.88), so **7 h 55 m to 10 h 18 m, about 7 h 55 m at 20k's rate**. A row refuses the run if `planOf` does not build exactly 2,400 hours.
+- **No extra arms and no new controls.** 52.5 and 53.5 settled which cells do it; an arm here costs 48 hours and answers nothing this round asks.
+- **The sub-sets are for the sign count only.** No row reads a sub-set's ratio, median or agreement. 55.5 established what six days at a time can and cannot say, and the sub-sets exist here because a *sign* survives six days where a *number* does not.
+
+### 57.4 The rows, each with its bar and its forecast
+
+| row | what has to happen | forecast |
+|---|---|---|
+| **CELLS** | the arms, days, hours and counts as registered, **every seed in 1872 to 3023 and none in 0 to 1871**, `planOf` building exactly 2,400 hours, the eight sub-sets as listed; the cut takes 12 cells | 0.96 |
+| **SILENT TONE** | the TONE day fires 0 spikes in all 24 of its hours | 0.90 |
+| **REACHES** | the descending cells fire in every one of the clock arm's 1,152 hours, median over 1.0 Hz a cell | 0.85 |
+| **CALM** | no hour of any arm is over 2,000,000 spikes | 0.85 |
+| **DAY AGAIN** | the clock arm agrees with itself at least **0.40** over its 1,128 day-pairs | 0.75 |
+| **THE CUT IS THE WIDER ARM ON MOST SUB-SETS** | over the eight disjoint six-day sub-sets, the cut's per-day depth spread is the wider on **at least 6 of 8** | 0.60 |
+| **AND THE RATIO LANDS IN A BAND, NOT ABOVE A BAR** | the ratio of the cut's 48-day depth spread to the clock's is **between 1.10 and 1.90** inclusive -- a band, wrong in either direction | 0.50 |
+| **NIGHT AGAIN** | the cut raises the night on **at least 42 of the 48 days** -- 0.875, under the series' 71 of 73 | 0.90 |
+| **THE DEPTH STILL FALLS ON MOST DAYS BUT NOT NEARLY ALL** | the cut lowers the same day's depth on **between 32 and 44 of the 48 days** inclusive -- section 56's band at twice the days | 0.70 |
+| **THE CLOCK DAY STILL DOES NOT PREDICT THE CUT DAY** | the correlation between each day's clock depth and that same day's cut depth is **between -0.30 and 0.30** over the 48 days | 0.75 |
+| **STILL LESS REPEATABLE** | over all **1,128** fresh day-pairs at once the clock arm correlates better on **at least 677** (three fifths) | 0.70 |
+| **FLAT UNSHAPED** | FLAT's agreement is under 0.20 | 0.85 |
+
+**FOUR OF THESE CLAUSES FOLLOW FROM THE FROZEN REGISTER RATHER THAN FROM THE RUN, NOTED IN PLACE BEFORE ANY OF THE CODE WAS WRITTEN AND BEFORE ANY HOUR WAS RUN, AND THE FIRST OF THEM IS THE TWELFTH TIME THIS FILE HAS FOUND ONE.** **CELLS' freshness clause has the same masking halves sections 55 and 56 found**, and this time I am writing it down before the sweep rather than after: the clause asks that every seed be above 1871, that the smallest be exactly 1872 and that the largest be exactly 3023, and the first two mask each other, because a spent seed is by definition below the registered minimum, so the minimum pin rejects every seed the `every` would. It stays as registered and is held by a text check. **The other three are the 2,400-hour clause, the cut-size clause, and the eight-sub-set clause** -- each computed from the register, each kept, each held by text. The habit stands in the form 56.4 gave it: **when I write a guard I first ask what it could catch that the register does not already forbid -- and when I then claim I checked, I had better have broken it to find out.** **And one row is deliberately a second reading rather than a new question:** THE DEPTH STILL FALLS asks section 56's band again at twice the days, which 56.5 itself advised against. I am including it because the depths must be computed for the two spread rows regardless, so the row costs nothing, and 48 days halves the error on a proportion 56.5 could only place to about a tenth. **It is not part of the claim**, and if it misses while the spread rows come, the claim stands.
+
+**The claim. THE CUT'S SUBSTITUTED DEPTH IS DRAWN FROM A WIDER SPREAD THAN THE CLOCK'S: SUPPORTED** only if CELLS, SILENT TONE, CALM and DAY AGAIN all come, and **both THE CUT IS THE WIDER ARM ON MOST SUB-SETS and AND THE RATIO LANDS IN A BAND** come. **REFUTED** if those four basics come and **the ratio is at or below 1.00 while the cut is the wider arm on 4 or fewer of the 8 sub-sets** -- the two arms' spreads reading the same or the clock's the larger, on both instruments at once. **UNDECIDED** otherwise, and in particular when the two instruments disagree. Forecast **0.45** -- level with three earlier claims and above only section 52's 0.35 -- because the only reading on record with enough days said 0.961 and the eight that said otherwise were six days each.
+
+**AND THE MIDDLE OUTCOME IS AGAIN COMMON AND IS AGAIN NOT A CLAIM.** A ratio of 1.05 with 7 of 8 sub-sets wider, or a ratio of 1.4 with 4 of 8, means the two instruments are reading different things about the same data and the round has not settled which. The rule reads UNDECIDED, as 56's did, and for the same reason: **a claim rule that resolves every possible reading has stopped being a test.**
+
+**What it cannot say.** Everything 48.4 to 56.4 list, unchanged. Seven things this round's own design owes.
+
+- **6 OF 8 SUB-SETS IS NOT SIGNIFICANT AGAINST EQUAL SPREADS ON ITS OWN.** Its null probability is **0.1445**; it takes 7 of 8 to reach 0.0352. The row is therefore a **necessary** condition for the claim and not a sufficient one, and the band carries the rest. Two readings each at about p = 0.15, taken together, are worth roughly p = 0.02 -- which is the whole strength of the claim and is stated here rather than implied.
+- **The band's lower edge sits only 0.66 standard errors above equality.** A ratio of 1.09 reads MISSED and a ratio of 1.11 reads CAME, and at 48 days those are the same number. **The band is an instrument for locating the ratio, not for separating 1.05 from 1.15.**
+- **Forty-eight days still cannot measure a spread well.** The standard error of the log ratio is 0.144, so the 95% interval around a reading of 1.40 runs from about 1.06 to 1.86 -- nearly the whole band. A reading inside the band locates the quantity loosely and does not pin it.
+- **Nothing here separates a between-round difference from a between-day-set one**, which is the other round 56.5 left open and is untouched by this one either way. If the fresh 48 days disagree with stage 20k's 24, this round cannot say whether that is the days or the round.
+- **The night rise is a scored row and nothing in the claim turns on it**, deliberately, because 56.5 found it correlates with the depth loss at +0.893 for an almost purely arithmetic reason -- the night is the lowest window in both arms, so the rise is a term in the loss. The same goes for every correlation of the loss with an arm's own depth, and **no row in this round reads one.**
+- **"Drawn from a wider spread" is a description of the measure, not a mechanism.** Nothing here says why the cut's depth varies more, if it does.
+- **Nothing in this round bears on any living fly**, nor on behaviour, rest, or a fly doing the same thing twice.
+
+**The order:** this section, then the code, then the run (committed unread), then the read, once. Files: `brain/flyClockWide.mjs`, `tools/flyClockWideRun.mjs`, `tools/ship/flyClockWide-selfcheck.mjs`, `brain/flyDay-stage20l.run.json`.
