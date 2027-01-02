@@ -20,6 +20,7 @@
 "use strict";
 import { createHash } from "node:crypto";
 import { trainDockES } from "../../brain/rl/dockPolicy.js";
+import { quickly } from "../../brain/rl/quickLives.mjs";   // the same training, sooner (2027-01-01)
 import { CompassEnv, NR } from "../../brain/rl/compassEnv.mjs";
 import { hashWeights, packWeights, unpackWeights } from "./paintingFly.mjs";
 import { signTest } from "./voxelHome.mjs";
@@ -46,9 +47,9 @@ export function optionsOf(arm, s) { const b = batteryOf(arm, s); return arm === 
 export function trainOne(arm, s, recipe = RECIPE, audit = AUDIT) {
     armOk(arm, s, "trainOne");
     let keptAt = -1, prev = -Infinity, last = -1;
-    const res = trainDockES({ envFactory: () => new CompassEnv(), obsDim: NR + 2, actDim: 1, maxSteps: 1500, iters: recipe.iters, pop: recipe.pop, sigma: recipe.sigma, lr: recipe.lr, trainEps: recipe.trainEps, seed: s,
+    const res = trainDockES(quickly({ envFactory: () => new CompassEnv(), obsDim: NR + 2, actDim: 1, maxSteps: 1500, iters: recipe.iters, pop: recipe.pop, sigma: recipe.sigma, lr: recipe.lr, trainEps: recipe.trainEps, seed: s,
         policyFactory: () => C.policyOf("PLASTIC", s), ...(recipe.fresh === true ? { freshEpisodes: true } : {}), ...(recipe.battery ? { batteryEps: recipe.battery } : {}), ...optionsOf(arm, s),
-        onIter: ({ it, bestScore }) => { if (bestScore > prev) { keptAt = it; prev = bestScore; } last = it; } });
+        onIter: ({ it, bestScore }) => { if (bestScore > prev) { keptAt = it; prev = bestScore; } last = it; } }));
     const fly = C.policyOf("PLASTIC", s).setParams(res.params);
     return { kind: "draw", arm, s, recipe: { ...recipe }, battery: batteryOf(arm, s), weightCount: res.params.length, weights: packWeights(res.params), weightsHash: hashWeights(res.params),
         rates: fly.rates(), keptAt: arm === "LAST" ? last : keptAt, score: C.auditScore(fly, audit), history: res.history.map((h) => ({ it: h.it, ret: h.avgReturn })) };

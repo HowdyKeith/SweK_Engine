@@ -87,6 +87,7 @@ function tick() {
   if (r.done) { if (r.info.docked) docks++; else miss++; document.getElementById("docks").textContent = docks; document.getElementById("miss").textContent = miss; obs = env.reset(Math.floor(Math.random() * 1e6)); trail = []; }
   draw(); requestAnimationFrame(tick);
 }
+Object.assign(window, { train, resetPolicy });   // the page's buttons call these by name, and a module keeps its names to itself
 tick();
 </script>
 </body>

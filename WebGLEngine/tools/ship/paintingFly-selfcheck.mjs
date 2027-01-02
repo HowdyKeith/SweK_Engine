@@ -117,7 +117,7 @@ section(() => {
     const d = trainDockES(fo), d2 = trainDockES(fo), start = P.painterFactory("FLY", 3)({ obsDim: OBS_DIM, actDim: ACT_DIM, seed: 3 }).getParams(), recAt = OBS_DIM * 34 + 34;
     ok("!! WITH A CIRCUIT IT TRAINS THAT CIRCUIT: 1,202 weights that are not the start's, the synapses' moved off 0, the same twice", d.params.length === 1202 && PF.hashWeights(d.params) === PF.hashWeights(d2.params) && PF.hashWeights(d.params) !== PF.hashWeights(start) && d.params.subarray(recAt, recAt + 313).some((v) => v !== 0));
     const src2 = src("brain/rl/dockPolicy.js");
-    ok("the factory is asked in evaluate() and in trainDockES(), and handed on to every evaluation", (src2.match(/opts\.policyFactory \? opts\.policyFactory\(/g) || []).length === 2 && /policyFactory: opts\.policyFactory \};/.test(src2));
+    ok("the factory is asked in evaluate() and in trainDockES(), and handed on to every evaluation", (src2.match(/opts\.policyFactory \? opts\.policyFactory\(/g) || []).length === 2 && /const evOpts = \{[^}]*\bpolicyFactory: opts\.policyFactory\b[^}]*\};/.test(src2));
 });
 
 console.log("\n3. THE ROUND'S NUMBERS");

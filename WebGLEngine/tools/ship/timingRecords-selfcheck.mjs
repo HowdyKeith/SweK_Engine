@@ -227,6 +227,9 @@ const rows = real.map((k) => ({ k, g: G.timings[k], s: readingOf(k), r: ratioOf(
     // SABOTAGED v4953, in a throwaway copy, the file's sha256 the same after: the factor always 1 -> 4 red (the direction, the ratchet at 44 against 9, the table, the control) | the factor upside down -> the
     // same 4 | overlapping runs counted as faster -> 1 (the control) | this line at 3x for a gate in the table -> 1 (the control) | one gate's old and new runs the wrong way round -> 1 (the table) | a gate not in the tree -> 1 (the
     // table) | STALE_AT_V4953 left out -> 0 red, and that is right: the count is then 6 against 9. The five are room under the mark, not what holds the row.
+    // 2027-01-01 (v4956) -- 22 MORE, THE SAME WAY, AND THE MARK STAYS AT 9. The slow-gates rounds of 2026-12-30 and 31 took the pauses and repeated work out of these gates' own files. Once their new times were written, 28 gates stood
+    // unexplained. All 28 were run three times with v4955's tree (862e55703) and three times with this one, by turns, alone; the 22 with every old run slower than every new one and at least 1.2x faster are at the table's foot.
+    // The others are not faster and stay unexplained, under the mark.
     const FASTER_AT_V4953 = new Map(`
 brain/advisorChip 3935 3446 3487 2576 2625 2150
 brain/autopilotAircraft 187 222 221 174 162 140
@@ -394,6 +397,28 @@ tools/ship/trainTurretSeatToday 9251 9067 8708 5816 5938 5484
 tools/ship/tuneWide 7448 7828 6604 4795 4120 5245
 tools/subDropout 2456 2510 2595 1603 2006 2051
 ui/svgPath 82 77 67 55 54 55
+tools/ship/phoneQR 10097 10051 10104 788 788 818
+tools/ship/lensingPage 4469 4449 4440 466 414 458
+ai-bridge/tools/discovery 6206 6245 6319 678 681 712
+physics/nuclear/kinetics 3513 3542 3478 699 702 833
+tools/ship/rigJobs 6112 5999 5949 1013 1012 990
+tools/ship/ecologyPage 5006 4979 4969 980 1020 968
+tools/ship/stellarPage 3105 3087 3172 628 685 678
+gfx/frontDoor 3390 3361 3379 754 742 763
+ui/stageInfo 6380 6362 6354 1483 1470 1484
+tools/ship/universeJournal 8103 8113 8135 1734 1706 1780
+tools/ship/reactorPage 4179 4178 4184 1187 1222 1224
+tools/ship/markerSingleSource 2922 2946 2908 648 666 631
+physics/statmech/binderBudget 5378 5098 5194 2159 2036 2158
+tools/ship/gitEconomy 7210 6972 7041 2574 2200 2256
+tools/ship/dockRows 4085 4065 4117 1361 1387 1318
+tools/ship/universeWire 4766 4778 4805 1455 1397 1545
+tools/ship/shipyard 5490 5444 5631 2404 2333 2318
+tools/ship/flyConnectomePage 4874 4875 4842 2015 2029 1996
+tools/ship/releasePanelRoute 6584 6592 6653 2642 2740 2839
+tools/ship/economyLockstep 9263 9195 9052 4040 4178 4026
+tools/ship/recordFloat 3230 3229 3250 1489 1509 1525
+physics/blobarium 5615 5566 5558 2555 2561 2551
 `.trim().split("\n").map((l) => { const [g, ...ms] = l.trim().split(" "); return [g + "-selfcheck.mjs", { before: ms.slice(0, 3).map(Number), runs: ms.slice(3).map(Number) }]; }));
     const STALE_AT_V4953 = Object.freeze([
         Object.freeze({ gate: "physics/statmech/ising-selfcheck.mjs", runs: Object.freeze([3270, 4144, 3330]) }),
@@ -422,8 +447,22 @@ ui/svgPath 82 77 67 55 54 55
         Object.freeze({ gate: "brain/rl/hunt-transfer-selfcheck.mjs", runs: Object.freeze([1377, 1406, 1362]) }),
         Object.freeze({ gate: "tools/ship/cameraControls-selfcheck.mjs", runs: Object.freeze([3012, 2943, 2964]) }),
     ]);
+    // 2027-01-02, after v4957's second release check: twelve read unexplained, against 9. Each was run three times alone, one after another, on the box that takes the readings; the 10 that hold to the
+    // test above are named. The mark stays at 9. SABOTAGED the same day: this list left out -> 1 red (the ratchet row).
+    const STALE_AT_V4957 = Object.freeze([
+        Object.freeze({ gate: "tools/ship/gpuTimerGL-selfcheck.mjs", runs: Object.freeze([1108, 1082, 1159]) }),
+        Object.freeze({ gate: "tools/ship/plannerEasy-selfcheck.mjs", runs: Object.freeze([2881, 2848, 2693]) }),
+        Object.freeze({ gate: "tools/ship/littlePlanet-selfcheck.mjs", runs: Object.freeze([2160, 2428, 2111]) }),
+        Object.freeze({ gate: "tools/ship/cameraControls-selfcheck.mjs", runs: Object.freeze([2311, 2335, 2337]) }),
+        Object.freeze({ gate: "ai-bridge/tools/roundhouseRoutes-selfcheck.mjs", runs: Object.freeze([3372, 3381, 3263]) }),
+        Object.freeze({ gate: "tools/fingerprint/attest-selfcheck.mjs", runs: Object.freeze([1188, 1172, 1157]) }),
+        Object.freeze({ gate: "tools/roundhouse/cartPoleBind-selfcheck.mjs", runs: Object.freeze([3389, 3640, 3405]) }),
+        Object.freeze({ gate: "tools/ship/gpuOrbits-selfcheck.mjs", runs: Object.freeze([2487, 2557, 2481]) }),
+        Object.freeze({ gate: "tools/ship/clothSoak-selfcheck.mjs", runs: Object.freeze([1513, 1503, 1463]) }),
+        Object.freeze({ gate: "render/temporalLock-selfcheck.mjs", runs: Object.freeze([1809, 1791, 1808]) }),
+    ]);
     const med = (a) => [...a].sort((x, y) => x - y)[Math.floor(a.length / 2)];
-    const named = [...STALE_AT_V3851.map((e) => ({ gate: e.gate, runs: e.v3851CodeRuns })), ...STALE_AT_V4860, ...STALE_AT_V4871, ...STALE_AT_V4950, ...STALE_AT_V4954, ...STALE_AT_V4953, ...STALE_AT_20261226];
+    const named = [...STALE_AT_V3851.map((e) => ({ gate: e.gate, runs: e.v3851CodeRuns })), ...STALE_AT_V4860, ...STALE_AT_V4871, ...STALE_AT_V4950, ...STALE_AT_V4954, ...STALE_AT_V4953, ...STALE_AT_20261226, ...STALE_AT_V4957];
     const byRuns = (x) => named.find((e) => e.gate === x.k && e.runs.length >= 3 &&
         Math.abs(med(e.runs) - x.s) / x.s <= 0.10 && x.g >= 1.5 * med(e.runs));
     // how much faster the code itself made a gate: 1 unless it was run three times each way and the two sets do not overlap

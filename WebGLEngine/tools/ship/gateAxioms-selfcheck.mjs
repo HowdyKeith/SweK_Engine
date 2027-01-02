@@ -119,6 +119,8 @@ console.log(`\n  ${pure} gates assume NOTHING outside their own arithmetic.\n`);
     const LOOPBACK_ONLY = Object.freeze(["ai-bridge/subAquariumBridge-selfcheck.mjs",
         // 2026-12-24: the page check of a release. It serves small pages of its own on 127.0.0.1 and asks the bridge it starts there; two of the calls are inside those pages.
         "tools/ship/pageOpen-selfcheck.mjs",
+        // 2026-12-31 (docs/fly-real-light.md): where the lifelike fly's time goes. Its page asks the gate's own small server for the lists of triangles it made, and nothing else.
+        "tools/ship/flyRealSplit-selfcheck.mjs",
         // 2026-12-26 (the merge of every open branch) -- eight more, each read before it was named: the bridge's keys (keptPrivate) and its login over a tunnel (tunnelLogin) ask a bridge they start; the peers' list
         // (peersCheckIn), the town's screen (screenLink), camera, home and lab, and the live picture (webLive) ask servers of their own. The other hosts written in them are made up (elsewhere.example) or are
         // words a page shows, and none of those is dialled.
@@ -135,7 +137,9 @@ console.log(`\n  ${pure} gates assume NOTHING outside their own arithmetic.\n`);
         // 2026-12-30: flyVisit starts two bridges of this tree and two small servers, all on 127.0.0.1 and 127.0.0.2; evil.example in it is only what a refused page says of itself, and is never dialled.
         "tools/ship/flyVisit-selfcheck.mjs",
         // 2026-12-30: cityStore asks a small server of its own on 127.0.0.1; the map servers named in it are answered by a stand-in, and are never dialled.
-        "tools/ship/cityStore-selfcheck.mjs"]);
+        "tools/ship/cityStore-selfcheck.mjs",
+        // 2026-12-30: townDoor asks a small server of its own on 127.0.0.1, with stand-in lamps behind it.
+        "tools/ship/townGround-selfcheck.mjs", "tools/ship/vegasModel-selfcheck.mjs", "tools/ship/townDoor-selfcheck.mjs", "tools/ship/townThings-selfcheck.mjs", "tools/ship/townMind-selfcheck.mjs"]);
     const reachOut = net.filter((f) => !LOOPBACK_ONLY.includes(f));
     ok("!! very few gates reach the NETWORK, which is what makes the suite runnable anywhere",
        reachOut.length < 20,
@@ -155,6 +159,14 @@ console.log(`\n  ${pure} gates assume NOTHING outside their own arithmetic.\n`);
     // its pixels, webcodecsFramesToMp4 paints the frames it hands the encoder -- and both SKIP BY NAME on a box
     // without that optional dependency of ai-bridge/, so the context is assumed only where it exists.
     const GPU_GATES = Object.freeze([
+        // 2027-01-02 -- cloudLabSky: the real cloud sky is drawn by cloud-lab's own shaders in headless Chromium and read back; on a real card its cost is timed.
+        "tools/ship/cloudLabSky-selfcheck.mjs",
+        // 2027-01-02 (joined for v4957) -- limbCut: a creature with a limb cut off is drawn in headless Chromium, in color and in depth, and read back.
+        "tools/ship/limbCut-selfcheck.mjs",
+        // 2026-12-31 -- robotLayers: pictures of the little robot as it was and as it is are compared point by point on a 2D canvas in headless Chromium.
+        "tools/ship/robotLayers-selfcheck.mjs",
+        // 2026-12-31 -- plantPage: the plant page draws and its picture is read back; plantsElsewhere: the voxel world's own card settings are read before and after the plants are drawn. Both in headless Chromium.
+        "tools/ship/plantPage-selfcheck.mjs", "tools/ship/plantsElsewhere-selfcheck.mjs",
         // 2026-12-29 (the chats' work merged for a test version) -- pageWrites: the engine page's writes to itself are counted in headless Chromium, and its pictures read back (a 2D canvas).
         "tools/ship/pageWrites-selfcheck.mjs",
         // 2026-12-29 -- flyQuakeAlong: a phone's and a pretended headset's picture of somebody else's Quake is read back (a 2D canvas) in headless Chromium, only where SWEK_QUAKE names a folder with the game.
@@ -258,6 +270,16 @@ console.log(`\n  ${pure} gates assume NOTHING outside their own arithmetic.\n`);
         // UNNUMBERED (2026-12-24, the real fly, docs/fly-real.md): fly-real.html draws the fly in WebGL2. The page gate reads its canvas back and counts its drawing orders (software, everywhere); the cost gate times its pictures, on the rig's card where
         // hardwareLadder.mjs climbs to one and in software elsewhere, as reference readings only. Both skip by name without a browser.
         "tools/ship/flyRealRun-selfcheck.mjs", "tools/ship/flyRealCost-selfcheck.mjs",
+        // 2026-12-31 (docs/fly-real-light.md): the same fly drawn from thin lists: where its time goes, and its pictures against the full one's, both in Chromium's WebGL2.
+        "tools/ship/flyRealSplit-selfcheck.mjs", "tools/ship/flyRealThin-selfcheck.mjs",
+        // 2027-01-01 (docs/fly-real-flight.md): its wings in a layer of half the size, the pictures with and without it read back in Chromium's WebGL2.
+        "tools/ship/flyRealHaze-selfcheck.mjs",
+        // 2027-01-01 (docs/fly-real-first-picture.md): how long its first picture takes, read in Chromium's WebGL2.
+        "tools/ship/flyRealFirst-selfcheck.mjs",
+        // UNNUMBERED (2026-12-30): the notice board of Avatar Town. avatar-town.html is opened twice in headless Chromium, and the 2D canvases the notes are written on are read back, to hold that Town TV sees not one word; --pure needs no browser.
+        "tools/ship/townLamps-selfcheck.mjs", "tools/ship/vegasModel-selfcheck.mjs", "tools/ship/townCardRun-selfcheck.mjs", "tools/ship/townDoor-selfcheck.mjs", "tools/ship/townThings-selfcheck.mjs",
+        // UNNUMBERED (2026-12-31): the owner's own town. my-town.html is opened in headless Chromium and its picture read back: lit windows, snow on the roofs, people and cars; --pure needs no browser.
+        "tools/ship/townSky-selfcheck.mjs", "tools/ship/townLife-selfcheck.mjs", "tools/ship/townStreets-selfcheck.mjs", "tools/ship/myTownHeadset-selfcheck.mjs", "tools/ship/townBus-selfcheck.mjs", "tools/ship/townSounds-selfcheck.mjs", "tools/ship/townIndoors-selfcheck.mjs",
     ]);
     const gpuNow = [...byGate.entries()].filter(([, h]) => h.includes("gpu")).map(([f]) => f).sort();
     const arrived = gpuNow.filter((g) => !GPU_GATES.includes(g));

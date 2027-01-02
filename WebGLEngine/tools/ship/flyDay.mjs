@@ -1,7 +1,7 @@
 // WebGLEngine/tools/ship/flyDay.mjs -- UNNUMBERED (the version is chosen at ship time). Gates: tools/ship/flyDay-selfcheck.mjs (pure) and tools/ship/flyDayRun-selfcheck.mjs (the page). Registered first:
 // brain/FLY_DAY_DEMO_WIP.md sections 6 and 6.1 (committed before this file existed).
 //
-//   node tools/ship/flyDay.mjs --out <json path> [--stage 1|1b|2|3|4a|4b|5|6|8|10|12b|13b] [--lead sky|runup] [--size 256] [--hardware] [--tryout]
+//   node tools/ship/flyDay.mjs --out <json path> [--stage 1|1b|2|3|4a|4b|5|6|8|10|12b|13b|18b] [--lead sky|runup] [--size 256] [--hardware] [--tryout]
 // --stage 1b (section 7) runs ONE arm a file (--lead sky or runup): the 30 fresh runs (seeds 11 to 20) and the two not-blind extras (PASS 1 and 9), and D2 with that lead.
 // --stage 2 (section 9) runs the orient act's registered card lives (brain/flyDayOrientPage.orientActOnCard: PLASTIC draw 1 with its committed weights, FAR, lives k 0 and 1, the cube at 256): every tick's
 //   card-against-key difference (C1), the whole band every 100th tick, and the tick's clock (T, read on a hardware adapter only). Read by tools/flyDayStage2Agg.mjs with the key-path file.
@@ -52,6 +52,8 @@
 //   and (b); the three circuit files fetched and hashed by the page; his circuit, her step and her ear's panel drawn every 10 ticks; every tick timed whole; 0 and 1 with every tick). Read by
 //   tools/flyDayStage13bAgg.mjs with 13a's node file (brain/flyDay-stage13a.node.json). --size, --lead and --hardware are refused. With --tryout: 13a's try-out courtships 0 and 1 (the chase's
 //   try-out lives 0 and 1, LIF seeds 1700000001 and 1700007920), every tick.
+// --stage 18b (section 45) runs THE COURTSHIP WITH HIS OWN SONG on the page with no WebGPU device asked for (brain/flySingPage.singAct: courtships 0 to 3 on her circuit (b), his wiring whole and with
+//   dPR1 silenced; 0 and 1 with every tick). Read by tools/flySingPageRun.mjs with its node file. --size, --lead and --hardware are refused. With --tryout: courtship 60, once each way.
 // --stage 11b (section 20) runs THE WALK UP THE PLUME on the page with no WebGPU device asked for: the plume's small copy (vendor/plume/, fetched, checked and unpacked by the page, each part timed);
 //   walks 0 to 19, each of the five ways (brain/flyDayPlumePage.walkActOnPage: the whole walker's shown, every sample drawn and timed, the other four computed only; 0 and 1 with every sample); and
 //   stage 8's days 0 to 9 with their walks in them (brain/flyDayCpuDay.dayOnCpu's `walk`). Read by tools/flyDayStage11bAgg.mjs with tools/flyDayPlumeRun.mjs's node file. --size, --lead and --hardware are
@@ -88,6 +90,7 @@ import * as ES from "../../brain/flyDayEscape.mjs";
 import { TRYOUT as TRY10 } from "../flyDayEscapeRun.mjs";
 import * as SG from "../../brain/flyDaySong.mjs";
 import * as CP from "../../brain/flyDayCourtPage.mjs";
+import * as SP from "../../brain/flySingPage.mjs";
 import * as WD from "../../brain/flyDayPlume.mjs";
 import * as FD from "../../brain/flyDayFollow.mjs";
 import { modulesOf } from "../flyDayPlumeRun.mjs";
@@ -108,6 +111,7 @@ export function readOptions(values, flags = new Set()) {
     const stage = v["--stage"] === undefined ? "1" : String(v["--stage"]);
     if (stage !== "15b")   // stage 15b (section 28) is accepted here too
     if (stage !== "11b")   // stage 11b (section 20) is accepted here too
+    if (stage !== "18b")   // stage 18b (section 45) is accepted here too
     if (stage !== "13b")   // stage 13b (section 26) is accepted here too
     if (stage !== "12b")   // stage 12b (section 22) is accepted here too
     if (stage !== "10")   // stage 10 (section 18) is accepted here; the list below is the older stages'
@@ -139,6 +143,7 @@ export function readOptions(values, flags = new Set()) {
     if (stage === "13b" && lead !== null) return bad("--lead is stage 1b's (section 7): stage 13b is the courtship, which has no threat (26.2)");
     if (stage === "13b" && v["--size"] !== undefined) return bad("--size is the card's cube: stage 13b renders no cube (26.2)");
     if (stage === "13b" && flags.has("--hardware")) return bad("--hardware is the card's: stage 13b asks for no device (26.2)");
+    if (stage === "18b" && (lead !== null || v["--size"] !== undefined || flags.has("--hardware"))) return bad("--lead, --size and --hardware are other stages': stage 18b is the courtship with his own song, and asks for no device (45.3)");
     if (stage === "11b" && lead !== null) return bad("--lead is stage 1b's (section 7): stage 11b's days have the day's lead-in, sky (20.2)");
     if (stage === "11b" && v["--size"] !== undefined) return bad("--size is the card's cube: stage 11b renders no cube (20.2)");
     if (stage === "11b" && flags.has("--hardware")) return bad("--hardware is the card's: stage 11b asks for no device (20.2)");
@@ -476,6 +481,23 @@ export async function runDay13b({ tryout = false, kit = {}, engineRoot = ENG, co
         circuits: got.circuits || null, courtships: got.courtships, pageErrors: rr.pageErrors || [] };
 }
 
+/** Stage 18b's page script (section 45): the courtships with his own song, both ways, everything drawn. */
+const PAGE_SCRIPT_18B = `async (a) => {
+    const CP = await import("/brain/flyDayCourtPage.mjs"), SP = await import("/brain/flySingPage.mjs");
+    const canvas = (w, h) => { const c = document.createElement("canvas"); c.width = w; c.height = h; document.body.appendChild(c); return c; };
+    const kit = await CP.courtKitOf(), circuit = await SP.songKitOf(), r = {};
+    for (const way of SP.SING_PAGE.ways) { r[way] = await SP.singAct({ kit, circuit, way, courtships: a.ks.map(SP.courtshipOf), keep: true, canvases: { world: canvas(480, 270), eye: canvas(480, 270), gf: canvas(480, 120), ear: canvas(480, 280), song: canvas(480, 150) } }); console.log("[swek-step] " + way); }
+    return { r: { ...r, files: kit.files, cut: circuit.sha }, browser: { userAgent: navigator.userAgent, cores: navigator.hardwareConcurrency } };
+}`;
+/** Stage 18b on the page (section 45's PAGE, SOUND and D3-SING): courtships 0 to 3, or with `tryout` courtship 60, which no row reads. */
+export async function runDay18b({ tryout = false, kit = {}, engineRoot = ENG } = {}) {
+    const K = { runPage: runInEngineOrigin, loadavg: () => os.loadavg(), read: (rel) => fs.readFileSync(path.join(engineRoot, rel)), ...kit }, load0 = K.loadavg(), modules = Object.fromEntries(SP.MODULES.map((m) => [m, createHash("sha256").update(K.read(m)).digest("hex")]));
+    const rr = await K.runPage({ engineRoot, timeoutMs: DAY_PAGE_TIMEOUT_MS, script: PAGE_SCRIPT_18B, args: { ks: tryout ? [60] : SP.SING_PAGE.page } });
+    if (rr.skipped) return { skipped: true, reason: String(rr.reason || "no reason given") };
+    if (!rr.ok || !rr.result || !rr.result.r) return { failed: true, reason: String(rr.reason || rr.error || (rr.pageErrors || []).join(" | ") || "the page returned nothing").slice(0, 400) };
+    return { round: SP.SING_PAGE.round, section: SP.SING_PAGE.section, registeredAt: SP.SING_PAGE.registeredAt, tryout, browser: rr.result.browser, load: { before: load0, after: K.loadavg() }, modules, ...rr.result.r, pageErrors: rr.pageErrors || [] };
+}
+
 /** Stage 11b's page script (section 20): the plume's copy loaded and timed, the walks, and the days with their walks in them (stage 8's days: one-eyed, on the CPU, no song, with the page's key). */
 export const PAGE_SCRIPT_11B = `async (a) => {
     const WP = await import("/brain/flyDayPlumePage.mjs"), P = await import("/brain/flyDayCpuDay.mjs"), P3 = await import("/brain/flyDayForagePage.mjs");
@@ -552,10 +574,12 @@ export async function main(argv, io) {
         : o.opts.stage === "10" ? await runDay10({ tryout: o.opts.tryout, kit: io.kit || {} })
         : o.opts.stage === "11b" ? await runDay11b({ tryout: o.opts.tryout, kit: io.kit || {} })
         : o.opts.stage === "15b" ? await runDay15b({ tryout: o.opts.tryout, kit: io.kit || {} })
+        : o.opts.stage === "18b" ? await runDay18b({ tryout: o.opts.tryout, kit: io.kit || {} })
         : o.opts.stage === "13b" ? await runDay13b({ tryout: o.opts.tryout, kit: io.kit || {} })
         : o.opts.stage === "12b" ? await runDay12b({ tryout: o.opts.tryout, kit: io.kit || {} }) : await runDay({ ...o.opts, kit: io.kit || {} });
     if (r.skipped && o.opts.stage === "11b") { io.err(`${TAG} no browser page here (stage 11b asks for no device): ${r.reason}`); return 3; }
     if (r.skipped && o.opts.stage === "15b") { io.err(`${TAG} no browser page here (stage 15b asks for no device): ${r.reason}`); return 3; }
+    if (r.skipped && o.opts.stage === "18b") { io.err(`${TAG} no browser page here (stage 18b asks for no device): ${r.reason}`); return 3; }
     if (r.skipped && o.opts.stage === "13b") { io.err(`${TAG} no browser page here (stage 13b asks for no device): ${r.reason}`); return 3; }
     if (r.skipped && o.opts.stage === "12b") { io.err(`${TAG} no browser page here (stage 12b asks for no device): ${r.reason}`); return 3; }
     if (r.skipped && o.opts.stage === "10") { io.err(`${TAG} no browser page here (stage 10 asks for no device): ${r.reason}`); return 3; }
@@ -571,6 +595,12 @@ export async function main(argv, io) {
         try { (io.writeFile || fs.writeFileSync)(o.opts.out, JSON.stringify(r) + "\n"); }
         catch (e) { io.err(`${TAG} could not write --out ${o.opts.out}: ${String((e && e.message) || e).slice(0, 200)}`); return 1; }
         io.out(`${TAG} wrote ${o.opts.out}: ${r.walks.length} walks and ${r.days.length} page days with a walk in them${r.tryout ? " (TRYOUT: not the registered run)" : ""}, stage 11b, no device asked for; no row is printed here (tools/flyDayStage11bAgg.mjs reads it with the node file)`);
+        return 0;
+    }
+    if (o.opts.stage === "18b") {
+        try { (io.writeFile || fs.writeFileSync)(o.opts.out, JSON.stringify(r) + "\n"); }
+        catch (e) { io.err(`${TAG} could not write --out ${o.opts.out}: ${String((e && e.message) || e).slice(0, 200)}`); return 1; }
+        io.out(`${TAG} wrote ${o.opts.out}: ${r.own.length + r.quiet.length} page courtships with his own song${r.tryout ? " (TRYOUT: not the registered run)" : ""}, stage 18b, no device asked for; no row is printed here (tools/flySingPageRun.mjs --read reads it)`);
         return 0;
     }
     if (o.opts.stage === "13b") {

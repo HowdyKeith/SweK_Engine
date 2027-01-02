@@ -40,6 +40,7 @@
 // between the second and third is a command-line argument. I had written "the canvas context" into the
 // module's header as the cause; the gate measured "adapter" and the header was corrected to match.
 "use strict";
+import { until } from "../tools/ship/askPage.mjs";
 import { mainText } from "../tools/ship/mainText.mjs";
 import fs from "node:fs";
 import os from "node:os";
@@ -245,8 +246,7 @@ window.__door = r;
         const pg = await (await b.newContext()).newPage();
         const errs = []; pg.on("pageerror", (e) => errs.push(String(e.message)));
         await pg.goto(`http://${host}:${port}/gfx-door-probe.html`, { waitUntil: "load" }).catch(() => {});
-        await pg.waitForTimeout(900);
-        const txt = await pg.evaluate(() => document.getElementById("o").textContent);
+        const txt = await until(() => pg.evaluate(() => document.getElementById("o").textContent), (t) => { JSON.parse(t); return true; }, 900);   // the probe writes its verdict once, as JSON
         await pg.close();
         let d = null; try { d = JSON.parse(txt); } catch { /* left null */ }
         return { d, errs, txt };

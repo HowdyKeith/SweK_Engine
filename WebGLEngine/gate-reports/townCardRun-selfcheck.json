@@ -1,0 +1,14 @@
+{
+ "gate": "tools/ship/townCardRun-selfcheck.mjs",
+ "at": "2027-01-01",
+ "tables": [],
+ "notes": [
+  "the whole reading is rig-out/town-card.json"
+ ],
+ "skipped": [
+  {
+   "what": "Avatar Town on a card",
+   "why": "only a job that asks for it by name opens it"
+  }
+ ]
+}

@@ -72,6 +72,7 @@ import { decodePNG } from "./pngCoverage.mjs";
 import { gateReport } from "./gateReport.mjs";
 import { VIEWS, stackFromVoxels, frameFor, cpuRaster, rasterDiff, layoutGrid, stackCost, sixOverlapping } from "../../render/spriteStack.mjs";
 import { demoVoxels } from "../../render/spriteStackModel.mjs";
+import { until, framesOf } from "./askPage.mjs";
 
 const T_START = performance.now();
 const ENG = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
@@ -324,7 +325,7 @@ else {
         page.on("console", (m) => { if (m.type() === "error" && !/status of 404/.test(m.text())) errs.push(m.text().slice(0, 200)); });
         await page.goto(`http://${SECURE_HOST}:${srv.address().port}/sprite-stack.html?count=24&view=V1&spin=0`);
         await page.waitForFunction(() => window.__stackReady === true, null, { timeout: 60000 }).catch(() => {});
-        await page.waitForTimeout(700);
+        await until(() => page.textContent("#stat"), (t) => /24 stacks, 18 slices each \| draw calls: 1, quads: 432 /.test(t), 700); await framesOf(page, 3, 700);
         const stat = await page.textContent("#stat"), rect = await page.evaluate(() => { const r = document.getElementById("c").getBoundingClientRect(); return { x: Math.round(r.x), y: Math.round(r.y), w: Math.round(r.width), h: Math.round(r.height) }; });
         const shot = decodePNG(await page.locator("#c").screenshot());   // the canvas element itself: nothing of it can fall outside the viewport
         ok("the page started with no page error and its status line names the view, 24 stacks of 18 slices, ONE draw call and 432 quads", errs.length === 0 && /V1 lean 1 \| 24 stacks, 18 slices each \| draw calls: 1, quads: 432 /.test(stat), `${stat.slice(0, 110)}${errs.length ? " | " + errs.join(" | ") : ""}`);

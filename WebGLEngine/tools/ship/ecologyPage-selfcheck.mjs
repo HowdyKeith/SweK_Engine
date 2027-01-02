@@ -18,6 +18,7 @@
 // And section 5 is the one the page exists for: drag the harvest slider, which kills BOTH species, and the
 // average PREY population must go UP on screen.
 "use strict";
+import { until } from "./askPage.mjs";
 import fs from "node:fs";
 import path from "node:path";
 import { createRequire } from "node:module";
@@ -111,7 +112,6 @@ console.log("\n4. *** THE REAL BROWSER ***");
         });
         await pg.setViewportSize({ width: 1280, height: 860 });
         await pg.goto("http://localhost:8787/ecology.html", { waitUntil: "load" }).catch(() => {});
-        await pg.waitForTimeout(900);
 
         const read = () => pg.evaluate(() => ({
             mx: document.getElementById("mx").textContent, my: document.getElementById("my").textContent,
@@ -125,13 +125,13 @@ console.log("\n4. *** THE REAL BROWSER ***");
             const el = document.getElementById(i); el.value = String(val); el.dispatchEvent(new Event("input"));
         }, [id, v]);
 
-        const r0 = await read();
+        const FP = fixedPoint(DEFAULTS), near = (r, x, y = null) => Math.abs(parseFloat(r.mx) - x) < 5e-4 && (y === null || Math.abs(parseFloat(r.my) - y) < 5e-4);
+        const r0 = await until(read, (r) => r.pw > 400 && r.pb > 400 && r.sw > 400 && near(r, FP.x, FP.y) && /BOUNDED/.test(r.verdict), 900);
         ok("!! the page loads with no script error", errs.length === 0, errs.join(" | "));
         ok("...and both canvases really fill their boxes, not the intrinsic 300x150",
             r0.pw > 400 && r0.pb > 400 && r0.sw > 400, `phase ${r0.pw}/${r0.pb} series ${r0.sw}`);
 
         // THE TIME-AVERAGE THEOREM, ON SCREEN
-        const FP = fixedPoint(DEFAULTS);
         ok("!! the screen's mean prey equals the exact gamma/delta",
             Math.abs(parseFloat(r0.mx) - FP.x) < 5e-4, `screen ${r0.mx} vs exact ${FP.x}`);
         ok("!! ...and the mean predator equals the exact alpha/beta",
@@ -144,8 +144,8 @@ console.log("\n4. *** THE REAL BROWSER ***");
         console.log("\n5. *** DRAG THE HARVEST SLIDER AND WATCH THE PREY AVERAGE RISE ***");
         const ladder = [];
         for (const h of [0, 10, 20, 30]) {
-            await setSlider("h", h); await pg.waitForTimeout(450);
-            const r = await read();
+            const was = (await read()).ex; await setSlider("h", h);   // wait for the page's own exact value to move, which the slider's run prints with the averages; what the averages then are is the rows' business
+            const r = await until(read, (q) => h === 0 || q.ex !== was, 450);
             ladder.push({ h: h / 100, prey: parseFloat(r.mx), pred: parseFloat(r.my) });
         }
         let rising = true, falling = true;
@@ -164,15 +164,15 @@ console.log("\n4. *** THE REAL BROWSER ***");
 
         // ---- 6. THE SPIRAL THAT ISN'T ------------------------------------------------------------------
         console.log("\n6. *** THE DISSIPATIVE STEPPER MUST ANNOUNCE ITSELF, NOT DRAW SOMETHING PLAUSIBLE ***");
-        await setSlider("h", 0); await pg.waitForTimeout(300);
-        await pg.selectOption("#int", "euler"); await pg.waitForTimeout(700);
-        const rE = await read();
+        await setSlider("h", 0); await until(read, (r) => near(r, FP.x), 300);
+        await pg.selectOption("#int", "euler");
+        const rE = await until(read, (r) => /BLEW UP/i.test(r.verdict) && r.mx === "—" && r.my === "—", 700);
         ok("!! *** explicit Euler is reported as BLOWING UP, not as a settling ecosystem ***",
             /BLEW UP/i.test(rE.verdict), rE.verdict.slice(0, 160));
         ok("...and the page declines to print averages for a run that died", rE.mx === "—" && rE.my === "—",
             `prey "${rE.mx}" predator "${rE.my}"`);
-        await pg.selectOption("#int", "symplectic"); await pg.waitForTimeout(700);
-        const rS = await read();
+        await pg.selectOption("#int", "symplectic");
+        const rS = await until(read, (r) => /BOUNDED/.test(r.verdict) && near(r, FP.x), 700);
         ok("!! ...and going back to the symplectic stepper restores a bounded orbit -- the failure is not sticky",
             /BOUNDED/.test(rS.verdict) && Math.abs(parseFloat(rS.mx) - FP.x) < 5e-4, rS.verdict);
         ok("...and every integrator the module registers is offered on the page",

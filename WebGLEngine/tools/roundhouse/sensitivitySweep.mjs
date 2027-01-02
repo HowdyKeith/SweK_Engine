@@ -31,26 +31,35 @@ const ONE = path.join(HERE, "sensitivityOne.mjs");
 /** 90 s clears every device that finishes -- the slowest was pipe3d at 56.5 s -- with half again in hand. */
 export const DEVICE_CAP_MS = 90000;
 
-export async function sensitivitySweepBudgeted({ capMs = DEVICE_CAP_MS, onDevice = null, devices = null } = {}) {
+/** 2027-01-01, backlog `libm-twof-over-its-cap`: `jobs` devices at a time, each still in a process of its own. What is handed back is in the LIST'S order whatever finishes first, so it is the one-at-a-time sweep's
+ *  but for the times; `summary.totalMs` stays the sum over the devices and not the wait. `child` is a gate's: a stand-in for sensitivityOne.mjs. */
+export async function sensitivitySweepBudgeted({ capMs = DEVICE_CAP_MS, onDevice = null, devices = null, jobs = 1, child = ONE } = {}) {
+    if (!Number.isInteger(jobs) || jobs < 1) throw new Error(`sensitivitySweep.sensitivitySweepBudgeted: jobs is a whole number from 1 (got ${jobs})`);
     const list = devices || DEVICE_NAMES;
     const rows = [], cost = {}, overCap = [], errored = [], noModes = [];
     let determinismFailures = 0;
-    for (const device of list) {
-        const t0 = Date.now();
+    const one = async (device) => {
+        const t0 = Date.now(), got = { device };
         try {
-            const { stdout } = await run(process.execPath, [ONE, device],
+            const { stdout } = await run(process.execPath, [child, device],
                                          { timeout: capMs, maxBuffer: 64 * 1024 * 1024, killSignal: "SIGKILL" });
             const r = JSON.parse(stdout);
             // UNNUMBERED (2026-11-28): a device the mode table holds no mode for is not an ERROR -- the in-process sweep never visits it -- so it is named on its own list
-            if (r.error === "no modes") noModes.push(device);
-            else if (r.error) errored.push(device);
-            else { rows.push(...r.rows); determinismFailures += r.determinismFailures || 0; }
+            if (r.error === "no modes") got.to = noModes;
+            else if (r.error) got.to = errored;
+            else { got.rows = r.rows; got.failures = r.determinismFailures || 0; }
         } catch (e) {
-            if (e.killed || e.signal === "SIGKILL") overCap.push(device);
-            else errored.push(device);
+            got.to = e.killed || e.signal === "SIGKILL" ? overCap : errored;
         }
-        cost[device] = Date.now() - t0;
-        if (onDevice) onDevice(device, cost[device], overCap.includes(device));
+        got.ms = Date.now() - t0;
+        if (onDevice) onDevice(device, got.ms, got.to === overCap);
+        return got;
+    };
+    const done = new Array(list.length); let next = 0;
+    await Promise.all(Array.from({ length: Math.min(jobs, list.length) }, async () => { while (next < list.length) { const i = next++; done[i] = await one(list[i]); } }));
+    for (const g of done) {
+        cost[g.device] = g.ms;
+        if (g.to) g.to.push(g.device); else { rows.push(...g.rows); determinismFailures += g.failures; }
     }
     return {
         rows, determinismFailures, cost,

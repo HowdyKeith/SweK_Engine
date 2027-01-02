@@ -37,16 +37,19 @@ export function inset(r, d) {
 }
 const cross = (a, b, c, d) => { const s = (p, q, r) => (q[0] - p[0]) * (r[1] - p[1]) - (q[1] - p[1]) * (r[0] - p[0]); return s(a, b, c) * s(a, b, d) < 0 && s(c, d, a) * s(c, d, b) < 0; };
 const hipOf = (r) => { for (const d of [2.6, 1.8, 1.1]) { const q = inset(r, d); if (q) return q; } return null; };
+/** Which way a street may be driven: 1 along its line, -1 against it, 0 both. And whether one may park on its left and right: 1, 0, or null where the map does not say. */
+export const wayOf = (t) => (/^(yes|true|1)$/.test(t.oneway || "") ? 1 : /^(-1|reverse)$/.test(t.oneway || "") ? -1 : t.oneway === "no" ? 0 : /^(roundabout|circular)$/.test(t.junction || "") || t.highway === "motorway" ? 1 : 0);
+export const parkOf = (t) => ["left", "right"].map((s) => { const v = t["parking:" + s] || t["parking:both"] || t["parking:lane:" + s] || t["parking:lane:both"]; return !v ? null : /^(no|none|no_parking|no_stopping|no_standing|separate|fire_lane)$/.test(v) ? 0 : 1; });
 /** The town as numbers. data: { elements } from /city/town; at: [lat, lon], the point that becomes 0, 0 (the owner's own, not the rounded one that was asked for). */
 export function plan(data, at) {
-    const k = M_LAT * Math.cos(at[0] * Math.PI / 180), xz = (g) => [(g.lon - at[1]) * k, -(g.lat - at[0]) * M_LAT], line = (g) => (g || []).filter(Boolean).map(xz), out = { at: [...at], houses: [], roads: [], water: [], green: [], streams: [], trees: [] };
+    const k = M_LAT * Math.cos(at[0] * Math.PI / 180), xz = (g) => [(g.lon - at[1]) * k, -(g.lat - at[0]) * M_LAT], line = (g) => (g || []).filter(Boolean).map(xz), out = { at: [...at], houses: [], roads: [], water: [], green: [], streams: [], trees: [], signals: [] };
     const seen = new Set(), ring = (r) => { const s = r.slice(); if (s.length > 1 && s[0][0] === s[s.length - 1][0] && s[0][1] === s[s.length - 1][1]) s.pop(); return s; };
     for (const e of data.elements || []) {
-        const t = e.tags || {}, id = `${e.type}/${e.id}`; if (seen.has(id)) continue; seen.add(id); if (e.type === "node") { if (t.natural === "tree" && Number.isFinite(e.lat) && Number.isFinite(e.lon)) out.trees.push(xz(e)); continue; }
+        const t = e.tags || {}, id = `${e.type}/${e.id}`; if (seen.has(id)) continue; seen.add(id); if (e.type === "node") { if (t.natural === "tree" && Number.isFinite(e.lat) && Number.isFinite(e.lon)) out.trees.push(xz(e)); if (t.highway === "traffic_signals" && Number.isFinite(e.lat) && Number.isFinite(e.lon)) out.signals.push(xz(e)); continue; }
         const outer = e.type === "relation" ? rings((e.members || []).filter((m) => m.role !== "inner").map((m) => line(m.geometry))) : [line(e.geometry)], closed = (o) => o.length > 3 && o[0][0] === o[o.length - 1][0] && o[0][1] === o[o.length - 1][1];
         if (t.building && t.building !== "no") { for (const o of outer) { const r = ring(o); if (!closed(o) || r.length < 3) continue; const m2 = Math.abs(area(r)); if (m2 < 4) continue; if (area(r) < 0) r.reverse(); const { h, said } = heightOf(t, m2), c = r.reduce((s, p) => [s[0] + p[0] / r.length, s[1] + p[1] / r.length], [0, 0]);
             out.houses.push({ id, outline: r, height: h, said, area: m2, name: t.name || "", address: addressOf(t), kind: t.building, colour: /^#[0-9a-f]{6}$/i.test(t["building:colour"] || "") ? parseInt(t["building:colour"].slice(1), 16) : null, centre: c, pitched: r.length === 4 && HOMES.test(t.building) && t["roof:shape"] !== "flat" && m2 < 400 && h < 12, hip: r.length !== 4 && HOMES.test(t.building) && t["roof:shape"] !== "flat" && m2 < 600 && h < 12 ? hipOf(r) : null }); } }
-        else if (t.highway) { const w = ROADS[String(t.highway).replace(/_link$/, "")]; if (w && outer[0].length > 1 && !/^(yes|building_passage)$/.test(t.tunnel || "")) out.roads.push({ width: num(t.width) >= 1 ? num(t.width) : w, line: outer[0], name: t.name || "", foot: w < 3 }); }
+        else if (t.highway) { const w = ROADS[String(t.highway).replace(/_link$/, "")]; if (w && outer[0].length > 1 && !/^(yes|building_passage)$/.test(t.tunnel || "")) out.roads.push({ width: num(t.width) >= 1 ? num(t.width) : w, line: outer[0], name: t.name || "", foot: w < 3, kind: String(t.highway).replace(/_link$/, ""), way: wayOf(t), park: parkOf(t) }); }
         else if (t.natural === "water") for (const o of outer) { if (closed(o)) out.water.push(ring(o)); } else if (t.waterway) { if (outer[0].length > 1) out.streams.push({ width: t.waterway === "river" ? 18 : t.waterway === "canal" ? 10 : 3, line: outer[0] }); }
         else if (t.natural === "wood" || t.landuse || t.leisure) for (const o of outer) if (closed(o)) out.green.push({ ring: ring(o), wood: t.natural === "wood" || t.landuse === "forest" });
     }
@@ -77,7 +80,7 @@ export function layers(p, earcut, ground = null) {
         for (let i = 0; i < N; i++) {
             const a = r[i], b = r[(i + 1) % N], L = Math.hypot(b[0] - a[0], b[1] - a[1]); if (L < 1.8) continue; const ux = (b[0] - a[0]) / L, uz = (b[1] - a[1]) / L, ox = uz * 0.06, oz = -ux * 0.06;
             const pane = (c, d, w, y0, y1) => { const A = [a[0] + ux * (d - w / 2) + ox, a[1] + uz * (d - w / 2) + oz], B = [a[0] + ux * (d + w / 2) + ox, a[1] + uz * (d + w / 2) + oz]; put("windows", c, [A[0], y0, A[1]], [A[0], y1, A[1]], [B[0], y0, B[1]], [B[0], y0, B[1]], [A[0], y1, A[1]], [B[0], y1, B[1]]); };
-            const n = Math.min(40, Math.max(1, Math.round(L / (home ? 3 : 3.4)))), w = Math.min(home ? 1.1 : 1.7, L / n - 0.6), mid = Math.floor(n / 2), y0 = i === door ? Math.max(ground.at((a[0] + b[0]) / 2, (a[1] + b[1]) / 2), floor - 1) + 0.05 : 0; if (i === door) pane(shed ? 0xdadada : DOORS[hash(h.id + "d") % DOORS.length], L * (mid + 0.5) / n, shed ? Math.min(2.6, L - 0.6) : home ? 1.05 : Math.min(2.2, L - 0.5), y0, Math.min(y0 + 2.1, eaves - 0.1));
+            const n = Math.min(40, Math.max(1, Math.round(L / (home ? 3 : 3.4)))), w = Math.min(home ? 1.1 : 1.7, L / n - 0.6), mid = Math.floor(n / 2), y0 = i === door ? Math.max(ground.at((a[0] + b[0]) / 2, (a[1] + b[1]) / 2), floor - 1) + 0.05 : 0; if (i === door) { const s = L * (mid + 0.5) / n, wide = shed ? Math.min(2.6, L - 0.6) : home ? 1.05 : Math.min(2.2, L - 0.5); h.door = { x: a[0] + ux * s, z: a[1] + uz * s, out: [uz, -ux], wide, floor: y0, colour: shed ? 0xdadada : DOORS[hash(h.id + "d") % DOORS.length] }; pane(h.door.colour, s, wide, y0, Math.min(y0 + 2.1, eaves - 0.1)); }
             for (let k = 0; k < rows; k++) for (let j = 0; j < n; j++) { const s = floor + 3 * k + 0.95; if ((k === 0 && i === door && j === mid) || s + 1 > eaves) continue; pane(0x33475a, L * (j + 0.5) / n, w, s, Math.min(s + 1.35, eaves - 0.15)); }
         }
     }, drives = []; if (ground) for (const q of p.roads) if (!q.foot) for (let i = 1; i < q.line.length; i++) drives.push([...q.line[i - 1], ...q.line[i]]);
@@ -94,6 +97,8 @@ export function layers(p, earcut, ground = null) {
     }
     for (const k of Object.keys(out)) out[k] = { pos: new Float32Array(out[k].pos), col: new Float32Array(out[k].col) }; return out;
 }
+/** The doorway of a house: the door that is drawn, or, where none is, the middle of its longest wall. */
+export function doorwayOf(h) { if (h.door) return h.door; let best = null, long = 0; h.outline.forEach((a, i) => { const b = h.outline[(i + 1) % h.outline.length], L = Math.hypot(b[0] - a[0], b[1] - a[1]); if (L > long) { long = L; best = { x: (a[0] + b[0]) / 2, z: (a[1] + b[1]) / 2, out: [(b[1] - a[1]) / L, -(b[0] - a[0]) / L], wide: 1.05, floor: h.floor || 0 }; } }); return best; }
 /** The town as OpenCities would give it. */
 export function townFromMap(THREE, data, at, { ground = null } = {}) {
     const p = plan(data, at); if (ground) settle(p, ground); const group = new THREE.Group(), made = {}, L = layers(p, (r) => THREE.ShapeUtils.triangulateShape(r.map((q) => new THREE.Vector2(q[0], q[1])), []), ground);

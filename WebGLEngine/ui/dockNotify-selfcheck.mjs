@@ -29,6 +29,7 @@ import { resolvePlaywright, browserSkipReason, HEADLESS_SHELL } from "../tools/s
 import { noComments } from "../tools/ship/sourceScan.mjs";
 import { cardOf, grantCardOf, outcomeLine, KEY_PREFIX, GRANT_KEY, POLL_MS } from "./peerRequestNotify.js";
 import { stackTop, DONE_CLOSE_MS, STACK_ID } from "./dockNotify.js";
+import { until } from "../tools/ship/askPage.mjs";
 
 const require_ = createRequire(import.meta.url);
 const ENG = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
@@ -117,7 +118,7 @@ console.log("\n3. LIVE, IN CHROMIUM, AGAINST A STUB BRIDGE");
             const click = (key, label) => page.evaluate(([k, l]) => { const c = [...document.querySelectorAll("#swekDockNotify .swekDockCard")].find((x) => x.dataset.key === k), b = c && [...c.querySelectorAll(".swekDockCardActions button")].find((x) => x.textContent === l); if (b) b.click(); return !!b; }, [key, label]);
             const K1 = KEY_PREFIX + "gate-x:" + D1, K2 = KEY_PREFIX + "gate-y:" + D2, K3 = KEY_PREFIX + "gate-x:" + D3;
             S.list = [req("gate-x", D1), req("gate-y", D2, false)];
-            await page.goto(base, { waitUntil: "load" }); await page.waitForTimeout(700);
+            await page.goto(base, { waitUntil: "load" }); await until(async () => [await cards(), await page.evaluate(() => window.__plays.length)], ([c, n]) => c.length === 2 && n === 2, 700);
             const c1 = await card(K1), c2 = await card(K2), top = await page.evaluate(() => document.getElementById("swekDockNotify").style.top), plays = await page.evaluate(() => window.__plays.slice()), one = await page.evaluate(() => window.__st === window.__st2 && window.__swekPeerRequestNotify === window.__st);
             const g0 = S.gets; await page.waitForTimeout(1000); const perSec = S.gets - g0;
             ok("!! a waiting request shows as a card hung 8 px under the dock (88 px for an 80 px dock at the top), in the words the bridge gave, with Approve and Reject; one that cannot be approved shows with Reject alone; the robot waves once per NEW card (not per look)",
@@ -125,26 +126,27 @@ console.log("\n3. LIVE, IN CHROMIUM, AGAINST A STUB BRIDGE");
                 J({ top, plays, cards: (await cards()).map((c) => c.key.slice(0, 16)) }));
             ok("!! ONE asker per page however many docks start it (the second start returns the first), and it looks every pollMs (250 ms here: 3 to 5 looks a second, not twice that)", one && perSec >= 3 && perSec <= 5, "looks in one second: " + perSec);
             S.approve = { code: 409, body: { ok: false, out: "request gate-x\n  NOT approved: this is not the request that was shown (it changed since, or another was shown): nothing signed\n" } };
-            await click(K1, "Approve"); await page.waitForTimeout(400); const f1 = await card(K1);
+            await click(K1, "Approve"); const f1 = await until(() => card(K1), (c) => c && /NOT approved/.test(c.status) && c.buttons.every((b) => !b[1]), 400);
             ok("!! an Approve the bridge refuses leaves the card UP, with the command's words and its buttons usable again; the POST was JSON carrying exactly the id and the digest the card was drawn with",
                 !!f1 && f1.status === "NOT approved: this is not the request that was shown (it changed since, or another was shown): nothing signed" && J(f1.buttons) === J([["Approve", false], ["Approve for this session (8 h)", false], ["Reject", false]]) &&
                 J(S.posts[0]) === J(["/peerjobs/approve", "POST", "application/json", J({ id: "gate-x", digest: D1 })]), J(S.posts[0]));
             S.approve = { code: 200, body: { ok: true, out: "request gate-x\n  APPROVED: jobs/gate-x.json, signed\n" } }; let slow = null; S.approve.delay = true;
-            await click(K1, "Approve"); const during = await card(K1); await page.waitForTimeout(400); const done1 = await card(K1); S.list = [req("gate-y", D2, false)];
-            await page.waitForTimeout(DONE_CLOSE_MS - 400 - 300); const still = await card(K1); await page.waitForTimeout(900); const gone = await card(K1);
+            await click(K1, "Approve"); const during = await card(K1); const done1 = await until(() => card(K1), (c) => c && /^APPROVED/.test(c.status), 400); S.list = [req("gate-y", D2, false)];
+            await page.waitForTimeout(DONE_CLOSE_MS - 300); const still = await card(K1); const gone = await until(() => card(K1), (c) => c === null, 900);
             ok("!! an Approve that goes through: every button waits while it runs, the card says the command's outcome, STAYS while the answer shows (even after the request leaves the list), and closes 4 s after",
                 !!during && during.buttons.every((b) => b[1] === true) && !!done1 && done1.status === "APPROVED: jobs/gate-x.json, signed" && !!still && gone === null, J({ during: during && during.buttons, done: done1 && done1.status, still: !!still, gone }));
-            S.list = [req("gate-x", D3), req("gate-y", D2, false)]; await page.waitForTimeout(500); const k3 = await card(K3);
+            S.list = [req("gate-x", D3), req("gate-y", D2, false)]; const k3 = await until(() => card(K3), (c) => !!c, 500);
             await page.evaluate((k) => { const c = [...document.querySelectorAll("#swekDockNotify .swekDockCard")].find((x) => x.dataset.key === k); if (c) c.querySelector(".swekDockCardClose").click(); }, K2);
             await page.waitForTimeout(600); const closedStays = await card(K2), k3still = await card(K3);
             ok("!! a request asked again with a DIFFERENT digest is a NEW card (never the old one approved under new words); the x closes a card unanswered and it is NOT shown again on this page while it is still waiting",
                 !!k3 && !!k3still && closedStays === null && S.list.some((r) => r.id === "gate-y"), J((await cards()).map((c) => c.key.slice(0, 20))));
-            await click(K3, "Reject"); await page.waitForTimeout(300); const rj = await card(K3); S.list = [];
+            await click(K3, "Reject"); const rj = await until(() => card(K3), (c) => c && /^rejected/.test(c.status), 300); S.list = [];
             await page.waitForTimeout(500); const keep = await card(K3);
             ok("!! Reject POSTs the id alone and the card says the command's words; a card whose request left the list while its answer shows is kept until its close",
                 J(S.posts[S.posts.length - 1]) === J(["/peerjobs/reject", "POST", "application/json", J({ id: "gate-x" })]) && !!rj && rj.status === "rejected gate-x" && !!keep, J(S.posts[S.posts.length - 1]));
-            S.list = [req("gate-z", D1)]; await page.waitForTimeout(500); const z1 = await card(KEY_PREFIX + "gate-z:" + D1); S.mode = "off"; await page.waitForTimeout(500); const z2 = await card(KEY_PREFIX + "gate-z:" + D1);
-            S.mode = "list"; S.list = [req("gate-w", D2)]; await page.waitForTimeout(500); const w1 = await card(KEY_PREFIX + "gate-w:" + D2); S.list = []; await page.waitForTimeout(500); const w2 = await card(KEY_PREFIX + "gate-w:" + D2);
+            const comes = (k) => until(() => card(k), (c) => !!c, 500), goes = (k) => until(() => card(k), (c) => c === null, 500);
+            S.list = [req("gate-z", D1)]; const z1 = await comes(KEY_PREFIX + "gate-z:" + D1); S.mode = "off"; const z2 = await goes(KEY_PREFIX + "gate-z:" + D1);
+            S.mode = "list"; S.list = [req("gate-w", D2)]; const w1 = await comes(KEY_PREFIX + "gate-w:" + D2); S.list = []; const w2 = await goes(KEY_PREFIX + "gate-w:" + D2);
             ok("!! a runner that turns OFF (not active) takes every waiting card down, and a request that leaves the list takes its card down (a card nobody acted on)", !!z1 && z2 === null && !!w1 && w2 === null);
             // ANY OTHER SOURCE: the module's own API, driven the way a page other than the peer asker would use it (Keith: "that and any other notification window we want to pop up")
             const api = await page.evaluate(async () => {
@@ -187,10 +189,10 @@ console.log("\n3. LIVE, IN CHROMIUM, AGAINST A STUB BRIDGE");
             ok("!! (2026-12-11) a card's TICKS: drawn above its buttons, a locked one checked and disabled; a tick the person changed keeps their choice when the card is updated in place; the action is handed every tick's state; a card with no ticks shows no tick row",
                 api.tickDrawn && api.keptThroughUpdate && api.handed && api.noTicksHidden, J({ tickDrawn: api.tickDrawn, keptThroughUpdate: api.keptThroughUpdate, handed: api.handed, noTicksHidden: api.noTicksHidden }));
             // the peer card itself, re-shown by its asker at every look: the person ticks RUN NOW, a look or two later presses Approve, and the stub bridge receives preempt: true
-            const KR = KEY_PREFIX + "gate-r:" + D3; S.approve = { code: 200, body: { ok: true, out: "  APPROVED: jobs/gate-r.json, signed, RUN NOW\n" } }; S.list = [req("gate-r", D3)]; await page.waitForTimeout(600);
+            const KR = KEY_PREFIX + "gate-r:" + D3; S.approve = { code: 200, body: { ok: true, out: "  APPROVED: jobs/gate-r.json, signed, RUN NOW\n" } }; S.list = [req("gate-r", D3)]; await until(() => card(KR), (c) => !!c, 600);
             await page.evaluate((k) => { const c = [...document.querySelectorAll("#swekDockNotify .swekDockCard")].find((x) => x.dataset.key === k), b = c && c.querySelector('.swekDockCardTicks input[data-tick="runNow"]'); if (b) b.click(); }, KR);
             await page.waitForTimeout(700); const stillTicked = await page.evaluate((k) => { const c = [...document.querySelectorAll("#swekDockNotify .swekDockCard")].find((x) => x.dataset.key === k), b = c && c.querySelector('.swekDockCardTicks input[data-tick="runNow"]'); return !!(b && b.checked); }, KR);
-            const np = S.posts.length; await click(KR, "Approve"); await page.waitForTimeout(400); const sent = S.posts.slice(np), rc = await card(KR); S.list = [];
+            const np = S.posts.length; await click(KR, "Approve"); const rc = await until(() => card(KR), (c) => c && /RUN NOW/.test(c.status || ""), 400), sent = S.posts.slice(np); S.list = [];
             ok("!! the peer card's RUN NOW, live: ticked, it STAYS ticked while the asker re-shows the card every look, and Approve then POSTs { id, digest, preempt: true }; the card shows the command's \"RUN NOW\" outcome",
                 stillTicked && sent.length === 1 && J(JSON.parse(sent[0][3])) === J({ id: "gate-r", digest: D3, preempt: true }) && !!rc && /RUN NOW/.test(rc.status || ""), J({ stillTicked, sent: sent.map((x) => x[3]), status: rc && rc.status }));
             ok("!! no page error on the way", errs.length === 0, errs.join(" | ").slice(0, 300));

@@ -89,11 +89,13 @@ export function createStatePolicy(circuit, name = "circuit", opts = {}, init = S
         return w;
     }
     /** One tick, in place: writes the new activity of every cell into `h` from the last one `hPrev` (not touched) and the 15 features. */
+    const seen = new Float64Array(FEATURES);
     function updateInto(w, x, hPrev, h) {
         const sigma = clamp(fin(w[OFF_SIGMA]), 0, 1);
         for (let i = 0; i < N; i++) h[i] = w[OFF_B + i];
         if (persist) for (let j = 0; j < N; j++) { const hj = hPrev[j]; if (hj > 0) { const sh = sigma * hj; for (let q = outStart[j]; q < outStart[j + 1]; q++) h[outTo[q]] += outGain[q] * sh; } }
-        for (let a = 0; a < NI; a++) { let sum = 0; const row = a * FEATURES; for (let f = 0; f < FEATURES; f++) sum += w[row + f] * fin(x[f]); h[inputs[a]] += init.inputGain * sum; }
+        for (let f = 0; f < FEATURES; f++) seen[f] = fin(x[f]);
+        for (let a = 0; a < NI; a++) { let sum = 0; const row = a * FEATURES; for (let f = 0; f < FEATURES; f++) sum += w[row + f] * seen[f]; h[inputs[a]] += init.inputGain * sum; }
         for (let i = 0; i < N; i++) if (!(h[i] > 0)) h[i] = 0;
         return h;
     }

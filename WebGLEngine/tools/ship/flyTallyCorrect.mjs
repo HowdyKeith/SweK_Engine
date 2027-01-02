@@ -24,6 +24,7 @@ import * as TS from "./flySceneTally.mjs";
 import * as S from "./flySceneTypes.mjs";
 import * as N from "./flyHomeCompassNoise.mjs";
 import * as T from "./flyTrainedHome.mjs";
+import { quickView } from "../../brain/rl/quickLives.mjs";   // the same lives, sooner (2027-01-01)
 
 export const SEEDS = TS.SEEDS, ARMS = TS.ARMS, ALPHA = 0.01, DEV_RESULTS = "brain/flyTallyCorrectDev.jsonl", RESULTS = "brain/flyTallyCorrectRound.jsonl";
 export const DEV = Object.freeze(Array.from({ length: 50 }, (_, k) => 100000001 + 7919 * k));
@@ -37,7 +38,7 @@ export const WORDS = Object.freeze({
     CP: words("IN THE PLAIN SCENE THE CORRECTED TALLY FINDS HOME BETTER THAN TODAY'S", "IN THE PLAIN SCENE THE CORRECTED TALLY FINDS HOME WORSE THAN TODAY'S", "IN THE PLAIN SCENE THE CORRECTED TALLY CANNOT BE TOLD APART FROM TODAY'S"),
 });
 
-const envOf = (scene) => (scene === "plain" ? new NoisyHomeEnv(0) : scene === "type" ? new TypedHomeEnv("type") : null);
+const envOf = (scene) => (scene === "plain" ? new NoisyHomeEnv(0) : scene === "type" ? quickView(new TypedHomeEnv("type")) : null);
 /** See the header. */
 export function homeOf(mk, lives, scene) {
     const env = envOf(scene); if (!env) throw new Error(`flyTallyCorrect.homeOf: scene "plain" or "type", not ${scene}`);

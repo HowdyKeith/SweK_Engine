@@ -54,6 +54,7 @@
 //      -> exit=1, 1 red by name: recording before the release exists writes the OLD answer and reads as
 //         success, so the section asserts the ORDER of the four calls and not merely that all four happened.
 "use strict";
+import { until } from "./askPage.mjs";
 import { bridgeText } from "./bridgeText.mjs";
 import fs from "node:fs";
 import path from "node:path";
@@ -300,7 +301,8 @@ if (skipWhy) {
         // ---- RED: the case the split existed for ----------------------------------------------------
         verifyRed = true; hits = [];
         await runBtn.click();
-        await page.waitForTimeout(1600);
+        await until(out, (t) => /STOPPED AT STEP 3/.test(t) && /Nothing was published/.test(t) && /exit 1/.test(t), 1600);   // askPage.mjs
+        await page.waitForTimeout(250);   // and then a while in which it must NOT go on to publish
         const red = await out();
         ok("!! *** on a RED verify it STOPS AT 3 AND PUBLISHES NOTHING ***",
            /STOPPED AT STEP 3/.test(red) && /Nothing was published/.test(red) && !hits.includes("/source-chain/publish"),
@@ -314,8 +316,7 @@ if (skipWhy) {
         // ---- GREEN: all four run, in order ----------------------------------------------------------
         verifyRed = false; hits = [];
         await runBtn.click();
-        await page.waitForTimeout(2600);
-        const green = await out();
+        const green = await until(out, (t) => /6\/6/.test(t) && /THE FLEET RUNS WHAT IS BUILT/.test(t), 2600);
         const ordered = ["/source-chain/start", "/source-chain/publish", "/github/ledger/refresh", "/github/ledger/check"];
         const seenOrder = hits.filter((h) => ordered.includes(h));
         ok("!! *** on a GREEN verify all four steps run, in order ***",

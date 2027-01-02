@@ -66,7 +66,9 @@ function circuitOf(M, { threshold = THRESHOLD, perPlace = false } = {}) {
         let h = new Float64Array(N);
         for (const i of EPG) { const c = Math.cos(H - PHI[i]); h[i] = c > 0 ? c * share[i] : 0; }
         for (const i of FC2) { const c = Math.cos(G - PSI[i]); h[i] = c > 0 ? c * share[i] : 0; }
-        for (let s = 0; s < STEPS; s++) { const y = new Float64Array(N); for (let i = 0; i < N; i++) { let a = h[i] + bias[i]; for (let t = M.start[i], e = M.start[i + 1]; t < e; t++) a += M.val[t] * h[M.src[t]]; y[i] = a > 0 ? a : 0; } h = y; }
+        // the matrix's three arrays held as locals, and two arrays of activities taken in turn: the same sums (held to the old loop, bit for bit, by tools/ship/fastLoops-selfcheck.mjs)
+        const { start, src, val } = M; let y = new Float64Array(N);
+        for (let s = 0; s < STEPS; s++) { let t = 0; for (let i = 0; i < N; i++) { let a = h[i] + bias[i]; for (const e = start[i + 1]; t < e; t++) a += val[t] * h[src[t]]; y[i] = a > 0 ? a : 0; } const was = h; h = y; y = was; }
         return h;
     }
     return { cells, steer: (H, G) => { const h = cells(H, G); return h[DNA02_R] - h[DNA02_L]; } };

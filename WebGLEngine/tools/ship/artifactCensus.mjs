@@ -51,15 +51,17 @@ export const PROJECT_ROOT = PB.PROJECT_ROOT;
 export function artifactCensus(root = PROJECT_ROOT) {
     let files = 0, bytes = 0;
     const byTop = {};
-    const walk = (dir, top) => {
+    const have = PB._repoFiles(root);   // 2027-01-01: a checkout ships what git has; see packagerBridge.js
+    const walk = (dir, top, at) => {
         let ents;
         try { ents = fs.readdirSync(dir, { withFileTypes: true }); } catch { return; }
         for (const e of ents) {
             if (e.isDirectory()) {
                 if (SKIP_DIRS.has(e.name) || e.name.startsWith("EngineProject_GmailSafe_")) continue;
-                walk(path.join(dir, e.name), top || e.name);
+                walk(path.join(dir, e.name), top || e.name, at + e.name + "/");
             } else {
                 if (skipFile(e.name)) continue;   // the packager's predicate: the sets AND the pattern rules
+                if (have && !have.has(at + e.name)) continue;
                 let st; try { st = fs.statSync(path.join(dir, e.name)); } catch { continue; }
                 files++; bytes += st.size;
                 const k = top || "(root)";
@@ -67,7 +69,7 @@ export function artifactCensus(root = PROJECT_ROOT) {
             }
         }
     };
-    walk(root, "");
+    walk(root, "", "");
     return { files, bytes, byTop };
 }
 

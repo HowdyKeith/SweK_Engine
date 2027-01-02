@@ -147,6 +147,24 @@ export function derivative(state, rho, gen = GEN_LWR, groups = KEEPIN_U235) {
 }
 
 /**
+ * One RK4 step of the state, in place. SPEED, NOT A CHANGE OF RESULT (2026-12-31): derivative() above on arrays that are kept, the same operations in the same order, where each step
+ * used to make thirty objects. physics/nuclear/kinetics-selfcheck.mjs holds it to derivative(), bit for bit.
+ */
+export function stepper(rho, dt, gen, groups, m) {
+    const b = totalBeta(groups), lam = groups.lambda, front = (rho - b) / gen, feed = groups.beta.map((x) => x / gen), K = [0, 1, 2, 3].map(() => new Float64Array(m)), kn = [0, 0, 0, 0], at = new Float64Array(m), half = dt / 2, sixth = dt / 6;
+    const slope = (n, C, q) => { const k = K[q]; let dn = front * n; for (let i = 0; i < m; i++) dn += lam[i] * C[i]; kn[q] = dn; for (let i = 0; i < m; i++) k[i] = feed[i] * n - lam[i] * C[i]; };
+    const [k1, k2, k3, k4] = K;
+    return (st) => {
+        const { n, C } = st; slope(n, C, 0);
+        for (let i = 0; i < m; i++) at[i] = C[i] + half * k1[i]; slope(n + half * kn[0], at, 1);
+        for (let i = 0; i < m; i++) at[i] = C[i] + half * k2[i]; slope(n + half * kn[1], at, 2);
+        for (let i = 0; i < m; i++) at[i] = C[i] + dt * k3[i]; slope(n + dt * kn[2], at, 3);
+        st.n = n + sixth * (kn[0] + 2 * kn[1] + 2 * kn[2] + kn[3]); for (let i = 0; i < m; i++) C[i] = C[i] + sixth * (k1[i] + 2 * k2[i] + 2 * k3[i] + k4[i]);
+        return st;
+    };
+}
+
+/**
  * RK4 on the seven ODEs. DELIBERATELY SHARES NOTHING WITH inhourRoots -- decay.mjs's batemanIntegrated exists
  * for the same reason and this mirrors it. `dt` must resolve the fastest root: the prompt mode is ~ -1/GEN, so
  * dt of a few hundred microseconds is the ceiling for GEN = 2e-5, and the gate measures rather than assumes it.
@@ -155,16 +173,9 @@ export function integrate(rho, { t = 100, dt = 4e-4, gen = GEN_LWR, groups = KEE
     let st = steadyState(n0, gen, groups);
     const steps = Math.max(1, Math.round(t / dt));
     const trace = [];
-    const add = (a, k, h) => ({ n: a.n + h * k.n, C: a.C.map((c, i) => c + h * k.C[i]) });
+    const step = stepper(rho, dt, gen, groups, st.C.length);
     for (let s = 0; s < steps; s++) {
-        const k1 = derivative(st, rho, gen, groups);
-        const k2 = derivative(add(st, k1, dt / 2), rho, gen, groups);
-        const k3 = derivative(add(st, k2, dt / 2), rho, gen, groups);
-        const k4 = derivative(add(st, k3, dt), rho, gen, groups);
-        st = {
-            n: st.n + dt / 6 * (k1.n + 2 * k2.n + 2 * k3.n + k4.n),
-            C: st.C.map((c, i) => c + dt / 6 * (k1.C[i] + 2 * k2.C[i] + 2 * k3.C[i] + k4.C[i])),
-        };
+        step(st);
         if (sample && s % sample === 0) trace.push([(s + 1) * dt, st.n]);
     }
     return { ...st, trace };
@@ -179,16 +190,9 @@ export function measuredRate(rho, { t = 100, dt = 4e-4, gen = GEN_LWR, groups = 
     const steps = Math.max(2, Math.round(t / dt));
     const from = Math.floor(steps * (1 - tailFrac));
     let N = 0, sx = 0, sy = 0, sxx = 0, sxy = 0;
-    const add = (a, k, h) => ({ n: a.n + h * k.n, C: a.C.map((c, i) => c + h * k.C[i]) });
+    const step = stepper(rho, dt, gen, groups, st.C.length);
     for (let s = 0; s < steps; s++) {
-        const k1 = derivative(st, rho, gen, groups);
-        const k2 = derivative(add(st, k1, dt / 2), rho, gen, groups);
-        const k3 = derivative(add(st, k2, dt / 2), rho, gen, groups);
-        const k4 = derivative(add(st, k3, dt), rho, gen, groups);
-        st = {
-            n: st.n + dt / 6 * (k1.n + 2 * k2.n + 2 * k3.n + k4.n),
-            C: st.C.map((c, i) => c + dt / 6 * (k1.C[i] + 2 * k2.C[i] + 2 * k3.C[i] + k4.C[i])),
-        };
+        step(st);
         if (s >= from && st.n > 0) {
             const x = (s + 1) * dt, y = Math.log(st.n);
             N++; sx += x; sy += y; sxx += x * x; sxy += x * y;

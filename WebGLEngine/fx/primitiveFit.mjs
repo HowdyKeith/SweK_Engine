@@ -129,7 +129,7 @@ export function spansOf(shape, w, h) {
                     xs.push(a[0] + t * (b[0] - a[0]));
                 }
             }
-            xs.sort((p, q) => p - q);
+            if (xs.length === 2) { if (xs[0] > xs[1]) { const first = xs[0]; xs[0] = xs[1]; xs[1] = first; } } else xs.sort((p, q) => p - q);   // a convex shape's two crossings need no sort
             for (let k = 0; k + 1 < xs.length; k += 2) {
                 const x0 = Math.max(0, Math.round(xs[k])), x1 = Math.min(w, Math.round(xs[k + 1]));
                 if (x1 > x0) spans.push([y, x0, x1]);
@@ -224,14 +224,14 @@ export function distanceOf(diff, pixels) { return Math.sqrt(diff / (pixels * 3))
  * shape are untouched, so they contribute exactly zero to the difference.
  */
 export function differenceChange(target, current, spans, colour, alpha) {
-    const t = dims(target), c = dims(current);
+    const t = dims(target), c = dims(current), T = t.data, C = c.data, keep = 1 - alpha;
+    const add = [colour[0] * alpha, colour[1] * alpha, colour[2] * alpha];   // the same at every pixel, so worked out once (held to the old loop, bit for bit, by tools/ship/fastLoops-selfcheck.mjs)
     let delta = 0;
-    for (const [y, x0, x1] of spans) {
-        for (let x = x0; x < x1; x++) {
-            const i = (y * t.w + x) * 4;
+    for (let n = 0; n < spans.length; n++) {
+        const span = spans[n], row = span[0] * t.w;
+        for (let i = (row + span[1]) * 4, end = (row + span[2]) * 4; i < end; i += 4) {
             for (let k = 0; k < 3; k++) {
-                const tv = t.data[i + k], cv = c.data[i + k];
-                const nv = quantise(cv * (1 - alpha) + colour[k] * alpha);
+                const tv = T[i + k], cv = C[i + k], nv = quantise(cv * keep + add[k]);
                 delta += (tv - nv) * (tv - nv) - (tv - cv) * (tv - cv);
             }
         }

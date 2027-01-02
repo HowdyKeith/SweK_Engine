@@ -47,6 +47,16 @@ JS source, so a given `(seed, worleyFlag, cx, cz)` produces the same terrain.
 The only unavoidable slack: V8's `Math.sin/cos` and Rust's libm can differ in
 the last ulp.
 
+**2027-01-01: the heights had to be single precision.** The JS keeps a tile's
+heights in a `Float32Array`, so every store rounds. The crate kept them in
+`f64`, and erosion grew that into 9% of columns differing, by up to 7 voxels,
+which this page had put down to sin/cos. With `f32` heights the built crate
+gave every voxel the same over 20,480,000 (radius 12, both biome paths, Linux),
+also where sin differed in its last digit. `cargo test` now compares 25 chunks
+exactly. Measured there: 1.4x to 1.8x the JS path's speed, and the SIMD build
+no faster than the plain one. The ownership rule below stays: it costs nothing,
+and other machines' trig is unmeasured.
+
 **Tile ownership.** That last-ulp slack matters in exactly one place:
 hydraulic erosion is chaotic, so within a 128×128 erosion tile a 1-ulp base
 height difference can grow to ±1–2 voxels on some columns. Mixing JS-generated

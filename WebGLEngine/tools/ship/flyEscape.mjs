@@ -25,6 +25,7 @@ import * as P from "../../brain/rl/paintCircuitPolicy.mjs";
 import { rankSum, hashWeights, packWeights, unpackWeights, hashEdges } from "./paintingFly.mjs";
 import { signTest } from "./voxelHome.mjs";
 import { ReflexStart } from "../../brain/rl/reflexStart.mjs";
+import { evaluateEight } from "../../brain/rl/circuitBatch.mjs";
 import { CarryCircuitPolicy } from "../../brain/rl/carryCircuit.mjs";
 
 /** See the header: a round's whole arithmetic for a cfg { results, start: "reflex" (optional), report: "lived" | "return" (optional) }. */
@@ -52,8 +53,10 @@ if (cfg.near !== undefined && cfg.near !== true) throw new Error("flyEscape.make
 // 2026-12-25 -- AND MAY HAVE THE OPEN EYE (cfg.open: true; escape round 38, brain/FLY_ESCAPE_OPEN_EYE_WIP.md): every scene it builds has brain/rl/escapeEnv.mjs's `open`, the size and the looming rate not
 // held to 1. Without it nothing changes.
 if (cfg.open !== undefined && cfg.open !== true) throw new Error("flyEscape.makeEscapeRound: cfg.open is true or left out");
+if (cfg.speeds !== undefined && !Array.isArray(cfg.speeds)) throw new Error("flyEscape.makeEscapeRound: cfg.speeds is [least, most] or left out");   // 2026-12-25 (escape round 40): the scene checks the two numbers itself
 const FIELDS = cfg.fields === undefined ? null : Object.freeze(cfg.fields.map(fieldOf));   // 2026-12-06: a field's sigma and gain, when given, go through (brain/FLY_ESCAPE_RF_INPUTS_WIP.md)
-const SIDES = cfg.sides === true, TAKEOFF = cfg.takeoff === true, OBS_DIM = (SIDES ? SIDED_OBS_DIM : PLAIN_OBS_DIM) + (FIELDS ? FIELDS.length : 0) + (cfg.near ? 1 : 0), SCENE = Object.freeze({ ...(cfg.near ? { near: true } : {}), ...(cfg.open ? { open: true } : {}), ...(SIDES ? { sides: true } : {}), ...(TAKEOFF ? { takeoff: true } : {}), ...(FIELDS ? { fields: FIELDS } : {}) });   // round 4: a unit's activity is carried from one tick to the next (brain/rl/carryCircuit.mjs); the MLP has nothing to carry and is not in such a round
+if (cfg.stalk !== undefined && (cfg.stalk === null || typeof cfg.stalk !== "object")) throw new Error("flyEscape.makeEscapeRound: cfg.stalk is an object or left out");   // 2027-01-01 (escape round 43): the scene checks it itself
+const SIDES = cfg.sides === true, TAKEOFF = cfg.takeoff === true, OBS_DIM = (SIDES ? SIDED_OBS_DIM : PLAIN_OBS_DIM) + (FIELDS ? FIELDS.length : 0) + (cfg.near ? 1 : 0), SCENE = Object.freeze({ ...(cfg.near ? { near: true } : {}), ...(cfg.open ? { open: true } : {}), ...(cfg.speeds ? { speeds: Object.freeze([...cfg.speeds]) } : {}), ...(cfg.stalk ? { stalk: cfg.stalk } : {}), ...(SIDES ? { sides: true } : {}), ...(TAKEOFF ? { takeoff: true } : {}), ...(FIELDS ? { fields: FIELDS } : {}) });   // round 4: a unit's activity is carried from one tick to the next (brain/rl/carryCircuit.mjs); the MLP has nothing to carry and is not in such a round
 // 2026-11-16 -- A ROUND MAY BRING ITS OWN ARMS (cfg.arms: { NAME: { weights, under, circuit(s) -> { units, edges }, make(s) -> ({ obsDim, actDim, seed }) -> policy } }; `under` is how many weights its
 // output reads, so the reflex start can zero them and the bias). Then cfg.lead is the arm T0 and the recheck are of (the first unless given), cfg.versus the arms T1 and T2 set it against, and
 // cfg.words may give T1's and T2's words. Without cfg.arms nothing changes: the five arms below, FLY the lead, against SHUF and PLAIN.
@@ -114,7 +117,9 @@ function auditScore(act, seeds = AUDIT, maxSteps = RECIPE.maxSteps) {
 function trainOne(arm, s, recipe = RECIPE, audit = AUDIT, hooks = null) {   // 2026-12-05 (escape round 16): `hooks` { onPoint, onIter } are handed to the trainer as they are; without them nothing changes
     if (!Number.isInteger(s) || s < 1) throw new Error(`flyEscape.trainOne: a draw is a whole number from 1 (got ${s})`);
     const fly = policyOf(arm, s), circuit = !CUSTOM && arm === "MLP" ? null : circuitOf(arm, s);
-    const res = trainDockES({ envFactory: (o = {}) => new EscapeEnv({ maxSteps: recipe.maxSteps, report: REPORT, ...SCENE, ...o }), obsDim: OBS_DIM, actDim: ACT_DIM, maxSteps: recipe.maxSteps, iters: recipe.iters, pop: recipe.pop, sigma: recipe.sigma, lr: recipe.lr, trainEps: recipe.trainEps, seed: s, policyFactory: factoryOf(arm, s),
+    const envFactory = (o = {}) => new EscapeEnv({ maxSteps: recipe.maxSteps, report: REPORT, ...SCENE, ...o });
+    const eight = hooks && hooks.oneByOne === true ? null : evaluateEight({ envFactory, policy: policyOf(arm, s) });   // 2027-01-01: eight lives at once where the arm's circuit has it (brain/rl/circuitBatch.mjs); the same weights to the bit, and `oneByOne` is the old walk
+    const res = trainDockES({ envFactory, ...(eight ? { evaluateWith: eight } : {}), obsDim: OBS_DIM, actDim: ACT_DIM, maxSteps: recipe.maxSteps, iters: recipe.iters, pop: recipe.pop, sigma: recipe.sigma, lr: recipe.lr, trainEps: recipe.trainEps, seed: s, policyFactory: factoryOf(arm, s),
         ...(recipe.fresh === true ? { freshEpisodes: true } : {}), ...(recipe.battery ? { batteryEps: recipe.battery } : {}), ...(hooks && hooks.onPoint ? { onPoint: hooks.onPoint } : {}), ...(hooks && hooks.onIter ? { onIter: hooks.onIter } : {}) });
     fly.setParams(res.params);
     const a = auditScore((o) => fly.act(o), audit, recipe.maxSteps);

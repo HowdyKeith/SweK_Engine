@@ -18388,6 +18388,159 @@ export const SWEEP_SINCE_V4297 = Object.freeze({
         widened: Object.freeze([]),
         verdict: "the flies' life story, and their eggs, grubs and pupae in the land; both run with three other fly gates beside them, in 143 and 79 seconds; and their challenge and their visits, in about a minute each.",
     }),
+    since758: Object.freeze({
+        at: "2026-12-30 (the doorbell and the notice board in Avatar Town)", swept: 1, green: 1, red: 0,
+        added: Object.freeze([
+            "tools/ship/townDoor-selfcheck.mjs",
+        ]),
+        redOnArrival: Object.freeze([]),
+        widened: Object.freeze([]),
+        verdict: "The real lamp blinks for a friend and is put back; notes stay on the board; nobody outside the town reads them, and no broadcast shows them. 31 faults planted on copies, each caught.",
+    }),
+    since759: Object.freeze({
+        at: "2026-12-31 (your own things in Avatar Town, and the houses of the SweKs)", swept: 1, green: 1, red: 0,
+        added: Object.freeze([
+            "tools/ship/townThings-selfcheck.mjs",
+        ]),
+        redOnArrival: Object.freeze([]),
+        widened: Object.freeze([]),
+        verdict: "Green on arrival. 29 faults planted on copies, each caught; see the check's header.",
+    }),
+    since760: Object.freeze({
+        at: "2026-12-31 (the GPU brain's statue in Avatar Town)", swept: 1, green: 1, red: 0,
+        added: Object.freeze([
+            "tools/ship/townMind-selfcheck.mjs",
+        ]),
+        redOnArrival: Object.freeze([]),
+        widened: Object.freeze([]),
+        verdict: "Green on arrival. 23 faults planted on copies, each caught; see the check's header.",
+    }),
+    since761: Object.freeze({
+        at: "2026-12-31 (the GPU brain maps Avatar Town, and robots go by it)", swept: 1, green: 1, red: 0,
+        added: Object.freeze([
+            "tools/ship/townGround-selfcheck.mjs",
+        ]),
+        redOnArrival: Object.freeze([]),
+        widened: Object.freeze([]),
+        verdict: "Green on arrival.",
+    }),
+    since762: Object.freeze({
+        at: "2026-12-31 (the town's street lamps follow the owner's real lamps)", swept: 1, green: 1, red: 0,
+        added: Object.freeze([
+            "tools/ship/townLamps-selfcheck.mjs",
+        ]),
+        redOnArrival: Object.freeze([]),
+        widened: Object.freeze([]),
+        verdict: "Green on arrival.",
+    }),
+    since763: Object.freeze({
+        at: "2026-12-31", swept: 1, green: 1, red: 0,
+        added: Object.freeze([
+            "tools/ship/vegasModel-selfcheck.mjs",
+        ]),
+        redOnArrival: Object.freeze([]),
+        widened: Object.freeze([]),
+        verdict: "green on arrival; never on a file of the game itself",
+    }),
+    since764: Object.freeze({
+        at: "2026-12-31", swept: 1, green: 1, red: 0,
+        added: Object.freeze([
+            "tools/ship/townCardRun-selfcheck.mjs",
+        ]),
+        redOnArrival: Object.freeze([]),
+        widened: Object.freeze([]),
+        verdict: "green on arrival, where it says NOT RUN; rehearsed on a processor with the real brain",
+    }),
+    since765: Object.freeze({
+        at: "2026-12-30", swept: 1, green: 1, red: 0,
+        added: Object.freeze([
+            "tools/ship/townBrigade-selfcheck.mjs",
+        ]),
+        redOnArrival: Object.freeze([]),
+        widened: Object.freeze([]),
+        verdict: "all checks pass",
+    }),
+    since766: Object.freeze({
+        at: "2026-12-30 the gate to your own town", swept: 1, green: 1, red: 0,
+        added: Object.freeze([
+            "tools/ship/townOwnGate-selfcheck.mjs",
+        ]),
+        redOnArrival: Object.freeze([]),
+        widened: Object.freeze([]),
+        verdict: "the owner's gate in Avatar Town to their real town: on open ground, on the owner's page only, gone from the very picture that goes out, on foot in one's own street, and no AI, friend or link is told where",
+    }),
+    since767: Object.freeze({
+        at: "2026-12-30", swept: 1, green: 1, red: 0,
+        added: Object.freeze([
+            "tools/ship/townSky-selfcheck.mjs",
+        ]),
+        redOnArrival: Object.freeze([]),
+        widened: Object.freeze([]),
+        verdict: "the sun, lamps, windows, headlights, rain, snow, fog and storms are where and when they should be; 14 faults planted, 14 caught",
+    }),
+    since768: Object.freeze({
+        at: "2026-12-31", swept: 1, green: 1, red: 0,
+        added: Object.freeze([
+            "tools/ship/townLife-selfcheck.mjs",
+        ]),
+        redOnArrival: Object.freeze([]),
+        widened: Object.freeze([]),
+        verdict: "cars keep to their side, take turns and stop for you, people and each other; people keep out of houses, have umbrellas and go home at night; 19 faults planted, 19 caught",
+    }),
+    since769: Object.freeze({
+        at: "2026-12-31", swept: 1, green: 1, red: 0,
+        added: Object.freeze([
+            "tools/ship/townStreets-selfcheck.mjs",
+        ]),
+        redOnArrival: Object.freeze([]),
+        widened: Object.freeze([]),
+        verdict: "the owner's own town has traffic lights, one-way streets, parked cars and bicycles",
+    }),
+    since770: Object.freeze({
+        at: "2026-12-31", swept: 1, green: 1, red: 0,
+        added: Object.freeze([
+            "tools/ship/myTownHeadset-selfcheck.mjs",
+        ]),
+        redOnArrival: Object.freeze([]),
+        widened: Object.freeze([]),
+        verdict: "the owner's own town can be walked in a headset",
+    }),
+    since771: Object.freeze({
+        at: "2026-12-31", swept: 1, green: 1, red: 0,
+        added: Object.freeze([
+            "tools/ship/townSounds-selfcheck.mjs",
+        ]),
+        redOnArrival: Object.freeze([]),
+        widened: Object.freeze([]),
+        verdict: "Your own town is heard: cars, weather, birds, crickets and steps, each from where it is, measured at each ear.",
+    }),
+    since772: Object.freeze({
+        at: "2026-12-31", swept: 1, green: 1, red: 0,
+        added: Object.freeze([
+            "tools/ship/townBus-selfcheck.mjs",
+        ]),
+        redOnArrival: Object.freeze([]),
+        widened: Object.freeze([]),
+        verdict: "A bus drives a round of your own town and takes you along, on the page and in a pretend headset.",
+    }),
+    since773: Object.freeze({
+        at: "2026-12-31", swept: 1, green: 1, red: 0,
+        added: Object.freeze([
+            "tools/ship/townIndoors-selfcheck.mjs",
+        ]),
+        redOnArrival: Object.freeze([]),
+        widened: Object.freeze([]),
+        verdict: "Green on arrival. In by your own front door, on the page and in a pretend headset; faults planted, see the backlog row own-town-front-door.",
+    }),
+    since774: Object.freeze({
+        at: "2026-12-31", swept: 1, green: 1, red: 0,
+        added: Object.freeze([
+            "tools/ship/roomLamps-selfcheck.mjs",
+        ]),
+        redOnArrival: Object.freeze([]),
+        widened: Object.freeze([]),
+        verdict: "green: the owner's real lamps in their scanned rooms; switched only by a press, and only when allowed",
+    }),
     since727: Object.freeze({
         at: "The checks that were red before the fly families, 2026-12-30 (claude/focused-allen-haxlqm)", swept: 1, green: 1, red: 0,
         added: Object.freeze([
@@ -18547,6 +18700,48 @@ export const SWEEP_SINCE_V4297 = Object.freeze({
         widened: Object.freeze([]),
         verdict: "each reads the record of its own registered fights again and comes to the same answer: nine attackers are fair for the two pairs a ship alone lacked, and twelve of twelve pairs are fair with two escorts.",
     }),
+    since790: Object.freeze({
+        at: "The list of the land's tiles, 2026-12-31 (docs/stray-slow-frames.md section 16; claude/sweet-lovelace-8leivh)", swept: 1, green: 1, red: 0,
+        added: Object.freeze([
+            "tools/ship/tileList-selfcheck.mjs",
+        ]),
+        redOnArrival: Object.freeze([]),
+        widened: Object.freeze([]),
+        verdict: "the renderer's list of the land's tiles, brought up to date and no longer emptied in every frame, against one made anew; and the idle workers' box, written seldom and always right in the end (6 rows, twelve faults planted, two 0 red first and the rows mended).",
+    }),
+    since791: Object.freeze({
+        at: "The little robot in layers of its own, 2026-12-31 (docs/stray-slow-frames.md sections 20 and 21; claude/sweet-lovelace-8leivh)", swept: 1, green: 1, red: 0,
+        added: Object.freeze([
+            "tools/ship/robotLayers-selfcheck.mjs",
+        ]),
+        redOnArrival: Object.freeze([]),
+        widened: Object.freeze([]),
+        verdict: "the little robot next to itself as it was, in 70 pictures of all its moves, and no longer drawn anew in every frame (10 rows, twenty-one faults planted, two 0 red first and the rows mended).",
+    }),
+    since792: Object.freeze({
+        at: "The fly on a wall, the garden fly's blind spots and the lighter lifelike fly, 2026-12-31 (docs/fly-on-a-wall.md, brain/FLY_RAIN_WORLD_WIP.md section 25, docs/fly-real-light.md; claude/sweet-lovelace-8leivh)", swept: 4, green: 4, red: 0,
+        added: Object.freeze([
+            "tools/ship/voxelFlyWall-selfcheck.mjs",
+            "tools/ship/flyBlind-selfcheck.mjs",
+            "tools/ship/flyRealSplit-selfcheck.mjs",
+            "tools/ship/flyRealThin-selfcheck.mjs",
+        ]),
+        redOnArrival: Object.freeze([]),
+        widened: Object.freeze([]),
+        verdict: "a voxel fly on a wall sees who comes from half way up; the garden's roaming fly turns in small steps, so that it sees who comes while it turns (45 faults planted); where the card's time goes in the lifelike fly, a measurement; and that fly drawn from thin lists while it moves in the panel, with the card made ready while the model loads (43 faults planted, eight unseen at first and the rows mended).",
+    }),
+    since793: Object.freeze({
+        at: "The flying lifelike fly's wings at half size, the garden fly's seat again, and slow gates under the line, 2027-01-01 (docs/fly-real-flight.md, brain/FLY_RAIN_WORLD_WIP.md section 26, docs/slow-gates-under-the-line.md; claude/sweet-lovelace-8leivh)", swept: 4, green: 4, red: 0,
+        added: Object.freeze([
+            "tools/ship/flyRealHaze-selfcheck.mjs",
+            "tools/ship/flySeat-selfcheck.mjs",
+            "tools/ship/askPage-selfcheck.mjs",
+            "tools/ship/fastLoops-selfcheck.mjs",
+        ]),
+        redOnArrival: Object.freeze([]),
+        widened: Object.freeze([]),
+        verdict: "a flying lifelike fly's wings in a layer of half the size in the large picture, and the model's worker begun before the card (26 faults planted, three of them without effect); which flights try the garden fly's seat again, and how they are scored; a helper that asks a page instead of pausing; and six loops written out for speed, held to the old ones to the bit.",
+    }),
     since741: Object.freeze({
         at: "2027-01-01 (FSR 1 in the main engine)", swept: 1, green: 1, red: 0,
         added: Object.freeze([
@@ -18565,7 +18760,62 @@ export const SWEEP_SINCE_V4297 = Object.freeze({
         widened: Object.freeze([]),
         verdict: "one frame of the pass is its CPU twins; over a small land of triangles, standing, turning, walking and past pillars, four ninths of the pixels come 1.8 to 6.5 dB nearer to 64 samples a pixel than native does; and the running engine draws its scene, and only its scene, from a jittered camera. What moves by itself has no motion vector yet, and what it costs on a real card is not measured.",
     }),
-    since745: Object.freeze({
+    since799: Object.freeze({
+        at: "An eye that gets used to light and the lifelike fly's first picture, six gates of the fly life chat that no closing named, and the gate of the garden fly's many cells under a name of its own (it had been written over tools/ship/flyMany-selfcheck.mjs of 2026-12-14, which is back), 2027-01-01 (brain/FLY_RAIN_WORLD_WIP.md section 27, docs/fly-real-first-picture.md, brain/FLY_DAY_DEMO_WIP.md sections 46 to 51)", swept: 9, green: 9, red: 0,
+        added: Object.freeze([
+            "tools/ship/flyAdapt-selfcheck.mjs",
+            "tools/ship/flyRealFirst-selfcheck.mjs",
+            "tools/ship/flyClock-selfcheck.mjs",
+            "tools/ship/flyClockShape-selfcheck.mjs",
+            "tools/ship/flyClockOut-selfcheck.mjs",
+            "tools/ship/flyClockDay-selfcheck.mjs",
+            "tools/ship/flyClockCarve-selfcheck.mjs",
+            "tools/ship/flyClockNight-selfcheck.mjs",
+            "tools/ship/flyRoamMany-selfcheck.mjs",
+        ]),
+        redOnArrival: Object.freeze([]),
+        widened: Object.freeze([]),
+        verdict: "the garden's fly behind an eye that gets used to light, flown and not taken onto the page; the lifelike fly's first picture in two steps; and the day's clock in the male's wiring, six rounds of it.",
+    }),
+    since805: Object.freeze({
+        at: "2027-01-01 (alien plants in the rain garden, and every page's buttons read)", swept: 2, green: 2, red: 0,
+        added: Object.freeze([
+            "tools/ship/gardenAliens-selfcheck.mjs",
+            "tools/ship/pageHandlers-selfcheck.mjs",
+        ]),
+        redOnArrival: Object.freeze([]),
+        widened: Object.freeze([]),
+        verdict: "forged plants stand in the rain garden as its own parts where the roaming fly's flowers were, off unless asked for, and the fly minds them no more than the flowers; five old pages had buttons whose functions a module kept to itself.",
+    }),
+    since807: Object.freeze({
+        at: "2027-01-01 (the rain garden's fly holds its head steady)", swept: 1, green: 1, red: 0,
+        added: Object.freeze([
+            "tools/ship/flyGaze-selfcheck.mjs",
+        ]),
+        redOnArrival: Object.freeze([]),
+        widened: Object.freeze([]),
+        verdict: "on its branch the fly turns its head against the branch's turning: 63 of 72 from below in time against 56, and no more false startles in 180 s of sitting; on the page, with the words that a real sitting fly may not do it.",
+    }),
+    since808: Object.freeze({
+        at: "2027-01-02 (lightning in three dimensions and a sky of real clouds over the two towns)", swept: 2, green: 2, red: 0,
+        added: Object.freeze([
+            "tools/ship/bolt3d-selfcheck.mjs",
+            "tools/ship/cloudLabSky-selfcheck.mjs",
+        ]),
+        redOnArrival: Object.freeze([]),
+        widened: Object.freeze([]),
+        verdict: "the bolt grows in the field that Laplace's equation gives, in three dimensions, and the clouds are cloud-lab's, drawn one side at a time.",
+    }),
+    since809: Object.freeze({
+        at: "2027-01-02 (a second fly in the rain garden, and the first that follows her by its own lenses)", swept: 1, green: 1, red: 0,
+        added: Object.freeze([
+            "tools/ship/flySuitor-selfcheck.mjs",
+        ]),
+        redOnArrival: Object.freeze([]),
+        widened: Object.freeze([]),
+        verdict: "the darkest place near level, against its surround, steers the chase's own circuit: in front 0.95 of the time in 24 fresh gardens; alone he is fooled by the pond's far end.",
+    }),
+    since810: Object.freeze({
         at: "2027-01-01 (the roundhouse's three dearest solvers)", swept: 1, green: 1, red: 0,
         added: Object.freeze([
             "tools/ship/sameSolvers-selfcheck.mjs",
@@ -18574,7 +18824,7 @@ export const SWEEP_SINCE_V4297 = Object.freeze({
         widened: Object.freeze([]),
         verdict: "the lattice in WebAssembly, the SPH pairs found once and the 3D water's solve give the plain ones' numbers to the bit, over sizes from one cell, runs that blow up and the smallest and largest numbers; on 35 planted faults it is red.",
     }),
-    since746: Object.freeze({
+    since811: Object.freeze({
         at: "2027-01-02 (a limb that is cut off is off)", swept: 1, green: 1, red: 0,
         added: Object.freeze([
             "tools/ship/limbCut-selfcheck.mjs",
@@ -18583,7 +18833,7 @@ export const SWEEP_SINCE_V4297 = Object.freeze({
         widened: Object.freeze([]),
         verdict: "a creature with a limb cut off is drawn as a body and a limb with nothing between them, with its own bones and with a rig from the library, in color and in the shadow's depth; a whole creature beside it is drawn to the bit as before; on 21 planted faults it is red.",
     }),
-    since747: Object.freeze({
+    since812: Object.freeze({
         at: "2027-01-02 (the outlines after the upscale)", swept: 1, green: 1, red: 0,
         added: Object.freeze([
             "tools/ship/outlineLate-selfcheck.mjs",
@@ -18591,6 +18841,37 @@ export const SWEEP_SINCE_V4297 = Object.freeze({
         redOnArrival: Object.freeze([]),
         widened: Object.freeze([]),
         verdict: "drawn by the upscaler at the display's size, a line is one display pixel on each side of a step, where a scene of that size has it, in the same color under every tone mapping, tint and corner shading; on slanting edges, creases, a land and a wire FSR 1 and FSR 2 both come nearer to native than with the lines drawn before, and so does a post that goes by an eye that stands; on 40 planted faults it is red.",
+    }),
+    since813: Object.freeze({
+        at: "C++ where it pays (unnumbered, branch claude/native-speedups), 2027-01-01: a fly's training walks eight lives at once through brain/rl/circuitBatch.cpp, as WebAssembly or as an addon built on the machine, and the Rust terrain generator keeps its heights in single precision as the JavaScript does", swept: 1, green: 1, red: 0,
+        added: Object.freeze([
+            "tools/ship/circuitBatch-selfcheck.mjs",
+        ]),
+        redOnArrival: Object.freeze([]),
+        widened: Object.freeze([]),
+        verdict: "round 43's committed flies trained again end at the committed weights, in 43.3 s instead of 96.9 s by WebAssembly and in 27.7 s by the addon, one at a time on a 4-core cloud box; the built terrain crate gives the JavaScript's land voxel for voxel, 1.4 to 1.8 times as fast, and is still not built into the tree.",
+    }),
+    since814: Object.freeze({
+        at: "the other flies' trainings sooner (unnumbered, branch claude/native-speedups), 2027-01-01: the compass and homing flies' two long loops, the scenes they see, the odours and the pinball tables' step, worked out another way to the same bit, through brain/rl/quickLives.mjs and brain/pinball/pinballQuick.mjs", swept: 1, green: 1, red: 0,
+        added: Object.freeze([
+            "tools/ship/quickLives-selfcheck.mjs",
+        ]),
+        redOnArrival: Object.freeze([]),
+        widened: Object.freeze([]),
+        verdict: "a whole training, before and after, reckoned from a few iterations on a 4-core cloud box: compass 579 s and 174 s, home 1,386 s and 303 s, many odours 452 s and 23 s, pinball round 8 746 s and 94 s, round XR 944 s and 103 s; five committed records trained again at full length came out whole.",
+    }),
+    since815: Object.freeze({
+        at: "2027-01-02 (every open branch joined for v4957: five gates of the fly life chat that no closing named)", swept: 5, green: 5, red: 0,
+        added: Object.freeze([
+            "tools/ship/flyClockDepth-selfcheck.mjs",
+            "tools/ship/flyClockOne-selfcheck.mjs",
+            "tools/ship/flyClockRepeat-selfcheck.mjs",
+            "tools/ship/flyClockSpread-selfcheck.mjs",
+            "tools/ship/flyClockTypes-selfcheck.mjs",
+        ]),
+        redOnArrival: Object.freeze([]),
+        widened: Object.freeze([]),
+        verdict: "the day's clock in the male's wiring, five rounds more; the gates are that chat's, run here at the join.",
     }),
     since757: Object.freeze({
         at: "2026-12-30 (the large files taken apart: the version notes, and the bridge)", swept: 5, green: 5, red: 0,
@@ -18604,6 +18885,67 @@ export const SWEEP_SINCE_V4297 = Object.freeze({
         redOnArrival: Object.freeze([]),
         widened: Object.freeze([]),
         verdict: "the notes of the versions stay out of main.js and brain/brain.js, and the next version is written in both with the line before it put on top of the notes; five planted faults, each red by name. No file of the bridge names what nobody defines: seven did in v4954, and one of them meant that no peer's zip was ever hashed. The 106 parts of the bridge in ai-bridge/routes/ are handed what they take, six planted faults, each red by name. The 32 parts of main.js in main/ the same, and nothing is handed over before it is made: six more. An Android app opens in a window of this computer after one press and one yes, from pinned files, without the keys of SweK: thirteen planted faults, each red by name.",
+    }),
+    // 2026-12-31 -- the alien garden in Avatar Town and the plant page (vendor/astrobotany).
+    since794: Object.freeze({
+        at: "2026-12-31 (the alien garden and the plant page)", swept: 2, green: 2, red: 0,
+        added: Object.freeze([
+            "tools/ship/plantPage-selfcheck.mjs",
+            "tools/ship/townGarden-selfcheck.mjs",
+        ]),
+        redOnArrival: Object.freeze([]),
+        widened: Object.freeze([]),
+        verdict: "a plant is its recipe, the same on every computer; friends in one town see one garden, and a visitor cannot dig up what is not theirs, by the page or past it. Two are bred into a third, which is saved as a model and stands by your house in My Town. Thirty planted faults; two went unseen at first and are caught since the checks were mended. It found two faults of the garden itself on its first day: a planting lost with a step that did not arrive, and a garden that never came back after the bridge restarted.",
+    }),
+    // 2026-12-31 -- the garden that lives, a house for each SweK computer, alien plants on the submarines' floor and in the voxel world.
+    since795: Object.freeze({
+        at: "2026-12-31 (the garden that lives, the houses, plants elsewhere)", swept: 2, green: 2, red: 0,
+        added: Object.freeze([
+            "tools/ship/plantsElsewhere-selfcheck.mjs",
+            "tools/ship/townMachines-selfcheck.mjs",
+        ]),
+        redOnArrival: Object.freeze([]),
+        widened: Object.freeze([]),
+        verdict: "the garden seeds itself by the clock, the same on every page, and never loses what somebody planted; the owner alone is told of the computers, and nothing of them is on the air; a place in the voxel world always has the same plant. Thirty-eight planted faults; three went unseen at first and are caught since the checks were mended.",
+    }),
+    since796: Object.freeze({
+        at: "2026-12-31 (NeDO's rigid step at equal time, and the LPLC2 cells' decay)", swept: 34, green: 34, red: 0,
+        added: Object.freeze([
+            "brain/lplc2Calcium-selfcheck.mjs",
+            "brain/lplc2Decay-selfcheck.mjs",
+            "brain/lplc2Limit-selfcheck.mjs",
+            "brain/lplc2Weight-selfcheck.mjs",
+            "brain/lplc2Eye-selfcheck.mjs", "brain/lplc2Output-selfcheck.mjs", "brain/lplc2Linger-selfcheck.mjs", "brain/lplc2Bend-selfcheck.mjs", "brain/lplc2Release-selfcheck.mjs", "brain/lplc2Speeds-selfcheck.mjs", "brain/lplc2Inputs-selfcheck.mjs", "brain/lplc2Slow-selfcheck.mjs", "brain/lplc2BySpeed-selfcheck.mjs", "brain/lplc2Both-selfcheck.mjs", "brain/lplc2Beside-selfcheck.mjs", "brain/lplc2Candidates-selfcheck.mjs", "brain/lplc2Layout-selfcheck.mjs", "brain/lplc2Appearance-selfcheck.mjs", "brain/lplc2Flash-selfcheck.mjs", "brain/t5Voltage-selfcheck.mjs", "brain/lplc2OnT5-selfcheck.mjs", "brain/t5LetsGo-selfcheck.mjs", "brain/t5Patched-selfcheck.mjs", "brain/lplc2Ways-selfcheck.mjs", "brain/t5Standing-selfcheck.mjs", "brain/lplc2SideBySide-selfcheck.mjs", "brain/lplc2Drives-selfcheck.mjs", "brain/lplc2Li17-selfcheck.mjs", "tools/ship/flyEscapePounce-selfcheck.mjs", "tools/ship/flyEscapeEvery-selfcheck.mjs", "tools/ship/flyEscapeStalk-selfcheck.mjs", "tools/ship/flyEscapeWary-selfcheck.mjs",
+            "tools/ship/headToHead196-selfcheck.mjs",
+            "tools/ship/headToHead197-selfcheck.mjs",
+        ]),
+        redOnArrival: Object.freeze([]),
+        widened: Object.freeze([]),
+        verdict: "L-BFGS on the CPU is ahead of NeDO's rigid step on the card at equal time, on two sets of six bodies and on a chain of 48 (H197, weighed on Greener); H196 asked it first and was not weighed. " +
+                 "One nearly on/off exponent and one decay bring the LPLC2 cells' calcium within a miss of 4.78 of the fly's whole traces, from 14.97, not settled at a bar of 5, and the slowest loom's timing is lost if the output has the exponent too (fly Part 156). " +
+                 "With that exponent in the calcium alone the held discs' circles get the fly's shape and the silent stimuli answer, so nothing is adopted (fly Part 158). " +
+                 "A limit on each local motion signal takes 0.01 off the growths' miss, so that idea is refuted (fly Part 160). " +
+                 "The cells' synapses do not favour the middle of their field, and a weight that does fits no better than 12.35 (fly Part 162). " +
+                 "The eye's own blur and column spacing make that fit worse, 18.23 against 14.19 (fly Part 164). The fly's three partial growths add up to 149 % of the whole one, and the squared output is too weak on small discs (fly Part 166). The whole growth's own trace speaks for a recording that bends or a cell that tires, not for an output that lingers (fly Part 168). On the model either comes to a miss of 4.8, the tiring cell foretells the whole growth, and both lose the slowest loom (fly Part 170). A measured release power does not bring it back, and neither foretells growths at other speeds (fly Part 172). Fitted to several speeds at once the model still misses, though its detectors like the gratings real ones like (fly Part 174). Detectors made of its measured inputs fit the partial growths and miss the speeds (fly Part 176). The one that answers edges as T5 does fits LPLC2 worst (fly Part 178). The recordings want one curve of size times one of speed, rising where T5 falls (fly Part 180). One such output nearly serves both experiments, and the model falls short of it at the slowest and the fastest edges (fly Part 182). Of twenty-six detectors one nearly has both size and speed, and another every speed (fly Part 184). Under every test neither is better: large discs are the wall (fly Part 186). No layout of the cell moves it, and the best fits lean on an answer to a disc's appearance that the fly does not give (fly Part 188). With that answer counted all eight fits fall and the plain detector is the best again (fly Part 190). T5 itself answers a flash, the three-armed detectors overdo it and the others hardly do it (fly Part 192). A membrane fitted to T5's own recordings answers as its voltage does (fly Part 194), but holds on to a disc that stands, and LPLC2 does worse on it (fly Part 196). T5's input cells let go of what stands still in about two seconds, which does not mend that (fly Part 198). A detector on Arenz's filters that also holds a brief bar as T5 does, input cells as patched described no better, and LPLC2 none the better for it (fly Part 200). Eight ways from T5's voltage to LPLC2, none of which tells an appearing disc from a growing one (fly Part 202). The real T5 answers a standing grating more than a moving one, as the detector foretold (fly Part 204). No reading of T5's voltage alone tells LPLC2 an appearing disc from a growing one (fly Part 206). One inhibitory input could, by its wiring: Li17 (fly Part 208). At no strength does it (fly Part 210). From close by a pounce takes the trained escape circuit and not the model, which jumps while the strike stands (escape round 41). Trained at every speed one circuit copes with slow strikes and fast ones (escape round 40), and not with a pounce or a very slow creep, where the model set for every speed loses nothing (escape round 42). " +
+                 "35, 32, 31, 34, 42, 44, 49, 48, 41, 47, 46, 52, 53, 36, 46, 50, 39, 24, 35, 28 and 43 planted faults: all red by name but two of H197's, which are equivalent and logged.",
+    }),
+    since797: Object.freeze({
+        at: "2026-12-31 (fly day stage 18: the male sings back, claude/inspiring-mayer-9mdcut)", swept: 1, green: 1, red: 0,
+        added: Object.freeze([
+            "tools/ship/flySing-selfcheck.mjs",
+        ]),
+        redOnArrival: Object.freeze([]),
+        widened: Object.freeze([]),
+        verdict: "GREEN on arrival; 30 planted faults, 4 of them green at first and closed",
+    }),
+    since798: Object.freeze({
+        at: "2026-12-31 (fly day stage 18b: he sings to her by his own wiring, on the page, claude/inspiring-mayer-9mdcut)", swept: 1, green: 1, red: 0,
+        added: Object.freeze([
+            "tools/ship/flySingPage-selfcheck.mjs",
+        ]),
+        redOnArrival: Object.freeze([]),
+        widened: Object.freeze([]),
+        verdict: "GREEN on arrival; 55 planted faults, 4 of them green at first and closed",
     }),
 });
 

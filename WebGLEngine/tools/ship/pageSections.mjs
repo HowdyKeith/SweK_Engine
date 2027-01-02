@@ -806,8 +806,9 @@ export const SECTIONS = [
       // 2026-12-27: the seven sprite-stack pages left -- sprite-stack.html's week had run out (added 2026-12-19); they have a drawer of their own (Sprite Stacking, above).
       // 2026-12-27: tsnc-demo.html and catch-the-fly.html left for the drawers Keith was shown on 2026-12-25 (Denoiser, Fruit Fly Brain). openultron-orb.html and fly-avatar.html were to go to Avatars, which has filled up to its 15 since.
       // 2026-12-29: bomber-city.html, the bomber's fight over a real city (a test page, linked beside bomber.html); first committed today. Here for its week, then it waits in UNPLACED for the drawer Keith picks (beside bomber.html fits).
-      added: { "fly-real.html": "2026-12-24", "bomber-city.html": "2026-12-29", "my-town.html": "2026-12-30" },   // 2026-12-30: my-town.html, your own town and house from the open map
-      pages: ["fly-real.html", "bomber-city.html", "my-town.html"] },
+      // 2026-12-31: alien-plants.html, plants from a seed and the breeding of two (vendor/astrobotany); first committed today, linked beside make-avatar.html. fly-real.html left, its week being up, and waits in UNPLACED.
+      added: { "bomber-city.html": "2026-12-29", "my-town.html": "2026-12-30", "alien-plants.html": "2026-12-31" },   // 2026-12-30: my-town.html, your own town and house from the open map
+      pages: ["bomber-city.html", "my-town.html", "alien-plants.html"] },
 ];
 
 /** Keith: "use the file's first commit date, one week." A page in the recentnew section stays while it is at most this many whole days old. */
@@ -839,6 +840,7 @@ export const MAX_PER_PANEL = 15;
  * look identical, and the second one gets placed by a guess.
  */
 export const UNPLACED = new Map([
+    ["fly-real.html", "its week in Recent New Pages ran out (added 2026-12-24, moved here 2026-12-31) with no drawer chosen; which drawer is Keith's call (beside fly-avatar.html fits)."],
     ["fly-avatar.html", "its week in Recent New Pages ran out (added 2026-12-23, moved here 2026-12-30) with no drawer chosen; which drawer is Keith's call (Avatars fits, and is full at 15 of 15)."],
     ["rainbow.html", "its week in Recent New Pages ran out (added 2026-12-23, moved here 2026-12-30) with no drawer chosen; which drawer is Keith's call (beside sky.html fits)."],
     ["room-scan.html", "the page a phone opens to send a video of a room to Avatar Town (2026-12-27); reached by a code on the town's page. Which drawer, if any, is Keith's call."],

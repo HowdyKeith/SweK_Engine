@@ -1,6 +1,6 @@
 {
  "gate": "tools/ship/flyRealRun-selfcheck.mjs",
- "at": "2026-12-25",
+ "at": "2027-01-01",
  "tables": [
   {
    "title": "FC1: the panel",
@@ -11,7 +11,7 @@
    "rows": [
     [
      "requests",
-     20
+     24
     ],
     [
      "requests outside",
@@ -42,13 +42,13 @@
    "rows": [
     [
      "the whole fly",
-     0.995,
-     7.96
+     0.996,
+     8.16
     ],
     [
      "its solid body",
-     1.012,
-     7.61
+     1.013,
+     7.91
     ]
    ],
    "note": null
@@ -63,17 +63,17 @@
    "rows": [
     [
      "software drawing, not asked for",
-     0.4,
+     0.6,
      17.7
     ],
     [
      "no WebGL2 in the browser",
-     0.4,
+     0.5,
      17.7
     ],
     [
      "the model does not load",
-     0.4,
+     0.5,
      17.7
     ]
    ],
@@ -115,8 +115,8 @@
     ],
     [
      "triangles, a live picture",
-     1172028,
-     1172668
+     406671,
+     406991
     ],
     [
      "drawing orders, 4 samples",
@@ -125,18 +125,18 @@
     ],
     [
      "triangles, 4 samples",
-     11060516,
-     11071396
+     10295159,
+     10305719
     ],
     [
      "files",
-     18,
-     19
+     21,
+     22
     ],
     [
      "requests",
-     20,
-     22
+     24,
+     26
     ]
    ],
    "note": null
@@ -151,13 +151,13 @@
    "rows": [
     [
      "all of him",
-     0.989,
-     7.77
+     0.99,
+     7.95
     ],
     [
      "his solid body",
-     1.005,
-     7.33
+     1.007,
+     7.61
     ]
    ],
    "note": null
@@ -176,25 +176,25 @@
     [
      "swek:move error",
      "takeoff",
-     230,
-     219,
-     772,
+     53,
+     37,
+     496,
      600
     ],
     [
      "swek:talking on",
      "sing",
-     134,
-     125,
-     655,
+     19,
+     10,
+     427,
      600
     ],
     [
      "swek:talking off",
      "rest",
-     463,
-     454,
-     993,
+     241,
+     233,
+     647,
      1000
     ]
    ],
@@ -213,15 +213,15 @@
     [
      "swek:move error",
      "takeoff",
-     159,
-     616,
+     178,
+     602,
      600
     ],
     [
      "swek:talking on",
      "sing",
-     222,
-     721,
+     146,
+     519,
      600
     ]
    ],

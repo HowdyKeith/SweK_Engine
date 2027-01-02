@@ -1,0 +1,189 @@
+{
+ "schema": 1,
+ "registered": "brain/FLY_RETINOTOPY_RF_WIP.md Part 199",
+ "source": "J. R. Kohn, thesis, Columbia University 2021, 10.7916/d8-ajp7-w789, Figures 3.2A and 2.4B (also Kohn et al. 2021, Curr Biol 31:5249); the figures are not carried here",
+ "what": "membrane voltage of T5's input cells under full-field dark flashes in saline: T, L (s), K and g (mV) of Arenz's chain with a ceiling; misses in mV by trace, 20, 40, 80, 160 ms and 10 s; linear: the same without the ceiling",
+ "within": 0.1,
+ "cells": {
+  "Tm1": {
+   "T": 0.80161,
+   "L": 0.0732,
+   "K": 0.107491,
+   "g": 160.184,
+   "miss": 2.066,
+   "misses": [
+    2.16,
+    2.41,
+    1.764,
+    2.068,
+    1.867
+   ],
+   "peak160": 15.22,
+   "peaks": [
+    11.44,
+    14.33,
+    13.89,
+    15.22,
+    14.2
+   ],
+   "modelPeaks": [
+    9.443,
+    11.679,
+    13.145,
+    13.776,
+    13.806
+   ],
+   "readings": [
+    99,
+    100,
+    98,
+    101,
+    202
+   ],
+   "fits": false,
+   "linear": {
+    "T": 0.98058,
+    "L": 0.08756,
+    "g": 47.068,
+    "miss": 3.129
+   },
+   "full": 0.55314
+  },
+  "Tm2": {
+   "T": 0.10849,
+   "L": 1.0683,
+   "K": 0.014139,
+   "g": 1392.222,
+   "miss": 1.199,
+   "misses": [
+    1.801,
+    1.276,
+    0.866,
+    1.034,
+    0.702
+   ],
+   "peak160": 16.78,
+   "peaks": [
+    13.44,
+    16.33,
+    16.11,
+    16.78,
+    13.71
+   ],
+   "modelPeaks": [
+    7.2,
+    10.062,
+    12.475,
+    13.951,
+    14.322
+   ],
+   "readings": [
+    101,
+    101,
+    101,
+    102,
+    207
+   ],
+   "fits": true,
+   "linear": {
+    "T": 1.32971,
+    "L": 0.10622,
+    "g": 48.857,
+    "miss": 1.949
+   },
+   "full": 0.48157
+  },
+  "Tm4": {
+   "T": 0.60638,
+   "L": 0.15279,
+   "K": 0.189503,
+   "g": 155.922,
+   "miss": 1.522,
+   "misses": [
+    1.674,
+    1.608,
+    1.097,
+    1.08,
+    1.957
+   ],
+   "peak160": 16.33,
+   "peaks": [
+    10.33,
+    13.0,
+    15.67,
+    16.33,
+    19.35
+   ],
+   "modelPeaks": [
+    7.203,
+    11.019,
+    14.88,
+    17.681,
+    18.52
+   ],
+   "readings": [
+    98,
+    100,
+    99,
+    98,
+    194
+   ],
+   "fits": true,
+   "linear": {
+    "T": 0.61323,
+    "L": 0.16744,
+    "g": 80.698,
+    "miss": 2.068
+   },
+   "full": 0.50633
+  },
+  "Tm9": {
+   "T": 100.0,
+   "L": 0.22298,
+   "K": 0.005817,
+   "g": 815.992,
+   "miss": 1.623,
+   "misses": [
+    0.348,
+    0.685,
+    0.829,
+    1.582,
+    3.065
+   ],
+   "peak160": 10.5,
+   "peaks": [
+    5.06,
+    6.39,
+    7.83,
+    10.5,
+    9.18
+   ],
+   "modelPeaks": [
+    4.133,
+    4.405,
+    4.554,
+    4.631,
+    4.686
+   ],
+   "readings": [
+    101,
+    100,
+    101,
+    101,
+    178
+   ],
+   "fits": false,
+   "linear": {
+    "T": 1.17877,
+    "L": 0.3756,
+    "g": 40.341,
+    "miss": 2.003
+   },
+   "full": 0.45679
+  }
+ },
+ "sha256": {
+  "flash": "4abb7669fcb83ec2a0ff407222715742a54378a4bb3d5ccd899a95bccbcb0bd0",
+  "long": "de56822b685d31d89d072366d184be318fccf9bdab504c78683fae9ac52b9c16"
+ }
+}

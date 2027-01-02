@@ -1,7 +1,7 @@
 {
  "built": "deterministic",
  "source": "models named as whole string literals by non-gate files that import gpu/khronosSamples.mjs",
- "head": "590ef3dc4d5768ab3b03bd932b4635ca794b4d13",
+ "head": "93a1848b0e90d0b83c5868ce3a0af0d7c759ae89",
  "catalogue": 150,
  "coverage": {
   "total": 150,
@@ -25,11 +25,11 @@
  "wideTop": [
   {
    "name": "DirectionalLight",
-   "hits": 126
+   "hits": 127
   },
   {
    "name": "Box",
-   "hits": 54
+   "hits": 55
   },
   {
    "name": "Triangle",

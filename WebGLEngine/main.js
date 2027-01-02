@@ -11,7 +11,7 @@
 // confirm which zip is running by reading the STATUS panel or
 // `engineVersion()` in the debug console. Single source of truth.
 // The notes of the versions before this one are in docs/version-notes-engine.md (moved there whole on 2026-12-30).
-const ENGINE_VERSION = "v4955";   // v4955 -- *** A ZIP PULLED FROM ANOTHER SWEK MACHINE WAS NEVER CHECKED FOR DAMAGE IN v4954, FIRST. *** The check called a function that nobody had defined, and the error was swallowed. It is one of seven such names in the bridge, all mended, and tools/ship/bridgeNames-selfcheck.mjs reads every file of the bridge for another. *** THE LARGE FILES ARE TAKEN APART, AND NOTHING THEY DO IS CHANGED. *** main.js went from 3.9 to 0.6 MB, ai-bridge/server.js from 1.5 to 0.8, brain/brain.js from 1.6 to 0.2. The notes of all versions are in docs/version-notes-engine.md and docs/version-notes-brain.md; 106 parts of 51 families of routes are in ai-bridge/routes/, 32 parts of the page in main/, each called where it stood. Each cut folds back to the file before it; the bridge answers the same 1,862 addresses, the page has the same 1,531 globals, and all 95 demos show their scene. The first cut of main.js stopped the page (a name was used before it was made), which a browser showed at once. About 175 gates that looked for a sentence in one of the two files look in it and its parts now. *** ANDROID APPS IN A WINDOW OF THIS COMPUTER. *** tinydroid.html fetches TinyDroid 0.11.5 on its first use, checks it against a pinned size and SHA-256 and opens the app that was picked: Termux, Moonlight, Home Assistant, Jellyfin, or a file from ai-bridge/apks/. Its statistics are off, it is not given the keys in SweK's environment, and only whoever sits at the computer may start it. The Linux package opened Termux here; Windows has not been tried. It is free for noncommercial use only, and nothing of it is in this tree. AVATAR TOWN (claude/focused-allen-haxlqm): walk or drive through your own town, or be shown round it, on its real hills; the real weather where you live, raining fire, icy streets, and Ada and Bo who mind it. REPAIRS (claude/release-prep-records-and-gates): the licence of NVForever is on its register, the rig console's leak, and two gates whose numbers had died with a terminal. *** UNCHECKED, SAID PLAINLY. *** TinyDroid on Windows, and what Defender says to it; the real weather and the icy streets with a person at the wheel. A fly that sits on a wall does not see somebody walk up to it (fly-on-a-wall-sees-nobody-come in the backlog). The tree stands at 3518 gates.
+const ENGINE_VERSION = "v4957";   // v4957 -- *** THE RELEASE ZIP, FIRST. *** It now holds what the repository holds and nothing else: v4956's had a cache file of the computer that packed it. *** UPSCALING (claude/affectionate-heisenberg-xi0li2). *** FSR 1 and FSR 2 are timed on both cards. On the GTX 1080 FSR 2 saves 12 and 21 percent of a frame on two heavy views of the land and costs 13 on a light one; bilinear is quicker still, so the Fast setting stays on it, as Keith decided. FSR 2 now follows limbs, turrets, capes, grass and clouds, and no longer smears a scan walked past or smoke. A limb that is cut off is off, and closed where it was cut. The outlines are drawn after the upscale; that is not timed on a card. Several solvers and simulations give the same numbers sooner. *** FASTER TRAINING (claude/native-speedups). *** The flies train 2.2 times faster with WebAssembly and 3.5 times with an addon, pinball 8 to 9 times, a fly of many odours 20, and come out the same flies to the bit. *** LIGHTNING AND CLOUDS IN THE TOWNS. *** A bolt grows in three dimensions in the field Laplace's equation gives, fades upward as light was measured to, and comes out of the drawn clouds. Under "real clouds" the sky is cloud-lab's (MIT), drawn one side at a time; what it costs on a graphics card is not measured yet, so the box is off. *** THE RAIN GARDEN. *** A second fly: he follows her by what his own lenses see, through 275 cells of the male's wiring, and had her in front 95 percent of the time in 24 gardens never seen before; seven of eight forecasts held, and alone he is fooled by the far end of the pond. Finding the dark place is our rule and not a circuit. On its branch the fly can hold its head steady and then flees 63 of 72 from below in time against 56. Two alien plants can stand in for its flowers and make no difference to it. *** THE FLY'S DAY (claude/inspiring-mayer-9mdcut). *** One six-day reading does not settle how repeatable his day is: the same test on three fresh sets of days read 10, 10 and 13 of 15, against a bar of 11. Over 24 new days (1,248 hours) the cut made the same day's depth less on 20 of them, by 1.5 at the median; one of its twelve rows missed, so by its own rule that round is undecided. *** PAGES. *** Buttons on five old pages work again, and a check reads every page for the same fault; a chip on the start page pressed early gets its place. *** UNCHECKED, SAID PLAINLY. *** The cloud sky's time on a card; the outlines' time on a card; any headset; libmSensitivity-selfcheck is still red, as before. The tree stands at 3612 gates.
 // v1986 — deterministic repro: parse ?seed/?cam/?preset NOW and apply the seed BEFORE any generator reads
 // worldSeed (applySeedEarly writes the same localStorage key synchronously). Camera is applied later, after
 // the camera object + spawn logic exist. window.repro exposes link()/params for capturing the current spot.
@@ -196,7 +196,7 @@ import { carryOnPlatform } from "./physics/character/capsuleCollide.mjs";
 import { slabCloud } from "./physics/splat/splatMesh.mjs";
 import * as reproParams  from "./engine/reproParams.js";   // v1986 — ?seed/?cam/?preset deterministic repro
 import { makeGamepadInput } from "./input/gamepadInput.js";   // v1409 — XInput / gamepad
-import { VoxelWorld }     from "./world/world.js";
+import { VoxelWorld, WATER_LEVEL } from "./world/world.js";
 import { ChunkStreamer }  from "./world/ChunkStreamer.js";    // round 332
 // PATCH-B2c -- legal attack sets for the GPU brain snapshot (single
 // source of truth shared with KaijuManager's suggestion validation)
@@ -3607,6 +3607,11 @@ const voxelFly = { it: null, wants: false,
     },
     sight(visible, t) { if (this.it && !_stageHidesBackground()) this.it.sight(this.land(visible, t)); } };
 window.voxelFly = voxelFly;
+// 2026-12-31 -- alien plants on the land, in whatever world is there (ui/voxelPlants.mjs, world/plantsAbout.mjs). Only drawn: no block changes. The demo ALIEN PLANTS GROW HERE begins with them.
+const voxelPlants = { it: null, wants: false,
+    async start() { this.wants = true; try { this.it = this.it || (await import("./ui/voxelPlants.mjs")).createVoxelPlants({ gl, world, camera, renderer, water: WATER_LEVEL, hour: () => weatherSystem.timeOfDay }); if (this.wants) this.it.start(); } catch (e) { console.warn("[voxelPlants]", e); } },
+    stop() { this.wants = false; if (this.it) this.it.stop(); }, draw() { if (this.it && this.it.on && !_stageHidesBackground()) this.it.draw(); } };
+window.voxelPlants = voxelPlants;
 import("./ui/flyVisits.mjs").then((m) => m.watchFlyGuests({ here: () => !!(voxelFly.it && voxelFly.it.family) })).catch(() => {});   // 2026-12-30 -- another SweK's flies want to visit (ai-bridge/flyVisits.js): a card
 import("./ui/tvPeerAsk.mjs").then((m) => m.watchTvAsks()).catch(() => {});   // 2026-12-29 -- another SweK in the house asks for the TVs of this computer (ai-bridge/tvPeers.js): a card with yes and no
 window.cruise = {
@@ -3720,7 +3725,7 @@ window.demoRotation = {
 };
 window.demoRotation._load();
 
-const DEMO_MODES = demoModes({ ambientNPCs, aquariumDemo, assetLoader, asteroidsDemo, boidsDemo, buildControllerLabWorld, buildSplatWalkWorld, camera, canvas, captureLevel, carryOnPlatform, CentipedeArcade, centipedeManager, cloudToParsedSplats, CONTROLLER_LAB_SPAWN, controllerLabVoxelColumns, cruiseDemo, dungeonDemo, FERRY, ferryTransformAt, FlowDemo, gl, lifeDemo, lorenzDemo, lunarDemo, main, mazeDemo, missileCommandDemo, MolDemo, MtoDemo, NrcDemo, ogreScenario, onDeck, openSeaDemo, OvmDemo, P3dDemo, persistence, PLATFORM_CARRY_RESPAWN_Y, PLATFORM_CARRY_SPAWN, platformCarryVoxelColumns, platformWorldAt, renderer, router, ShowcaseDemo, slabCloud, SnakeDemo, SPLAT_WALK_SPAWN, SPLAT_WALL_LOOK, splatScene, toaster, TronDemo, TURNTABLE, turntableTransformAt, VOXEL, voxelFly, voxelizeSplats, weatherSystem, WndDemo, world });
+const DEMO_MODES = demoModes({ ambientNPCs, aquariumDemo, assetLoader, asteroidsDemo, boidsDemo, buildControllerLabWorld, buildSplatWalkWorld, camera, canvas, captureLevel, carryOnPlatform, CentipedeArcade, centipedeManager, cloudToParsedSplats, CONTROLLER_LAB_SPAWN, controllerLabVoxelColumns, cruiseDemo, dungeonDemo, FERRY, ferryTransformAt, FlowDemo, gl, lifeDemo, lorenzDemo, lunarDemo, main, mazeDemo, missileCommandDemo, MolDemo, MtoDemo, NrcDemo, ogreScenario, onDeck, openSeaDemo, OvmDemo, P3dDemo, persistence, PLATFORM_CARRY_RESPAWN_Y, PLATFORM_CARRY_SPAWN, platformCarryVoxelColumns, platformWorldAt, renderer, router, ShowcaseDemo, slabCloud, SnakeDemo, SPLAT_WALK_SPAWN, SPLAT_WALL_LOOK, splatScene, toaster, TronDemo, TURNTABLE, turntableTransformAt, VOXEL, voxelFly, voxelPlants, voxelizeSplats, weatherSystem, WndDemo, world });
 
 // v1157 — platform reach per demo. Nothing is code-locked; every demo renders
 // through the same WebGL2 canvas. This captures realistic *usability* by input +
@@ -9081,6 +9086,7 @@ function loop(t, xrFrame) {
         // v876 — magic carpet (singleton; renders if magicCarpet.mount() was called)
         try { window.magicCarpetMain?.update?.(); } catch (e) {}
         try { window.magicCarpetMain?.drawOverlays?.(camera.viewProj, gl); } catch (e) {}
+        try { voxelPlants.draw(); } catch (e) {}   // 2026-12-31 -- alien plants on the land
         try { voxelFly.draw(); } catch (e) {}   // 2026-12-29 -- the fly that lives here
         // v796 — beam ribbons. Iterate kaijuManager._activeBeams (set by camera
         // while LMB held + beam attack). Skipped when no entries.
@@ -9350,6 +9356,7 @@ function loop(t, xrFrame) {
         // v876 — magic carpet (singleton; renders if magicCarpet.mount() was called)
         try { window.magicCarpetMain?.update?.(); } catch (e) {}
         try { window.magicCarpetMain?.drawOverlays?.(camera.viewProj, gl); } catch (e) {}
+        try { voxelPlants.draw(); } catch (e) {}   // 2026-12-31 -- alien plants on the land
         try { voxelFly.draw(); } catch (e) {}   // 2026-12-29 -- the fly that lives here
         // Round 43r - OGRE defender turrets (half-dome + rotating tube)
         // rendered as a dedicated instanced pass. Empty list when no OGRE

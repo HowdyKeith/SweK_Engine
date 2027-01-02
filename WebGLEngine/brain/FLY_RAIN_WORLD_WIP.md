@@ -2064,3 +2064,579 @@ U1 and U2 held: the backlog's entry is closed. U1 missed: the profile and the ca
 ### 23.5 What it will not say
 
 Nothing about another card or a slower processor, and the speed cannot come out above 1. That the numbers stay the same is not a forecast: it is a condition, held by a gate before anything is timed.
+
+## 24. More than one cell (registered 2026-12-31, before its code and its run)
+
+Keith, 2026-12-31, from a list of rounds: "1 through 4, and 6"; this is the third. The Giant Fiber of the paper's model fires when one of 57 looming cells is active for one frame, and in the rain garden nearly every false alarm is that. Sections 1.10, 3.6 and 4.6 saw afterwards, in flights already read, that asking for more cells at once would have removed many of them. That was a guess; here it is asked beforehand, with rain nobody has flown in. And section 5's calm fly, which the page now uses (22), may have made the question needless: it is read on the same flights.
+
+### 24.1 What is built
+
+`brain/flyMany.mjs`: every flight is read five ways. By the paper's cells, asking for **1** (the model as it is), **2**, **4** or **6** at once, a frame with fewer counting as none; and by the page's **calm** fly (LASTS, nothing counting in its first 25 frames). The ground, the rain, the lightning and the lenses are those of sections 1 to 3. New are predators of other sizes and speeds, and rings drawn in three ways:
+
+* **spread**: as they are;
+* **shrink**: the same pictures the other way round, each ring running inwards;
+* **still**: each ring stays as wide as at one moment of its life, a moment of its own, for as long as it would have lived. It comes at once and goes at once, so it flickers and does not move.
+
+### 24.2 Seen before this was written (practice, seeds 21 to 30)
+
+False alarms, in ten flights each, asking for 1 / 2 / 4 / 6 / calm: nobody there 0 all; passing by 2 / 0 / 0 / 0 / 0; leaving 10 / 0 / 0 / 0 / 0; vanishing 10 / 9 / 0 / 0 / 0; spreading rings 8 / 1 / 0 / 0 / 0, still ones 0, shrinking ones 1 / 0; lightning at dusk 10 / 4 / 0 / 0 / 0. Every coming predator was seen by every rule in rain; the more cells, the later: the usual one at 50, 50, 62, 81 and (calm) 56 degrees, a small or a fast one at 50, 62, 81, 81 and 62. So small and fast ones light too few cells until it is too late for 4. Of eight that came just after a flash, 4 cells had six in time, 6 cells four, the calm fly eight; with 1 and 2 cells the flash itself set it off first.
+
+### 24.3 The runs
+
+165 flights, seeds 1401 to 1410 (rain) and 1411 to 1420 (storm), none used before. Rain 50 mm/h unless said.
+
+| set | flights | what |
+|---|---|---|
+| ALONE, PASS, RECEDE, VANISH | 40 | as in section 1, in ten rains each |
+| RECEDE LIGHT | 10 | the leaving one in 10 mm/h |
+| RINGS | 30 | three ways, 1.5 s, the same ten rains |
+| LOOM | 50 | five predators in ten rains: usual (1.5 cm in radius, 30 cm/s), small (0.75, 30), fast (1.5, 60), slow (1.5, 15), slower and larger (3, 15) |
+| DRY | 5 | the same five without rain |
+| DUSK, DUSK LOOM | 20 | section 3's lightning at dusk, alone and with the usual predator coming |
+
+"False" is any spike where nobody comes (90 flights: the first four rows but LOOM, and DUSK). "In time": a spike while the predator is 20 to 70 degrees wide. (Earlier sections said 10, and the first spike; with lightning that would call the flash's false alarm at 14 degrees an escape in time. For predators in rain alone it makes no difference.)
+
+### 24.4 Forecasts
+
+| id | forecast | chance |
+|---|---|---|
+| M1 | leaving, 50 mm/h: 1 cell is false in 8 of 10 or more, 2 cells in 1 or none | 0.9 |
+| M2 | vanishing: 2 cells are still false in 7 of 10 or more, 4 cells in 1 or none | 0.85 |
+| M3 | 4 cells: at most 2 of the 90 quiet flights are false | 0.85 |
+| M4 | and the price: of the 20 small and fast ones 4 cells see at most 2 in time | 0.85 |
+| M5 | 1 and 2 cells each see 48 of the 50 coming predators in time or more | 0.9 |
+| M6 | the calm fly is false in at most 2 of the 90 and sees 48 of the 50 in time or more | 0.88 |
+| M7 | rings, 1 cell: spreading ones set it off in 5 of 10 or more, still ones in 1 or none, shrinking ones in 3 or fewer | 0.75 |
+| M8 | spreading rings, 2 cells: at most 2 of 10 | 0.8 |
+| M9 | lightning, nobody there: 1 cell false in 9 of 10 or more, 2 cells in 2 or more, 4 cells in 1 or none | 0.7 |
+| M10 | lightning with a predator: the calm fly has 9 of 10 in time or more, and 4 cells have fewer than the calm fly | 0.6 |
+| M11 | rain does not delay the calm fly: for each of the five predators the median width at its first spike in rain is within 6 degrees of the dry flight's | 0.8 |
+
+### 24.5 What will be done with it
+
+If the calm fly has as few false alarms as the best number of cells that loses no more escapes than it does, or fewer, the page keeps it, no number is built in, and the backlog's entry is closed. If some number beats it (fewer false among the 90, and no fewer in time among the 60 that come), that number is worth a round of its own on the calm fly's cells. M7 held says what the rings do to it: they are motion outwards, small comings, and not flicker.
+
+### 24.6 What it will not say
+
+Which number real flies use: here a cell is on or off and all 57 weigh the same. Nothing about moving branches (from there no number does, 4.6) or a fly that walks.
+
+### 24.7 Between the registration and the run
+
+* The table of 24.3 adds up to **155** flights. The line above it says 165; that was a slip in adding, found by the gate before any registered flight was flown. The table is what is flown.
+
+### 24.8 RESULT (one run, 2026-12-31, `brain/fly_many.json`, committed unread at 14fafb125)
+
+Nine of the eleven forecasts held.
+
+| id | | what was seen |
+|---|---|---|
+| M1 | **MISSED** | leaving, false: 1 cell in 5 of 10 (forecast 8 or more), 2 cells in 1 |
+| M2 | **HELD** | vanishing, false: 1 cell 10, 2 cells 9, 4 cells 0 of 10 |
+| M3 | **HELD** | nobody comes, 90 flights, false: 1 cell 32, 2 cells 14, 4 cells 0, 6 cells 0 |
+| M4 | **HELD** | small and fast ones: 4 cells see 0 of 20 in time; 1 and 2 cells and the calm fly see all 20 |
+| M5 | **HELD** | coming in rain, in time: 1 and 2 cells 50 of 50, 4 cells 30, 6 cells 20 |
+| M6 | **HELD** | the calm fly: 0 of 90 false, 50 of 50 in time |
+| M7 | **HELD** | rings, 1 cell, false: spreading 8 of 10, still 0, shrinking 0 |
+| M8 | **HELD** | spreading rings, 2 cells: 0 of 10 |
+| M9 | **MISSED** | lightning, nobody there, false: 1 cell in 7 of 10 (forecast 9 or more), 2 cells 4, 4 cells 0 |
+| M10 | **HELD** | lightning and a predator, in time: 1 and 2 cells 10 of 10, 4 and 6 cells 7, the calm fly 10 |
+| M11 | **HELD** | the calm fly starts at the same width in rain as dry, to the tenth of a degree, for all five predators |
+
+Both misses are the same kind: the paper's fly was wrong less often than in practice, not more.
+
+**What it says.** Asking for more cells does stop the false alarms, and the price is what sections 3.6 and 4.6 feared: 4 cells are free of false alarms and blind to small and to fast predators until those are 81 degrees wide. No number of cells is both. The calm fly is: none false in 90, and all 60 that came seen in time, the ones after a flash included. As 24.5 said, **the page keeps the calm fly, no number is built in, and the backlog's entry is closed.**
+
+**The rings** set the paper's fly off because they spread. The same rings coming and going without moving, or running inwards, never did it in ten rains each: to these cells a spreading ring is a small coming thing, and flicker is not.
+
+**Seen in the record, not forecast.** without lightning and without anything vanishing, 2 cells would have done nearly as well as the calm fly (1 false in 70); what they do not stand is a predator that vanishes, and lightning.
+
+## 25. The fly's blind spots: turning and its own branch (registered 2026-12-31, before its code and its run)
+
+Keith, 2026-12-31: "1 through 4, and 6"; this is the fourth. Section 22 left two places where the calm fly does not see a dark predator in time: one that arrives as a quick turn of 60 degrees or more ends (0 of 3), because its looming cells start afresh in every step of such a turn, and one from under its own branch (0 of 4), because the branch is in the way.
+
+### 25.1 What is built
+
+`brain/flyBlind.mjs`, two things, each by itself:
+
+* **Turning in small steps.** After every 15 degrees of quick turn the roaming fly stands still for 8 ticks (0.08 s) and then turns on. In such a rest nothing of it goes on: its compass, its nose and its clock are not stepped either, only its eyes see. A jump ends a rest at once. This is laid round the trained fly from outside; not one of its weights changes.
+* **A seat at the end of the limb.** The fly now sits on the third piece of its limb, with more of the limb in front of and under it. The new seat is the far end of the limb's last piece, looking the same way out.
+
+### 25.2 Seen before this was written (practice, gardens 1 to 64)
+
+* *Tried and left:* carrying the cells through a quick turn, with the picture shifted back by the turn. It sees attackers during the turn and also startles at nothing in 5 of 6 quiet turns: the lenses are too coarse to take a turn out of a picture cleanly.
+* *Small steps:* 12 of 12 attackers seen in time that arrived 0.08 or 0.16 s before the turn's end, at it, or 0.04 s after, against none of those at the end as it is; no false startle in 8 quiet turns. In 90 s a stepping fly visits 10, 15, 13 and 12 flowers where the fly as it is visits 12, 17, 11 and 15.
+* *The limb's end:* by drawing lines, none of 73 directions stays hidden there until the attacker is 40 degrees wide, against 22 or 23 at the seat as it is. Of eight from below seven were seen in time (missed: 30 round, 60 down). One from the front 30 down was seen at 46 degrees; steeper ones and ones from right behind, five, were missed but one. The end swings more: in 13 sits of 2.3 s, two startles in the first 0.1 s after the pause of 25 frames and one later; in two sits of 10 s none.
+
+### 25.3 The runs
+
+90 flights, gardens 1345 to 1394, 10 m/s, dry; 64 looks a lens. What comes is section 22's dark predator. Read by the calm fly (LASTS); nothing counts in the first 25 frames of a flight, at the limb's end the first 40.
+
+| set | flights | gardens | what |
+|---|---|---|---|
+| TURN | 24 | 1345 to 1356 | it arrives 0.08 s before the end of a quick turn, at the end, or 0.06 s after it, four gardens each; the turn is the first one after tick 700, 2000 or 3500. Each garden with small steps and with the turn as it is |
+| CALM | 12 | 1357 to 1368 | the same with small steps and nobody coming, from 0.5 s before the turn to 0.4 s after |
+| DAY | 12 | 1369 to 1374 | 90 s of roaming, nobody comes, nothing is drawn for the looming cells: with small steps and as it is |
+| BELOW | 20 | 1375 to 1384 | section 22's ten ways from below: four under the branch, six at the sides. At the limb's end and at the seat as it is |
+| LEVEL | 4 | 1385 to 1388 | level, from 60 and 30 degrees to either side, at the limb's end |
+| SIT | 18 | 1389 to 1394 | ten seconds and nobody comes, at the limb's end and at the seat as it is, 10 m/s; and at the limb's end at 5 m/s |
+
+"In time" is, as in section 22, the first counted startle with the attacker 10 to 70 degrees wide.
+
+### 25.4 Forecasts
+
+| id | forecast | chance |
+|---|---|---|
+| B1 | small steps: 11 of the 12 attackers in time or more | 0.8 |
+| B2 | the turn as it is: of the 8 that arrive before its end or at it, 2 in time or fewer | 0.7 |
+| B3 | small steps, nobody comes: false in 1 of 12 or none | 0.8 |
+| B4 | small steps cost it little: over the six days it visits at least 0.8 times as many flowers as it does now | 0.8 |
+| B5 | and it gets home as well: the median distance from home when it stops there is at most 0.5 cm more | 0.65 |
+| B6 | from under the branch, at the limb's end: 3 of 4 in time or more | 0.6 |
+| B7 | and at the seat as it is: 1 of 4 or none | 0.88 |
+| B8 | from below at the sides, at the limb's end: 5 of 6 in time or more | 0.75 |
+| B9 | level, at the limb's end: 4 of 4 in time | 0.8 |
+| B10 | nobody comes, the limb's end at 10 m/s: 2 startles or fewer in the six sits together (a minute) | 0.6 |
+| B11 | and at 5 m/s: none or 1 | 0.75 |
+
+### 25.5 What will be done with it
+
+* B1, B3 and B4 held: the page's roaming fly turns in small steps. One missed: it turns as it does now.
+* B6, B8 and B10 held: the page's fly sits at the limb's end, with a pause of 40 frames there. One missed: it stays where it sits.
+
+Either way the backlog's entry says what is left. Section 22's thinner spots (right behind, faint ones) are not tried here.
+
+### 25.6 What it will not say
+
+Whether real flies turn like this: they do turn in jumps of about 15 degrees and not of 60 (Geurten et al. 2014), but the rest between them here is a choice of mine, and a real fly's brain does not stop meanwhile. The attacker flies through leaves and limbs as if they were not there, as before.
+
+### 25.7 Between the registration and the run
+
+* 25.3 says "10 m/s" of all flights. That is right for the sitting fly. The roaming fly (TURN, CALM, DAY) has flown in 4 m/s since section 17, in section 22's turns and in the practice of 25.2 too, and it does here; the gate found the difference, before any registered flight, by holding my scene against section 22's.
+* A gate drew the lines of 25.2 again in other gardens: at the limb's end one way of eight was hidden in one garden of three (straight below or near it), not none. At the seat as it is, six of the eight.
+* Two more practice sits of ten seconds at the limb's end: one startle. So one in the 40 seconds of the four.
+
+### 25.8 RESULT (2026-12-31)
+
+90 flights, committed unread, read once. 9 of 11 held.
+
+| id | | what came out |
+|---|---|---|
+| B1 | **HELD** | small steps: 12 of 12 attackers in time |
+| B2 | **MISSED** | the turn as it is: of the 8 that arrive before its end or at it 4 in time, where at most 2 were expected; of the 4 that arrive after it all |
+| B3 | **HELD** | small steps, nobody comes: false in 1 of 12 |
+| B4 | **HELD** | flowers visited in six days: 69 with small steps, 77 without (0.9 times as many; 0.8 was asked for) |
+| B5 | **HELD** | the median distance from home when it stops there: 0.51 cm and 0.44 |
+| B6 | **HELD** | from under the branch, at the limb's end: 4 of 4 in time |
+| B7 | **HELD** | and at the seat as it is: 0 of 4 |
+| B8 | **MISSED** | from below at the sides, at the limb's end: 4 of 6 in time, where 5 were asked for; at the seat as it is 0 of 6 |
+| B9 | **HELD** | level, at the limb's end: 4 of 4 |
+| B10 | **HELD** | a minute and nobody comes: 1 startle at the limb's end, 1 at the seat as it is |
+| B11 | **HELD** | and in half the wind: none |
+
+**By the rule of 25.5 the page's roaming fly turns in small steps, and its sitting fly stays where it sits.**
+
+* **The turn.** It was less of a blind spot than section 22's three flights said: with whole turns 8 of the 12 were seen in time. The three it saw nothing of all arrived in the very frame in which the turn ended. (The fourth was seen, but had been given a false alarm 37 frames before, which by the rule spoils the flight.) With small steps none was lost at any of the three moments.
+* **The limb's end.** One seat, ten ways: 8 of 10 in time against 0 of 10, and no more false alarms. One of the two that spoiled B8 came from behind on the right and was not seen at all; the other was seen, but after a startle too many 126 frames before. I would take that seat on these numbers, but it was B8 that was to decide and it missed. To try it again it wants fresh gardens and a row of its own, not a softer reading of this one.
+* The small steps live in brain/flySteps.mjs now, word for word as they flew, so that the page need not load the tests.
+
+## 26. The seat at the limb's end, again (registered 2027-01-01, before its run)
+
+Keith, 2027-01-01: "1, 2, and 3, and 5"; this is the third. In section 25 the sitting fly at the end of its limb saw 8 of 10 attackers from below in time, against 0 of 10 at the seat as it is, with no more false alarms; but one of the three rows that were to decide missed (4 of 6 from the sides, 5 asked for), so the page kept the old seat. Ten flights are few. Here are more, in gardens nothing has flown in, and **one row decides**.
+
+Nothing new is built: the seat, the flights and the calm fly (LASTS) are section 25's, `sitBy` and `runBlind` of `brain/flyBlind.mjs`. A new file only names the flights and scores them. Nothing was practised for it; what was seen before is section 25.
+
+### 26.1 The runs
+
+88 flights, gardens 1395 to 1453, one way a garden, 10 m/s, dry, 64 looks a lens, the page's clouds. Nothing counts in the first 40 frames at the limb's end, 25 at the seat as it is. "In time" as before: the first counted startle with the attacker 10 to 70 degrees wide; a startle at nothing before it spoils the flight.
+
+| set | flights | gardens | what |
+|---|---|---|---|
+| BELOW | 40 | 1395 to 1434 | section 22's ten ways from below, four gardens each, at the limb's end |
+| NOW | 10 | 1395 to 1404 | the first ten of them at the seat as it is |
+| LEVEL | 16 | 1435 to 1442 | level, from 60 and 30 degrees to either side, two gardens each; both seats |
+| SIT | 22 | 1443 to 1453 | ten seconds and nobody comes; both seats |
+
+### 26.2 Forecasts
+
+| id | forecast | chance |
+|---|---|---|
+| S1 | **THE ROW THAT DECIDES.** From below, at the limb's end: 28 of 40 in time or more | 0.68 |
+| S2 | and at the seat as it is: 2 of 10 or fewer | 0.9 |
+| S3 | of the 16 from under the branch (30 degrees or less to a side), at the limb's end: 12 in time or more | 0.7 |
+| S4 | level, at the limb's end: at most one fewer in time than at the seat as it is, of 8 | 0.8 |
+| S5 | nobody comes: at the limb's end at most 3 startles more than at the seat as it is, in 110 seconds | 0.7 |
+
+### 26.3 What will be done with it
+
+S1 held: the page's fly sits at the limb's end, with a pause of 40 frames there, **unless** S4 or S5 missed, which would mean that the new seat costs what it gains; then it stays. S1 missed: it stays where it sits, and the backlog's entry says that the seat has been tried twice and is not to be tried a third time without a new idea. S2 and S3 decide nothing.
+
+### 26.4 RESULT (2027-01-01; `brain/fly_seat.json`, committed as 187ab0095 before it was read, read once)
+
+| id | forecast | what came | |
+|---|---|---|---|
+| **S1** | 28 of 40 in time from below, at the limb's end (0.68) | **30 of 40** | held |
+| S2 | at the seat as it was: 2 of 10 or fewer (0.9) | 3 of 10 | missed |
+| S3 | from under the branch: 12 of 16 or more (0.7) | 10 of 16 | missed |
+| S4 | level: at most one fewer of 8 (0.8) | 8, against 7 | held |
+| S5 | nobody comes: at most 3 startles more in 110 s (0.7) | 1, against 0 | held |
+
+S1, S4 and S5 held, so **the page's fly sits at the limb's end**, and nothing counts in its first 40 frames there.
+
+* **The gain is real and smaller than section 25 made it look.** Ten flights said 8 against 0; forty and ten say 30 against 3. In S3's rows, from under the branch, where section 25 had 4 of 4, it is 10 of 16: the end of the limb still has its last piece and its leaves below it.
+* By way, four gardens each: both sides ahead (60 and -60 degrees, 45 down) 8 of 8, the left behind (-120) 4 of 4, the left (-90) 4 of 4; straight under (0, 45 down) 3 and (0, 30 down) 2; steep under (30 and -30, 60 down) 2 and 3; the right behind (120) 3; **the right (90) 1 of 4**. Read after the scoring, so no more than a hint: of its three, one was noticed only at 81 degrees wide, one never, and one was noticed in time (62 degrees) but spoilt by an earlier startle of the other eye.
+* Of the ten missed at the limb's end, four were never noticed, one was noticed beyond 70 degrees, and five were spoilt by a startle before the attacker was 10 degrees wide: three in the first frames that counted (40, 40 and 44), two when it was under 6 degrees wide. Four of those five were noticed in time afterwards. The pause is as registered; it was not moved.
+* Nobody was there in 110 seconds and the fly at the limb's end jumped once, 0.24 s after the pause.
+
+In the code: the seat is now `limbEnd` and `limbEndFrame` of `world/swayTree.mjs` (word for word what `brain/flyBlind.mjs` had, which hands them on); `createRainLife` has `seat: "end"`, which only `rain-garden.html` asks for, so every earlier flight sits where it sat.
+
+## 27. An eye that gets used to light, and the fly's misses (registered 2027-01-01, before its code and its run)
+
+Keith, 2027-01-01: "do the first picture, garden fly misses, and faster release checks, and 5." Two of these are here, for the look at the misses ended at the eye: what the garden's fly still misses (26.4), and the eye that does not get used to bright and dim (section 6).
+
+### 27.1 What the misses look like through the fly's eye
+
+Read after section 26 was scored, in its own flights, drawn again:
+
+* In the four attacks from below that the fly never noticed, its strongest looming cell stayed under a third of its bar to the end, and the bar hardly moved: **it is not the leaves that hold the bar up.** In two of the three looked at without the birch, the same attacker passes the bar at 62 to 81 degrees; in the third it does not pass it at any width.
+* What is there to see is faint: under the fly lie dark ground and dark water, and a dark attacker before them takes little light away. The sky above is two and a half times as bright, and leaves that move before it make the strongest signals in the eye. One eye, one sensitivity: what is set for the sky is blind below.
+* The five that were spoilt by a startle at nothing were startled by exactly those leaves.
+
+### 27.2 The eye
+
+`brain/flyAdapt.mjs`. What a lens hands on is its light times (`mid` / what it is used to) to the power 0.8; what it is used to follows its light with a time constant of 1.38 s. Every lens minds only itself. Everything after it, the cells, the bar, the memory, the pauses, stays as it is.
+
+* **1.38 s** is the time constant of adaptation of the fly's large monopolar cells, the first cells after the photoreceptors, in bright light: "LMCs: dim, 5.42 s; middle, 3.74 s; bright, 1.38 s" (Zheng et al. 2009, PLoS One 4(1):e4307, fig. 2E). A garden by day is their bright.
+* **0.8** is the power of Weber's law in insects (Howard's value, as Clark et al. 2013, PLoS Comput Biol 9(11):e1003289, table 1, lists it).
+* This repo's own choices: each lens by itself, `mid` 0.3, `floor` 0.02. That a real lens changes its gain and does not subtract something too is known to be too simple.
+
+**Practice, so that the forecasts are read as ones that saw it.** On section 26's 40 flights from below, of which 33 were read: in time 32 with the new eye, against 26 as it is. Power 1: 33 of 34. 5.42 s: 30 of 32. `mid` 0.5: 29 of 33. **One sensitivity for the whole eye, as fast: 25 of 32, no gain**, so it is the lens by lens that does it. A bar for each cell from its own neighbourhood instead of a new eye: 9 of 16, against 6 as it is and 15 with the new eye. The eye with the published numbers was taken, not the best one. Then the other kinds: 8 level attacks and 6 round a quick turn, all in time by both; 4 walks with nobody, one false startle as it is and none with the new eye; 3 sits of ten seconds, none by either; 29 of section 22's 41 earlier kinds and 6 passing clouds, no difference but a frame or two. Not looked at: pale attackers on the limb, passing predators, lightning.
+
+**Put right the same day, before any of the round's code and flights; no forecast is changed.** The practice reading was still going when this was written. All 40 flights from below: as it is 30 (section 26's own number), the new eye **38**, power 1: 39, 5.42 s: 37, `mid` 0.5: 35, one sensitivity for the whole eye: 29. And a sentence about the birch standing still is taken out of 27.1: that trial read nothing at all in any flight, which looks like a fault of the trial.
+
+### 27.3 The runs
+
+145 flights, gardens 1454 to 1598, each in a garden of its own, each **drawn once and read twice**: by the page's fly as it is, and by the same fly behind the new eye.
+
+| set | flights | gardens | what |
+|---|---|---|---|
+| BELOW | 40 | 1454 to 1493 | section 22's ten ways from below, four each, at the limb's end, 10 m/s |
+| LEVEL | 8 | 1494 to 1501 | level, from 60 and 30 degrees to either side |
+| SIT | 12 | 1502 to 1513 | ten seconds at the limb's end and nobody comes |
+| TURN | 12 | 1514 to 1525 | section 25's attackers round a quick turn, in small steps |
+| CALM | 6 | 1526 to 1531 | such a turn and nobody comes |
+| CLOUD | 16 | 1532 to 1547 | on the ground, the sun goes or comes back at its fastest, 10 m/s: half with an attacker, half with nobody |
+| PALE | 10 | 1548 to 1557 | at the limb's end, an attacker with a fifth of its contrast, level or from 30 degrees up |
+| EARLIER | 41 | 1558 to 1598 | one each of section 22's earlier kinds |
+
+A garden whose fly makes no such turn, or too early, is replaced by the garden 200 further on, and so on until one does; that is found out before anything is drawn.
+
+"In time" as before. Something that is not to be fled from: predators that leave, pass or vanish, and the earlier kinds with nobody.
+
+### 27.4 Forecasts
+
+| id | forecast | chance |
+|---|---|---|
+| U1 | **From below: 33 of 40 in time or more with the new eye, and 3 or more above the eye as it is** | 0.85 |
+| U2 | every other way a dark one comes: at most one fewer in time | 0.85 |
+| U3 | nobody, or nothing to flee from: no more startles than as it is | 0.75 |
+| U4 | as the sun goes or comes back, 8 attackers: no fewer in time | 0.85 |
+| U5 | where both see it in time, the attacker is at most 4 degrees wider when it is fled from (medians) | 0.85 |
+| U6 | a fifth of the contrast: no fewer in time | 0.6 |
+
+### 27.5 What will be done with it
+
+U1, U2 and U3 held: the page's fly gets this eye, and the picture of what the fly sees stays the light itself, with a line that says the eye gets used to it. Any of them missed: the page keeps the eye it has and the note says why. U4 to U6 decide nothing.
+
+### 27.6 What it will not say
+
+That a real fly sees an attacker from below this well: the eye's two numbers are published, the rest of the chain is this repo's. That the time constant is right at dusk, where a real one is four times slower. And nothing about the colour of light.
+
+### 27.7 RESULT (2027-01-01): the forecast that decides missed by one flight, and the page keeps its eye
+
+145 flights, each drawn once and read twice, 2,719 s; committed unread (`brain/fly_adapt.json`, 4ef08de47), then read once.
+
+| id | as it is | gets used | |
+|---|---|---|---|
+| U1 from below, in time, of 40 | 32 | 34 | **MISSED**: 34 is above the 33 asked for, but 2 more, where 3 were asked for |
+| U2 every other way a dark one comes, of 45 | 45 | 45 | held |
+| U3 startles at nobody, or at nothing to flee from, in 46 flights | 3 | 0 | held |
+| U4 as the sun goes or comes back, of 8 | 8 | 8 | held |
+| U5 the attacker's width when it is fled from, degrees, in the 77 both saw in time | 42.7 | 42.7 | held |
+| U6 a fifth of the contrast, of 10 | 8 | 8 | held |
+
+**By 27.5 the page's fly keeps the eye it has.** The practice had said 38 against 30; in fresh gardens it was 34 against 32. The eye as it is did better here than in section 26's gardens and the new one worse than in practice, so most of the practice's gain was those gardens.
+
+Read after the scoring, so it decides nothing: no flight was lost to the new eye, two from below were won, and the three false startles it did away with were all in two of the twelve ten-second sits. Of the six from below that neither saw in time, five come from its right (3 of 4 from 30 degrees to the right and 60 below, 2 of 4 from 90 to the right and 45 below); from the same places on its left, none of 8. Section 26 had found the right side the worse one too. That is the next thing to look at: what stands on that side of the limb's end.
+
+`brain/flyAdapt.mjs` stays, with its gate, for who wants to try it again; nothing on a page uses it. A new try needs a new registration and gardens from 1599 on (no garden had to be replaced in this round).
+
+## 28. Alien plants where the roaming fly feeds (registered 2027-01-01, before any picture was drawn for the fly)
+
+Keith asked for the backlog's alien plants in the rain garden. They are off unless somebody asks for them, so the garden that was measured is the one with flowers.
+
+### 28.1 What is built
+
+`world/gardenAliens.mjs` takes a forged plant apart into at most 150 of the garden's own parts (leaves and rods), at most 1.6 cm tall and 1 cm to each side, each in a colour of its own, which the picture on the card and the answer key read from the same word of the part. Two stand where the two flowers stood. They smell as the flowers did: the fly chooses by smell alone, so what it learns and where it goes cannot change unless its compass sees the plants.
+
+### 28.2 The runs
+
+Each stretch of section 17's life (STEADY, the page's clouds, 4 m/s) is flown once and seen twice, with the flowers and with the plants (`heartbulb.5` and `coilfern.5`, detail 0.15, 2,000 triangles); read by the page's rule (LASTS, afresh in the fly's own quick turns), both eyes.
+
+- Nobody there: gardens 1599-1608, 300 frames that count after 100 that do not, from tick 200 + 300 i (i = 0 to 7, then again); the first five dry, the rest in 25 mm/h.
+- A predator: gardens 1609-1616, at tick 620 + 170 i, dry, from 0, 30, -30, 60, -60, 90, -90 and 120 degrees to the right, level and 30 degrees up by turns.
+
+"In time" as before.
+
+### 28.3 Forecasts
+
+| id | forecast | chance |
+|---|---|---|
+| A1 | nobody there: at most one startle more with the plants than with the flowers | 0.8 |
+| A2 | predators: at most one fewer in time with the plants | 0.85 |
+| A3 | in no frame of any stretch does the compass read another sky with the plants | 0.8 |
+
+A1 and A2 held: the page's words on the option say that the fly was tested with them. Either missed: the words say what they cost. The option is there either way, and off.
+
+### 28.4 RESULT (2027-01-01): all three forecasts held
+
+18 stretches, each drawn with the flowers and with the plants, 1,220 s beside other work; committed unread (`brain/garden_aliens.json`), then read once.
+
+| id | flowers | plants | |
+|---|---|---|---|
+| A1 startles in 10 stretches with nobody there | 2 | 2 | held: the same two frames of one stretch, neither plant near |
+| A2 predators fled from in time, of 8 | 7 | 7 | held |
+| A3 frames in which the compass reads another sky, of 5,656 | | 0 | held |
+
+In eleven of the 18 the fly came within 1.5 cm of a plant, in five of them closer than a millimetre. The one predator missed with both came from 30 degrees to the left: a startle when it was still 3 degrees wide came first, so the count is not its being seen. The page's words on the option say what was measured.
+
+The plants do not glow in the dark: the garden's picture has no light of its own for a part, and the town's glow was made for a night the garden does not have.
+
+## 29. Why the fly on its branch misses some from below (read 2027-01-01; nothing forecast, so it decides nothing)
+
+Sections 26 and 27 together had 12 of 24 attackers from below on the right missed, and 1 of 24 on the left. But each garden there had met only one attacker, from one way. So twelve gardens of section 26 (1395-1406) were drawn again, each with all six ways, and every picture was read more than once (pause 40, the page's rule).
+
+| from | right, in time | left, in time |
+|---|---|---|
+| 30 degrees aside, 60 below | 6 of 12 | 9 of 12 |
+| 90 aside, 45 below | 10 of 12 | 9 of 12 |
+| 120 aside, 30 below | 11 of 12 | 9 of 12 |
+| all | **27 of 36** | **27 of 36** |
+
+- **The right side is not worse.** With the same gardens on both sides they come out equal. Most of the difference was which gardens each side had met. At 30 aside and 60 below the right may still be a little worse (6 against 9 of 12); so few flights cannot say.
+- **Not the eye or its wiring:** the same pictures given to the other side's cells gave 28 of 36 for the right's and 29 of 36 for the left's.
+- **Not the pond**, which was my guess (it lies to the fly's right, and dark water might hide a dark predator): with the pond taken out, the right side's 36 came out the same one by one.
+- **Its own swaying.** With the branch, the leaves and the light held as they were when the attack began, and only the attacker moving, the same cells saw **72 of 72** in time. In the wind (10 m/s) the whole view moves, the cells turn themselves down for it, and an attacker from below is now and then lost in that. Without the turning down the fly is never at rest (section 5), so that cannot simply go.
+
+Nothing in the code was wrong, and the fly stays as it is. What could help is what a real fly does: hold its gaze still while its body is carried about. The view then moves less and the cells stay awake. That is a round of its own, with fresh gardens from 1617 on.
+
+## 30. A head that holds still on the branch (registered 2027-01-01, before its run)
+
+Keith: "Steady the fly's gaze". Section 29 found that the fly's own swaying hides one attacker in four from below.
+
+### 30.1 What is known, and a correction to section 29
+
+In 10 m/s the limb's end turns the eye by up to 15 degrees, two to three times a second, and shifts it by up to 15 cm. A neck can take back the turning, not the shifting.
+
+Section 29 called this "what a real fly does". That is too much said. Flesh flies (Neobellieria) **on the move** take back about 90 % of a roll that is put on them; **motionless** ones let it stand (J. Exp. Biol. 201:2735, 1998), and fruit flies that do not fly do not steady their gaze on a moving scene (J. Exp. Biol., doi 10.1242/jeb.146282). Both are read from search summaries; the papers could not be opened from here. So a fly that sits and does this is a supposition: a sitting fly with a moving fly's neck. The page would have to say so.
+
+`brain/flyGaze.mjs`: the head turns against the body's turn from its pose in still air, by 0.9 of it, as the body stood 0.01 s before (my choice: halteres answer within about 0.005 s), at most 20 degrees in yaw and pitch and 90 in roll (the blowfly's limits). Its code and the runs' were written before this section was committed; nothing of 30.2 was flown.
+
+**Practice** (section 29's twelve gardens, every one with all six ways, nobody before frame 120): in time, of 72: as it is 54, a perfect head 62, this head 61. The weak way, 30 degrees to the right and 60 below, stays at 6 of 12. Practice has promised too much before (section 27: 38 against 30, then 34 against 32).
+
+### 30.2 The runs
+
+Each garden is flown once with the neck as it is ("still neck") and once with the head, the same wind and the same attackers; the page's rule and pause (LASTS, 40 frames), both eyes, 10 m/s.
+
+- From below: gardens 1617-1628, each with all six ways (30, 90 and 120 degrees aside on either side, 60, 45 and 30 below): 72 attacks a head.
+- Level: gardens 1629-1634, from 60, -60, 30, -30, 90, -90.
+- Nobody comes: gardens 1635-1640, ten seconds each.
+
+### 30.3 Forecasts
+
+| id | forecast | chance |
+|---|---|---|
+| G1 | **From below: at least 4 more of the 72 in time with the head** | 0.65 |
+| G2 | level: at most one fewer in time | 0.9 |
+| G3 | nobody: at most one startle more | 0.85 |
+| G4 | where both see it in time, the attacker is at most 4 degrees wider when it is fled from (medians) | 0.9 |
+
+### 30.4 What will be done with it
+
+G1, G2 and G3 held: the page's sitting fly gets the head, as a box that is ticked and can be cleared, and its words say that a real sitting fly may not do this. Any of them missed: the page keeps the fly it has. G4 decides nothing.
+
+### 30.5 RESULT (2027-01-01; recorded unread at 64b2c4f0c, then read once)
+
+| id | forecast | still neck | steady head | |
+|---|---|---|---|---|
+| G1 | **from below, in time, of 72: at least 4 more** | 56 | 63 | **held** |
+| G2 | level, of 6: at most one fewer | 6 | 5 | held |
+| G3 | nobody for 60 s: at most one startle more | 1 | 1 | held |
+| G4 | width when fled from (medians): at most 4 degrees more | 55.6 | 55.6 | held |
+
+By 30.4 the page's sitting fly gets the head: "On its branch it holds its head steady", ticked.
+
+What lies under it, looked at afterwards:
+
+- By way, of 12 each, without and with: 30 right 5 and 9, 30 left 10 and 11, 90 right 10 and 11, 90 left 11 and 11, 120 right 10 and 10, 120 left 10 and 11. Most of the gain is from ahead on the right.
+- The 72 attacks are twelve gardens six times over, not 72 that have nothing to do with each other. Eight gardens got better, three stayed, one got worse, and that one by all it had: in 1619 the head brought a false startle 0.4 s before the attacker shows, which is counted against all six ways (4 in time without, 0 with). It noticed five of the six in time after it.
+- The level one that was lost (1634) is the same thing: a startle at 0.95 s, before the attacker is 5 degrees wide, then one in time.
+- Such early startles came in two of the eighteen gardens with attackers with the head, in none without it. The sits, 60 s a head, have one each. So G3 may have been too short to see that the head startles the fly more often: 30.6.
+
+Nine of 72 are still missed. The head cannot undo that the eye is carried about, and section 29's 72 of 72 had the leaves and the light standing still too.
+
+### 30.6 A longer look at false startles (registered 2027-01-01, before its run; mine, not asked for)
+
+Twelve more sits of ten seconds, gardens 1641-1652, nobody comes, 10 m/s, both heads, read as in 30.2: 120 s a head.
+
+| id | forecast | chance |
+|---|---|---|
+| G5 | with the head at most two startles more than without | 0.7 |
+
+Held: the box stays ticked. Missed: the box stays on the page but is not ticked, and its words say why.
+
+**Result (recorded unread at 0c1ac63ed, then read once):**
+
+| id | forecast | still neck | steady head | |
+|---|---|---|---|---|
+| G5 | startles in 120 s with nobody there: at most two more | 0 | 0 | held |
+
+The box stays ticked. All sits together: one startle in 180 s with either. The two early startles of 30.5 fell in the second before an attacker shows, in gardens where the sits say such things are rare; they remain two against none.
+
+## 31. The nine that the steady head still misses (read 2027-01-02; nothing forecast, so it decides nothing)
+
+Keith: "Look at the nine misses". The gardens of 30.2 were drawn again with the steady head: all twelve from 30 degrees right and 60 below, 1620's from 120 right, and the misses twice more, once with the birch carried along with the eye (only the ground, the pond and the sky move past it) and once with the eye held and the birch moving against it. The nine are three different things:
+
+- **Six are one false start.** In 1619 one cell of the left eye counted for three frames 1.1 s into the film, before the attacker shows, and one cell is enough for the Giant Fiber. Its signal was 0.6 of the level; it is the short memory (LASTS) that let it count. With either half of the motion taken away it does not happen. The attacker itself was then noticed in time in all six ways (30.5 says five; it is six).
+- **One is late** (1620, from 120 right, 30 below): the birch's motion past the eye raised the level from 5 to 15 (thousands) just as the attacker came, and the fly left at 81 degrees, 70 being the limit. With the birch carried along it left at 62.
+- **Two are never seen** (1621 and 1626, from 30 right, 60 below), **and swaying is not why.** With everything but the attacker held still, 1626 and 1621 still miss. There is hardly anything there to see them with.
+
+**How many cells look down there.** A dark ball coming out of an even, empty view, the right eye, how many of its 88 looming cells count at most before it is 70 degrees wide, against a middling (0.45) and a dark (0.2) view:
+
+| from, below or above | 30 right | 60 right | 90 right | 120 right |
+|---|---|---|---|---|
+| 45 above | 3, 4 | 6, 6 | 6, 6 | 4, 4 |
+| level | 7, 5 | 11, 6 | 8, 10 | 4, 3 |
+| 45 below | 6, 6 | 9, 6 | 3, 3 | 3, 2 |
+| 60 below | 3, **0** | 2, 2 | 1, 1 | 0, 0 |
+| 75 below | 1, 0 | 1, 0 | 0, 0 | 0, 0 |
+
+Four of the 88 look lower than 45 degrees below the eye's equator. In the garden every one of the ten caught from 30 right and 60 below was caught by one to three cells, mostly by one. The ground ahead of and under the attacker is dark there (0.26 in both gardens that missed, the attacker 0.12), and a cell wants an edge moving out on all four sides. Three gardens as dark as that were caught, by one cell each. So it is a matter of luck there, and the two lost it.
+
+That is not a fault of the page's: the cells stand where the connectome's eye map has them (Zhao et al. 2025, by brain/flyLatticeCalibration48Run.json), and of the right eye's 91 only three were left out for lying off the map, at 12, 29 and 51 below and 106 to 135 to the right, none of them there.
+
+**What follows.** Nothing is changed. Asking for two cells would stop the false start and lose most of the ten caught from ahead and far below. What the swaying still costs is one or two of 72. I had written in the backlog that most of the nine come from ahead on the right; that counted the false start's share in with them, and two of nine is the truth.
+
+## 32. Faint attackers (read 2027-01-02; nothing forecast, so it decides nothing)
+
+Keith: "Look at faint attackers". The backlog's "a fifth of the contrast: 8 of 14 missed" was section 22's, at the fly's old seat further in on the limb, with its neck as it was. So it was read again where the page's fly sits now: gardens 1221 to 1232 (section 22's own), at the limb's end, 10 m/s, four attackers a garden (60 to one side and 60 to the other, and a pair from 0 to 150 round; level or from 30 up), with either head. Every garden was drawn with nobody and with the dark attacker; a faint one is the first and a share of the difference, so each share is the same flight.
+
+In time, of 48:
+
+| share of the contrast | still neck | steady head | steady head, all but the attacker held still |
+|---|---|---|---|
+| 1 (dark) | 46 | 41 | |
+| 0.35 | 43 | 40 | |
+| **0.2** | **40** | **39** | 39 |
+| 0.15 | 32 | 34 | 37 |
+| **0.1** | **20** | **22** | 34 |
+| 0.05 | 0 | 4 | 12 |
+
+- **A fifth of the contrast is no blind spot any more.** 40 and 39 of 48, as good as with everything held still; nobody had counted it again since the seat was moved, though section 27's 8 of 10 had said so already. Of the steady head's nine lost, four are one false start (1229, before the attacker shows), four come from 150 round, where no cell or one looks (section 31's map), and one comes from 90 round while the birch has the level up at 11.
+- **At a tenth it is lost, and there is no bar that would save it.** A cell's signal goes with the square of the contrast. At a tenth the attacker's best cell gives 0 to 2.9 (thousands) in the flights that are missed; the leaves alone had given 0.1 to 1.6 in the half second before, and the level stands at 0.4 to 13. So the attacker moves the cells no more than the birch does. Held still, 12 more are seen; of the other 14, four are the false start and ten are not seen even then.
+- **Behind** (150 round) it is the same at every contrast: none of four seen in time at a fifth.
+
+**The steady head and false starts: a doubt.** 1229 is the third garden in which the steady head startles about a second into the film, after 1619 and 1634. All gardens with either head, sections 30 and 32 together (48 gardens, about 210 s that count): **4 startles with the steady head, 1 with the neck as it was**. Three of the four fell outside the sits that G3 and G5 counted, so both forecasts stand as they were registered, and they may have been lucky. In these twelve gardens, where nothing comes from below, the head also brought nothing for dark attackers: 41 against 46, four of the five by that one false start.
+
+All four came between 20.95 and 21.35 s on the garden's clock, which looked like a fault. It is not one that could be found: they come at the same moment whether the eye opened at 18.5 or at 20 s; the change in the picture and the light have no such moment over twelve gardens; the gusts of 300 gardens have none; the films mostly end there. From 30.4 to 31.5 s thirty of these gardens have none.
+
+**What follows.** Nothing is changed. For faint ones nothing is open. What wants to be known is whether the steady head startles the fly more often, in many short sits in fresh gardens with either head, registered first, with a rule for the page's box. About 300 s a head would tell 4 against 1 from luck better than the 180 s so far.
+
+## 33. Does the steady head startle the fly? (registered 2027-01-02, before its run)
+
+Keith: "Test the false starts". Section 32 counted 4 false startles with the steady head and 1 without it in about 210 s, found by looking and not by a test.
+
+**The runs.** 65 gardens, 1653 to 1717, none used before; nobody comes; 10 m/s; 500 frames from 20 s on, the first 40 not counted, each garden with either head and read as in 30.2: 299 s a head. Many short sits and not a few long ones, as gardens differ more than seconds do. All of them take in the moment (20.95 to 21.35 s) at which the four came.
+
+| id | forecast | chance |
+|---|---|---|
+| G6 | **with the steady head at most two startles more than without** | 0.45 |
+
+If both startled alike, at the 1.4 in 299 s that the neck as it was would have, three or more extra would come by chance about once in twenty tries (worked out after this was committed: once in fifteen); if section 32's 4 to 1 is the truth, this finds it in about three of four. Told without a forecast: how many gardens startle, and how many startles come from 20.95 to 21.35 s.
+
+**What will be done.** Held: the page's box stays ticked. Missed: the box stays on the page but is not ticked, and its words give both numbers, what the head wins from below and what it costs. No third run decides it again.
+
+### 33.1 RESULT (2027-01-02; recorded unread at ece7d6a42, then read once)
+
+| id | forecast | still neck | steady head | |
+|---|---|---|---|---|
+| G6 | startles in 299 s with nobody there: at most two more | 5 | 2 | held |
+
+(The computer was started again after 46 of the 65 gardens; the other 19 were flown after it. Nothing was flown twice.)
+
+**The box stays ticked.** The doubt of section 32 was chance: with these sits added, both heads have startled 6 times in about 510 s, or once in a minute and a half. Seven gardens of 65 startle, none with both heads. Of the seven startles two, both without the head, come from 20.95 to 21.35 s, a stretch that holds a twelfth of the time that counts; so there is still no sign that the moment has a cause, and it is not followed further. Nor do the sits say that the head makes the fly calmer: 2 against 5 is chance's size too.
+
+## 34. A second fly in the garden (registered 2027-01-02, before its code is in the tree and before its run)
+
+Keith, 2027-01-02: "1, 4, 5, 6" -- 6 was the roaming flies: flight, a second fly, a smell on the wind. **Flight and the smell are there already:** the fly-day chat built them (stages 14a to 14j, `brain/FLY_DAY_DEMO_WIP.md` sections 32 to 42; rain-garden-flight.html). What is missing is a second fly for the first one to see.
+
+**The question.** The male of the fly's day follows a female by his own wiring (275 LC10a cells on to AOTU019, AOTU025 and DNa02, section 11 there), but he is TOLD where she is. Can he follow her in this garden by what his own 1,772 lenses see?
+
+### 34.1 What is built
+
+* **She** walks at 2 cm/s with the chase's wandering (up to 0.2 radian a step either way). She is as large as the garden's fly (1.2 cm) and at its height, three pieces of dark wood for the card and for the answer key alike, so nothing that draws has to change. A path, not a circuit. Neither walks through the other: no step is taken that brings their middles within 1.2 cm.
+* **His eye for her** (ours, a plain rule and not a circuit of the fly): the lenses from 15 degrees below level to 20 above. Each place (the lenses within 6 degrees) is compared with what the lenses 14 to 24 degrees off, no more than 5 higher or lower, would lead one to expect there, by a straight line in height; so a skyline, which changes with height alone, cancels. The darkest place by that measure, the last one favoured (25 degrees), is where he takes her to be, if it is darker by more than 0.2 of what lies round it. Her bearing is the middle of what is dark within 12 degrees of it.
+* **His steering** is the chase's, unchanged: `wiringOf("fly:medial")`, gain -3, at most 3.6 degrees a step, 30 ms late. He walks at 3 cm/s. He stands when what he sees of her comes to 8 or more in sum (about 2.5 cm off). With nothing seen he walks on in a curve, 1.8 degrees a step.
+
+### 34.2 Seen before this was written (practice, a scratch script, seeds 1 to 17, 4 s each, 6 looks a lens)
+
+Four forms of the eye failed before this one: against all that lies round a place he locked on to the skyline or on the ground ahead (2 of 3 gardens); against the sides at the same height still in 1 of 3; with the straight line, from 30 below level and a limit of 0.15, in 2 of 9. In the form above, nine gardens: he found her in all nine, in front of him (within 15 degrees) 0.34 to 1 of the time from 2 s on, 0.78 on average. In the worst three she walked through him, which she now cannot. His Giant Fiber fired in 3 of the 9, each time with her within 1.5 cm.
+
+### 34.3 The runs (none flown or looked at)
+
+8 s each at 8 looks a lens, both eyes, the birch, the pond, wind 4 m/s; she begins 6 cm off in any direction, walking towards him give or take 45 degrees. Scored from 2 s on, as in the chase. What his Giant Fiber says is written down and not acted on.
+
+* SEES, TOLD (her true bearing, the same wiring; he stands at 2.5 cm) and BLIND (walks straight on): the same 24 gardens, seeds 3101 to 3124, clouds 0.7, dry.
+* RAIN (25 mm/h), CLEAR (no cloud), FULL (all cloud): SEES in 12 gardens each, seeds 3131, 3151 and 3171 on.
+* ALONE: nobody else there, 12 gardens, seeds 3191 on, clouds 0.7, dry.
+
+### 34.4 Forecasts
+
+"In front" is the share of scored steps in which she is within 15 degrees of straight ahead, all gardens together.
+
+| id | forecast | how sure |
+|---|---|---|
+| E1 | SEES has her in front at least 0.75 of the time | 72 % |
+| E2 | In at least 21 of 24 gardens he has her in front for half a second on end | 88 % |
+| E3 | BLIND has her in front at most 0.25 | 92 % |
+| E4 | Where he takes her to be is within 15 degrees of where she is in at least 0.85 of the steps in which he takes her to be somewhere | 72 % |
+| E5 | In RAIN in front at least 0.65 | 65 % |
+| E6 | So under CLEAR and under FULL, each | 60 % |
+| E7 | ALONE he sees somebody in at most 0.2 of the scored steps | 50 % |
+| E8 | His Giant Fiber fires in at most 8 of the 24 gardens of SEES | 60 % |
+
+**What will be done with it, said now.** rain-garden.html gets a box "a second fly" if E1, E2 and E3 hold, and says there what the others showed. There he leaps when his Giant Fiber fires, as the roaming fly does, whoever set it off. No other rule or number will be tried on these gardens.
+
+**What it will not say.** That a fly finds another one by such a rule: the circuit after it is his, the eye before it is ours. She is a path; she does not hear or answer him (sections 25 and 45 of the fly-day note have that, without a garden). Nobody flies here.
+
+### 34.5 Between the registration and the run
+
+* *She has a fourth piece.* The garden's wood has no ends, so from straight behind, which is where he follows from, one looks through all three pieces: 3 cm off she was darker than the sky beside her by 0.09, and from the side by 0.42. A fourth piece stands upright in her abdomen. Found by the gate, before any registered run.
+* The gate (`tools/ship/flySuitor-selfcheck.mjs`) and the record's writer (`tools/ship/flySuitorRun.mjs`) are there. Nothing else in 34.1, 34.3 or 34.4 has changed, and no registered garden has been flown or looked at.
+
+### 34.6 RESULT (2027-01-02, 120 gardens, committed at 62ee05a60 before being read)
+
+| | Forecast | Read | |
+|---|---|---|---|
+| E1 in front, by his own lenses | 0.75 or more | 0.95, at 3.2 cm (told where she is: 1.00, at 2.3) | held |
+| E2 half a second on end | 21 of 24 | 24 of 24 | held |
+| E3 blind | 0.25 or less | 0.00 | held |
+| E4 takes her to be where she is | 0.85 or more | 0.99 | held |
+| E5 in heavy rain | 0.65 or more | 0.97 | held |
+| E6 clear sky, and full cloud | 0.65 or more each | 0.99 and 0.97 | held |
+| E7 alone, sees somebody | 0.2 or less | 0.36 | MISSED |
+| E8 his Giant Fiber fires | 8 of 24 or fewer | 4 | held |
+
+* *The one miss.* Alone he sees somebody in 0.36 of the steps: in a third to two thirds of them in seven of the twelve gardens, hardly ever in the other five. Looked at afterwards in three of them: he turns away from the garden and walks towards one and the same place, 205 degrees round, 0.2 to 0.26 darker than its surround, where the line is 0.2. It is the far end of the pond, seen edge-on (without the pond he sees nothing there). With her there he took it for her in one garden of the 24 (3113, 9 cm behind her). No rule has been changed for it; the page says so.
+* *How near.* He stands 3.2 cm off on average, not the 2.5 meant: the fourth piece made her darker, and the sum he stands at was chosen before it.
+* *The page.* E1, E2 and E3 hold, so `rain-garden.html` has the box "A second fly to follow", off unless asked for (`?mate` opens with it). There he leaps when a Giant Fiber of his fires. No test has measured that.
+* *How she looks.* To him she is the four pieces of wood. In a person's picture round parts lie over them, as with the garden's own fly (`herBodies`); he never sees those.

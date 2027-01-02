@@ -97,7 +97,10 @@ await section(async () => {
     const base = `http://127.0.0.1:${srv.address().port}/__auto.html`, p = await browser.newPage(), pe = []; p.on("pageerror", (e) => pe.push(e.message));
     await p.goto(base);
     await p.waitForFunction(() => window.__gpuTimerAuto.busy != null && window.__drewAt && performance.now() - window.__drewAt > 1500, null, { timeout: 60000 }).catch(() => {});
-    const a = await p.evaluate(() => ({ ...window.__gpuTimerAuto, raf: window.__nativeRaf, get: window.__nativeGet, box: (document.getElementById("gpuTimerAuto") || {}).textContent }));
+    // 2026-12-31 -- then until a frame that draws nothing takes next to nothing, for at most 10 s, and that moment is what the row reads. On a busy computer one empty frame in many
+    // takes 0.01 to 0.04 ms, since the clock runs on while another program has the processor, and the row read one frame. The row is unchanged: a timer that never goes idle fails it.
+    await p.waitForFunction(() => { const t = window.__gpuTimerAuto, b = (document.getElementById("gpuTimerAuto") || {}).textContent || ""; if (!(t.last < 0.01 && /idle;/.test(b))) return false; window.__idle = { last: t.last, box: b }; return true; }, null, { timeout: 10000 }).catch(() => {});
+    const a = await p.evaluate(() => ({ ...window.__gpuTimerAuto, raf: window.__nativeRaf, get: window.__nativeGet, box: (document.getElementById("gpuTimerAuto") || {}).textContent, ...(window.__idle || {}) }));
     if (a.state !== "on") { console.log(`  ----  this browser: ${a.state}`); await browser.close(); srv.close(); browser = null; return; }
     ok("!! THE CANVAS DRAWN ON IS TIMED, not the 2 x 2 probe made first, nor the smaller canvas", a.canvas === "320 x 200", a.canvas);
     ok("!! A DRAW DONE ONCE, ON A TIMER (not in any animation frame), IS TIMED; then the page is idle and the overlay says how long the frame that drew took", a.busy > 0.05 && a.last < 0.01 && /idle; the last frame that drew took/.test(a.box) && pe.length === 0, JSON.stringify({ busy: a.busy, last: a.last, box: a.box, pe: pe.slice(0, 1) }));
@@ -176,3 +179,4 @@ process.exit(fails === 0 ? 0 : 1);
 // check now holds the LATEST frame's own heavy-to-rest ratio --, the label ignored, time() dropping its value, no time() with ?gputimer=0, the overlay listing no labels;
 // and water.html's caustics left unnamed).
 //   2026-12-26, the test page's one draw waits for the timer: the timer's file served 1.5 s late -> the page that drew at a fixed 400 ms 1 red in each of 2 runs (the row on a draw done once), this page 0 in each of 2
+//   2026-12-31, the row on a draw done once waits for an empty frame: a timer whose latest frame is never under 0.02 ms -> 1 red (that row); beside six busy programs green twice

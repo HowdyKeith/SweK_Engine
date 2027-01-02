@@ -159,15 +159,15 @@ else {
     const br = await pw.chromium.launch({ executablePath: HEADLESS_SHELL, args: [...webglLaunchArgs().args] });
     const ctx = await br.newContext({ viewport: { width: 640, height: 480 } });
     const pg = await ctx.newPage(); const errs = []; pg.on("pageerror", (e) => errs.push(String(e).slice(0, 200)));
-    await pg.goto(origin + "/orrery-gpu.html", { waitUntil: "load" }); await pg.waitForTimeout(4000);
+    await pg.goto(origin + "/orrery-gpu.html", { waitUntil: "load" }); await pg.waitForFunction(() => window.__universe && window.__universe.tick > 20 && /markets open/.test(document.getElementById("date").textContent), null, { timeout: 30000 }).catch(() => {});   // 2026-12-31: a sim that moves, not four seconds
     const st = await pg.evaluate(() => ({ date: document.getElementById("date").textContent, tick: window.__universe.tick, hash: window.__universe.hash(), history: window.__universe.history, route: document.getElementById("route").textContent }));
     ok("the page runs git time by default: a calendar day and open-market count on the HUD, the sim moving", st.history === true && /^\d{4}-\d{2}-\d{2} \(\d+ markets open/.test(st.date) && st.tick > 0, `${st.date}; tick ${st.tick}; ${st.route}`);
     await pg.click("#save"); const saved = await pg.evaluate(() => ({ note: document.getElementById("persist").textContent, log: JSON.parse(localStorage.getItem("swek.orrery.journal")) }));
     ok("  save writes the journal to localStorage and says the tick and hash", /^saved at tick \d+, hash [0-9a-f]{8}$/.test(saved.note) && saved.log && saved.log.tick > 0, saved.note);
-    await pg.goto(origin + "/orrery-gpu.html?restore=1", { waitUntil: "load" }); await pg.waitForTimeout(2500);
+    await pg.goto(origin + "/orrery-gpu.html?restore=1", { waitUntil: "load" }); await pg.waitForFunction(() => window.__universe && window.__universe.restored && /replay/.test(document.getElementById("persist").textContent), null, { timeout: 30000 }).catch(() => {});
     const rs = await pg.evaluate(() => ({ note: document.getElementById("persist").textContent, restored: window.__universe.restored, tick: window.__universe.tick }));
     ok("*** restore replays the saved journal on load and reports that the replay reached the saved hash ***", rs.restored && rs.restored.matches === true && /replay MATCHES the saved hash/.test(rs.note) && rs.tick >= saved.log.tick, rs.note);
-    await pg.click("#commits"); await pg.waitForTimeout(600);
+    await pg.click("#commits"); await pg.waitForFunction(() => /fed as production/.test(document.getElementById("persist").textContent), null, { timeout: 10000 }).catch(() => {});
     const fed = await pg.evaluate(() => ({ note: document.getElementById("persist").textContent, n: window.__universe.log().interventions.filter((iv) => iv.kind === "commits").length }));
     ok("  a week of commits feeds in as journaled production", /commit record\(s\) fed as production/.test(fed.note) && fed.n > 5, `${fed.note}; ${fed.n} in the journal`);
     ok("  and the page threw nothing", errs.length === 0, errs.slice(0, 2).join(" | ") || "clean");

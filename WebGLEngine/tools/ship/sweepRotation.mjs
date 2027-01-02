@@ -14,6 +14,7 @@
 "use strict";
 import fs from "node:fs";
 import path from "node:path";
+import { spawnSync } from "node:child_process";
 import { pathToFileURL } from "node:url";
 import { enumerateGates } from "./gateSweep.mjs";
 import { ENG, census, rotation, readFile, backfillStamps, BUDGET_MS, CAP_MS, ledgerStamps, selectionKind } from "./sweepCoverage.mjs";
@@ -44,6 +45,10 @@ import { parseArgs, refusalLines } from "./cliArgs.mjs";
 //   that verify told the reader to, finished green -- and were held as slow, so the red stayed in the record and the next
 //   verify would have failed on it again. The advice the pool prints could never clear such a red. A held green reading
 //   of a recorded red is written instead: the old timing came from a failing run and is not a ring worth protecting.
+//   2027-01-01 (v4956) -- NOR A FASTER READING OF A GATE WHOSE OWN FILE WAS CHANGED SINCE ITS LAST WRITTEN ONE. The hold waits a day because a reading alone cannot say whether the host is quick or the
+//   gate is; a commit to the gate after its last reading says it. Two rounds had rewritten 36 gates so that they stop pausing, each timed old and new in turn on one machine, and 14 of the ring's medians were
+//   still of files that no longer exist. Only the fast side, and only the gate's own file: a slow reading after an edit is held as before (v4917 was a slow host), and so is a gate made quick by a module. The ring
+//   starts again with that reading.
 export const HOST_OUTLIER_FACTOR = 2;
 export const RETRY_CAP_MS = 120000;
 // *** v4917 -- "THE SECOND IN A ROW IS WRITTEN" LASTED ONE ROUND. *** v4916 wrote the second same-side outlier, on the
@@ -304,7 +309,12 @@ export function writeBase(file, target, { root = ENG, read = (f) => fs.readFileS
         : { base: file, from: "the shared record (the local file names another box)" };
 }
 
-export function mergeTimings(file, rows, stamp, capMs = null, { heldBefore = null, factor = HOST_OUTLIER_FACTOR, spanMs = HOLD_SPAN_MS } = {}) {
+/** When each of these gates' own file was last changed by a commit; one git cannot date is left out. */
+export function lastEdits(gates, run = (g) => spawnSync("git", ["log", "-1", "--format=%cI", "--", g], { cwd: ENG, encoding: "utf8", timeout: 30000 })) {
+    const out = {}; for (const g of gates) { const r = run(g), t = r && r.status === 0 ? String(r.stdout).trim() : ""; if (Number.isFinite(Date.parse(t))) out[g] = t; } return out;
+}
+
+export function mergeTimings(file, rows, stamp, capMs = null, { heldBefore = null, factor = HOST_OUTLIER_FACTOR, spanMs = HOLD_SPAN_MS, editedAt = null } = {}) {   // editedAt: { gate: ISO time of the last commit to its own file }
     // v4916 -- heldBefore is the ledger's `heldOutliers` from the last write, or null for a caller that wants every row
     // written as it always was. held/heldOut are what this write holds back and what the ledger should now carry.
     const held = [], heldOut = { ...(heldBefore || {}) };
@@ -335,7 +345,9 @@ export function mergeTimings(file, rows, stamp, capMs = null, { heldBefore = nul
                 const same = before && before.side === side;
                 const since = same ? (before.since || before.at) : stamp, count = same ? (before.count || 1) + 1 : 1;
                 const span = Date.parse(stamp) - Date.parse(since);
-                if (!(same && span >= spanMs)) {                       // not yet a day of it: held, and counted
+                const rewritten = side === "fast" && Date.parse((editedAt || {})[r.gate]) > Date.parse((file.serialAt || {})[r.gate]);   // either unknown: NaN, false
+                if (rewritten) serialRing[r.gate] = [];
+                if (!rewritten && !(same && span >= spanMs)) {                       // not yet a day of it: held, and counted
                     heldOut[r.gate] = { ms: r.ms, at: stamp, side, since, count, median: medianOf((file.serialRing || {})[r.gate]) };
                     held.push({ ...r, side, count, since }); continue;
                 }
@@ -542,7 +554,7 @@ if (import.meta.url === pathToFileURL(process.argv[1] || "").href) {
         const { base } = writeBase(file, target);
         let heldBefore = {};
         try { heldBefore = JSON.parse(fs.readFileSync(path.join(ENG, ledgerFile(target)), "utf8")).heldOutliers || {}; } catch {}
-        const { merged: mergedTimings, priorMs, held, heldOut } = mergeTimings(base, rows, stamp, capMs, { heldBefore });
+        const { merged: mergedTimings, priorMs, held, heldOut } = mergeTimings(base, rows, stamp, capMs, { heldBefore, editedAt: lastEdits(rows.map((r) => r.gate)) });
         for (const h of held) console.log(`[rotation]   HELD      ${h.gate}  ${h.ms} ms is ${h.side} against its ring's median ${heldOut[h.gate].median} ms -- not written (${h.count} held since ${h.since}; written once they span ${HOLD_SPAN_MS / 3600000} h)`);
         for (const r of rows) if (r.retriedFrom != null) console.log(`[rotation]   retried   ${r.gate}  killed at ${r.retriedFrom / 1000} s, then ${r.finished ? "finished in " + r.ms + " ms" : "killed again"} at ${retryCapMs / 1000} s`);
         const heldGates = new Set(held.map((h) => h.gate));

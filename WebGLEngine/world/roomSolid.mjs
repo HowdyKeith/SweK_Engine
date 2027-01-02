@@ -44,8 +44,8 @@ export const toRoom = (x, z, at) => spin(x - at.x, z - at.z, -at.turn);
 export const fromRoom = (x, z, at) => { const [u, v] = spin(x, z, at.turn); return [u + at.x, v + at.z]; };
 
 /** Whether x z of the town, for a walker, is in a wall or a piece of furniture. rooms: [{ at, print, doors: [{ x, z, r }] }] in room metres. */
-export function inHouse(x, z, house, rooms) {
-    const [hx, hz] = toHouse(x, z, house), r = THIN / house.scale;
+export function inHouse(x, z, house, rooms, thin = THIN) {
+    const [hx, hz] = toHouse(x, z, house), r = thin / house.scale;
     for (const q of rooms) { const [u, v] = toRoom(hx, hz, q.at); if (!q.print.touches(u, v, r)) continue; if (!rooms.some((o) => o.doors.some((d) => { const [a, b] = toRoom(hx, hz, o.at); return Math.hypot(a - d.x, b - d.z) < d.r; }))) return true; }
     return false;
 }

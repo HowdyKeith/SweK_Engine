@@ -23,9 +23,13 @@ const reg = fs.readFileSync(path.join(ENG, "brain/HEAD_TO_HEAD.md"), "utf8"), se
 ok("1 the registration names the new default, lifShiuPort.mjs, the three files that keep the main library, H145/H148's ?rule=port and C1-C4",
    /defaults to "brian2"/.test(sec) && /lifShiuPort\.mjs \(new\)/.test(sec) && /fly-brain\.html, flyBrainPage-selfcheck\.mjs and brain\/flywireData\.mjs/.test(sec)
    && /fly-brain\.html\?rule=port/.test(sec) && ["C1 ", "C2 ", "C3 ", "C4 "].every((x) => sec.includes(x)));
-ok("1a KEEP is exactly the page, its gate, flywireData, the two libraries and this round's own two files",
+ok("1a KEEP is exactly the page, its gate, flywireData, the two libraries this round's own two files, and the later rounds' files that are new work",
    JSON.stringify([...H.KEEP].sort()) === JSON.stringify(["brain/flyBrainPage-selfcheck.mjs", "brain/flywireData.mjs", "brain/lifShiuPort.mjs", "brain/lifShiuWgsl.mjs", "fly-brain.html",
-                                                         "tools/ship/headToHead168-selfcheck.mjs", "tools/ship/headToHead168.mjs", "tools/flyTasteLoop.mjs", "brain/flyMeal.mjs", "tools/ship/flyMeal-selfcheck.mjs"].sort()), H.KEEP.join(", "));
+                                                         "tools/ship/headToHead168-selfcheck.mjs", "tools/ship/headToHead168.mjs", "tools/flyTasteLoop.mjs", "brain/flyMeal.mjs", "tools/ship/flyMeal-selfcheck.mjs",
+                                                         // the fly life chat's stages 18 and 20 to 20f (v4956)
+                                                         "brain/flySing.mjs", "brain/flySingPage.mjs", "tools/flySingCut.mjs", "tools/ship/flySing-selfcheck.mjs", "tools/ship/flySingPage-selfcheck.mjs",
+                                                         "brain/flyClock.mjs", "brain/flyClockShape.mjs", "brain/flyClockOut.mjs", "brain/flyClockCarve.mjs", "brain/flyClockNight.mjs", "brain/flyClockDepth.mjs", "brain/flyClockOne.mjs", "brain/flyClockRepeat.mjs", "brain/flyClockSpread.mjs", "brain/flyClockTypes.mjs",
+                                                         "tools/ship/flyClock-selfcheck.mjs", "tools/ship/flyClockShape-selfcheck.mjs", "tools/ship/flyClockOut-selfcheck.mjs", "tools/ship/flyClockCarve-selfcheck.mjs", "tools/ship/flyClockNight-selfcheck.mjs", "tools/ship/flyClockDepth-selfcheck.mjs", "tools/ship/flyClockOne-selfcheck.mjs", "tools/ship/flyClockRepeat-selfcheck.mjs", "tools/ship/flyClockSpread-selfcheck.mjs", "tools/ship/flyClockTypes-selfcheck.mjs"].sort()), H.KEEP.join(", "));
 ok("1b BEFORE is the 51 code files that named lifShiuWgsl.mjs at the registration commit, all distinct, the page and both page drivers' gates among them",
    H.BEFORE.length === 51 && new Set(H.BEFORE).size === 51 && ["fly-brain.html", "tools/ship/headToHead145-selfcheck.mjs", "tools/ship/headToHead148-selfcheck.mjs", "tools/ship/takeLifScale.mjs"].every((f) => H.BEFORE.includes(f)));
 

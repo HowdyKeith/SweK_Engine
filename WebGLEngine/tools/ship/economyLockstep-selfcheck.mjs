@@ -17,6 +17,7 @@ import { webgpuSkipReason } from "./webgpuHarness.mjs";
 import { buildOrrery } from "../../world/orrery.mjs";
 import { makeGitEconomy } from "../../world/gitEconomy.mjs";
 import { economySession, makePeer, memoryWire, runPair } from "../../world/economyLockstep.mjs";
+import { until, framesOf } from "./askPage.mjs";
 
 const ENG = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
 let fails = 0;
@@ -77,10 +78,12 @@ else {
     const ctx = await br.newContext({ viewport: { width: 640, height: 480 } });
     const A = await ctx.newPage(), B = await ctx.newPage(); const errs = []; for (const p of [A, B]) p.on("pageerror", (e) => errs.push(String(e).slice(0, 200)));
     await A.goto(origin + "/orrery-gpu.html?peer=a", { waitUntil: "load" });
-    const alone = await A.evaluate(async () => { await new Promise((r) => setTimeout(r, 1500)); return { tick: window.__universe.tick, peer: document.getElementById("peer").textContent }; });
-    ok("a peer alone does not move: no inputs from the other tab, no step", alone.tick === 0, `tick ${alone.tick} after 1.5 s alone; ${alone.peer}`);
-    await B.goto(origin + "/orrery-gpu.html?peer=b", { waitUntil: "load" }); await B.waitForTimeout(4000);
-    await A.click("#commits"); await A.waitForTimeout(2500);
+    await until(() => A.evaluate(() => !!window.__universe), (v) => v, 1500); await framesOf(A, 60, 1500);   // it has drawn 60 frames, in any of which it could have moved
+    const alone = await A.evaluate(() => { return { tick: window.__universe.tick, peer: document.getElementById("peer").textContent }; });
+    ok("a peer alone does not move: no inputs from the other tab, no step", alone.tick === 0, `tick ${alone.tick} after 60 drawn frames alone; ${alone.peer}`);
+    await B.goto(origin + "/orrery-gpu.html?peer=b", { waitUntil: "load" }); const at = () => Promise.all([A, B].map((p) => p.evaluate(() => [window.__universe ? window.__universe.tick : 0, window.__universe ? window.__universe.log().interventions.length : 0])));
+    await until(at, ([a, b]) => a[0] > 150 && b[0] > 150, 4000);
+    await A.click("#commits"); const [[was]] = await at(); await until(at, ([a, b]) => a[0] > was + 150 && b[0] > was + 150 && a[1] > 5 && a[1] === b[1], 2500);   // 150 ticks more, so a step apart after the commits has time to show
     // v4314 read these SEQUENTIALLY (A's round trip, then B's) -- both pages keep ticking on their own rAF loop
     // the whole time a Playwright evaluate() is in flight, so whatever that round trip costs was being counted
     // as "lockstep drift" on top of the wire's own lead. On a loaded sandbox that round trip is not free, and

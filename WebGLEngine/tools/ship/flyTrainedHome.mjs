@@ -21,6 +21,7 @@
 "use strict";
 import { createHash } from "node:crypto";
 import { trainDockES } from "../../brain/rl/dockPolicy.js";
+import { quickly } from "../../brain/rl/quickLives.mjs";   // the same training, sooner (2027-01-01)
 import { NR } from "../../brain/rl/compassEnv.mjs";
 import { HomeTrainEnv } from "../../brain/rl/homeTrainEnv.mjs";
 import { HomingTrainFly } from "../../brain/rl/homingTrainFly.mjs";
@@ -51,9 +52,9 @@ export function flyOf(arm, s, weights) {
 export function trainOne(arm, s, recipe = RECIPE, audit = AUDIT, course = V.AUDIT) {
     if (!TRAINED[arm]) throw new Error(`flyTrainedHome.trainOne: no trained arm ${arm} (the trained arms are HOMEP and HOMES)`); sOk(s, "trainOne");
     const b = batteryOf(s); let keptAt = -1, prev = -Infinity;
-    const res = trainDockES({ envFactory: () => new HomeTrainEnv(), obsDim: NR + 2, actDim: 1, maxSteps: 1500, iters: recipe.iters, pop: recipe.pop, sigma: recipe.sigma, lr: recipe.lr, trainEps: recipe.trainEps, seed: s,
+    const res = trainDockES(quickly({ envFactory: () => new HomeTrainEnv(), obsDim: NR + 2, actDim: 1, maxSteps: 1500, iters: recipe.iters, pop: recipe.pop, sigma: recipe.sigma, lr: recipe.lr, trainEps: recipe.trainEps, seed: s,
         policyFactory: () => new HomingTrainFly(flyOf(arm, s)), ...(recipe.fresh === true ? { freshEpisodes: true } : {}), batteryEps: b.eps, batteryBase: b.base,
-        onIter: ({ it, bestScore }) => { if (bestScore > prev) { keptAt = it; prev = bestScore; } } });
+        onIter: ({ it, bestScore }) => { if (bestScore > prev) { keptAt = it; prev = bestScore; } } }));
     const fly = () => flyOf(arm, s, res.params);
     return { kind: "draw", arm, s, recipe: { ...recipe }, battery: b, weightCount: res.params.length, weights: packWeights(res.params), weightsHash: hashWeights(res.params), rates: fly().rates(), keptAt,
         home: H.homeScore(fly(), audit), course: V.auditScore(fly(), course), history: res.history.map((h) => ({ it: h.it, ret: h.avgReturn })) };

@@ -54,6 +54,7 @@ doc_env/
 /WebGLEngine/ai-bridge/*.log.*
 /WebGLEngine/ai-bridge/*.xlsx
 /WebGLEngine/ai-bridge/certs/
+/WebGLEngine/ai-bridge/Microsoft/
 !/WebGLEngine/ai-bridge/asset-heights.seed.json
 !/WebGLEngine/ai-bridge/catalog-snapshot.json
 !/WebGLEngine/ai-bridge/drive.example.json

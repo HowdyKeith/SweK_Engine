@@ -232,20 +232,20 @@ export function furnaceIntegral(alpha, cosO, { strong = false, N = 500, M = 500,
     const thMax = strong ? Math.PI / 2 : Math.PI;
     const dth = thMax / N, dph = Math.PI / M;
     let s = 0;
+    // the M angles round the axis are the same in every ring, and the half-vector's length is its own normaliser: each worked out once (tools/ship/fastLoops-selfcheck.mjs holds it to the plain loop)
+    const cph = new Float64Array(M), sph = new Float64Array(M); for (let j = 0; j < M; j++) { const ph = (j + 0.5) * dph; cph[j] = Math.cos(ph); sph[j] = Math.sin(ph); }
     for (let i = 0; i < N; i++) {
-        const th = (i + 0.5) * dth, ct = Math.cos(th), st = Math.sin(th);
+        const th = (i + 0.5) * dth, ct = Math.cos(th), st = Math.sin(th), g2 = strong ? G2(cosO, ct, alpha, plant) : 0;
         for (let j = 0; j < M; j++) {
-            const ph = (j + 0.5) * dph;
-            const wi = [st * Math.cos(ph), st * Math.sin(ph), ct];
-            const hl = Math.hypot(wo[0] + wi[0], wo[1] + wi[1], wo[2] + wi[2]);
+            const hx = wo[0] + st * cph[j], hy = wo[1] + st * sph[j], hz = wo[2] + ct, hl = Math.hypot(hx, hy, hz);
             if (hl < 1e-9) continue;
-            const wh = nrm([wo[0] + wi[0], wo[1] + wi[1], wo[2] + wi[2]]);
-            const mask = strong ? G2(cosO, ct, alpha, plant)
-                                : ((wo[0] * wh[0] + wo[1] * wh[1] + wo[2] * wh[2]) / cosO > 0 ? G1(cosO, alpha, plant) : 0);
+            const wz = hz / hl;
+            const mask = strong ? g2
+                                : ((wo[0] * (hx / hl) + wo[1] * (hy / hl) + wo[2] * wz) / cosO > 0 ? G1(cosO, alpha, plant) : 0);
             // *** THE 4 IS THE JACOBIAN OF THE HALF-VECTOR CHANGE OF VARIABLE, NOT A FUDGE. `noJacobian` drops
             // it and the answer reads EXACTLY FOUR TIMES too large -- a predicted factor with no free
             // parameter, and one the NDF normalisation cannot see because there is no 4 in D. ***
-            s += D(wh[2], alpha, plant) * mask / ((noJacobian ? 1 : 4) * Math.abs(cosO)) * st * dth * dph;
+            s += D(wz, alpha, plant) * mask / ((noJacobian ? 1 : 4) * Math.abs(cosO)) * st * dth * dph;
         }
     }
     return s * 2;

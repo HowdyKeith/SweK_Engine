@@ -53,6 +53,9 @@ function rollout(policy, env, epSeed) {
 
 // evaluate a param vector over a fixed battery of episodes (same seeds every time => fair comparison)
 function evaluate(flat, opts = {}) {
+    // 2027-01-01 (unnumbered) -- ANOTHER WAY TO WALK THE SAME LIVES, AND WITHOUT IT NOTHING CHANGES. `evaluateWith(flat, { episodes, seedBase, maxSteps })` answers this function's own numbers
+    // (brain/rl/circuitBatch.mjs walks eight lives at once); tools/ship/circuitBatch-selfcheck.mjs pins that a training with it is the same to the bit.
+    if (opts.evaluateWith) return opts.evaluateWith(flat, { episodes: opts.episodes || 24, seedBase: opts.seedBase === undefined ? 5000 : opts.seedBase, maxSteps: opts.maxSteps || 200 });
     const mk = opts.envFactory || ((o) => new DockEnv(o));
     const env = mk({ maxSteps: opts.maxSteps || 200 });
     // *** THE ACTION WIDTH COMES FROM THE ENV TOO, AND ITS ABSENCE WAS INVISIBLE. *** obsDim was read from the
@@ -91,7 +94,7 @@ function trainDockES(opts = {}) {
     // 157-267 steps to reach a goal and stop: training ran at 200 (no episode could finish) and the reported
     // result at 400, and the trainer's own best.ev disagreed with a re-evaluation of the very same params --
     // dockRate 0.21 against 1.0. No caller in this tree passes maxSteps, so this leaves them all at 200.
-    const evOpts = { hidden: opts.hidden || [16, 16], envFactory: mk, obsDim, actDim, maxSteps: opts.maxSteps, policyFactory: opts.policyFactory };
+    const evOpts = { hidden: opts.hidden || [16, 16], envFactory: mk, obsDim, actDim, maxSteps: opts.maxSteps, policyFactory: opts.policyFactory, evaluateWith: opts.evaluateWith };
     for (let it = 0; it < iters; it++) {
         // antithetic pairs: for each of pop/2 noise vectors, evaluate +noise and -noise
         const half = pop >> 1; const noises = [], rets = [];

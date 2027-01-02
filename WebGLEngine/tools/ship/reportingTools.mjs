@@ -219,6 +219,11 @@ export const REPORTING = [
  * the main block I went to give it. IT ALREADY HAD A BETTER ONE.
  */
 export const ARTEFACT_TOOLS = [
+    // 2027-01-01 -- what the lifelike fly reads beside its model (docs/fly-real-light.md, docs/fly-real-first-picture.md). Each is made from vendor/flybody in a second or so; its gate makes it again and compares.
+    { rel: "tools/ship/flyRealThinBake.mjs", args: ["--write"], artefact: "/render/flyRealThin.bin", label: "Lifelike fly: thin lists",
+      blurb: "The shorter lists of triangles the lifelike fly is drawn from while it moves, where a smaller one makes no difference to see. To be made anew when the fly's model changes. Dry run from a terminal; this row passes --write." },
+    { rel: "tools/ship/flyRealRoomBake.mjs", args: ["--write"], artefact: "/render/flyRealRoom.bin", label: "Lifelike fly: room light",
+      blurb: "The light of the room the lifelike fly stands in, worked out beforehand so that its first picture need not wait for it. To be made anew when that room changes. Dry run from a terminal; this row passes --write." },
     // v3429 -- THE DETECTION MAP IS AN ARTEFACT ROW AND NOT A REPORTING ONE, DELIBERATELY. It is a SWEEP: every
     // device at every mode, twice, ~90s. v3395 put plantedCoverage's verified census behind a REPORTING row and
     // turned toolFrontDoor red at 205s, because that gate runs each reporting tool TWICE at 120s. The output is

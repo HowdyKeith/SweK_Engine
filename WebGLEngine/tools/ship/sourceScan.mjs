@@ -175,6 +175,20 @@ function _exprEnd(src, j) {
     return src.length;
 }
 
+/**
+ * regexAllowedHere's rule over text kept in chunks: read from the end, and only when a "/" asks. (2027-01-01, docs/slow-gates-under-the-line.md: both strippers used to keep the last character and the last word up to date with every
+ * chunk they emitted, for a question that one chunk in a dozen leads to. The same bytes over all 9,748 scripts and pages of the tree, a quarter sooner; section 11 of sourceScan-selfcheck holds both to the look-back reference.)
+ */
+function slashOpens(parts) {
+    let p = parts.length - 1, j = -1, t = "";
+    for (; p >= 0; p--) { t = parts[p]; j = t.length - 1; while (j >= 0 && isWs(t.charCodeAt(j), t[j])) j--; if (j >= 0) break; }
+    if (p < 0) return true;
+    const last = t.charCodeAt(j);
+    if (!isIdent(last)) return last !== 41 && last !== 93 && last !== 60;     // ")" "]" and "<" -- see regexAllowedHere
+    let word = "";
+    for (let e = j + 1; ;) { let k = e - 1; while (k >= 0 && isIdent(t.charCodeAt(k))) k--; word = t.slice(k + 1, e) + word; if (k >= 0 || p === 0) break; t = parts[--p]; e = t.length; }
+    return /^[0-9]/.test(word) ? false : REGEX_ALLOWED_KEYWORDS.has(word);
+}
 /** How many line breaks src holds from i up to, not including, e. */
 function newlinesIn(src, i, e) { let k = 0; for (let q = src.indexOf("\n", i); q >= 0 && q < e; q = src.indexOf("\n", q + 1)) k++; return k; }
 
@@ -183,34 +197,7 @@ export function codeOnly(src) {
     let i = 0;
     const n = src.length;
     let mode = null;      // null | "line" | "block" | "'" | '"' | "`"
-    // regexAllowedHere's inputs, kept current: the last non-whitespace character emitted, whether the character
-    // emitted immediately before now continues an identifier, and the identifier run ending at that last character
-    let last = -1, inWord = false, word = "";
-    // Only a chunk's END can change those three, so it is read from the end: the trailing whitespace, the last
-    // non-whitespace character, and -- when that ends an identifier -- the run back to its start, continuing the
-    // previous chunk's word only when the run reaches this chunk's first character.
-    const note = (t) => {
-        let j = t.length - 1;
-        while (j >= 0 && isWs(t.charCodeAt(j), t[j])) j--;
-        if (j < 0) { if (t.length) inWord = false; return; }
-        const code = t.charCodeAt(j);
-        last = code;
-        if (isIdent(code)) {
-            let k = j;
-            while (k >= 0 && isIdent(t.charCodeAt(k))) k--;
-            const run = t.slice(k + 1, j + 1);
-            word = k < 0 && inWord ? word + run : run;
-        } else word = "";
-        inWord = j === t.length - 1 && isIdent(code);
-    };
-    const emit = (t) => { parts.push(t); note(t); };
-    const allowed = () => {
-        if (last < 0) return true;
-        if (isIdent(last)) return /^[0-9]/.test(word) ? false : REGEX_ALLOWED_KEYWORDS.has(word);
-        if (last === 41 || last === 93) return false;     // ")" "]"
-        if (last === 60) return false;                     // "<" -- see regexAllowedHere
-        return true;
-    };
+    const emit = (t) => { parts.push(t); }, allowed = () => slashOpens(parts);
     while (i < n) {
         const c = src[i], d = src[i + 1];
         if (mode === null) {
@@ -291,30 +278,8 @@ export function noComments(src) {
     // reads main.js through it. The three facts regexAllowedHere needs -- the last non-whitespace character emitted and the identifier run ending there -- are tracked as the text is
     // emitted (the same note() as codeOnly), the text is kept in chunks and joined once, and plain code and string interiors go out as runs. PROVEN, not argued: sourceScan-selfcheck
     // section 11 keeps the look-back algorithm as the reference and compares byte for byte on fixtures and a slice of the tree; at the change it agreed on every .js/.mjs/.cjs/.html file.
-    const parts = [], n = src.length;
-    let i = 0, mode = null, last = -1, inWord = false, word = "";
-    const note = (t) => {
-        let j = t.length - 1;
-        while (j >= 0 && isWs(t.charCodeAt(j), t[j])) j--;
-        if (j < 0) { if (t.length) inWord = false; return; }
-        const code = t.charCodeAt(j);
-        last = code;
-        if (isIdent(code)) {
-            let k = j;
-            while (k >= 0 && isIdent(t.charCodeAt(k))) k--;
-            const run = t.slice(k + 1, j + 1);
-            word = k < 0 && inWord ? word + run : run;
-        } else word = "";
-        inWord = j === t.length - 1 && isIdent(code);
-    };
-    const emit = (t) => { parts.push(t); note(t); };
-    const allowed = () => {
-        if (last < 0) return true;
-        if (isIdent(last)) return /^[0-9]/.test(word) ? false : REGEX_ALLOWED_KEYWORDS.has(word);
-        if (last === 41 || last === 93) return false;     // ")" "]"
-        if (last === 60) return false;                     // "<" -- see regexAllowedHere
-        return true;
-    };
+    const parts = [], n = src.length, emit = (t) => { parts.push(t); }, allowed = () => slashOpens(parts);
+    let i = 0, mode = null;
     while (i < n) {
         const c = src[i], d = src[i + 1];
         if (mode === null) {

@@ -12,6 +12,7 @@
 //   the word and is not the word (registered). The command is tools/ship/takePinball10.mjs.
 "use strict";
 import { trainDockES, FlightPolicy } from "../../brain/rl/dockPolicy.js";
+import { quickly } from "../../brain/rl/quickLives.mjs";   // the same training, sooner (2027-01-01)
 import { HOME, makeVariant, scriptedOn, playBallV } from "../../brain/pinball/pinballVariant.mjs";
 import { none } from "../../brain/pinball/pinballPlayers.mjs";
 import * as P8 from "./pinball8.mjs";
@@ -60,8 +61,8 @@ const validOf = (w) => { const v = VALID.map((s, i) => ({ k: validTable(i), ...b
  *  iterations (the trainer's own rule: a point replaces the best only when its battery score is higher), its hash and its validation return. */
 export function trainBrain(seed, recipe = RECIPE, early = EARLY) {
     let last = null, best = null, bestScore = -Infinity;
-    const out = trainDockES({ ...recipe, envFactory: makeEnv, seed, obsDim: 6, actDim: 3, onPoint: (p, it) => { last = it < early ? p : null; },
-        onIter: ({ it, score }) => { if (it < early && score > bestScore) { bestScore = score; best = Array.from(last); } } });
+    const out = trainDockES(quickly({ ...recipe, envFactory: makeEnv, seed, obsDim: 6, actDim: 3, onPoint: (p, it) => { last = it < early ? p : null; },
+        onIter: ({ it, score }) => { if (it < early && score > bestScore) { bestScore = score; best = Array.from(last); } } }));
     const w = Array.from(out.params), v = validOf(w), e = validOf(best);
     return { kind: "brain", seed, recipe, simHash: simHash(), weights: w, weightsHash: hashWeights(w), history: out.history, ...v, early: { iters: early, weightsHash: hashWeights(best), validReturn: e.validReturn } };
 }

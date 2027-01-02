@@ -91,13 +91,23 @@ export function cellsWithin(shapes, { x0, y0, w, h }, inflate) {
     return hit;
 }
 /**
+ * A rising list of cells put in the order of their distances, equal ones staying as they stand: order.sort((p, q) => dist[p] - dist[q] || p - q), without a call for each comparison (tools/ship/fastLoops-selfcheck.mjs holds the two
+ * together). The distances are sorted as plain numbers, and each cell goes to the first free place among its equals.
+ */
+export function nearestFirst(order, dist) {
+    const n = order.length, d = new Float64Array(n), taken = new Int32Array(n), cells = Int32Array.from(order); for (let k = 0; k < n; k++) d[k] = dist[cells[k]] + 0;   // + 0: a minus zero is a zero
+    d.sort();
+    for (let k = 0; k < n; k++) { const v = dist[cells[k]]; let lo = 0, hi = n - 1; while (lo < hi) { const m = (lo + hi) >> 1; if (d[m] < v) lo = m + 1; else hi = m; } order[lo + taken[lo]++] = cells[k]; }
+    return order;
+}
+/**
  * The any-angle aim points of a field: { ax, ay } (Float64Array per cell, NaN where a cell has none). Cells are processed in increasing distance from the waypoint; the waypoint's own cell aims at the waypoint; any other reached cell takes its next cell's aim point when the straight
  * segment from its own centre to that point is clear (lineClear), and the next cell's centre when it is not. A cell that is blocked, unreached, without a flow, or whose next cell has no aim point has none.
  */
 export function buildAim(field, goal) {
     const { w, h, dist, fx, fz, blocked } = field, ax = new Float64Array(w * h).fill(NaN), ay = new Float64Array(w * h).fill(NaN), order = [];
     for (let i = 0; i < w * h; i++) if (!blocked[i] && dist[i] < BIG) order.push(i);
-    order.sort((p, q) => dist[p] - dist[q] || p - q);
+    nearestFirst(order, dist);
     const goalIndex = field.goalCell.gy * w + field.goalCell.gx, cx = (i) => field.x0 + ((i % w) + 0.5) * field.cell, cy = (i) => field.y0 + (((i / w) | 0) + 0.5) * field.cell;
     const off = (v) => (v * Math.SQRT2 > 0.5 ? 1 : v * Math.SQRT2 < -0.5 ? -1 : 0), room = openRoom(field);
     for (const i of order) {

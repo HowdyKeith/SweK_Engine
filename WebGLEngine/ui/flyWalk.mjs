@@ -1,4 +1,4 @@
-// WebGLEngine/ui/flyWalk.mjs -- 2026-12-28 -- THE FLY WALKS ABOUT IN A GAME THAT KNOWS NOTHING OF IT (Skyrim, Fallout 3, New Vegas, Fallout 4): from the picture of its window alone to a key held and the mouse turned.
+// WebGLEngine/ui/flyWalk.mjs -- 2026-12-28 -- THE FLY WALKS ABOUT IN A GAME THAT KNOWS NOTHING OF IT (Skyrim, Fallout 3, New Vegas, Fallout 4; since 2026-12-31 Quadverse): from the picture of its window alone to a key held and the mouse turned.
 //
 // Keith: "Let's do 2 through 5" (Skyrim and Fallout, a first real try). ui/townScreen.mjs gives it the picture and passes on what it wants; ai-bridge/gameKeys.js holds the keys, in the one window that was chosen.
 //   createWalker({ fov, hops, random }) -> { step({ grey, w, h }, dt, jump) -> { hold: ["w"], turn: counts of the mouse, right is positive }, listens, state, say }
@@ -10,6 +10,7 @@
 /** By the name of the program: what it is called, a first guess at how wide its picture is (degrees across, 16:9; you can set it), and whether it may hop over what is in its way. */
 export const GAMES = Object.freeze([
     { is: /^(skyrimse|skyrim|tesv|skyrimvr)$/i, name: "Skyrim", fov: 80, hops: true }, { is: /^fallout4(vr)?$/i, name: "Fallout 4", fov: 85, hops: true }, { is: /^falloutnv$/i, name: "Fallout: New Vegas", fov: 90, hops: true }, { is: /^nvforever$/i, name: "New Vegas (NVForever)", fov: 90, hops: true }, { is: /^fallout3$/i, name: "Fallout 3", fov: 90, hops: true },
+    { is: /^(quake3e?(\.(x64|x86_64|aarch64|x86))?|quadverse|ioquake3(\.\w+)?)$/i, name: "Quadverse", fov: 100, hops: true, note: "Play it against the computer's own players, not strangers. When it is shot it gets up again by itself after about 20 seconds" },   // 2026-12-31 -- github.com/klotzbrocken/Quadverse; its game runs as quake3e.x64.exe, as Quake III in that engine does. Its cg_fov is 100
     { is: /^(fallout2?|fallout[12]?-?ce|falloutw|fallout2hr|fallout-?tactics|bos)$/i, name: "This Fallout", no: "is played by clicking on the ground, and the fly has no way to walk in it. It can watch it, and jump" },
 ]);
 export const gameOf = (program) => GAMES.find((g) => g.is.test(String(program || "").replace(/\.exe$/i, ""))) || null;

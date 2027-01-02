@@ -12,7 +12,8 @@ import { runInEngineOrigin } from "./webgpuHarness.mjs";
 
 const ENG = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..", ".."), J = JSON.stringify; let fails = 0;
 function ok(name, cond, detail) { console.log(`  ${cond ? "PASS" : "FAIL"}  ${name}${detail ? "   " + detail : ""}`); if (!cond) fails++; }
-const NOW = Date.parse("2026-12-30T17:00:00Z"), WX = { ok: true, detected: true, place: "Springfield, Illinois", current: { code: 63, tempF: 41, windMph: 18 }, days: [{}, { code: 3, tMax: 50, tMin: 38 }] }, LAST = { at: NOW - 3 * 36e5, passed: 300, failed: 1, names: ["tools/ship/kernelReach-selfcheck.mjs"] }, read = (p) => JSON.parse(fs.readFileSync(path.join(ENG, p), "utf8")), got = [];
+// 2027-01-01: the clock here is three days after the newest release on record. It was 2026-12-30, and the day v4955 came out (the 31st) the news rightly did not know of it yet and this gate went red.
+const NOW = Math.max(...JSON.parse(fs.readFileSync(path.join(ENG, "tools/ship/releases.json"), "utf8")).releases.map((r) => Date.parse(r.publishedAt) || 0)) + 3 * 864e5, WX = { ok: true, detected: true, place: "Springfield, Illinois", current: { code: 63, tempF: 41, windMph: 18 }, days: [{}, { code: 3, tMax: 50, tMin: 38 }] }, LAST = { at: NOW - 3 * 36e5, passed: 300, failed: 1, names: ["tools/ship/kernelReach-selfcheck.mjs"] }, read = (p) => JSON.parse(fs.readFileSync(path.join(ENG, p), "utf8")), got = [];
 const from = (more = {}) => async (p) => { got.push(p); const k = p.startsWith("/weather") ? "wx" : p.includes("releases") ? "rel" : "idx"; if (k in more) { if (more[k] === "gone") throw new Error("gone"); return more[k]; } return k === "wx" ? WX : read(p); }, now = (f, open) => ({ place: N.placeFor(f, open), failing: N.failingFor(f, open) }), said = (t, f, open = false) => t.lines.map((l) => fill(l[3], ["Ada", "Bo"], now(f, open))).join(" ");
 
 console.log("1. the news");

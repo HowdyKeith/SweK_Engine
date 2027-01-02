@@ -22,6 +22,7 @@
 // every W, so the guard was dead code and is gone. C  the page's source built without flybys -> exit=1, 2 red: the page's
 // wiring line and its count ("of 199" against 388). All restored byte for byte.
 "use strict";
+import { until } from "./askPage.mjs";
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -223,9 +224,9 @@ else {
     await new Promise((r) => srv.listen(0, "127.0.0.1", r));
     const br = await pw.chromium.launch({ executablePath: HEADLESS_SHELL, args: [...webglLaunchArgs().args] });
     const pg = await br.newPage(); const errs = []; pg.on("pageerror", (e) => errs.push(String(e).slice(0, 200)));
-    await pg.goto(`http://127.0.0.1:${srv.address().port}/`, { waitUntil: "load" }); await pg.waitForTimeout(1500);
-    const st = await pg.evaluate(() => ({ route: document.getElementById("route").textContent, drawn: document.getElementById("drawn").textContent, t: Number(document.getElementById("t").textContent) }));
-    const shot1 = await pg.screenshot({ type: "png" }); await pg.waitForTimeout(400); const shot2 = await pg.screenshot({ type: "png" });
+    await pg.goto(`http://127.0.0.1:${srv.address().port}/`, { waitUntil: "load" });
+    const st = await until(() => pg.evaluate(() => ({ route: document.getElementById("route").textContent, drawn: document.getElementById("drawn").textContent, t: Number(document.getElementById("t").textContent) })), (s) => /webgl2/.test(s.route) && /CPU twin/.test(s.route) && s.t > 0 && /of \d+/.test(s.drawn), 1500);   // askPage.mjs
+    const shot1 = await pg.screenshot({ type: "png" }); const shot2 = await until(() => pg.screenshot({ type: "png" }), (s) => !shot1.equals(s), 400);
     await br.close(); srv.close();
     ok("*** the page loads and takes the WebGL2 route here, saying so in the HUD ***", /webgl2/.test(st.route) && /CPU twin/.test(st.route), st.route);
     // *** "of 15" WAS TYPED AND THE TREE GREW TO 15 BODIES PLUS THE CENTRE. *** The page prints its own

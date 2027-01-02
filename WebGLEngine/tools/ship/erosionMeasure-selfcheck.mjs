@@ -23,9 +23,9 @@
 //             2.4319 voxels. *** A DEVICE PASS IS THEREFORE A DIFFERENT ALGORITHM, NOT A PORT: *** no tolerance
 //             short of voxels holds it to world/erosion.js, and a twin that differs by voxels is a THIRD generator
 //             under a rule that already forbids mixing two inside one tile.
-//   wasm      the crate's erosion runs its heights in f64 and stores f32 at extract; on one tile its eroded columns
-//             differ from the JavaScript's on 1,207 of 16,384 (max 2 voxels) -- inside tools/terrain-parity.mjs's
-//             own "ulp-chaos can explain" bound (max 3), and the same order as the whole-field ulp figure above.
+//   wasm      until 2027-01-01 the crate eroded in f64 and stored f32 at extract, and one tile's eroded columns differed from
+//             the JavaScript's on 1,207 of 16,384 (max 2 voxels), which this gate allowed as ulp chaos. It was the missing
+//             rounding: the crate now stores f32 at every write, and the columns are the same, all 16,384.
 //             The comparison runs only where cargo has built the crate for wasm32 (never committed: the crate's
 //             target/ is ignored, as vendor/box3d/native/ is); elsewhere the section reports that and passes.
 //
@@ -108,9 +108,9 @@ ok(/_stepFill\(ctx, 16\)/.test(src) && /_stepHydraulic\(ctx, 120\)/.test(src) &&
     const rc = (name) => Number((rust.match(new RegExp("const " + name + ":\\s*\\w+\\s*=\\s*([\\d.]+)")) || [])[1]);
     ok(rc("HYDRAULIC_PARTICLES") === N_PARTICLES && rc("THERMAL_ITERATIONS") === THERMAL_ITERS && rc("TALUS_ANGLE") === TALUS && rc("THERMAL_TRANSFER") === TRANSFER,
        "the WASM crate runs the same counts and talus constants", "wasm-terrain/src/lib.rs");
-    ok(/let mut heights = fill_base_heights\(/.test(rust) && /-> Vec<f64>/.test(rust.slice(rust.indexOf("fn fill_base_heights"))) && /new Float32Array\(PADDED \* PADDED\)/.test(src),
-       "but erodes an f64 field where the JavaScript erodes a Float32Array -- the two are not one arithmetic even before libm",
-       "fill_base_heights -> Vec<f64>; ctx.heights = new Float32Array");
+    ok(/let mut heights: Vec<f32> = fill_base_heights\(/.test(rust) && /new Float32Array\(PADDED \* PADDED\)/.test(src),
+       "and erodes an f32 field as the JavaScript erodes a Float32Array",
+       "let mut heights: Vec<f32>; ctx.heights = new Float32Array");
 }
 
 // ---------------------------------------------------------------------------------------------------------
@@ -240,7 +240,7 @@ sec("6. THE WASM CRATE: where cargo has built it, timed and compared on the engi
        "WebGLEngine/.gitignore: wasm-terrain/target/");
     if (!fs.existsSync(wasmPath)) {
         ok(true, "not built on this box -- `cargo build --release --target wasm32-unknown-unknown` in wasm-terrain/ produces it; reported, not failed",
-           "v4482 on the build box: JavaScript 12.3 ms per tile, WASM 8.3 ms; 1,207 of 16,384 columns differ on one tile, max 2 voxels");
+           "v4482 on the build box: JavaScript 12.3 ms per tile, WASM 8.3 ms; 2027-01-01, its heights in f32: 0 of 16,384 columns differ on one tile");
     } else {
         // The raw cdylib, not wasm-pack's package: its imports are wasm-bindgen's describe hooks, which a stub satisfies
         // for the numeric-only exports used here (new, prewarm_tile, height_at).
@@ -263,8 +263,8 @@ sec("6. THE WASM CRATE: where cargo has built it, timed and compared on the engi
             const wx = TX0 * TILE + x, wz = TZ0 * TILE + z, d = Math.abs(world._heightAt(wx, wz) - heightAt(gen, wx, wz));
             if (d > 0) differ++; if (d > max) max = d;
         }
-        ok(differ < 0.2 * TILE * TILE && max <= 3,
-           "the two generators' eroded columns differ on a fraction of one tile by a voxel or two -- tools/terrain-parity.mjs's ulp-chaos bound (max 3)",
+        ok(differ === 0 && max === 0,
+           "the two generators' eroded columns are the same over one whole tile",
            `${differ} of ${TILE * TILE} columns, max ${max} voxel(s)`);
     }
 }

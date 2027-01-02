@@ -1215,13 +1215,74 @@ export const SHAPE_AT_V4480 = Object.freeze({
     // 2026-12-29 (Android apps in a window of this computer (TinyDroid), 2026-12-30): gates 3513 -> 3514, usesOk 3478 -> 3479, unknownSignature 176 -> 177. Read off the gate.
     // 2026-12-29 (Android apps in a window of this computer (TinyDroid), 2026-12-30): definesOk 3318 -> 3319, nameFirst 3201 -> 3202, unknownSignature 177 -> 176. Read off the gate.
     // 2026-12-29 (dory's town rounds and Nedo's repairs joined with the split files and TinyDroid, 2026-12-30): gates 3514 -> 3518, usesOk 3479 -> 3483, definesOk 3319 -> 3323, distinctDefinitions 95 -> 98, nameFirst 3202 -> 3206. Read off the gate.
+    // 2026-12-31 (the list of the land's tiles): +1 gate, tileList, the shared spelling: gates 3518 -> 3519, usesOk 3483 -> 3484, definesOk 3323 -> 3324, nameFirst 3206 -> 3207. Read off the gate.
+    // 2026-12-31 (the little robot in layers of its own): +1 gate, robotLayers, the shared spelling: gates 3519 -> 3520, usesOk 3484 -> 3485, definesOk 3324 -> 3325, nameFirst 3207 -> 3208. Read off the gate.
+    // 2026-12-31 (the fly on a wall, the garden's blind spots, where the lifelike fly's time goes, the lighter fly): +4 gates: gates 3520 -> 3524, usesOk 3485 -> 3489, definesOk 3325 -> 3327, nameFirst 3208 -> 3210, unknownSignature 176 -> 178. Read off the gate. Recorded by me, not on Keith's direction.
+    // 2027-01-01 (the flying lifelike fly's wing layer, the garden fly's seat again, slow gates): +4 gates: gates 3524 -> 3528, usesOk 3489 -> 3492, definesOk 3327 -> 3330, distinctDefinitions 98 -> 100, nameFirst 3210 -> 3213. Read off the gate. Recorded by me, not on Keith's direction.
+    // 2026-12-29 (the alien garden): gates 3518 -> 3520, usesOk 3483 -> 3485, definesOk 3323 -> 3325, distinctDefinitions 98 -> 99, nameFirst 3206 -> 3208. Read off the gate.
+    // 2026-12-29 (the garden that lives, the houses of the computers, alien plants elsewhere): gates 3520 -> 3522, usesOk 3485 -> 3487, definesOk 3325 -> 3327, nameFirst 3208 -> 3210. Read off the gate.
+    // 2026-12-31 (the town's things, the brain's statue and its map, lamps, a New Vegas model, joined with v4955): gates 3518 -> 3525, usesOk 3483 -> 3490, definesOk 3323 -> 3328, distinctDefinitions 98 -> 101, nameFirst 3206 -> 3211, unknownSignature 176 -> 178. Read off the gate.
+    // 2026-12-30 (the robots of Avatar Town put out fires). Read off the gate.
+    // 2026-12-30 (the gate to your own town). Read off the gate.
+    // 2026-12-30 (the real time and weather in the owner's own town). Read off the gate.
+    // 2026-12-30 (people and traffic in the owner's own town). Read off the gate.
+    // 2026-12-30 (the owner's own town: lights, one-way streets, parked cars, bicycles). Read off the gate.
+    // 2026-12-30 (the owner's own town in a headset). Read off the gate.
+    // 2026-12-30 (own town: sound). Read off the gate.
+    // 2026-12-30 (own town: a bus). Read off the gate.
+    // 2026-12-30 (your own front door, with the scanned rooms behind it). Read off the gate.
+    // 2026-12-30 (). Read off the gate.
     // 2027-01-01 (FSR 1 in the main engine): gates 3518 -> 3519, usesOk 3483 -> 3484, definesOk 3323 -> 3324, nameFirst 3206 -> 3207. Read off the gate.
+    // 2026-12-31 (H196 and H197, NeDO's rigid step at equal time, and fly Part 155's decay): gates 3518 -> 3521, usesOk 3483 -> 3486, definesOk 3323 -> 3326, nameFirst 3206 -> 3209. Read off the gate.
+    // 2026-12-31 (fly Part 157's calcium): gates 3521 -> 3522, usesOk 3486 -> 3487, definesOk 3326 -> 3327, nameFirst 3209 -> 3210. Read off the gate.
+    // 2026-12-31 (fly Part 159's limit): gates 3522 -> 3523, usesOk 3487 -> 3488, definesOk 3327 -> 3328, nameFirst 3210 -> 3211. Read off the gate.
+    // 2026-12-31 (fly Part 161's weights): gates 3523 -> 3524, usesOk 3488 -> 3489, definesOk 3328 -> 3329, nameFirst 3211 -> 3212. Read off the gate.
+    // 2026-12-31 (fly Part 163's eye): gates 3524 -> 3525, usesOk 3489 -> 3490, definesOk 3329 -> 3330, nameFirst 3212 -> 3213. Read off the gate.
+    // 2026-12-31 (fly Part 165's output by size): gates 3525 -> 3526, usesOk 3490 -> 3491, definesOk 3330 -> 3331, nameFirst 3213 -> 3214. Read off the gate.
+    // 2026-12-31 (fly Part 167's lingering output): gates 3526 -> 3527, usesOk 3491 -> 3492, definesOk 3331 -> 3332, nameFirst 3214 -> 3215. Read off the gate.
+    // 2026-12-31 (fly Part 169's bend and store): gates 3527 -> 3528, usesOk 3492 -> 3493, definesOk 3332 -> 3333, nameFirst 3215 -> 3216. Read off the gate.
+    // 2026-12-31 (fly Part 171's release and speeds): gates 3528 -> 3529, usesOk 3493 -> 3494, definesOk 3333 -> 3334, nameFirst 3216 -> 3217. Read off the gate.
+    // 2026-12-31 (fly Part 173's speeds and detectors): gates 3529 -> 3530, usesOk 3494 -> 3495, definesOk 3334 -> 3335, nameFirst 3217 -> 3218. Read off the gate.
+    // 2026-12-31 (fly Part 175's measured inputs): gates 3530 -> 3531, usesOk 3495 -> 3496, definesOk 3335 -> 3336, nameFirst 3218 -> 3219. Read off the gate.
+    // 2026-12-31 (fly Part 177's slow filter): gates 3531 -> 3532, usesOk 3496 -> 3497, definesOk 3336 -> 3337, nameFirst 3219 -> 3220. Read off the gate.
+    // 2026-12-31 (fly Part 179's output by speed): gates 3532 -> 3533, usesOk 3497 -> 3498, definesOk 3337 -> 3338, nameFirst 3220 -> 3221. Read off the gate.
+    // 2026-12-31 (fly Part 181's two experiments at once): gates 3533 -> 3534, usesOk 3498 -> 3499, definesOk 3338 -> 3339, nameFirst 3221 -> 3222. Read off the gate.
+    // 2026-12-31 (fly Part 183's detectors beside the target): gates 3534 -> 3535, usesOk 3499 -> 3500, definesOk 3339 -> 3340, nameFirst 3222 -> 3223. Read off the gate.
+    // 2026-12-31 (fly Part 185's two candidates): gates 3535 -> 3536, usesOk 3500 -> 3501, definesOk 3340 -> 3341, nameFirst 3223 -> 3224. Read off the gate.
+    // 2026-12-31 (fly Part 187): +1 gate, brain/lplc2Layout-selfcheck.mjs. Read off recordDrift.
+    // 2026-12-31 (fly Part 189): +1 gate, brain/lplc2Appearance-selfcheck.mjs. Read off recordDrift.
+    // 2026-12-31 (fly Part 191): +1 gate, brain/lplc2Flash-selfcheck.mjs. Read off recordDrift.
+    // 2026-12-31 (fly Part 193): +1 gate, brain/t5Voltage-selfcheck.mjs. Read off recordDrift.
+    // 2026-12-31 (fly Part 195): +1 gate, brain/lplc2OnT5-selfcheck.mjs. Read off recordDrift.
+    // 2026-12-31 (fly Part 197): +1 gate, brain/t5LetsGo-selfcheck.mjs. Read off recordDrift.
+    // 2026-12-31 (fly Part 199): +1 gate, brain/t5Patched-selfcheck.mjs. Read off recordDrift.
+    // 2026-12-31 (fly Part 201): +1 gate, brain/lplc2Ways-selfcheck.mjs. Read off recordDrift.
+    // 2026-12-31 (fly Part 203): +1 gate, brain/t5Standing-selfcheck.mjs. Read off recordDrift.
+    // 2027-01-01 (fly Part 205): +1 gate, brain/lplc2SideBySide-selfcheck.mjs. Read off recordDrift.
+    // 2027-01-01 (fly Part 207): +1 gate, brain/lplc2Drives-selfcheck.mjs. Read off recordDrift.
+    // 2027-01-01 (fly Part 209): +1 gate, brain/lplc2Li17-selfcheck.mjs. Read off recordDrift.
+    // 2027-01-01 (escape round 41): +1 gate, tools/ship/flyEscapePounce-selfcheck.mjs. Read off recordDrift.
+    // 2027-01-01 (escape round 40): +1 gate, tools/ship/flyEscapeEvery-selfcheck.mjs. Read off recordDrift.
+    // 2027-01-01 (escape round 42): +1 gate, tools/ship/flyEscapeStalk-selfcheck.mjs. Read off recordDrift.
+    // 2026-12-31 (fly day stage 18, the male sings back): gates 3518 -> 3519, usesOk 3483 -> 3484, unknownSignature 176 -> 177. Read off the gate.
+    // 2026-12-31 (fly day stage 18b, his song on the page): gates 3519 -> 3520, usesOk 3484 -> 3485, unknownSignature 177 -> 178. Read off the gate.
     // 2027-01-01 (FSR 2 in the main engine): one more of each of the four, tools/ship/fsr2Pass-selfcheck.mjs. Read off the gate.
+    // 2027-01-01 (every chat's open work joined for v4956): gates 3528 -> 3593, usesOk 3492 -> 3557, definesOk 3330 -> 3387, distinctDefinitions 100 -> 107, nameFirst 3213 -> 3270, unknownSignature 178 -> 186. Read off the gate, by me, not on Keith's direction.
+    // 2027-01-01 (every chat's open work joined for v4956, the rounds since): gates 3593 -> 3594, usesOk 3557 -> 3558, unknownSignature 186 -> 187. Read off the gate, by me, not on Keith's direction.
+    // 2027-01-01 (FSR 2's second step, escape round 43, fly stage 20e, a gate brought back): gates 3594 -> 3595, usesOk 3558 -> 3559, definesOk 3387 -> 3388, nameFirst 3270 -> 3271. Read off the gate, by me, not on Keith's direction.
+    // 2027-01-01 (v4956: fly stage 20f and FSR 2's locks): gates 3595 -> 3596, usesOk 3559 -> 3560, unknownSignature 187 -> 188. Read off the gate, by me, not on Keith's direction.
+    // 2027-01-01 (alien plants in the rain garden, and every page's buttons read): +2 gates, gardenAliens and pageHandlers: gates 3596 -> 3598, usesOk 3560 -> 3562, definesOk 3388 -> 3390, distinctDefinitions 107 -> 108, nameFirst 3271 -> 3272, unknownSignature 188 -> 189. Read off the gate, by me, not on Keith's direction.
+    // 2027-01-01 (the rain garden's fly holds its head steady): gates 3598 -> 3599, usesOk 3562 -> 3563, unknownSignature 189 -> 190. Read off the gate, by me, not on Keith's direction.
+    // 2027-01-02, lightning in three dimensions and the towns' real clouds: gates 3599 -> 3601, usesOk 3563 -> 3565, unknownSignature 190 -> 192. Read off the gate, by me, not on Keith's direction.
+    // a second fly in the rain garden: gates 3601 -> 3602, usesOk 3565 -> 3566, unknownSignature 192 -> 193. Read off the gate, by me, not on Keith's direction.
     // 2027-01-01 (the roundhouse's three dearest solvers): one more of each of the four, tools/ship/sameSolvers-selfcheck.mjs. Read off the gate.
     // 2027-01-02 (a limb that is cut off is off): gates 3521 -> 3522, usesOk 3486 -> 3487, definesOk 3326 -> 3327, nameFirst 3209 -> 3210, tools/ship/limbCut-selfcheck.mjs.
     // 2027-01-02 (the outlines after the upscale): one more of each of the four, tools/ship/outlineLate-selfcheck.mjs.
-    gates: 3523, usesOk: 3488, definesOk: 3328, importsOk: 0,
-    distinctDefinitions: 98, nameFirst: 3211, condFirst: 101, unknownSignature: 176,
+    // 2027-01-01 (C++ where it pays: circuitBatch's gate): gates 3596 -> 3597, usesOk 3560 -> 3561, definesOk 3388 -> 3389, nameFirst 3271 -> 3272. Read off the gate, by me, not on Keith's direction.
+    // 2027-01-01 (the other flies' trainings: quickLives' gate): gates 3597 -> 3598, usesOk 3561 -> 3562, definesOk 3389 -> 3390, nameFirst 3272 -> 3273. Read off the gate, by me, not on Keith's direction.
+    // every open branch joined for v4957: gates 3602 -> 3612, usesOk 3566 -> 3576, definesOk 3390 -> 3395, nameFirst 3272 -> 3277, unknownSignature 193 -> 198. Read off the gate, by me, not on Keith's direction.
+    gates: 3612, usesOk: 3576, definesOk: 3395, importsOk: 0,
+    distinctDefinitions: 108, nameFirst: 3277, condFirst: 101, unknownSignature: 198,
     suspects: 0,
     // Written three times in three rounds by this session, all caught by reading and none by running.
     writtenThisSession: Object.freeze([

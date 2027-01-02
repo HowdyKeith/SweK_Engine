@@ -1,0 +1,6 @@
+cloud-lab -- a volumetric cloud renderer for WebGL 2
+Source:  https://github.com/lovisdotio/cloud-lab
+Commit:  ca81df11147cdfc32b9a65cac83fc8c7dc6e5ba3
+Licence: MIT, Copyright (c) 2026 Lovis Odin (LICENSE beside this file)
+Taken:   2027-01-02, the folder engine/ whole and unchanged, and LICENSE. Left out: its examples, its picture and its tests.
+Used by: ui/cloudLabSky.mjs. Held to these bytes by tools/ship/cloudLabSky-selfcheck.mjs.

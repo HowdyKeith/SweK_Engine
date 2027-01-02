@@ -120,7 +120,7 @@ try {
     ok("the fresh copy really has no node_modules", !hadModules, hadModules ? "the filter did not work -- this test would prove nothing" : "deleted");
 
     let up = { code: 0 };
-    for (let i = 0; i < 20 && !up.code; i++) { await sleep(600); up = await get("/"); }
+    for (const t0 = Date.now(); Date.now() - t0 < 12000 && !up.code;) { await sleep(50); up = await get("/"); }
 
     // ---- THE ONE THAT MATTERS ------------------------------------------------------------------------------
     ok("THE SERVER BOOTS WITH NO npm install", up.code === 200,

@@ -72,10 +72,11 @@ export const targetsOf = (mutations) => [...new Set(mutations.map((m) => m.file)
  *   the two of lockstep                                            physics/box3d-lockstep-loss-selfcheck.mjs, which verify runs by name
  *   the policy store                                               brain/blob-policy-selfcheck.mjs, in verify's sweep
  * What turns a part of verify red turns verify red, so CAUGHT means what it meant. A SURVIVED could not have been told this way; there was none.
+ * 2027-01-02 -- AND AGAIN THE SAME WAY, at the joined tree of v4957: sph.js had learnt to melt and kernels.js had exported one helper more. Ten of ten, by the same three parts, each green without the fault.
  */
 export const SCORE = Object.freeze({
-    version: "after v4955",
-    commit: "5e2133b3441352db2d3ed3450d859a28833a50d3",
+    version: "v4957",
+    commit: "d87cb3d47057afcb29c6474d303010d50d450de4",
     tableFingerprint: "0f8b0e0e98dd5371",
     states: Object.freeze({
         "poly6's normalising constant is wrong by one part in 315": "CAUGHT",
@@ -89,7 +90,7 @@ export const SCORE = Object.freeze({
         "lockstep accepts inputs for ticks it already stepped": "CAUGHT",
         "the policy store accepts a worse policy": "CAUGHT",
     }),
-    note: "taken again after the SPH walk was rewritten, against the parts of verify that hold each; v4385's was the first run in which all ten actually mutated something since v4162",
+    note: "taken again at v4957, after the SPH learnt to melt, against the parts of verify that hold each; v4385's was the first run in which all ten actually mutated something since v4162",
 });
 
 /**

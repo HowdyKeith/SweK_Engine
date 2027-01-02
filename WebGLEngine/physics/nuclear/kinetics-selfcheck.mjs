@@ -216,5 +216,20 @@ console.log("\n7. *** SABOTAGE: THE PLANT THAT IS INVISIBLE WHERE ANYBODY LOOKS 
         "one-group w = " + wScram.toExponential(4) + " against the true floor " + (-G.lambda[0]).toExponential(4));
 }
 
+// ---- 2026-12-31: the step integrate() and measuredRate() take, against derivative() taken four times ----
+{
+    const { stepper, derivative, steadyState: rest, KEEPIN_U235: G } = await import("./kinetics.mjs"), dt = 4e-4; let worst = 0, moved = false;
+    for (const rho of [-0.02, 0, 0.001, 0.003]) {
+        const step = stepper(rho, dt, GEN_LWR, G, G.beta.length), fast = rest(1), add = (a, k, h) => ({ n: a.n + h * k.n, C: a.C.map((c, i) => c + h * k.C[i]) }); let plain = rest(1);
+        for (let s = 0; s < 500; s++) {
+            const f = (x) => derivative(x, rho, GEN_LWR, G), k1 = f(plain), k2 = f(add(plain, k1, dt / 2)), k3 = f(add(plain, k2, dt / 2)), k4 = f(add(plain, k3, dt));
+            plain = { n: plain.n + dt / 6 * (k1.n + 2 * k2.n + 2 * k3.n + k4.n), C: plain.C.map((c, i) => c + dt / 6 * (k1.C[i] + 2 * k2.C[i] + 2 * k3.C[i] + k4.C[i])) }; step(fast);
+            if (!Object.is(plain.n, fast.n) || plain.C.some((c, i) => !Object.is(c, fast.C[i]))) worst++;
+        }
+        moved = moved || Math.abs(plain.n - 1) > 0.05;
+    }
+    ok("!! the quick step is derivative()'s own RK4 step, bit for bit, over 2,000 steps", worst === 0 && moved, worst + " steps differ");
+}
+
 console.log("\n" + (fails ? `${fails} FAILED` : "ALL PASS"));
 process.exit(fails ? 1 : 0);

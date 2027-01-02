@@ -405,6 +405,8 @@ export const RECORDED = Object.freeze({
         // 2026-12-24 (the real fly, docs/fly-real.md) -- ONE ARRIVED, read off this gate in the round's afterVerdict: tools/ship/flyRealBake.mjs, the hand-run COMMAND that packs the published fly model from a clone of its repository (which stays outside this tree)
         // into vendor/flybody. Only its gate and prose name it, as flyAvatarBake's were. Recorded by name, by me, not on Keith's direction, and NOT wired. The five the gate reads as paid down (the bomber line's) are left for their own chat's re-take.
         "tools/ship/flyRealBake.mjs",
+        // 2027-01-01 (v4956) -- TWO PAID DOWN: tools/ship/flyRealThinBake.mjs and flyRealRoomBake.mjs have a row each in the tools panel (tools/ship/reportingTools.mjs). ONE ARRIVED: tools/ship/askPage.mjs, the page gates' shared helper that asks a page instead of pausing; 31 gates import it and nothing else should. Recorded by name, by me, not on Keith's direction.
+        "tools/ship/askPage.mjs",
         // 2026-12-23 (seven chat branches merged into the work branch) -- RE-TAKEN FROM THE GATE'S OWN READING, nothing hand-adjusted: 239 -> 259, 22 ARRIVED and 2 PAID DOWN. ARRIVED: hand-run COMMANDS whose only callers are their gates and prose (the fly day's, the ear's and the plume's run, fetch and aggregate commands; pinball XR and the VPX loop's rounds T to BB): the shape of flyChainDelta.mjs above. NOT wired.
         // PAID DOWN: physics/render/conductorFresnel.mjs (the path tracer reads it since brain/METAL_FRESNEL_WIP.md) and tools/ship/flyAvatarBake.mjs. Recorded by me, not on Keith's direction.
         "tools/flyDayChaseRun.mjs",
@@ -543,6 +545,8 @@ export const RECORDED = Object.freeze({
     // ritualHidden is the ritual-named subset of this set (orphanSets-selfcheck section 4 holds it to that), so tools/export/glbConformance.mjs, one of the 62, left it too: tools/export/usdz.mjs
     // imports it since v4936. orphanSets-selfcheck read red on that one stray in the verdict that found it, which is the sabotage of the pairing.
     proseRescued: Object.freeze([
+        // 2026-12-31 -- the pretend headset again, now named by the card run and by the backlog; only tests use it, which is what it is for (see orphanUtils above). By name, by me.
+        "tools/ship/fakeHeadset.mjs",
         "ai-bridge/catalogSnapshot.mjs",
         "ai-bridge/krbnRoutes.js",
         "ai-bridge/ntfsMounterBridge.js",
@@ -1015,6 +1019,10 @@ export const RECORDED = Object.freeze({
         "tools/ship/flyAvatarCost.mjs",
         // 2026-12-24 (the real fly) -- ONE ARRIVED, the same hand-run command as in the set above, for the same reason. Recorded by name, by me, not on Keith's direction, and NOT wired.
         "tools/ship/flyRealBake.mjs",
+        "tools/ship/flyRealThinBake.mjs",
+        "tools/ship/flyRealRoomBake.mjs",
+        // 2027-01-01 -- tools/ship/askPage.mjs, the page gates' shared helper that asks a page instead of pausing: only gates import it, as only gates should. Recorded by name, by me, not on Keith's direction.
+        "tools/ship/askPage.mjs",
         // 2026-12-23 (seven chat branches merged into the work branch) -- RE-TAKEN FROM THE GATE'S OWN READING, nothing hand-adjusted: 429 -> 466, 39 ARRIVED and 2 PAID DOWN. ARRIVED: the same commands and the fly day's fifteen sabotage sweeps, hand-run and named by the gates they sweep; engine/shader.js and vendor/hyparquet/src/node.js did not change, a merged file's text now has their file names in it.
         // PAID DOWN: physics/render/conductorFresnel.mjs (the path tracer reads it) and gfx/gpuTimer.mjs. NOT wired. Recorded by me, not on Keith's direction.
         "engine/shader.js",

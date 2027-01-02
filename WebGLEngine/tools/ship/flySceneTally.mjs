@@ -20,6 +20,7 @@ import * as S from "./flySceneTypes.mjs";
 import * as Q from "./flyHomeTrueTally.mjs";
 import * as N from "./flyHomeCompassNoise.mjs";
 import * as T from "./flyTrainedHome.mjs";
+import { quickView } from "../../brain/rl/quickLives.mjs";   // the same lives, sooner (2027-01-01)
 
 export const SEEDS = S.SEEDS, AUDIT = S.AUDIT, ALPHA = 0.01, ARMS = S.ARMS, SCENE = "type", RESULTS = "brain/flySceneTallyRound.jsonl";
 export const TYPES_SHA256 = "b615c753f69a97215609819fc9b2c5c4819b4f70e30c712007ae33d6fe61ba46", TALLY_SHA256 = "9226e52c44940a5f109ada6594f03258b2c6c131a341cde531abcf6f7b8baeff";
@@ -32,7 +33,7 @@ export const WORDS = Object.freeze({
 
 /** See the header. */
 export function trueIn(fly, lives, mode) {
-    const env = new TypedHomeEnv(mode); let sum = 0;
+    const env = quickView(new TypedHomeEnv(mode)); let sum = 0;
     for (const seed of lives) { let o = env.reset(seed), done = false; while (!done) { let seen = o; if (o[CLOCK] >= HOME_AT) { seen = Float64Array.from(o); seen[GOAL] = Math.atan2(-env.y, -env.x); } const r = env.step(fly.act(seen)); o = r.obs; done = r.done; } sum += env.score(); }
     return sum / lives.length;
 }

@@ -1,0 +1,87 @@
+// WebGLEngine/tools/ship/flySing-selfcheck.mjs -- STAGE 18 (brain/FLY_DAY_DEMO_WIP.md section 44): THE MALE SINGS BACK. Holds brain/flySing.mjs, the names in vendor/male-cns/song-circuit.json and the rows
+// tools/flySingRun.mjs reads: the trial is brain/flyTaste.mjs's to the spike, the listener is stage 12b's ear to the spike, the sums are what a slow sum by hand gives, and each row turns on its own number.
+// Broken on copies, 2026-12-31, 30 ways, each caught: silencing ignored; a sign lost; the share of input dropped; inhibiting or wrongly sized controls; the loudness uncapped, summed or smoothed over 20 ms; the ear too far, on one
+//   side, or on the other rule; the relay counted on one side; the rhythm without its running mean or its window; the weight or half the drive unused; ties; and every row and claim loosened. Four slipped through at first (controls
+//   nearest by difference, one antenna silent, one side of the relay counted, seeds from 1), and each now has its own check or its own number.
+// NOT MEASURED here: the recorded trials themselves (they need his 166,700-cell graph, which is not in the tree), nor any living fly.
+//
+// Run: node tools/ship/flySing-selfcheck.mjs      about 7 seconds
+"use strict";
+import fs from "node:fs";
+import { createHash } from "node:crypto";
+import * as S from "../../brain/flySing.mjs";
+import * as T from "../../brain/flyTaste.mjs";
+import * as L from "../../brain/lifShiuWgsl.mjs";
+import * as D from "../../brain/flyDaySong.mjs";
+let n = 0, fails = 0; const ok = (what, c, d = "") => { n++; console.log(`${c ? "  PASS  " : "  FAIL  "}${what}${d !== "" ? "  -- " + d : ""}`); if (!c) fails++; }, ENG = new URL("../../", import.meta.url), text = (f) => fs.readFileSync(new URL(f, ENG), "utf8"), near = (a, b, e = 1e-9) => Math.abs(a - b) <= e * Math.max(1, Math.abs(b));
+const B = S.SING.bars, file = JSON.parse(text(S.SING.file)), taste = JSON.parse(text("vendor/male-cns/taste-circuit.json")), sum = (l) => l.reduce((s, x) => s + x, 0);
+
+console.log("1. THE CELLS AND THE NOTE");
+const isOf = (is) => file.song.filter((c) => c[1] === is), pair = (l, type) => l.length === 2 && l.every((c) => c[2] === type) && l.map((c) => c[3]).sort().join("") === "LR";
+ok("one a side of pIP10, pMP2, dPR1, hg1 MN and ps1 MN, 22 of TN1a_ (11 a side) and 67 wing motor neurons, as registered", pair(isOf("command"), "pIP10") && pair(isOf("pulser"), "pMP2") && pair(isOf("dpr1"), "dPR1") && pair(isOf("sine"), "hg1 MN") && pair(isOf("pulse"), "ps1 MN")
+    && isOf("tn1a").length === 22 && isOf("tn1a").every((c) => c[2].startsWith("TN1a_")) && isOf("tn1a").filter((c) => c[3] === "L").length === 11 && file.wing.length === 67 && new Set(file.wing.map((c) => c[0])).size === 67);
+ok("...read off the release's own two tables, the ones the taste round hashed, and the graph is that round's", file.sources.annotations === taste.sources.annotations.sha256 && file.sources.neurotransmitters === taste.sources.neurotransmitters.sha256 && S.SING.graph === taste.graph.sha256 && S.SING.bodies === taste.graph.bodies);
+const note = text("brain/FLY_DAY_DEMO_WIP.md"), sec = note.slice(note.indexOf("\n## 44. "), note.indexOf("\n### 44.5") > 0 ? note.indexOf("\n### 44.5") : undefined);
+ok("the forecasts are the note's, row by row, and the claim's", Object.entries(S.SING.forecast).every(([k, f]) => (k === "CLAIM" ? sec.includes(`forecast ${f.toFixed(2)}. SUPPORTED if`) : sec.split("\n").some((l) => l.startsWith(`| **${k}**`) && l.trimEnd().endsWith(`| ${f.toFixed(2)} |`)))) && Object.keys(S.SING.forecast).length === 12);
+ok("so are the runaway's bar, the ear's seeds and the smoothing", ["running mean of 10 ms", "77,453 a trial", "1700000001 + 7919 j", "R(t) / 100 Hz", "exponential of 10 ms", "0.5 cm away"].every((x) => sec.includes(x)) && B.runaway === 77453 && S.earSeedOf(2) === 1700015839 && S.SING.full === 100 && S.SING.tauMs === 10 && S.SING.at.cm === 0.5);
+
+console.log("2. THE MODEL AND THE SUMS, on made-up wiring");
+const net = L.randomNet(400, 12000, { seed: 13, maxCount: 60 }); net.ids = Array.from({ length: 400 }, (_, i) => 1000 + i);
+const id = (i) => 1000 + i, made = { song: [[id(0), "command"], [id(1), "command"], [id(2), "pulser"], [id(3), "pulser"], [id(4), "dpr1"], [id(5), "dpr1"], [id(6), "tn1a"], [id(7), "tn1a"], [id(8), "sine"], [id(9), "sine"], [id(10), "pulse"], [id(11), "pulse"]], wing: [8, 9, 10, 11, 12, 13].map((i) => [id(i), "w", "L"]),
+    commands: [["pIP10", id(0), id(1), "acetylcholine", "acetylcholine"], ["pMP2", id(2), id(3), "acetylcholine", "acetylcholine"], ...Array.from({ length: 30 }, (_, k) => [`DN${String(k).padStart(2, "0")}`, id(20 + 2 * k), id(21 + 2 * k), k === 3 ? "gaba" : "acetylcholine", k === 4 ? "glutamate" : "unclear"])] };
+const g = S.groupsOf(made, net.ids), mouth = [...g.sine, ...g.pulse], W = Array.from({ length: 400 }, () => new Float64Array(400)), IN = new Float64Array(400); for (let i = 0; i < 400; i++) for (let e = net.rowPtr[i]; e < net.rowPtr[i + 1]; e++) { W[i][net.col[e]] += net.cnt[e]; IN[net.col[e]] += Math.abs(net.cnt[e]); }
+let slow = 0; for (const a of g.command) for (let x = 0; x < 400; x++) for (const m of mouth) slow += W[a][x] * W[x][m] / (IN[x] || 1);
+ok("the two-step sum with signs, and the straight one, are the slow sums", near(S.twoStep(net, g.command, mouth), slow, 1e-9) && S.direct(net, g.tn1a, mouth) === sum(g.tn1a.flatMap((a) => mouth.map((m) => W[a][m]))) && slow !== 0, slow.toFixed(3));
+ok("a cell of the file that is not in the graph is refused", (() => { try { S.groupsOf({ ...made, wing: [[5, "w", "L"]] }, net.ids); return false; } catch { return true; } })());
+const pick = S.controlsOf(made, net, g), size = (i) => sum(Array.from(W[i], Math.abs)), out2 = (l) => sum(l.map((i) => { let s = 0; for (let e = net.rowPtr[i]; e < net.rowPtr[i + 1]; e++) s += Math.abs(net.cnt[e]); return s; })) / l.length, own = out2(g.command), left = made.commands.map((c) => c[0]).filter((t) => !pick.some((p) => p[0] === t) && !["pIP10", "pMP2", "DN03", "DN04"].includes(t));
+const far = (s) => Math.abs(Math.log(s / own)); ok("the controls are 20, none of them the song's own or one with an inhibiting cell, and no command left out is nearer in size", pick.length === 20 && !pick.some(([t]) => ["pIP10", "pMP2", "DN03", "DN04"].includes(t)) && pick.every(([t, s]) => near(s, out2(g[`type ${t}`]))) && left.length === 8 && left.every((t) => far(out2(g[`type ${t}`])) >= far(pick[19][1])) && size(0) > 0);
+{   // sizes 100 for the command, 90 to 108 for nineteen others: 40 is 2.5 times under it and 60 away, 170 only 1.7 times over it and 70 away
+    const sizes = [100, 100, 1, 1, ...Array.from({ length: 19 }, (_, i) => 90 + i), 40, 170], few = L.buildNet(80, sizes.flatMap((_, k) => (k < 4 ? [k] : [2 * k - 4, 2 * k - 3])), sizes.flatMap((_, k) => (k < 4 ? [79] : [79, 79])), sizes.flatMap((s, k) => (k < 4 ? [s] : [s, s])));
+    const f = { ...made, wing: [], commands: [["pIP10", id(0), id(1), "", ""], ["pMP2", id(2), id(3), "", ""], ...sizes.slice(4).map((s, k) => [`S${s}`, id(4 + 2 * k), id(5 + 2 * k), "", ""])] }, got = S.controlsOf(f, few, S.groupsOf({ ...f, song: made.song }, net.ids)).map((c) => c[0]);
+    ok("...nearest by ratio, not by difference", got.length === 20 && got.includes("S170") && !got.includes("S40"));
+}
+{
+    const m = 1.5, t = S.singTrial(net, g, { drive: ["command"], silence: ["tn1a"], hz: 150, m }, 3, { steps: 4000 }), u = T.trialOf(net, { drive: g.command, silence: g.tn1a, hz: 150, m, mn9: g.sine }, 3, { steps: 4000 }), free = S.singTrial(net, g, { drive: ["command"], hz: 150, m }, 3, { steps: 4000 });
+    ok("!! *** A TRIAL IS THE TASTE ROUND'S TO THE SPIKE, with the same cells driven and silenced ***", t.spikes === u.spikes && t.fired === u.fired && t.counts.sine.join() === u.mn9.join() && t.finite && u.spikes > 500, `${t.spikes} spikes`); ok("...and silencing the TN1A cells changes it", free.spikes !== t.spikes);
+    ok("the times kept are the four song cells' own, and the wing's millisecond counts are all the wing cells'", t.song.map((l) => l.length).join() === [...t.counts.sine, ...t.counts.pulse].join() && sum(t.wing) === sum(t.counts.wing) && sum(t.counts.wing) > sum(t.song.map((l) => l.length)) && t.wing.length === 400 && t.song.flat().length > 0);
+}
+
+console.log("3. THE SONG AND THE LISTENER");
+{
+    const l = S.loudnessOf([[100], [100, 300], [], []], 1000), R = (t) => ((t >= 100 ? 2 * Math.exp(-(t - 100) / 100) : 0) + (t >= 300 ? Math.exp(-(t - 300) / 100) : 0)) * 100 / 4 / 100; ok("the loudness is nothing before a spike and the smoothed rate after it, over 100 Hz", l[99] === 0 && [100, 250, 300, 900].every((t) => near(l[t], R(t), 1e-9)), l[100].toFixed(3));
+    const steady = Array.from({ length: 4 }, () => Array.from({ length: 100 }, (_, i) => 50 * (i + 1))), s = S.loudnessOf(steady, 6000); ok("four cells at 200 Hz are full loudness and no more; at 50 Hz, half", Math.max(...s) === 1 && s[4900] === 1 && (() => { const q = S.loudnessOf(steady.map((x) => x.filter((_, i) => i % 4 === 0)), 5000), m = sum(Array.from(q.slice(2000, 4000))) / 2000; return near(m, 0.5, 0.02); })());
+    const ear = D.modelOf(JSON.parse(text(D.SONG.circuit.file))), pips = Float64Array.from({ length: 10000 }, (_, t) => D.envAt(t)), a = S.listen(ear, pips, 77), e = new D.Ear(ear, { seed: 77, ticks: 100, samples: false }); for (let k = 0; k < 100; k++) e.tick(0.5, 0); const rec = e.record(), r = rec.spikes, all = (x) => x.L.length + x.R.length + x.none.length;
+    ok("!! *** THE LISTENER IS 12b'S EAR TO THE SPIKE: fed a recording's pips it answers as 12b's does at 0.5 cm, straight ahead ***", a.relay === all(r.relay) && a.gf === all(r.gf) && a.relay > 10 && a.jo.join() === ["L", "R"].map((s) => rec.jo[s].joA + rec.jo[s].joB).join() && a.jo[1] > 100, `relay ${a.relay}, Giant Fibers ${a.gf}`);
+    const turned = S.listen({ ...ear, cells: { ...ear.cells, relay: { L: ear.cells.relay.R, R: ear.cells.relay.L, none: ear.cells.relay.none } } }, pips, 77); ok("...whichever side the relay cells are on", turned.relay === a.relay);
+    const none = S.listen(ear, new Float64Array(4000), 77); ok("no song, no spike", none.relay === 0 && none.gf === 0);
+}
+
+console.log("4. THE RHYTHM");
+{
+    let s = 5; const rnd = () => L.hash3(9, s++, 3) / 4294967296, train = (hz, k) => Array.from({ length: 1000 }, (_, t) => (t % (1000 / hz) < 3 ? k : 0) + (rnd() < 0.05 ? 1 : 0)), noise = Array.from({ length: 40 }, () => Array.from({ length: 1000 }, () => (rnd() < 0.3 ? 1 : 0)));
+    const b = S.beatOf(train(29.4, 3)); ok("a pulse every 34 ms is found, and counts", S.beats(b) && Math.abs(b.hz - 29.4) < 3, `${b.hz} Hz, ${b.times.toFixed(1)} times`); ok("one every 60 ms, or every 20, does not", !S.beats(S.beatOf(train(16.7, 3))) && !S.beats(S.beatOf(train(50, 3)))); const lucky = noise.filter((x) => S.beats(S.beatOf(x))).length; ok("noise does in about one trial of five (the row asks for eight of ten), and silence never", lucky <= 12 && S.beatOf(new Array(1000).fill(0)) === null && !S.beats(null), `${lucky} of 40`);
+    ok("only 200 to 1000 ms count", S.beatOf(train(29.4, 3).map((x, t) => (t < 200 ? x : 0))) === null);
+}
+
+console.log("5. THE ROWS, each on its own number, on a made-up run");
+const names = Array.from({ length: 20 }, (_, i) => `C${i}`), two = (l, v) => l.map(() => v);
+const good = () => { const beat = Array.from({ length: 1000 }, (_, t) => (t % 34 < 3 ? 5 : 0)), of = (a, v) => ({ ...a, m: 1, trials: a.seeds.map((seed) => ({ seed, spikes: 9000, fired: 100, finite: true, counts: { command: two([0, 1], 150), pulser: [0, 0], dpr1: two([0, 1], v.mid), tn1a: two(Array(22).fill(0), v.mid), sine: two([0, 1], v.sine), pulse: two([0, 1], v.pulse), wing: Array(67).fill(1) }, song: [[], [], [], []], wing: beat, heard: { relay: v.relay, gf: 0 } })) });
+    return { registeredAt: S.SING.registeredAt, graph: S.SING.graph, cells: { ...S.SING.counts }, two: { command: 50 }, controls: names.map((type, i) => ({ type, size: 1, two: i })), arms: S.armsOf(names).map((a) => of(a, a.name.startsWith("control") ? { mid: 0, sine: 1, pulse: 1, relay: 2 } : a.name.includes("TN1A sil") ? { mid: 9, sine: 2, pulse: 20, relay: 9 } : { mid: 9, sine: 20, pulse: 20, relay: 30 })) }; };
+const by = (r, name) => r.arms.find((a) => a.name === name), held = (r) => Object.fromEntries(Object.entries(S.score(r).rows).map(([k, x]) => [k, x.held])), change = (f) => { const r = good(); f(r); return S.score(r); }, only = (s, l) => Object.entries(s.rows).every(([k, x]) => (l.includes(k) ? x.held !== true : x.held === true));
+ok("a run with everything in it comes on every row, and the claim is SUPPORTED", Object.values(held(good())).every((x) => x === true) && S.score(good()).claim === "SUPPORTED"); ok("the arms are 135 trials, seeds from 0: 50 for the rows, 40 of controls, 45 reported", sum(S.armsOf(names).map((a) => a.seeds.length)) === 135 && S.armsOf(names).slice(0, 5).every((a) => a.seeds.length === 10 && a.hz === 150 && a.times === 1) && S.armsOf(names).every((a) => a.seeds.every((x, i) => x === i)));
+const C = "COMMAND", each = (r, name, f) => by(r, name).trials.forEach(f), s1 = change((r) => { r.controls[0].two = 60; r.controls[1].two = 50; }), s2 = change((r) => { by(r, C).trials[4].spikes = 77454; }), s3 = change((r) => each(r, C, (t) => { t.counts.tn1a.fill(4); })), s4 = change((r) => each(r, C, (t) => { t.counts.sine = [4, 4]; })), s5 = change((r) => each(r, C, (t) => { t.counts.pulse = [4, 5]; }));
+ok("WIRED falls when two controls match it, and one is allowed", only(s1, ["WIRED"]) && s1.claim === "SUPPORTED" && change((r) => { r.controls[0].two = 60; }).rows.WIRED.held); ok("CALM falls on one trial over the bar, and leaves the claim UNDECIDED", only(s2, ["CALM"]) && s2.claim === "UNDECIDED" && change((r) => { by(r, C).trials[4].spikes = 77453; }).rows.CALM.held); ok("MIDDLE falls with one of its two", only(s3, ["MIDDLE"]) && s3.claim === "SUPPORTED");
+ok("SINE falls under 5 Hz, and then BY-TN1A is not weighed", only(s4, ["SINE", "BY-TN1A"]) && s4.rows["BY-TN1A"].held === null && s4.claim === "SUPPORTED"); ok("PULSE falls under 5 Hz; with SINE too the claim is REFUTED", only(s5, ["PULSE"]) && change((r) => each(r, C, (t) => { t.counts.sine = [4, 4]; t.counts.pulse = [4, 5]; })).claim === "REFUTED");
+const s6 = change((r) => { for (const c of ["control C3", "control C4"]) each(r, c, (t) => { t.counts.sine = [30, 30]; t.counts.pulse = [30, 30]; }); }), s7 = change((r) => each(r, "COMMAND, TN1A silenced", (t) => { t.counts.sine = [11, 11]; })), s8 = change((r) => each(r, C, (t, i) => { if (i < 3) t.heard.relay = 0; })), s9 = change((r) => { for (const c of ["control C3", "control C4"]) each(r, c, (t) => { t.heard.relay = 40; }); }), s10 = change((r) => each(r, C, (t, i) => { if (i < 3) t.wing = new Array(1000).fill(0); }));
+ok("SPECIFIC falls when two controls sing as loud, and the claim is REFUTED", only(s6, ["SPECIFIC"]) && s6.claim === "REFUTED"); ok("BY-TN1A falls above half", only(s7, ["BY-TN1A"]) && change((r) => each(r, "COMMAND, TN1A silenced", (t) => { t.counts.sine = [10, 10]; })).rows["BY-TN1A"].held);
+ok("HEARD falls at 7 songs of 10, and the claim is UNDECIDED", only(s8, ["HEARD"]) && s8.claim === "UNDECIDED"); ok("TELLS falls when two controls are heard more", only(s9, ["TELLS"])); ok("BEAT falls at 7 trials of 10", only(s10, ["BEAT"]) && s10.claim === "SUPPORTED");
+ok("a run with a trial, a cell or a control missing, or of another graph, settles nothing", [(r) => r.arms[7].trials.pop(), (r) => { r.cells.tn1a = 21; }, (r) => r.controls.pop(), (r) => { r.graph = "0"; }, (r) => { r.arms[0].trials[2].finite = false; }].every((f) => { const r = change(f); return !r.rows.CELLS.held && r.claim === "UNDECIDED"; }));
+ok("the Brier score leaves out what is not weighed", near(S.brierOf({ rows: { a: { held: true, forecast: 0.8 }, b: { held: null, forecast: 0.5 }, c: { held: false, forecast: 0.4 } }, claim: "REFUTED" }), (0.04 + 0.16 + 0.09) / 3));
+
+if (fs.existsSync(new URL(S.SING.run, ENG))) {
+    console.log("6. THE RECORDED RUN"); const run = JSON.parse(text(S.SING.run)), s = S.score(run), res = note.indexOf("\n### 44.5 RESULT"), said = res > 0 ? note.slice(res, note.indexOf("\n## ", res + 5) > 0 ? note.indexOf("\n## ", res + 5) : undefined) : null, ear = D.modelOf(JSON.parse(text(D.SONG.circuit.file)));
+    ok("it is whole, of the registered graph, of this file of names and this code", s.whole && run.song === createHash("sha256").update(text(S.SING.file)).digest("hex") && run.code === createHash("sha256").update(text("brain/flySing.mjs")).digest("hex") && near(run.k, taste.scale.k));
+    let j = 0; const jobs = run.arms.flatMap((a) => a.trials.map((t) => ({ t, j: j++ }))), some = [0, 3, 12, 60, 95, 130]; ok("the listener, given six of its songs again, answers the same", some.every((i) => JSON.stringify(S.listen(ear, S.loudnessOf(jobs[i].t.song), S.earSeedOf(i))) === JSON.stringify(jobs[i].t.heard)));
+    if (said) { ok("the note's result has every row as the run gives it, and the claim", Object.entries(s.rows).every(([k, r]) => said.split("\n").some((l) => l.startsWith(`| **${k}** | ${r.held === null ? "NOT WEIGHED" : r.held ? "CAME" : "MISSED"} |`))) && said.includes(`BY HIS OWN WIRING: ${s.claim}**`), s.claim); ok("...and the Brier score", said.includes(`Brier score ${S.brierOf(s).toFixed(3)}`)); }
+}
+console.log(fails ? `\n${fails} of ${n} checks FAILED` : `\nall ${n} checks pass`); process.exit(fails ? 1 : 0);

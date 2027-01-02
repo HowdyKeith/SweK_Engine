@@ -10,7 +10,7 @@
 // copy you're emailing out. The real credential vault lives in ~/.voxelbridge,
 // outside the tree, so it is never copied either.
 
-const { spawn } = require("child_process");
+const { spawn, execFileSync } = require("child_process");
 const fs = require("fs");
 const os = require("os");
 const path = require("path");
@@ -36,7 +36,11 @@ const SKIP_DIRS = new Set(["node_modules", ".git", "__pycache__", "asset_library
 const SKIP_FILES = new Set([".DS_Store", "Thumbs.db", "gmail.json", "github.json", "tts.json", "stt.json", "wled.json", "rgb.config.json", "discord-voice.json", "camera.json", "twitch-eventsub.json", "gen-queue.json", "processes.json", "clip-queue.json", "fallout.json", "starfield.json", "toasts.json", "uitars.json", "use_bun.flag",
     // v4831 -- the Tasker R2 state ai-bridge/server.js persists (config + macro registry, beside an AutoRemote key it reads
     // from config). Per-box state like its neighbours here, untracked, and sitting on Keith's rig the day v4828 was packed.
-    "tasker-state.json"]);
+    "tasker-state.json",
+    // 2027-01-01 -- what a computer keeps about itself beside the engine, found in v4956's zip: how long its installs took, and PowerShell's list of the modules it has, with the name of the person's own folder in it
+    "install-history.json", "ModuleAnalysisCache", "package-lock.json"]);
+// 2027-01-01 -- ...and the one zip that is part of the engine: ai-bridge/routes/roku.js sends it to the TV, and no release had it.
+const KEEP_ZIPS = new Set(["voxelcaster.zip"]);
 // v4778 -- THE FSR CACHES LEAVE THE ZIP, AND THE LIST OF THEM IS READ, NOT TYPED. Keith: "put the FSR frame
 // caches in its own repo folder, and access /install from there if the user chooses." Twelve harvested data files
 // (frame*-cache.json.gz, the genGate fold caches -- 300 MB of a 333 MB release zip, measured) moved into WebGLEngine/fsr-caches/,
@@ -71,7 +75,8 @@ function _skipDir(name) {
 function _skipFile(name) {
     if (SKIP_FILES.has(name)) return true;
     if (FSR_CACHE_BLOBS.has(name)) return true;
-    if (/\.zip$/i.test(name)) return true;
+    if (/\.zip$/i.test(name) && !KEEP_ZIPS.has(name)) return true;
+    if (/\.local\.json$/i.test(name)) return true;   // this computer's own timings
     if (/^petfbi-.*\.json$/i.test(name)) return true;
     if (/-seen\.json$/i.test(name)) return true;
     if (/^ha-.*\.json$/i.test(name)) return true;
@@ -115,23 +120,38 @@ function outDirRefusal(outDir, { projectRoot = PROJECT_ROOT, external = external
     return null;
 }
 
-function _copyTree(src, dest) {
+// *** 2027-01-01 -- A RELEASE IS WHAT THE REPOSITORY HOLDS, AND NOTHING ELSE THAT LIES IN THE FOLDER. *** v4956's zip had seven files more than its commit, all written by the computer that checked it, and one of them
+// named the folder of the person at it. Every list above was lengthened after something had got out; git knows the answer. So where the folder is a checkout only what git has is copied, as it lies there, and the lists
+// still hold on top. `others`: also what is new and not yet added, but never what .gitignore names (the copy for Gmail, which carries work in hand). A folder that is no checkout (an installed engine) has the lists alone.
+/** What git has of a checkout: a Set of paths with "/" from its root, or null when `root` is not the root of one, or git does not answer. */
+function _repoFiles(root, { others = false } = {}) {
+    if (!fs.existsSync(path.join(root, ".git"))) return null;
+    try {
+        const out = execFileSync("git", ["ls-files", "-z", "--cached", ...(others ? ["--others", "--exclude-standard"] : [])], { cwd: root, encoding: "utf8", maxBuffer: 256 * 1024 * 1024, windowsHide: true, stdio: ["ignore", "pipe", "ignore"] });
+        const have = new Set(out.split("\0").filter(Boolean)); return have.size ? have : null;
+    } catch { return null; }
+}
+
+/** Copies src to dest by the rules above. `opts.have` is the Set of what may go (see _repoFiles; null: the lists alone), `opts.others` as there, and `opts.left` an array that is given what git did not have. */
+function _copyTree(src, dest, opts = {}) {
+    const have = opts.have !== undefined ? opts.have : _repoFiles(src, opts);
     let copied = 0;
-    const walk = (s, d) => {
+    const walk = (s, d, at) => {
         fs.mkdirSync(d, { recursive: true });
         let ents; try { ents = fs.readdirSync(s, { withFileTypes: true }); } catch { return; }
         for (const e of ents) {
             if (e.isDirectory()) {
                 if (_skipDir(e.name)) continue;
-                walk(path.join(s, e.name), path.join(d, e.name));
+                walk(path.join(s, e.name), path.join(d, e.name), at + e.name + "/");
             } else if (e.isFile()) {
                 if (_skipFile(e.name)) continue;
+                if (have && !have.has(at + e.name)) { if (opts.left) opts.left.push(at + e.name); continue; }
                 if (keptPrivate.secret(path.join(s, e.name))) continue;   // 2026-12-25 -- and whatever the bridge keeps beside its code. The list above lacked the files of Home Assistant, Govee, Kaggle, the Xbox and the solar panels, keys and all
                 try { fs.copyFileSync(path.join(s, e.name), path.join(d, e.name)); copied++; } catch {}
             }
         }
     };
-    walk(src, dest);
+    walk(src, dest, "");
     return copied;
 }
 
@@ -423,7 +443,7 @@ async function makeGmailSafe(opts = {}) {
     _setProg("prepare");
     try { fs.rmSync(dest, { recursive: true, force: true }); } catch {}
     _setProg("safe");
-    const copied = _copyTree(PROJECT_ROOT, dest);
+    const copied = _copyTree(PROJECT_ROOT, dest, { others: true });
     const renamed = _renameBlocked(dest);
 
     let outDir = (opts.outDir || "").trim() || externalAssetsDir() || path.resolve(PROJECT_ROOT, "..");
@@ -466,7 +486,7 @@ async function makeInstallable(opts = {}) {
     const dest = path.join(os.tmpdir(), folderName);
     _setProg("prepare");
     try { fs.rmSync(dest, { recursive: true, force: true }); } catch {}
-    const copied = _copyTree(PROJECT_ROOT, dest);
+    const have = _repoFiles(PROJECT_ROOT), left = [], copied = have ? _copyTree(PROJECT_ROOT, dest, { have, left }) : _copyTree(PROJECT_ROOT, dest);   // what git has; an installed engine is no checkout and goes by the lists
     let outDir = (opts.outDir || "").trim() || externalAssetsDir() || path.resolve(PROJECT_ROOT, "..");
     if (path.resolve(outDir).startsWith(path.resolve(PROJECT_ROOT) + path.sep)) outDir = path.resolve(PROJECT_ROOT, "..");
     try { fs.mkdirSync(outDir, { recursive: true }); } catch {}
@@ -479,7 +499,7 @@ async function makeInstallable(opts = {}) {
     try { fs.rmSync(dest, { recursive: true, force: true }); } catch {}
     _setProg("done");
     if (!z.ok) return { ok: false, error: "zip failed: " + z.error, copied };
-    return { ok: true, path: outZip, bytes, mb: +(bytes / 1048576).toFixed(1), copied, renamed: 0, version: ver, root: folderName };
+    return { ok: true, path: outZip, bytes, mb: +(bytes / 1048576).toFixed(1), copied, renamed: 0, version: ver, root: folderName, fromGit: !!have, left };
 }
 
 async function makeGmailSafeFromZip(opts = {}) {
@@ -620,4 +640,4 @@ async function selfZipCandidate({ dlDir, liveVersion } = {}) {
 // did: a gate that can only reach this file's behaviour through a full makeInstallable() run over the whole
 // real tree is a slow gate that also cannot target one edge case (an empty file, a non-ASCII name, a file
 // deflate doesn't shrink) without hoping the real tree happens to contain one today.
-module.exports = { makeGmailSafe, makeGmailSafeFromZip, makeInstallable, outDirRefusal, selfZipCandidate, progress, engineVersion, externalAssetsDir, PROJECT_ROOT, SKIP_DIRS, SKIP_FILES, FSR_CACHE_BLOBS, _skipFile, _skipDir, _copyTree, normalizeZipSeparators, _zip, _crc32 };
+module.exports = { makeGmailSafe, makeGmailSafeFromZip, makeInstallable, outDirRefusal, selfZipCandidate, progress, engineVersion, externalAssetsDir, PROJECT_ROOT, SKIP_DIRS, SKIP_FILES, FSR_CACHE_BLOBS, _skipFile, _skipDir, _copyTree, _repoFiles, normalizeZipSeparators, _zip, _crc32 };

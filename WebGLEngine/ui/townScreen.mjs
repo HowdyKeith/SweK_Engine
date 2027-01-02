@@ -6,7 +6,7 @@
 // A FLY'S EYES (ui/flyTv.mjs): whatever of yours is on it, a game's window above all, can be shown as a fly would see it. Friends are then sent that picture, and switching it off stops the sharing.
 // 2026-12-29 -- one button goes from the fly's eyes to the normal picture and to a camera on its back (ui/flyViews.mjs), on the screen and on a TV alike; for a window or a webcam that stops the sharing too.
 // Its jump (ui/flyReact.mjs) is shown on the picture, and only if you ask, pressed as a movement key in your game (ai-bridge/gameKeys.js), which only the owner of the computer may.
-// 2026-12-28 -- or it walks about in that game by itself, Skyrim or a Fallout for one (ui/flyWalk.mjs), or flies about in it with the game's own free camera (ui/flyGlide.mjs).
+// 2026-12-28 -- or it walks about in that game by itself, Skyrim, a Fallout or Quadverse for one (ui/flyWalk.mjs), or flies about in it with the game's own free camera (ui/flyGlide.mjs).
 // PINBALL: ui/townPinballShow.mjs, fetched when somebody wants it. It is played here, in this page, and rests while nobody looks at the page.
 // THE SOUND: a film, and what a friend shows, sound from the screen, quieter the further off you are. A window you share yourself is heard where it is anyway, so here it goes to your friends and onto a
 // film of the town only. Your microphone goes to your friends, if you tick it, and to nobody else.
@@ -114,7 +114,7 @@ export function createTownScreen({ scene, panel, button, data = {}, me, noise, l
         if (!mine || !mine.fly || !mine.fly.brain || arming) return; const n = ++armTurn; arming = true; keyWords = "Click in your game now. In five seconds the fly takes whatever window is in front."; paint();
         let a = null; try { a = await tell("/arm"); } catch (e) { a = { ok: false, error: "SweK did not answer" }; }
         if (n !== armTurn) { if (a && a.ok) tell("/off").catch(() => {}); return; } arming = false; keysOn = !!(a && a.ok); game = keysOn ? gameOf(a.window) : null; if (keysOn && game && game.fov && fovNow === FOV) { fov.value = game.fov; fov.dispatchEvent(new Event("input")); }
-        if (game && game.no && about()) how.value = "move"; armWords = keysOn ? `It may press keys in ${game ? game.name.replace("This Fallout", a.window) : a.window}, and only while that is in front.${game && game.no ? ` ${game.name} ${game.no}.` : ""}` : ""; walker = null; turned = tipped = 0; keyWords = keysOn ? armWords : `No keys: ${(a && a.error) || "it did not work"}.`; paint();
+        if (game && game.no && about()) how.value = "move"; armWords = keysOn ? `It may press keys in ${game ? game.name.replace("This Fallout", a.window) : a.window}, and only while that is in front.${game && game.no ? ` ${game.name} ${game.no}.` : ""}${game && game.note ? ` ${game.note}.` : ""}` : ""; walker = null; turned = tipped = 0; keyWords = keysOn ? armWords : `No keys: ${(a && a.error) || "it did not work"}.`; paint();
     }
     function disarm() { if (!keysOn && !arming) return; armTurn++; keysOn = arming = false; keyWords = ""; walker = null; tell("/off").catch(() => {}); paint(); }
     /** One look of the fly that walks or flies about in your game (ui/flyWalk.mjs, ui/flyGlide.mjs): what it wants goes to the keys, again and again, for they let go of everything when they hear nothing. Its jump is told only where it stands. */

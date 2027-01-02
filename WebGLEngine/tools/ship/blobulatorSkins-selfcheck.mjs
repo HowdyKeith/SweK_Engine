@@ -23,6 +23,7 @@
 // STRING, where the escape is correct and required. A check that grepped for the characters alone would have
 // "fixed" working code, so section 3 tests for the pattern in an ATTRIBUTE rather than anywhere in the file.
 "use strict";
+import { until, framesOf } from "./askPage.mjs";
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -80,7 +81,8 @@ const src = fs.readFileSync(path.join(ENG, "blobulator.html"), "utf8");
         const errs = [];
         pg.on("pageerror", (e) => errs.push(String(e.message)));
         await pg.goto("http://127.0.0.1:" + port + "/blobulator.html", { waitUntil: "load" }).catch(() => {});
-        await pg.waitForTimeout(1200);
+        await until(() => pg.evaluate(() => [...document.querySelectorAll("button")].some((x) => /^skin:/.test(x.textContent))), (b) => b, 1200);   // askPage.mjs
+        await framesOf(pg, 10, 1200);
 
         const names = [];
         for (let i = 0; i < 6; i++) {
@@ -93,7 +95,7 @@ const src = fs.readFileSync(path.join(ENG, "blobulator.html"), "utf8");
                 const b2 = [...document.querySelectorAll("button")].find((x) => /^skin:/.test(x.textContent));
                 if (b2) b2.click();
             }).catch(() => {});
-            await pg.waitForTimeout(260);
+            await framesOf(pg, 6, 260);   // an error of a skin comes when it is drawn: six drawn frames, not 260 ms in which a busy computer may draw none
         }
         ok("!! more than one skin exists to cycle (one would make this check vacuous)",
             new Set(names).size >= 2, "saw: " + [...new Set(names)].join(", "));

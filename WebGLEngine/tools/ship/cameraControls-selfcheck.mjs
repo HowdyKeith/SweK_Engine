@@ -24,6 +24,7 @@ import * as OC from "../../render/orbitCamera.mjs";
 import { webgpuSkipReason } from "./webgpuHarness.mjs";
 import { PRESENT_ARGS } from "./presentArgs.mjs";
 import { resolvePlaywright, HEADLESS_SHELL } from "./playwrightResolve.mjs";
+import { until } from "./askPage.mjs";
 
 const require = createRequire(import.meta.url), ENG = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..", "..");
 let fails = 0;
@@ -103,10 +104,10 @@ else await section(async () => {
     await p.waitForFunction(() => window.__splatGpu && window.__splatGpu.ready && window.__splatGpu.camera, null, { timeout: 90000 });
     const get = () => p.evaluate(() => { const c = window.__splatGpu.camera.controls, q = c.pose(); return { yaw: q.yaw, pitch: q.pitch, distance: q.distance, target: q.target, mode: c.mode,   // the DRAWN pose: the page must tick the controls
             hud: document.getElementById("hud").textContent }; });
-    const a = await get(); await p.mouse.move(450, 400); await p.mouse.down(); await p.mouse.move(500, 400, { steps: 5 }); await p.mouse.up(); await new Promise((r) => setTimeout(r, 300)); const b = await get();
-    await p.mouse.wheel(0, -200); await new Promise((r) => setTimeout(r, 200)); const c = await get();
-    await p.evaluate(() => window.__splatGpu.camera.controls.zoom(5)); await new Promise((r) => setTimeout(r, 300)); await p.keyboard.press("KeyF"); await new Promise((r) => setTimeout(r, 200)); const d = await get();
-    await p.keyboard.press("KeyC"); await new Promise((r) => setTimeout(r, 300)); const e = await get();
+    const a = await get(); await p.mouse.move(450, 400); await p.mouse.down(); await p.mouse.move(500, 400, { steps: 5 }); await p.mouse.up(); const b = await until(get, (q) => Math.abs(q.yaw - (a.yaw - 0.4)) < 1e-6, 300);
+    await p.mouse.wheel(0, -200); const c = await until(get, (q) => q.distance < b.distance, 200);
+    await p.evaluate(() => window.__splatGpu.camera.controls.zoom(5)); await until(get, (q) => Math.abs(q.distance - c.distance * 5) < 1e-3, 300); await p.keyboard.press("KeyF"); const d = await until(get, (q) => Math.abs(q.distance - c.distance * 5) > 1e-3 && q.distance < c.distance * 5, 200);
+    await p.keyboard.press("KeyC"); const e = await until(get, (q) => q.mode === "fly" && /FLY: drag to look/.test(q.hud), 300);
     await browser.close(); srv.close();
     ok("!! a mouse drag turns the camera (50 px right: the yaw down by 0.4), the wheel brings it nearer, F frames the cloud again, C switches to fly and the status line says so, with no page error", Math.abs(b.yaw - (a.yaw - 0.4)) < 1e-6 && c.distance < b.distance && Math.abs(d.distance - c.distance * 5) > 1e-3 && d.distance < c.distance * 5 && e.mode === "fly" && /FLY: drag to look/.test(e.hud) && /F to frame/.test(a.hud) && errors.length === 0, JSON.stringify({ a: a.yaw, b: b.yaw, c: c.distance, d: d.distance, mode: e.mode, errors: errors.slice(0, 2) }));
 });

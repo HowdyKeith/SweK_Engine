@@ -1038,3 +1038,42 @@ export const COMMIT_BELT_DRIFT_20261230 = Object.freeze({
         "male-cns": Object.freeze({ ...COMMIT_BELT_DRIFT_20261229B.arrivedSince4475["male-cns"], now: Object.freeze(["8947386c", ...COMMIT_BELT_DRIFT_20261229B.arrivedSince4475["male-cns"].now]) }),
     }),
 });
+// 2026-12-31 -- one arrival on top of 2026-12-30's record: vendor/astrobotany, the plants grown from a seed of AdamJSturrock/AstrobotanyJS (MIT), for the alien garden in Avatar Town and alien-plants.html.
+export const COMMIT_BELT_DRIFT_20261231 = Object.freeze({
+    ...COMMIT_BELT_DRIFT_20261230,
+    at: "2026-12-31",
+    bodiesNow: 46,   // 45 -> 46, astrobotany
+    arrivedSince4475: Object.freeze({
+        ...COMMIT_BELT_DRIFT_20261230.arrivedSince4475,
+        astrobotany: Object.freeze({ now: Object.freeze(["6a7e6708"]),
+            why: "arrived with the alien garden (6a7e6708: the modules that grow, draw and move a plant, thirteen files of families, its LICENSE, its own list of notices, and PROVENANCE)" }),
+    }),
+});
+// 2027-01-01 (fly Part 207) -- on top of the record above (it was written on 2026-12-30's, and moved onto this one when the chats' work was joined): vendor/male-cns has two commits in front, what feeds LPLC2's inputs (7f5d3791) and its PROVENANCE entry (b9493ab7).
+export const COMMIT_BELT_DRIFT_20270101 = Object.freeze({
+    ...COMMIT_BELT_DRIFT_20261231,
+    arrivedSince4475: Object.freeze({
+        ...COMMIT_BELT_DRIFT_20261231.arrivedSince4475,
+        "male-cns": Object.freeze({ ...COMMIT_BELT_DRIFT_20261231.arrivedSince4475["male-cns"], now: Object.freeze(["b9493ab7", "7f5d3791", ...COMMIT_BELT_DRIFT_20261231.arrivedSince4475["male-cns"].now]) }),
+    }),
+});
+// 2027-01-01, the chats' work joined for v4956 -- on top of the record above: vendor/male-cns with what A Day in the Life brought, his song's cells (bc2114a3) and their cut (9b445ee8), his clock's cells (f3f43b3d), the cells that read it out (5d16167c), and the merge
+// that joined the two chats' entries in its PROVENANCE (f31ef30a). git lists them by date, so three of them stand behind the two above.
+export const COMMIT_BELT_DRIFT_20270101B = Object.freeze({
+    ...COMMIT_BELT_DRIFT_20270101,
+    arrivedSince4475: Object.freeze({
+        ...COMMIT_BELT_DRIFT_20270101.arrivedSince4475,
+        "male-cns": Object.freeze({ ...COMMIT_BELT_DRIFT_20270101.arrivedSince4475["male-cns"], now: Object.freeze(["f31ef30a", "5d16167c", "b9493ab7", "7f5d3791", "f3f43b3d", "9b445ee8", "bc2114a3", ...COMMIT_BELT_DRIFT_20261231.arrivedSince4475["male-cns"].now]) }),
+    }),
+});
+// 2027-01-02 -- one arrival on top of the record above: vendor/cloud-lab, the engine of lovisdotio/cloud-lab (MIT), the real clouds over Avatar Town and my-town.html.
+export const COMMIT_BELT_DRIFT_20270102 = Object.freeze({
+    ...COMMIT_BELT_DRIFT_20270101B,
+    at: "2027-01-02",
+    bodiesNow: 47,   // 46 -> 47, cloud-lab
+    arrivedSince4475: Object.freeze({
+        ...COMMIT_BELT_DRIFT_20270101B.arrivedSince4475,
+        "cloud-lab": Object.freeze({ now: Object.freeze(["7304fd5b"]),
+            why: "arrived with the towns' real clouds (7304fd5b: its folder engine/, its LICENSE, and PROVENANCE)" }),
+    }),
+});

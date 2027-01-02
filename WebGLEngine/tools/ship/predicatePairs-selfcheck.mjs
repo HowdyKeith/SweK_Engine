@@ -184,9 +184,11 @@ console.log("\n4. the widest rule in the tree, checked in the direction nobody c
     // 2026-12-23: 39 -> 40, vendor/visi/LICENSE -- joshkim456/visi's MIT grant, vendored with the Visi avatar choice.
     // 2026-12-24: 40 -> 41, vendor/flybody/LICENSE -- TuragaLab/flybody's Apache-2.0 grant, vendored with the real fly's avatar choice.
     // 2026-12-27: 41 -> 42, vendor/firing-order/LICENSE -- Meenic/firing-order's MIT grant, vendored with the sound of the town's car.
+    // 2027-01-02: 46 -> 47, vendor/cloud-lab/LICENSE -- lovisdotio/cloud-lab's MIT grant, vendored with the towns' real clouds.
+    // 2026-12-31: 45 -> 46, vendor/astrobotany/LICENSE -- AdamJSturrock/AstrobotanyJS' MIT grant, vendored with the alien garden.
     // 2026-12-29: 42 -> 45, vendor/opencities' LICENSE, THIRD-PARTY.md and DATA-LICENSE.md -- william-wei-zhu/opencities' MIT grant, three's, and the ODbL terms of the data that the page fetches.
     ok("!! ...and the constraint costs the rule NOTHING: every vendored licence is still matched",
-        vendorLicences === 45, `${vendorLicences} of 45 -- measured before the change and after, again at the Racing city 0 re-bake, and again when xatlas, draco-encoder and three-webgpu-r185 arrived`);
+        vendorLicences === 47, `${vendorLicences} of 47 -- measured before the change and after, again at the Racing city 0 re-bake, and again when xatlas, draco-encoder and three-webgpu-r185 arrived`);
     ok("...and one owner holds the rule, so the two copies cannot drift",
         // NOT a source pattern -- the first version of this row matched the exact `export { x } from "y"` line
         // and went red the moment that had to become an import plus an export, which it did, because a

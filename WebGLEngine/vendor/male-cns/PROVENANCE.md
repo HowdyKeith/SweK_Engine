@@ -492,3 +492,17 @@ The fetch then ran `tools/maleCnsTasteExtract.py` twice, both at once (`python3 
 The extract's own line: 211577 bodies, 166700 with a superclass, 146271 of the brain; 25568639 weight rows read, 25560079 between two classed bodies, 21868526 in the brain; hers: 138639 neurons, 15091983 connections.
 
 It is the data that A Day in the Life's stage 19 tests (`brain/FLY_DAY_DEMO_WIP.md` section 31), and it was committed **UNREAD**. No taste cell, motor neuron, sum or scale in it was read before the registered read; the reader (`tools/flyDayStage19aAgg.mjs`) was committed before the fetch (d696b805a). Only the extract's own line above, the fetch's printed hashes, and the record's versions, hashes and times were seen. Same licence and caution as the files above.
+
+## What feeds LPLC2's inputs -- lplc2-drives.json (2027-01-01)
+
+`lplc2-drives.json` holds, for the 185 LPLC2 cells, their input synapses by type, transmitter (`consensus_nt`) and superclass, and for each of the 41 optic-lobe types with at least 0.25 % of them, all its cells' input synapses by type. Built once by
+`tools/maleCnsLplc2Drives.py` from the public flat tables (significant-only weights, annotations, transmitters; their sha256 are in the file and in the tool), which are not in the repository. Read by `brain/lplc2Drives.mjs` (Parts 207 and 208 of `brain/FLY_RETINOTOPY_RF_WIP.md`).
+Transmitters are predictions and counts are not strengths. Same licence and citation as the files above (CC-BY-4.0, Janelia FlyEM male-cns:v1.0).
+
+## The song cells, the wing motor neurons and the paired commands -- song-circuit.json, fly day stage 18, 2026-12-31, the same route
+
+`song-circuit.json` (`tools/flySingCells.py`) holds names only: body numbers, types, sides and transmitters, off the same `body-annotations` and `body-neurotransmitters` tables as `taste-circuit.json` (their sha256 are in the file and equal that file's). It holds 32 song cells (pIP10, pMP2, dPR1, TN1a_a to TN1a_i, hg1 MN, ps1 MN), the 67 wing motor neurons (`vnc_motor`, subclass `wm`) and 384 `descending_neuron` types with one body on each side. Which synapses join them stays in the release: the run reads the graph `tools/flyTasteFetch.mjs` left, by its sha256. The names of the song types and motor neurons are the release's own. CC BY 4.0, as above.
+
+## The cells of his song command -- song-cut.json, fly day stage 18b, 2026-12-31, cut from the taste round's graph
+
+`song-cut.json` (`tools/flySingCut.mjs`) holds 310 bodies and the 14,736 pairs of synapse counts between them: every body that fired in any of 40 one-second trials of Shiu et al.'s model with pIP10 driven at 150 Hz (30 with nothing silenced, 10 with dPR1 silenced), and the pIP10, pMP2, dPR1, TN1A and wing motor neurons of `song-circuit.json` whether they fired or not. The counts carry the sign of the release's transmitter prediction, as in `taste-circuit.json`, and come from the graph `tools/flyTasteFetch.mjs` left (its sha256 is in the file). It is what fires in the model when that one command is driven, not a song circuit anybody has traced. CC BY 4.0, as above.

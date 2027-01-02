@@ -123,6 +123,13 @@ export const VENDORED = Object.freeze([
       upstream: "https://github.com/joshkim456/visi", pin: "a33c738",
       note: "2026-12-23, the server.html avatar choice \"visi\": src/core without its React wrapper, types erased (each file's " +
             "header says what changed). PROVENANCE.txt records what was taken and what was not." },
+    { path: "vendor/astrobotany", kind: KIND.THIRD_PARTY, spdx: "MIT", grant: GRANT.LICENCE_FILE, file: "LICENSE",
+      upstream: "https://github.com/AdamJSturrock/AstrobotanyJS", pin: "b0306fa",
+      note: "2026-12-31, the alien garden in Avatar Town and alien-plants.html: the modules that grow, draw and move a plant, for thirteen of its files of families, byte for byte. " +
+            "THIRD_PARTY.md is its own list of what it was built from; PROVENANCE.txt says what was taken and what was not." },
+    { path: "vendor/cloud-lab", kind: KIND.THIRD_PARTY, spdx: "MIT", grant: GRANT.LICENCE_FILE, file: "LICENSE",
+      upstream: "https://github.com/lovisdotio/cloud-lab", pin: "ca81df1",
+      note: "2027-01-02, the real clouds over Avatar Town and my-town.html (ui/cloudLabSky.mjs): its folder engine/, byte for byte." },
     { path: "vendor/flybody", kind: KIND.THIRD_PARTY, spdx: "Apache-2.0", grant: GRANT.LICENCE_FILE, file: "LICENSE",
       upstream: "https://github.com/TuragaLab/flybody", pin: "d015e9b",
       note: "2026-12-24, the body of the \"real fly\" avatar choice and of its page: the published fruit fly model's skeleton and its 85 meshes, " +

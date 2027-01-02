@@ -21,6 +21,7 @@ import * as N from "./flyHomeCompassNoise.mjs";
 import * as T from "./flyTrainedHome.mjs";
 import * as H from "./flyHome.mjs";
 import * as V from "./flyCompass.mjs";
+import { quickView } from "../../brain/rl/quickLives.mjs";   // the same lives, sooner (2027-01-01)
 
 export const SEEDS = N.SEEDS, AUDIT = N.AUDIT, COURSE_AUDIT = V.AUDIT, ALPHA = 0.01, ARMS = N.ARMS, LAG = 39, GUST_MIN = 0.05, GAIN = 4;
 export const RESULTS = "brain/flyCompassErrorRound.jsonl", NOISE_SHA256 = "89be16c3a54a14d49084f5027925fbe2aab958dc99805d09510c3a6dabf4f74a";
@@ -39,7 +40,7 @@ export function circSd(angles) { let c = 0, s = 0; for (const a of angles) { c +
 const median = (v) => { const w = [...v].sort((a, b) => a - b), n = w.length; return n % 2 ? w[n >> 1] : (w[n / 2 - 1] + w[n / 2]) / 2; };
 /** See the header. */
 export function measure(fly, lives) {
-    const env = new CompassEnv(), calm = [], wind = [], shares = []; let sum = 0;
+    const env = quickView(new CompassEnv()), calm = [], wind = [], shares = []; let sum = 0;
     for (const seed of lives) {
         let o = env.reset(seed), done = false; const e = [], gusts = [];
         while (!done) { const before = env.th, a = fly.act(o), u = Math.max(-MAX_TURN, Math.min(MAX_TURN, Number.isFinite(a[0]) ? a[0] : 0)), r = env.step(a), g = wrap(env.th - wrap(before + u));

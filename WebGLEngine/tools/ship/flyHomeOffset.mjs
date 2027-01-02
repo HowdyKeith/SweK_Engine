@@ -19,6 +19,7 @@ import { HomeEnv } from "../../brain/rl/homeEnv.mjs";
 import { HomingFly } from "../../brain/rl/homingFly.mjs";
 import { signTest } from "./voxelHome.mjs";
 import * as V from "./flyCompass.mjs";
+import { quickView } from "../../brain/rl/quickLives.mjs";   // the same lives, sooner (2027-01-01)
 
 export const ARMS = Object.freeze(["TOLD", "OFFSET", "WOBBLE"]), LEAD = "OFFSET", SIZE = 20 * Math.PI / 180, TAU = 50, ERR_SEED_ADD = 777;
 export const AUDIT = Object.freeze(Array.from({ length: 200 }, (_, k) => 60000001 + 7919 * k)), ALPHA = 0.01, RESULTS = "brain/flyHomeOffsetRound.jsonl";
@@ -38,7 +39,7 @@ export function flyOf() { return V.policyOf("FROZEN", 1).setParams([0]); }
 /** See the header: { course, home } of one life. */
 export function lifeScores(arm, seed) {
     const fly = (env, wrap) => { const f = flyOf(), h = wrap ? new HomingFly(f) : f, err = errorStream(arm, seed); let o = env.reset(seed), done = false; while (!done) { h.phi = env.th + err(); const r = env.step(h.act(o)); o = r.obs; done = r.done; } return env; };
-    return { course: fly(new CompassEnv(), false).ret, home: fly(new HomeEnv(), true).score() };
+    return { course: fly(quickView(new CompassEnv()), false).ret, home: fly(quickView(new HomeEnv()), true).score() };
 }
 /** See the header. */
 export function armRecord(arm, audit = AUDIT) { const s = audit.map((seed) => lifeScores(arm, seed)); return { kind: "arm", arm, lives: audit.length, course: s.map((x) => x.course), home: s.map((x) => x.home) }; }

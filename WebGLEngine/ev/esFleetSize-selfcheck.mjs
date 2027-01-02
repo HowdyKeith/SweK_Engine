@@ -27,6 +27,7 @@ import { fileURLToPath } from "node:url";
 import { createRequire } from "node:module";
 import { spawnEnemies } from "./combat.js";
 import { resolvePlaywright, browserSkipReason, HEADLESS_SHELL } from "../tools/ship/playwrightResolve.mjs";
+import { until } from "../tools/ship/askPage.mjs";
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.join(HERE, "..");
@@ -179,21 +180,20 @@ if (skipWhy) {
     const p0 = await probe();
     ok(p0.a === 6 && p0.b === 6 && p0.fleetSize === 6, `default is still 6 v 6 (got ${p0.a} v ${p0.b})`);
 
-    await page.selectOption("#fleetSize", "20"); await page.waitForTimeout(700);
-    const p20 = await probe();
+    await page.selectOption("#fleetSize", "20");
+    const p20 = await until(probe, (p) => p.a === 20 && p.b === 20 && p.aliveA === 20 && p.aliveB === 20, 700);
     ok(p20.a === 20 && p20.b === 20, `picking 20 really spawns 20 v 20 in the sim, not just in the HUD (got ${p20.a} v ${p20.b})`);
     ok(p20.aliveA === 20 && p20.aliveB === 20, "all 40 ships are alive at spawn -- a bigger fleet is not partly stillborn");
 
-    await page.selectOption("#fleetSize", "2"); await page.waitForTimeout(700);
-    const p2 = await probe();
+    await page.selectOption("#fleetSize", "2");
+    const p2 = await until(probe, (p) => p.a === 2 && p.b === 2, 700);
     ok(p2.a === 2 && p2.b === 2, `picking 2 really shrinks the sim to 2 v 2 (got ${p2.a} v ${p2.b})`);
 
     // Let the 2 v 2 run, so the clock is well away from zero and a reset has something to undo.
-    await page.waitForTimeout(2500);
-    const before = await probe();
+    const before = await until(probe, (p) => p.t > 0.5, 2500);
     ok(before.t > 0.5, `the fight is running before the reset (sim clock ${before.t.toFixed(2)}s)`);
-    await page.click("#resetBtn"); await page.waitForTimeout(400);
-    const after = await probe();
+    await page.click("#resetBtn");
+    const after = await until(probe, (p) => p.t < before.t && p.a === 2 && p.b === 2, 400);
     ok(after.t < before.t, `Reset battle really restarts the fight: sim clock ${before.t.toFixed(2)}s -> ${after.t.toFixed(2)}s`);
     ok(after.a === 2 && after.b === 2, "Reset keeps the chosen fleet size -- it restarts the fight, it does not undo the picker");
 

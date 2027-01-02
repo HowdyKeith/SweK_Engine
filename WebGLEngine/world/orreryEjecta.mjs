@@ -414,6 +414,10 @@ export const DEPENDANTS_AT_V4410 = Object.freeze({
         "tools/ship/smaaPass-selfcheck.mjs",
     ]),
     "three": Object.freeze([
+        // 2026-12-31: the plant page, by name, off the gate (its orbit controls).
+        "alien-plants.html",
+        // 2026-12-31 (the owner's own town: its hours, its weather, its people): by name, off the gate.
+        "tools/ship/townSky-selfcheck.mjs",
         // 2026-12-29 (the chats' work merged for a test version): by name, off the gate.
         "ai-bridge/phoneDoor.js",
         "room-fly.html",
@@ -422,6 +426,7 @@ export const DEPENDANTS_AT_V4410 = Object.freeze({
         "tools/ship/roomFloor-selfcheck.mjs",
         "tools/ship/roomFlyHere-selfcheck.mjs",
         "ui/townRoom.mjs",
+        "ui/roomBuild.mjs",   // 2026-12-31 -- reading a scanned room, taken out of ui/townRoom.mjs for the front door of the own town
         "world/moveBody.mjs",
         // 2026-12-24 -- the avatar pages and their gates, and the words in the air of Gauges 3000. Read off this gate.
         "avatar-touch.html",
@@ -672,6 +677,8 @@ export const DEPENDANTS_AT_V4410 = Object.freeze({
         "tools/ship/townFromMap-selfcheck.mjs", "tools/ship/townVisit-selfcheck.mjs",
     ]),
     "three-webgpu": Object.freeze([
+        // 2026-12-31: the plant page, by name, off the gate.
+        "alien-plants.html",
         // backlog #31/#49/#51 -- the AI-presence orb (krispuckett/murmur-web ported into tslSource.mjs) is a
         // real WebGPU/TSL scene: the standalone page, its mount widget, and the gates that drive both import
         // /vendor/three-webgpu/three.webgpu.js and three.tsl.js directly, the same shape as the other TSL rows
@@ -809,6 +816,35 @@ export const DEPENDANTS_AT_V4410 = Object.freeze({
     // looked for. A dependant by the substring rule's own test, the same kind as the three citations above, and listed because the fleet counts it.
     // UNNUMBERED (the fish round) -- 10 -> 11: tools/fishCircuit-selfcheck.mjs READS vendor/male-cns/giant-fiber-circuit.json, to hold that the vendored fish circuit has the fly circuit file's shape (the keys the baker reads); a real reader, and the only new one.
     "male-cns": Object.freeze([
+        // 2027-01-02 (v4957) -- 120 -> 130, the fly clock's stages 20g and on: five runs and their gates read the clock circuit. Named by orreryEjecta-selfcheck.
+        "tools/flyClockDepthRun.mjs",
+        "tools/ship/flyClockDepth-selfcheck.mjs",
+        "tools/flyClockOneRun.mjs",
+        "tools/ship/flyClockOne-selfcheck.mjs",
+        "tools/flyClockRepeatRun.mjs",
+        "tools/ship/flyClockRepeat-selfcheck.mjs",
+        "tools/flyClockSpreadRun.mjs",
+        "tools/ship/flyClockSpread-selfcheck.mjs",
+        "tools/flyClockTypesRun.mjs",
+        "tools/ship/flyClockTypes-selfcheck.mjs",
+        // 2027-01-01 (the chats' work joined for v4956): by name, off the gate; recorded by me, not on Keith's direction.
+        "brain/flyClock.mjs",
+        "brain/flySing.mjs",
+        "brain/flySingPage.mjs",
+        "tools/flyClockDayRun.mjs",
+        "tools/flyClockOutRun.mjs",
+        "tools/flyClockRun.mjs",
+        "tools/flyClockShapeRun.mjs",
+        "tools/flySingCut.mjs",
+        "tools/flySingRun.mjs",
+        "tools/ship/flyAdapt-selfcheck.mjs",
+        "tools/ship/flyBlind-selfcheck.mjs",
+        "tools/ship/flyClock-selfcheck.mjs",
+        "tools/ship/flyClockDay-selfcheck.mjs",
+        "tools/ship/flyClockOut-selfcheck.mjs",
+        "tools/ship/flyClockShape-selfcheck.mjs",
+        "tools/ship/flySing-selfcheck.mjs",
+        "tools/ship/flySingPage-selfcheck.mjs",
         // 2026-12-29 (the chats' work merged for a test version): by name, off the gate.
         "tools/ship/flyHard-selfcheck.mjs",
         "ai-bridge/subAquariumBridge-selfcheck.mjs",
@@ -887,6 +923,13 @@ export const DEPENDANTS_AT_V4410 = Object.freeze({
         // 2026-12-25 -- 61 -> 67, with the rain garden (named by orreryEjecta-selfcheck): its page reads the looming cells' places and the Kenyon cells, four gates and one command read a circuit file each.
         "rain-garden.html",
         "rain-garden-flight.html",
+        // 2027-01-01 (alien plants in the rain garden) -- 119 -> 120: their gate reads the circuit files the roaming fly is made of. Named by orreryEjecta-selfcheck.
+        "tools/ship/gardenAliens-selfcheck.mjs",
+        // 2027-01-01 (v4956) -- 115 -> 119, the fly clock's stages 20e and 20f: two runs and their gates read the clock circuit. Named by orreryEjecta-selfcheck.
+        "tools/flyClockCarveRun.mjs",
+        "tools/flyClockNightRun.mjs",
+        "tools/ship/flyClockCarve-selfcheck.mjs",
+        "tools/ship/flyClockNight-selfcheck.mjs",
         // 2026-12-30 -- stage 19d, the meal: the sugar circuit, its cutter, its run and its gate
         "brain/flyMeal.mjs",
         "tools/flyMealCut.mjs",
@@ -920,6 +963,13 @@ export const DEPENDANTS_AT_V4410 = Object.freeze({
         "tools/ship/flyGfTwoStep-selfcheck.mjs",
         "tools/ship/flyTaste-selfcheck.mjs",
         "tools/ship/flyWindAnt-selfcheck.mjs",
+        // 2027-01-01 (the looming cells' rounds, Parts 161 to 207) -- 92 -> 97: three commands that read the cells' places or synapses, and Part 207's command and gate. Named by orreryEjecta-selfcheck.
+        "brain/lplc2Drives-selfcheck.mjs",
+        "tools/ship/takeLplc2Drives.mjs",
+        "tools/ship/takeLplc2Eye.mjs",
+        "tools/ship/takeLplc2Layout.mjs",
+        "tools/ship/takeLplc2Li17.mjs",   // Part 209, the same day: 97 -> 98
+        "tools/ship/takeLplc2Weight.mjs",
     ]),
     // v4936 -- vendor/santon2025 (Santon et al. 2025's crab treadmill data) arrived with no entry, which importPosition-selfcheck's "every vendored body has an entry"
     // turned red on. dependantsOf run, not typed: the stealth line's three crab aggregation scripts read Treadmill_data.csv.
@@ -1128,9 +1178,24 @@ export const DEPENDANTS_AT_V4410 = Object.freeze({
         // 2026-12-23: the gate of the avatars' mouths.
         "tools/ship/avatarVoice-selfcheck.mjs",
     ]),
+    // 2027-01-02 -- vendor/cloud-lab (lovisdotio/cloud-lab, clouds marched in a shader, MIT) arrived for the sky over the two towns, with its gate.
+    "cloud-lab": Object.freeze([
+        "tools/ship/cloudLabSky-selfcheck.mjs",
+        "ui/cloudLabSky.mjs",
+    ]),
+    // 2026-12-31 -- vendor/astrobotany (AdamJSturrock/AstrobotanyJS, plants from a seed, MIT) arrived for the garden in Avatar Town and the plant page.
+    "astrobotany": Object.freeze([
+        "alien-plants.html",
+        "world/plantForge.mjs",
+    ]),
     // 2026-12-24 -- vendor/flybody (TuragaLab/flybody's fruit fly, Apache-2.0) arrived as the "flyreal" avatar choice: the switch that looks for it, the tool that packs it, and two of its gates.
     // The page's own loader (ui/flyRealStage.mjs) takes the folder as a parameter, which this scan does not count, and the skeleton and skin modules only name it in their comments.
     "flybody": Object.freeze([
+        // 2027-01-01: the lighter, flying and quicker lifelike fly's gates and packer, by name, off the gate; recorded by me, not on Keith's direction.
+        "tools/ship/flyRealFirst-selfcheck.mjs",
+        "tools/ship/flyRealSplit-selfcheck.mjs",
+        "tools/ship/flyRealThin-selfcheck.mjs",
+        "tools/ship/flyRealThinBake.mjs",
         // 2026-12-29 (the chats' work merged for a test version): by name, off the gate.
         "ai-bridge/phoneDoor.js",
         "tools/ship/flyDoomBodyBake.mjs",

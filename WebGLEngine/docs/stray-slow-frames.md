@@ -167,3 +167,184 @@ The run: the engine page with 12 dwellers, with the seven files as they were at 
 
 Forecasts. M1: at most a third of the strays are left. M2: the objects of a second fall to a third or less. M3: the usual frame is 1 ms shorter
 or more. SE4 is tools/ship/minitabLayout-selfcheck.mjs and was held here before this was written.
+
+## 14. Written before the card was asked, 2026-12-31
+
+- The check of section 13 could not run on v4955. The old main.js calls itself v4953, the server says v4955, and the page then
+  loads itself again, every 20 s. That one act is taken out of the old main.js that the check hands over; nothing else in it is.
+- When section 13 was written the seven files differed by the repair alone. SINCE THEN main.js was taken apart and other chats' work
+  went into it. So SE1 now compares the old page with v4955 as a whole, and a difference may have another cause than the repair.
+  SE2, the browser's objects, is the row that speaks for the repair itself.
+
+## 15. The score of section 13 (2026-12-31): SE1 MISSED
+
+Read once on the GTX 1080 by job gate-strayframesrun-41156039-tqxb07, 18 of 19, 240 s for each page.
+
+- SE1 MISSED: 5 strays with v4955 (4 and 1), 4 with the old page (4 and 0): 1.3 a minute against 1.0.
+- Of the old page's four, two were waits for the card (93.9 and 192.0 ms, no memory cleared; the kind of section 6). In the
+  other two and in all five of v4955 the heap fell by 9 to 29 MB: a collection of the engine's garbage, 46 to 58 ms.
+- SE2, reading: browser objects made in a second 6.0 and 6.0 MB before, 2.5 and 2.6 after.
+- SE3, reading: the usual frame 17.1 and 15.6 ms before, 15.5 and 14.6 after; its frame code 7.7 and 6.3, then 6.1 and 5.5.
+- SE4 held (tools/ship/minitabLayout-selfcheck.mjs).
+- M1 MISSED. M2 MISSED: to 43 hundredths, not a third. M3 held (1.6 and 1.0 ms, 1.3 on average), but see section 14: v4955 differs from
+  the old page by more than the repair.
+
+What it says and does not say. With 4 or 5 strays on a side and 4 against 1, or 4 against 0, between two runs of the SAME page, this
+run cannot tell a half from a whole: it shows neither that the repair helps against strays nor that it does harm. A next reading needs to count
+the major collections themselves, which come many times as often, or to run far longer.
+
+Where it stands: about one stray a minute, some 50 ms. Section 8 had 2.9 a minute without a trace, but on a page whose dwellers grew without end.
+
+## 16. The list of the land's tiles, registered 2026-12-31 before its code
+
+Taken up again by the owner's word ("Keep going"). Found here on v4955, 12 dwellers, the WebGL drawing calls doing nothing so that the page runs at 130 to 180
+frames a second in software (scratch scripts, not kept):
+
+- Of all that the scripts made and that outlived the small collections in 60 s (177 MB), 69 MB come from one line: render/voxelrenderer.js
+  empties its list of the land's tiles in every frame and fills it again, nearly always with the same tiles. Emptying such a list gives
+  its memory away, and filling it takes new.
+- With the list not emptied, and nothing else changed, the browser made 6 major collections in 70 s; as it is, 12 and 13 in two runs.
+  With the radar's sweep and the box of the idle workers stopped as well: 6.
+- ui/idleWorkersHUD.js writes its box and its closed list anew after each piece of idle work, in 3 frames of 4.
+
+The repair: the list is filled again only when the tiles are not the ones it holds. The box is written at most 4 times a second, its
+list only while it is open. The radar's sweep and the robot's animations are left as they are: they are seen, and gain little here.
+
+| row | what is asked | hard |
+|---|---|---|
+| SF1 | The list holds in every frame the tiles that are handed over and no others: after one comes, goes, is replaced by another at the same place, all go. With the same tiles it is not emptied. | yes |
+| SF2 | The box shows the last state within 0.3 s, also when nothing follows; its list is right when it is opened, and its buttons work. 100 pieces of work in a row write it at most twice. | yes |
+| SF3 | On the card, the page as it was and the new one in turns (old, new, new, old), 120 s each, 12 dwellers: major collections of the page's engine a minute with the new code are at most two thirds of those with the old. Counted from the browser's record, the workers' not. | yes |
+| SF4 | Strays a minute, before and after. Too few to decide by, see section 15. | reading |
+| SF5 | The usual frame, before and after. | reading |
+
+Forecasts. N1: at most 6 tenths of the collections are left. N2: the usual frame is not changed by 0.5 ms or more.
+
+## 17. The score of section 16 (2026-12-31): SF3 MISSED
+
+Read once on the GTX 1080 by job gate-strayframesrun-0c1e645c-tqxcs0, 15 of 16, 240 s for each page.
+
+- SF1 and SF2 held (tools/ship/tileList-selfcheck.mjs).
+- SF3 MISSED: 15 major collections with the new code (8 and 7), 17 with the old (9 and 8): 3.8 a minute against 4.3, where two thirds
+  were asked.
+- SF4, reading: 7 strays with the new code (5 and 2), 2 with the old (2 and 0). One of the old page's two was a wait for the card (224.6 ms).
+  Few again, but this time not even in favour of the repair.
+- SF5, reading: the usual frame 15.1 and 14.9 ms before, 15.4 and 14.8 after.
+- N1 MISSED: 88 hundredths are left, not 6 tenths. N2 held (0.3 and -0.1 ms).
+
+What went wrong: the finding of section 16 was made without a card, at two to three times the frames a second and with the drawing calls doing
+nothing. There 12 and 13 collections in 70 s became 5 and 6. On the card there were only some 5 in 70 s to begin with, and the
+list was not what started them. What does start them there has not been read: the job counted them and did not keep the reason the browser
+writes beside each.
+
+So a next step is a reading and not a repair: on the card, for each major collection, the browser's reason, how full its memory was and
+what its limit was, how long it took, and whether a stray frame lies on it. The old list and the new one are not to be told apart by strays yet;
+until then the repair is on its branch only.
+
+## 18. Why each clear-up starts, on the card: registered 2026-12-31 before its code
+
+By the owner's word ("Build the reading"). No repair and nothing to be reached: a reading of what the browser writes about its own memory, on
+the GTX 1080. The page with the old list and with the new one of section 16 in turns (old, new, new, old), 12 dwellers, 120 s of frames each under the
+browser's record, and after that 45 s each without it, in which the browser samples which code makes the memory that outlives
+the small collections.
+
+| row | what is asked | hard |
+|---|---|---|
+| GR1 | At least 9 in 10 of the page's major collections are read with their start, its reason, the fill and both limits (that of the scripts' old memory, that of all memory together). | yes |
+| GR2 | How many are started by which limit, and how far apart they are. | reading |
+| GR3 | What filled the memory from one to the next: script objects, the browser's own objects, buffers, in MB a second. | reading |
+| GR4 | For each stray frame: how much of it was clearing up, and the three largest parts of that by the browser's names. | reading |
+| GR5 | The code that made most of what outlives, old list and new, in MB a minute. | reading |
+| GR6 | Strays with either list, added to those of section 17 (2 and 7, already seen when this was written). If the new list then has more than twice as many, of 10 or more in all, it is taken out again. | rule |
+
+Forecasts. V1: at least 8 in 10 start at the limit of all memory together. V2: buffers grow the most of the three. V3: in at least two thirds
+of the strays that are no wait for the card, 20 ms or more are clearing up.
+
+## 19. What was read of section 18 (2026-12-31)
+
+Read once on the GTX 1080 by job gate-strayframesrun-ba3425a3-tqxdsz, 19 of 20, 240 s for each list. The red row: one page with the new list got
+14 dwellers where 12 or 13 were allowed (two came at once). It bore more work than the others; its figures are kept.
+
+- GR1 held: 30 of 30 major collections read.
+- GR2: 28 started at the limit of all memory together, 2 at that of the scripts' memory; 13.6 s apart by the middle one. Old list 9 and 8,
+  new 6 and 7. With section 17: 34 against 28 in 480 s each.
+- GR3, MB a second that came: the browser's own objects 1.76 (old list) and 1.98 (new), script objects 0.56 and 0.19, buffers 0.10 and 0.09.
+- GR4: 22 strays, one of them a wait for the card (200.0 ms). Of the other 21, 19 had 20 ms or more of clearing up, 20 had it for at least half
+  of what they took too long. The largest part in most is V8.GC_MC_CLEAR_JOIN_JOB, 6 to 10 ms.
+- GR5: 154 MB a minute outlive the small collections with the old list, 63 with the new.
+- GR6: 13 strays with the old list, 9 with the new; with those of section 17 15 and 16. By the rule the new list stays.
+- V1 held (28 of 30). V2 MISSED: not the buffers, the browser's own objects, by far. V3 held (19 of 21).
+
+What it says. A stray frame is a usual frame of 15 ms with a clear-up of 24 to 42 ms in it. All 30 clear-ups lay in frames of 35 ms or more, and
+whether one is written down as a stray is a matter of some ms: that is why their number jumps about, and why the clear-ups are the better count.
+They come when all memory together nears its limit, only some 10 to 45 MB above what lies there at the start of one, and what fills that room is
+the browser's own objects, some 2 MB a second or 30 KB a frame. The new list does what it was made for (script objects a third, what outlives four tenths),
+but script objects are the small part, so it could not halve the clear-ups.
+
+Where the 30 KB may come from, read without a card before section 16 (one run, KB a frame): 30 as it is; 21 with the radar's sweep not turned; 25 and,
+with the robot's and the lamps' animations stopped as well, 14; 9 with the engine's loop skipped too. So these two small moving pictures may be about
+half of it. Section 16 left them alone as gaining little, by a count of clear-ups that was not the card's.
+
+## 20. The little robot moves in layers of its own, registered 2026-12-31 before its code
+
+By the owner's word ("Lighten the animations"). Read without a card first, 12 dwellers, KB of the browser's own objects a frame (scratch scripts, two pages):
+
+- 25, 25 and 28 as it is; 18 with the robot's lamps still, 16 with its bob still, 20 with its eyes still, 8 and 9 with all three.
+- With the robot still, the radar's sweep makes no difference any more: 9.0 with it turning in the drawing, 9.9 in a layer of its own, 10.0
+  gone. Section 19 took it for about a third; that was wrong. The radar is left as it is.
+
+The robot (ui/swekRobot.js) is one drawing, and a browser can move only whole boxes without drawing them anew. The repair: the lamps, their glow, the
+swirl and the spark of the brain each get a drawing of their own over the robot, moved by the same keyframes, and the whole is moved up and
+down as one box. Its eyes blink when it is time and have no movement in between.
+
+| row | what is asked | hard |
+|---|---|---|
+| RL1 | Next to the robot as it was, at the same moments of the same movements, at rest, in each move, in alarm, with the brain on and in each state of its lamps, at two sizes: no picture has more than 1 in 100 of its points off by more than 40 of 255 in a colour. | yes |
+| RL2 | At rest, and with the brain on, everything that moves on it is a whole box whose place or opacity alone changes, except during a blink. It blinks every 5.5 s. | yes |
+| RL3 | On the card, the page with the old robot and with the new in turns (old, new, new, old), 120 s each, 12 dwellers: major collections a minute with the new robot are at most two thirds of those with the old. | yes |
+| RL4 | The browser's own objects that came, MB a second, old and new. | reading |
+| RL5 | Strays a minute and the usual frame, old and new. | reading |
+
+Forecasts. W1: the browser's own objects fall to 6 tenths or less. W2: at most 6 tenths of the major collections are left. W3: fewer strays with the
+new robot than with the old.
+
+## 21. An addition to section 20, 2026-12-31, before any reading on the card
+
+The first form of the repair, layers alone, drew nothing anew (0 drawings in 100 frames against 202) but still cost 18 KB a frame on the page without a card, against 9 with
+the robot still, and the major collections there did not fall (8 in 70 s). A browser that runs a script in every frame works out anew, in every
+frame, the style of each thing that moves, also of those it moves by itself. So what the robot does all the time (bob, lamps, swirl, spark) goes on 15
+times a second and stands still in between. Its moves, its alarm and its blink are short and stay as they are.
+
+RL1 to RL5 and W1 to W3 stay as registered. One hard row more:
+
+| row | what is asked | hard |
+|---|---|---|
+| RL6 | At rest and with the brain on, what moves on the robot takes 10 to 20 new places a second and no more, on a page that asks for every frame. | yes |
+
+## 22. The score of sections 20 and 21, 2026-12-31: RL3 missed
+
+Read once on the GTX 1080 (job gate-strayframesrun-d24cc0fc-tqxfow, commit d24cc0fca4), old, new, new, old, 120 s each, 12 dwellers in each.
+
+| row | read | held |
+|---|---|---|
+| RL1 | 70 pictures, the furthest 0.13 in 100 (without a card) | yes |
+| RL2 | 0 drawings in 100 frames against 202 (without a card) | yes |
+| RL3 | 11 major collections (5 and 6) against 15 (8 and 7): 73 in 100, two thirds were asked | **no** |
+| RL4 | the browser's own objects 1.36 MB a second against 1.90 | reading |
+| RL5 | 15 strays (4 and 11) against 10 (4 and 6); the usual frame 14.3 and 14.6 ms against 14.8 and 15.1 | reading |
+| RL6 | 16 places a second (without a card) | yes |
+
+W1 missed: 72 in 100 of the browser's own objects are left, not 60. W2 missed: 73 in 100 of the collections. W3 missed: more strays, not fewer.
+
+Of the 15 strays with the new robot 4 are not memory: three waits for the card in getParameter (sky and clouds) and one in the reading back, all in
+the first 23 s of one page. The old robot's pages had one of that kind. That leaves 11 strays from clearing up against 9, so nothing gained there
+either. Two of the 11 are short clear-ups of young objects (17 ms each), not major ones.
+
+What it says: the robot was a real maker of objects, about a quarter of the browser's own on the card, where without a card it was half. Both pages of
+the new robot had fewer major collections than either of the old, but four pages are few, and each collection that is left still takes 25 to 35 ms.
+Fewer strays were not seen.
+
+The register did not say what becomes of the robot when RL3 misses. It stays, a choice made here and not registered: it looks the same, it is not
+drawn anew, and nothing read got worse by it that can be laid to it.
+
+Closed 2026-12-31 by the owner's word ("Close stray frames"). The stray frames are still there, three or four a minute; what makes them is known.

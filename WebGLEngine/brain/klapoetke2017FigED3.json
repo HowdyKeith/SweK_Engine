@@ -1,0 +1,146 @@
+{
+ "source": "Klapoetke et al. 2017, Nature 551:237-241, doi 10.1038/nature24626, Extended Data Figure 3, panels D and E",
+ "image": "41586_2017_Article_BFnature24626_Fig8_ESM.jpg",
+ "sha256": "12290b45adad122cf311b42205b7d439d37dbb1275707ad0dd497c8aed1a4238",
+ "tool": "tools/klapoetke2017FigED3.py",
+ "what": "LPLC2 axons, calcium imaging, mean response in per cent dF/F to a dark disc growing at a constant edge speed (degrees/s); E: against the disc's diameter; D: the mean peak at six speeds",
+ "diameters": [
+  10,
+  15,
+  20,
+  25,
+  30,
+  35,
+  40,
+  45,
+  50,
+  55,
+  60,
+  65,
+  70,
+  75,
+  80,
+  85,
+  90
+ ],
+ "curves": [
+  {
+   "edgeSpeed": 2.5,
+   "pct": [
+    5.5,
+    25.6,
+    42.1,
+    58.3,
+    67.4,
+    73.2,
+    70.9,
+    66.8,
+    56.2,
+    45.4,
+    36.8,
+    31.4,
+    24.9,
+    19.0,
+    16.8,
+    16.4,
+    17.9
+   ],
+   "hidden": [],
+   "peakPct": 74.5,
+   "peakDeg": 37.3,
+   "columns": 518
+  },
+  {
+   "edgeSpeed": 5.0,
+   "pct": [
+    8.5,
+    20.8,
+    38.1,
+    52.1,
+    61.3,
+    70.0,
+    68.6,
+    67.4,
+    65.2,
+    55.9,
+    47.8,
+    37.9,
+    32.5,
+    28.2,
+    23.7,
+    19.9,
+    15.5
+   ],
+   "hidden": [
+    10,
+    45,
+    70,
+    90
+   ],
+   "peakPct": 70.7,
+   "peakDeg": 35.0,
+   "columns": 312
+  },
+  {
+   "edgeSpeed": 10.0,
+   "pct": [
+    4.4,
+    17.2,
+    37.4,
+    54.3,
+    71.1,
+    79.1,
+    81.7,
+    84.4,
+    85.5,
+    81.9,
+    77.0,
+    67.6,
+    59.2,
+    52.8,
+    45.5,
+    42.3,
+    38.2
+   ],
+   "hidden": [
+    10,
+    15,
+    20,
+    35
+   ],
+   "peakPct": 85.5,
+   "peakDeg": 49.2,
+   "columns": 357
+  }
+ ],
+ "peaks": [
+  {
+   "edgeSpeed": 2.5,
+   "pct": 75.6
+  },
+  {
+   "edgeSpeed": 5,
+   "pct": 73.7
+  },
+  {
+   "edgeSpeed": 10,
+   "pct": 85.8
+  },
+  {
+   "edgeSpeed": 50,
+   "pct": 73.7
+  },
+  {
+   "edgeSpeed": 100,
+   "pct": 64.6
+  },
+  {
+   "edgeSpeed": 200,
+   "pct": 40.7
+  }
+ ],
+ "read": {
+  "pctPerPixel": 0.539,
+  "degPerPixel": 0.165
+ }
+}

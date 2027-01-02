@@ -1112,7 +1112,7 @@ if (!why && !ONLY4B && !ONLY5 && !ONLY6 && !ONLY8 && !ONLY10 && !ONLY12B && !ONL
         const ink = (id) => { const c = el(id), g = c.getContext("2d"), p = g.getImageData(0, 0, c.width, c.height).data; let k = 0; for (let i = 0; i < p.length; i += 4) if (p[i] + p[i + 1] + p[i + 2] > 120) k++; return k; };
         const sig = (id) => { const c = el(id), p = c.getContext("2d").getImageData(0, 0, c.width, c.height).data; let h = 0; for (let i = 0; i < p.length; i++) h = (Math.imul(h, 31) + p[i]) >>> 0; return h; };
         const sigs = () => Object.fromEntries(["world", "eye", "gf", "ear"].map((id) => [id, sig(id)]));
-        const P = ${JSON.stringify(PARTS)}, shown = () => P.filter((id) => vis(id)), pick = (id, v) => { el(id).value = v; el(id).dispatchEvent(new Event("change")); };
+        const SING = ["h-song", "song", "singStrip"], P = ${JSON.stringify(PARTS)}, shown = () => P.filter((id) => vis(id)), pick = (id, v) => { el(id).value = v; el(id).dispatchEvent(new Event("change")); };
         const fetched = () => ["ear-circuit.json", "gf-two-step.json", "jo-outputs.json"].map((n) => f.contentWindow.performance.getEntriesByType("resource").some((e) => e.name.endsWith("/vendor/male-cns/" + n)));
         const threatShown = shown();
         pick("act", "court");
@@ -1120,6 +1120,7 @@ if (!why && !ONLY4B && !ONLY5 && !ONLY6 && !ONLY8 && !ONLY10 && !ONLY12B && !ONL
             head: el("h-ear").textContent, heads: [el("h-world").textContent, el("h-eye").textContent, el("h-gf").textContent], way: el("courtWay").value, k: el("courtK").value, size: [el("ear").width, el("ear").height] };
         pick("courtWay", "off"); const off = shown(); pick("courtWay", "b"); const back = shown();
         const before = fetched(), e0 = ink("ear"), s0 = sigs();
+        const own0 = { value: el("courtSong").value, shown: SING.filter((id) => vis(id)), strip: el("singStrip").textContent }; pick("courtSong", "pips"); own0.pips = SING.filter((id) => vis(id));   // stage 18b: his own wiring is chosen first; these are 13b's pips
         el("slow").value = "0"; el("courtK").value = "50";
         el("play").click();
         const stopOn = await until(() => !el("stop").disabled, 4000), drawn = await until(() => ink("ear") > e0 + 300 && ink("world") > 300, 30000);
@@ -1129,7 +1130,10 @@ if (!why && !ONLY4B && !ONLY5 && !ONLY6 && !ONLY8 && !ONLY10 && !ONLY12B && !ONL
         const text = st(), after = fetched(), inks = { world: ink("world"), eye: ink("eye"), gf: ink("gf"), ear: ink("ear") }, s1 = sigs(), listenOn = !el("listen").disabled;
         el("listen").click(); const playingText = el("listen").textContent; await sleep(300);
         el("listen").click(); const afterStop = el("listen").textContent, soundError = /The sound could not play/.test(st());
-        pick("courtWay", "off"); el("slow").value = "1";
+        // stage 18b (section 45): the same courtship with his own wiring's song, stopped early
+        pick("courtSong", "own"); const song0 = ink("song"); el("play").click(); await until(() => !el("stop").disabled, 4000); await until(() => ink("song") > song0 + 1500, 30000); await sleep(1500); el("stop").click();
+        own0.stopped = await until(() => !el("play").disabled && /^courtship 50 on her circuit \\(b\\) \\(stopped after \\d+ ticks\\): [^]*\\nhis song: /.test(st()), 30000); own0.text = st(); own0.ink = ink("song") - song0; own0.strip2 = el("singStrip").textContent; own0.listen = !el("listen").disabled;
+        const s1b = sigs(); pick("courtWay", "off"); own0.off = SING.filter((id) => vis(id)); el("slow").value = "1";
         const tPlay = performance.now();
         el("play").click();
         const stop2On = await until(() => !el("stop").disabled, 4000);
@@ -1139,7 +1143,7 @@ if (!why && !ONLY4B && !ONLY5 && !ONLY6 && !ONLY8 && !ONLY10 && !ONLY12B && !ONL
         const stopped2 = await until(() => !el("play").disabled && /^courtship 50 without the song \\(stopped after \\d+ ticks\\): /.test(st()), 30000), text2 = st(), off2 = shown(), s2 = sigs(), paceMs = tStop - tPlay;
         pick("act", "chase");
         const chase = { shown: shown(), measure: vis("measure"), head: el("h-ear").textContent };
-        return { ready, threatShown, on, off, back, before, stopOn, drawn, stopped, text, after, inks, s0, s1, listenOn, playingText, afterStop, soundError, stop2On, stopped2, text2, off2, s2, paceMs, chase };
+        return { ready, threatShown, on, off, back, before, stopOn, drawn, stopped, text, after, inks, s0, s1, listenOn, playingText, afterStop, soundError, own0, s1b, stop2On, stopped2, text2, off2, s2, paceMs, chase };
     }`;
     const rr = await H.runInEngineOrigin({ engineRoot: ENG, script, timeoutMs: 600000 });
     const v = rr.result || {}, on = v.on || {};
@@ -1167,12 +1171,18 @@ if (!why && !ONLY4B && !ONLY5 && !ONLY6 && !ONLY8 && !ONLY10 && !ONLY12B && !ONL
     ok("Listen plays her samples so far (WebAudio) and stops them", v.listenOn === true && v.playingText === "Stop the sound" && v.afterStop === "Listen" && v.soundError === false, `${v.listenOn} ${v.playingText} ${v.afterStop} ${v.soundError}`);
     const wB = nB >= 1 ? await nodeWords("b", nB) : null;
     ok("its words are node's: courtship 50 (the chase's life 50, 13a's LIF seed for it) on her circuit (b) for the same ticks, by the same functions in node", wB !== null && head(v.text) === wB);
+    const SP = await import("../../brain/flySingPage.mjs"), o18 = v.own0 || {}, n18 = Number((/\(stopped after (\d+) ticks\)/.exec(String(o18.text || "")) || [])[1]);
+    ok("stage 18b: his song is his own wiring's when the act opens, with its picture and its honesty line; the pips and no song hide both", o18.value === "own" && same(o18.shown, ["h-song", "song", "singStrip"]) && same(o18.pips, []) && same(o18.off, []) && o18.strip === "His song (stage 18): " + SP.SING_PAGE.strip("some 300"));
+    let r18 = null, circuit = null;
+    if (n18 >= 1) { let calls = 0; circuit = await SP.songKitOf({ fetchFn, root: "" }); [r18] = await SP.singAct({ kit: kitN, circuit, way: "own", courtships: [{ k: 50, seed: seed50, lifSeed: KC.courtSeedOf(seed50), full: false }], stop: () => ++calls > n18, yieldNow: () => null }); }
+    ok("...played and stopped: its picture drew, Listen has it, and its words are node's for the same ticks", r18 !== null && o18.stopped === true && o18.ink > 1500 && o18.listen === true && o18.strip2 === "His song (stage 18): " + SP.SING_PAGE.strip(circuit.n) && r18.b.song.count > 0 && head(o18.text) === CP.courtWords(r18, "b") + "\n" + SP.songWords(r18.b, "own"),
+        r18 ? `${n18} ticks, ${r18.b.song.count} spikes` : String(o18.text || "").slice(0, 120));
     const nO = Number((/^courtship 50 without the song \(stopped after (\d+) ticks\): /.exec(String(v.text2 || "")) || [])[1]);
     ok("without the song, at the fly's time: stopped early (after 1 to 5999 ticks), her step 0.02 cm throughout, no ear panel", v.stop2On === true && v.stopped2 === true && nO >= 1 && nO <= 5999 && /her step 0\.02 cm throughout/.test(v.text2 || "")
         && same(v.off2, ["courtControls", "courtText", "courtStrip"]), String(v.text2 || "").split(":")[0].slice(0, 100));
     const wO = nO >= 1 ? await nodeWords("off", nO) : null;
     ok("its words are node's (courtship 50 without the song for the same ticks); its pictures drew and her ear's panel did not; at the fly's time (no faster than 10 ms a tick)", wO !== null && head(v.text2) === wO
-        && !!v.s2 && ["world", "eye", "gf"].every((id) => v.s2[id] !== v.s1[id]) && v.s2.ear === v.s1.ear && nO <= 1.2 * v.paceMs / CH.DAY_CHASE.tickMs + 5, `${nO} ticks in ${Math.round(v.paceMs || 0)} ms`);
+        && !!v.s2 && !!v.s1b && ["world", "eye", "gf"].every((id) => v.s2[id] !== v.s1b[id]) && v.s2.ear === v.s1b.ear && nO <= 1.2 * v.paceMs / CH.DAY_CHASE.tickMs + 5, `${nO} ticks in ${Math.round(v.paceMs || 0)} ms`);
     ok("back on the chase act: none of the courtship's own parts, Measure back, the ear's heading 12b's", !!v.chase && same(v.chase.shown, ["h-ear", "ear", "listen"]) && v.chase.measure === true && v.chase.head === "The ear (stage 12b): the antennae's drives, the JO cells by side, and the ear's circuit");
     ok("no page error", rr.ok && (rr.pageErrors || []).length === 0, (rr.pageErrors || []).join(" | ").slice(0, 300));
 }

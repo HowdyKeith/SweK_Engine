@@ -95,7 +95,8 @@ async function render() {
   document.getElementById("metric").textContent = "edge steepness: bilinear " + sb.toFixed(3) + " \u2192 Anime4K " + sa.toFixed(3) + " (" + (sa / sb).toFixed(2) + "\u00d7 sharper)  \u00b7  " + w + "\u00d7" + h + " \u2192 " + out.w + "\u00d7" + out.h;
 }
 
-await initGPU(); genTest();
+Object.assign(window, { render, genTest, loadFile });   // the page's buttons call these by name, and a module keeps its names to itself
+await initGPU(); if (!srcImg) genTest();
 </script>
 <script type="module" src="/ui/originNotice.js"></script>
 <script type="module">

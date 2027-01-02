@@ -23,6 +23,8 @@
 // project because one level further is C:\ on the rig, and the gh row); the gh path's zip name spelled with the version and no prefix
 // (section 2, the gh row); popd deleted (section 2, steps 5 and 6 run in the clone); runGate's failRows emptied
 // (section 3).
+// Section 1b (2027-01-01), thirteen in packagerBridge.js, each red: git's answer not asked for; a path without its folders; what is left out not told; the Roku's zip skipped again; every zip let through; PowerShell's
+// list, the installs' record, local timings or package-lock.json off the lists; a release that takes new work; a Gmail copy without it, or with what .gitignore names; git's quoted names.
 "use strict";
 
 import fs from "node:fs";
@@ -80,6 +82,38 @@ sec("1. *** THE PACKER KEEPS A CLONE OF THE PROJECT AND THE RIG'S TASKER STATE O
         dirs.size > 100 && eaten.length === 0,
         `${dirs.size} distinct tracked directory names, ${eaten.length} matched by the clone patterns${eaten.length ? ": " + eaten.join(", ") : ""}. ` +
         "A skip that matched a tracked folder would ship a release missing it, quietly -- a smaller zip looks like a zip.");
+}
+
+// =============================================================================================================
+sec("1b. *** A RELEASE IS WHAT THE REPOSITORY HOLDS ***");
+{
+    // 2027-01-01 -- v4956's zip had seven files its commit had not, one with the name of a person's own folder in it, and lacked the channel the engine installs on a Roku. The same names, in a real checkout and in a plain folder.
+    const root = fs.mkdtempSync(path.join(os.tmpdir(), "swek-pubgit-")), git = (...a) => execFileSync("git", a, { cwd: root, encoding: "utf8", stdio: ["ignore", "pipe", "pipe"] });
+    const put = (rel) => { const f = path.join(root, rel); fs.mkdirSync(path.dirname(f), { recursive: true }); fs.writeFileSync(f, "x"); };
+    const ROKU = "WebGLEngine/roku-channel/voxelcaster.zip", OWN = ["WebGLEngine/main.js", "WebGLEngine/docs/caf\u00e9 one.md", ROKU], DATA = "WebGLEngine/vendor/big.zip";
+    const BOX = ["WebGLEngine/ai-bridge/Microsoft/Windows/PowerShell/ModuleAnalysisCache", "WebGLEngine/tools/ship/install-history.json", "WebGLEngine/tools/ship/host-timings.local.json", "WebGLEngine/physics/render/rtPipeline-cpu-cache.local.json", "WebGLEngine/tools/render-qa/package-lock.json"];
+    const NEW = "WebGLEngine/world/newWork.mjs", IGN = "WebGLEngine/world/notes.scratch", GONE = "WebGLEngine/gone.js";
+    for (const f of [...OWN, DATA, ...BOX, NEW, IGN, GONE]) put(f);
+    const copy = (opts) => { const to = fs.mkdtempSync(path.join(os.tmpdir(), "swek-pubgit-out-")); packager._copyTree(root, to, opts); const got = fs.readdirSync(to, { recursive: true, withFileTypes: true }).filter((e) => e.isFile()).map((e) => path.relative(to, path.join(e.parentPath || e.path, e.name)).split(path.sep).join("/")).sort(); fs.rmSync(to, { recursive: true, force: true }); return got; };
+    const same = (a, b) => JSON.stringify(a) === JSON.stringify([...b].sort());
+    const plain = copy();
+    ok("!! a folder that is no checkout goes by the lists: what a computer wrote for itself stays out, and the Roku's channel goes along", same(plain, [...OWN, NEW, IGN, GONE]), JSON.stringify(plain));
+    git("init", "-q"); fs.writeFileSync(path.join(root, ".gitignore"), "*.scratch\n"); git("add", "-f", "--", ".gitignore", ...OWN, DATA, GONE); fs.rmSync(path.join(root, GONE));
+    put("WebGLEngine/ai-bridge/somethingNobodyListed.txt"); const left = [], release = copy({ left });
+    ok("!! *** of a checkout a release holds what git has, whatever else lies there and whether or not a list knows it ***", same(release, [".gitignore", ...OWN]), JSON.stringify(release));
+    ok("!! ...and what was left out for that is told, so that work nobody has added is not missed in silence", same(left.sort(), [NEW, IGN, "WebGLEngine/ai-bridge/somethingNobodyListed.txt"]), JSON.stringify(left));
+    const mail = copy({ others: true });
+    ok("!! the copy for Gmail carries new work too, and never what .gitignore names", mail.includes(NEW) && !mail.includes(IGN) && !mail.some((f) => BOX.includes(f)), JSON.stringify(mail));
+    fs.rmSync(root, { recursive: true, force: true });
+
+    // ...and the real one: of what the repository has, the lists may hold back only what they are meant to
+    const project = path.resolve(ENG, ".."), have = packager._repoFiles(project), blobs = packager.FSR_CACHE_BLOBS;
+    const back = [...(have || [])].filter((f) => packager._skipFile(path.posix.basename(f))), odd = back.filter((f) => !blobs.has(path.posix.basename(f)) && !/^WebGLEngine\/vendor\/.*\.zip$/.test(f) && f !== "PetFBI/config/petfbi-sheets.json");
+    ok("!! *** this repository's own: nothing of it is held back but the FSR caches, a paper's data and a board's settings ***", !!have && have.size > 10000 && odd.length === 0 && back.length > 0, `${have && have.size} files, ${back.length} held back${odd.length ? ", and not meant to be: " + odd.slice(0, 8).join(", ") : ""}`);
+    const roku = fs.readFileSync(path.join(ENG, "ai-bridge", "routes", "roku.js"), "utf8");
+    ok("!! the zip the Roku's installer reads is in the release", /"roku-channel", "voxelcaster\.zip"/.test(roku) && !!have && have.has(ROKU) && !back.includes(ROKU));
+    const src = fs.readFileSync(path.join(ENG, "ai-bridge", "packagerBridge.js"), "utf8"), inst = src.slice(src.indexOf("async function makeInstallable"), src.indexOf("async function makeGmailSafeFromZip")), safe = src.slice(src.indexOf("async function makeGmailSafe("), src.indexOf("async function makeInstallable"));
+    ok("!! ...and the release asks for what git has, and only the Gmail copy for more", /_repoFiles\(PROJECT_ROOT\)/.test(inst) && !/others/.test(inst) && /others: true/.test(safe));
 }
 
 // =============================================================================================================

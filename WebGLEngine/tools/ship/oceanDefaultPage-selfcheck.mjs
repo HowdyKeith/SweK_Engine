@@ -20,6 +20,7 @@
 //   S8 the agreement forced to zero 1 | S9 'NOT YET READ BY ANYTHING ELSE' dropped 1 | S10 the water draw call disabled 1 | S11 the no-WebGL2 branch removed (start() called regardless) 1 | S12 the demo:category meta dropped 1
 //   (all twelve run on this file; restored md5-identical after each)
 "use strict";
+import { until } from "./askPage.mjs";
 import fs from "node:fs";
 import path from "node:path";
 import http from "node:http";
@@ -116,10 +117,10 @@ console.log("\n2. THE LIVE PAGE");
                     await pg.click("#pauseBtn");
                 }
                 const tOf = async () => +(/t = ([0-9.]+) s/.exec(await pg.textContent("#hud")) || [])[1];
-                const a1 = await tOf(); await pg.waitForTimeout(700); const a2 = await tOf();
+                const a1 = await tOf(), a2 = await until(tOf, (t) => t > a1, 700);
                 await pg.click("#pauseBtn"); await pg.waitForTimeout(300); const p1 = await tOf(); await pg.waitForTimeout(700); const p2 = await tOf();
                 const label = await pg.textContent("#pauseBtn");
-                await pg.click("#pauseBtn"); await pg.waitForTimeout(700); const r2 = await tOf();
+                await pg.click("#pauseBtn"); const r2 = await until(tOf, (t) => t > p2, 700);
                 ok("!! the clock runs, Pause stops it (the label says Resume), and Resume restarts it", a2 > a1 && p2 === p1 && label === "Resume" && r2 > p2, `running ${a1} -> ${a2}; paused ${p1} -> ${p2}; resumed -> ${r2}`);
                 {   // slice 3: the tier switch is on the page, decided from what the browser reports, remembered, and never claims the sea unmeasured
                     await pg.waitForFunction(() => window.__ocean.tier != null, null, { timeout: 8000 }).catch(() => {});

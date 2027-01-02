@@ -20,6 +20,7 @@ import * as PG from "./flyGainManyLives.mjs";
 import { TypedHomeEnv } from "../../brain/rl/typedSceneEnv.mjs";
 import { SplitTally } from "../../brain/rl/splitTally.mjs";
 import { HOME_AT } from "../../brain/rl/homeEnv.mjs";
+import { quickView } from "../../brain/rl/quickLives.mjs";   // the same lives, sooner (2027-01-01)
 
 const block = (n, a) => Object.freeze(Array.from({ length: n }, (_, k) => a + 7919 * k));
 export const J1 = block(1200, 450000001), J2 = block(1200, 460000001), SCOPING = block(150, 400000001);
@@ -34,7 +35,7 @@ const J = JSON.stringify, N_LIVES = 1200, meanOf = (v) => v.reduce((a, b) => a +
 
 /** See the header: one life of a homing fly made fresh, in the 26-type scene. */
 export function lifeOf(fly, seed) {
-    const env = new TypedHomeEnv("type"); let o = env.reset(seed), done = false, out = null, d = null;
+    const env = quickView(new TypedHomeEnv("type")); let o = env.reset(seed), done = false, out = null, d = null;
     while (!done) { const r = env.step(fly.act(o)); o = r.obs; done = r.done; if (env.t === HOME_AT) out = Math.hypot(env.x, env.y); else if (env.t === AT) d = Number((Math.hypot(env.x, env.y) / out).toFixed(4)); }
     return { home: env.score(), d };
 }

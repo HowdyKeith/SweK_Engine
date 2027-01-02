@@ -16,6 +16,7 @@
 // 16 local strategies at page load) and the quantum bound from the module's own constant, and FORBIDS either
 // number appearing in the page's own arithmetic.
 "use strict";
+import { until } from "./askPage.mjs";
 import fs from "node:fs";
 import path from "node:path";
 import { createRequire } from "node:module";
@@ -125,8 +126,6 @@ console.log("\n4. *** THE REAL BROWSER: SOURCE TEXT CANNOT TELL A LIVE PAGE FROM
         });
         await pg.setViewportSize({ width: 1180, height: 720 });
         await pg.goto("http://localhost:8787/bell.html", { waitUntil: "load" }).catch(() => {});
-        await pg.waitForTimeout(600);
-
         const read = () => pg.evaluate(() => ({
             S: parseFloat(document.getElementById("S").textContent),
             cb: document.getElementById("cb").textContent,
@@ -136,7 +135,7 @@ console.log("\n4. *** THE REAL BROWSER: SOURCE TEXT CANNOT TELL A LIVE PAGE FROM
             chartCW: document.getElementById("chart").clientWidth,
         }));
 
-        const r0 = await read();
+        const r0 = await until(read, (r) => r.cb === String(CLASSICAL_BOUND) && r.tb === TSIRELSON_BOUND.toFixed(3) && r.dialCW > 400 && r.dialBW > 400 && r.chartCW > 300, 600);
         ok("!! the page loads with no script error", errs.length === 0, errs.join(" | "));
         ok("!! the classical bound ON SCREEN is what the 16-strategy enumeration produced",
             r0.cb === String(CLASSICAL_BOUND), "screen=" + r0.cb + " module=" + CLASSICAL_BOUND);
@@ -147,8 +146,7 @@ console.log("\n4. *** THE REAL BROWSER: SOURCE TEXT CANNOT TELL A LIVE PAGE FROM
 
         // the headline: at the optimal angles the page shows the Tsirelson value and says VIOLATES
         await pg.click("#optimal");
-        await pg.waitForTimeout(300);
-        const rOpt = await read();
+        const rOpt = await until(read, (r) => rel(r.S, TSIRELSON_BOUND) < 1e-3 && /VIOLATES/.test(r.verdict), 300);
         ok("!! *** AT THE OPTIMAL ANGLES THE PAGE SHOWS 2*sqrt(2), MATCHING THE MODULE ***",
             rel(rOpt.S, TSIRELSON_BOUND) < 1e-3, "screen |S|=" + rOpt.S + " module=" + TSIRELSON_BOUND.toFixed(4));
         ok("...and it reports a violation", /VIOLATES/.test(rOpt.verdict), rOpt.verdict);
@@ -158,9 +156,8 @@ console.log("\n4. *** THE REAL BROWSER: SOURCE TEXT CANNOT TELL A LIVE PAGE FROM
             const s = document.getElementById("b"); s.value = 0; s.dispatchEvent(new Event("input"));
             const t = document.getElementById("bp"); t.value = 0; t.dispatchEvent(new Event("input"));
         });
-        await pg.waitForTimeout(300);
-        const rFlat = await read();
         const moduleFlat = Math.abs(chsh(OPTIMAL_ANGLES.a, OPTIMAL_ANGLES.ap, 0, 0, (x, y) => correlatorMatrix(x, y, SINGLET)));
+        const rFlat = await until(read, (r) => Math.abs(r.S - moduleFlat) < 1e-3 && !/VIOLATES/.test(r.verdict), 300);
         // *** ABSOLUTE, NOT RELATIVE, AND THAT IS THE WHOLE POINT AT THIS SETTING. *** The module's |S| at
         // b=b'=0 is 1.2246e-16 -- floating-point zero, not exact zero -- so a RELATIVE comparison divides by
         // 1e-16 and reports an error of 1.0 for two numbers that agree perfectly. The first draft of this

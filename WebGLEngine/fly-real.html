@@ -63,7 +63,8 @@ import { createDrive, REPLAY_TICK_MS } from "/ui/flyAvatarDrive.mjs";
 import { mappingLines, replayLines } from "/ui/flyAvatarText.mjs";
 import * as FA from "/render/flyActivity.mjs";
 import { graphicsCard } from "/render/flyRealLook.mjs";
-import { createStage, loadParts, LOAD_MS } from "/ui/flyRealStage.mjs";
+import { createStage, loadParts, lookAhead, LOAD_MS } from "/ui/flyRealStage.mjs";
+import { loadRoom } from "/render/flyRealRoom.mjs";
 import { VIEWS, EL, FOV } from "/ui/flyRealPace.mjs";
 import { STATE_WORDS, VIEW_WORDS, FLY_WORDS, CREDIT, ABOUT, ABOUT_HIM, SLOW } from "/ui/flyRealText.mjs";
 
@@ -107,25 +108,35 @@ async function startReplay({ kind, seed }) {
 }
 real.replayNow = (kind, seed) => startReplay({ kind, seed }); real.hold = (state) => { wish++; held = state ? { state, t0: performance.now() } : null; if (stage) stage.wake(); }; real.send = hear;
 
-const loaded = {}, partsOf = (fly, limit) => (loaded[fly] ||= loadParts({ fly, limit }).catch((e) => { delete loaded[fly]; throw e; }));
+const loaded = {}, partsOf = (fly, limit, begun) => (loaded[fly] ||= loadParts({ fly, limit, begun }).catch((e) => { delete loaded[fly]; throw e; }));
+const BEGIN_MS = 250;   // how long the card's side waits for the model's worker to begin: it cannot while the page is busy (docs/fly-real-flight.md, part B)
+let ahead = null, taken = false;   // the card's side of a fly that is still loading; whether this canvas has had a picture of its own
+/** A canvas whose card was let go cannot draw again: another one in its place. */
+function fresh() { const c = canvas.cloneNode(false); canvas.replaceWith(c); canvas = c; taken = false; if (!embed) hands(); }
 /** Loads the fly that is wanted. A fly that is already on the screen stays there, and can be turned, until the first picture of the other is there; then the other takes its place, seen from the same spot and doing the same. Without a card it
  *  stands still meanwhile, because its pictures would keep the machine from preparing the other, and the page says what it is waiting for. The other has four times as long to load as a first fly has: nobody looks at an empty page. */
 async function begin() {
-    const mine = ++turn, fly = who, t0 = mine === 1 ? T0 : performance.now(), old = stage; let next = null, sheet = null; if (old && fly === real.fly) { old.rest(false); return say(""); } if (!old) say(embed ? "" : "Loading the fly");
+    const mine = ++turn, fly = who, t0 = mine === 1 ? T0 : performance.now(), old = stage; let next = null, sheet = null, used = null; if (old && fly === real.fly) { old.rest(false); return say(""); } if (!old) say(embed ? "" : "Loading the fly");
     const late = () => { if (mine === turn) return false; if (next) next.stop(); if (sheet && sheet !== canvas) sheet.remove(); return true; };
     try {
-        real.card = graphicsCard(); if (!real.card.webgl2) return standIn("This browser cannot draw the fly: it has no WebGL2."); if (real.card.software && !soft) return standIn(SLOW);
+        // the model's worker begins first: asking which card there is keeps the page busy for a quarter of a second in a new browser, and a worker does not begin meanwhile (docs/fly-real-first-picture.md)
+        if (mine === 1) performance.mark("fly:script"); let go; const begun = new Promise((r) => { go = r; }), loading = partsOf(fly, old ? 4 * LOAD_MS : LOAD_MS, go), first = !old && !soft && !ahead, room = first ? loadRoom() : null; loading.catch(() => {});
+        if (first) { await Promise.race([begun, loading.catch(() => {}), new Promise((r) => setTimeout(r, BEGIN_MS))]); if (late()) return; performance.mark("fly:begun"); }
+        real.card = graphicsCard(); if (mine === 1) performance.mark("fly:card"); if (!real.card.webgl2) return standIn("This browser cannot draw the fly: it has no WebGL2."); if (real.card.software && !soft) return standIn(SLOW);
         if (old && soft) { old.rest(true); say(`Loading the ${FLY_WORDS[fly]}`); }
-        const parts = await partsOf(fly, old ? 4 * LOAD_MS : LOAD_MS); if (late()) return; const loadMs = performance.now() - t0;
+        // the card is made ready for the first fly while its model loads (without a card that would only keep the machine from the model); another choice meanwhile takes it over
+        if (!old && taken) fresh(); if (first) ahead ||= lookAhead({ canvas, view: embed ? VIEWS.panel : VIEWS.whole, room });
+        const parts = await loading; if (late()) return; const loadMs = performance.now() - t0;
         if (old) { sheet = canvas.cloneNode(false); canvas.before(sheet); } else sheet = canvas; sheet.setAttribute("aria-label", `A lifelike fruit fly, ${FLY_WORDS[fly]}${embed ? ". Opens the larger view." : ""}`);
-        next = await createStage({ canvas: sheet, parts, soft, view: old ? old.camera : embed ? VIEWS.panel : VIEWS.whole, stateAt: doing, onTick: (now) => { if (stage === next) onTick(now); } }); if (!old) stage = next;
-        const first = () => {
-            if (late()) return; if (!next.stats.shown) return requestAnimationFrame(first);
+        if (!old) { used = ahead; ahead = null; taken = true; }
+        next = await createStage({ canvas: sheet, parts, look: used, soft, view: old ? old.camera : embed ? VIEWS.panel : VIEWS.whole, stateAt: doing, onTick: (now) => { if (stage === next) onTick(now); } }); if (late()) return; if (!old) stage = next;
+        const firstShown = () => {
+            if (late()) return; if (!next.stats.shown) return requestAnimationFrame(firstShown);
             if (old) { next.setView(old.camera); old.stop(); canvas.remove(); } canvas = sheet; stage = real.stage = next; real.fly = fly; eyes.disconnect(); eyes.observe(canvas); fit(); if (old) hands();
             real.loadMs = loadMs; real.firstMs = performance.now() - t0; real.ready = true; window.__flyRealReady = true; document.body.dataset.fly = "ready"; el("controls").inert = false; say("");
-        }; requestAnimationFrame(first);
+        }; requestAnimationFrame(firstShown);
     } catch (e) {
-        if (late()) return; const why = String((e && e.message) || e).slice(0, 160); console.warn("fly-real: " + why); if (!old) return standIn("The fly could not be loaded: " + why);
+        if (late()) return; const why = String((e && e.message) || e).slice(0, 160); console.warn("fly-real: " + why); if (!old && !next) { const l = ahead || used; if (l) l.dispose(); ahead = null; if (!embed && (l || taken)) fresh(); } if (!old) return standIn("The fly could not be loaded: " + why);
         if (sheet) sheet.remove(); old.rest(false); want(real.fly); say(`The ${FLY_WORDS[fly]} could not be loaded: ${why}`, [["close", () => say("")]]);
     }
 }

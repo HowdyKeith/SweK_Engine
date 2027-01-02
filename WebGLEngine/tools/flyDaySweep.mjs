@@ -82,9 +82,11 @@ export const MUTANTS = [
 ];
 
 let green = 0, missing = 0;
+const dry = process.argv.includes("--dry");   // only check that every mutant applies once: nothing is written. It writes into the tree otherwise, so do not kill it: look at git diff if it was.
 MUTANTS.forEach(([rel, from, to], i) => {
     const f = path.join(ENG, rel), orig = fs.readFileSync(f, "utf8"), count = orig.split(from).length - 1;
     if (count !== 1) { missing++; console.log(`  M${i + 1}  DOES NOT APPLY (${count} matches)  ${rel}: ${from.slice(0, 70)}`); return; }
+    if (dry) return;
     fs.writeFileSync(f, orig.replace(from, to));
     try {
         const r = spawnSync(process.execPath, [GATE], { cwd: ENG, encoding: "utf8", timeout: 120000 }), red = r.status !== 0;
@@ -93,5 +95,5 @@ MUTANTS.forEach(([rel, from, to], i) => {
         console.log(`  M${i + 1}  ${red ? "red  " : "GREEN"}  ${rel}: ${from.slice(0, 60).replace(/\n/g, " ")}   ${why}`);
     } finally { fs.writeFileSync(f, orig); }
 });
-console.log(`\n${MUTANTS.length - green - missing}/${MUTANTS.length} mutants red; ${green} green, ${missing} do not apply`);
+console.log(dry ? `\n${MUTANTS.length - missing}/${MUTANTS.length} mutants apply once; ${missing} do not (dry: the gate was not run)` : `\n${MUTANTS.length - green - missing}/${MUTANTS.length} mutants red; ${green} green, ${missing} do not apply`);
 process.exit(green || missing ? 1 : 0);

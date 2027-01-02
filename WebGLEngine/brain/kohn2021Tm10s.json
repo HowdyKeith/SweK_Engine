@@ -1,0 +1,55 @@
+{
+ "schema": 1,
+ "registered": "brain/FLY_RETINOTOPY_RF_WIP.md Part 197",
+ "source": "J. R. Kohn, thesis, Columbia University 2021, 10.7916/d8-ajp7-w789, Figure 2.4B (also Kohn et al. 2021, Curr Biol 31:5249, Figure S2); the figure is not carried here",
+ "what": "membrane voltage of T5's input cells during a 10 s full-field dark flash in saline, fitted with A(exp(-t/T) - exp(-t/L)) mV; seconds",
+ "from": 0.1,
+ "to": 6.0,
+ "cells": {
+  "Tm1": {
+   "T": 1.3765,
+   "L": 0.2988,
+   "A": 27.597,
+   "rms": 1.034,
+   "peak": 14.12,
+   "peakAt": 0.31,
+   "after2s": 0.495,
+   "readings": 199,
+   "columns": 212
+  },
+  "Tm2": {
+   "T": 1.8561,
+   "L": 0.1591,
+   "A": 19.613,
+   "rms": 0.597,
+   "peak": 13.71,
+   "peakAt": 0.34,
+   "after2s": 0.487,
+   "readings": 204,
+   "columns": 212
+  },
+  "Tm4": {
+   "T": 0.4594,
+   "L": 0.4594,
+   "A": 5221228.721,
+   "rms": 2.089,
+   "peak": 19.28,
+   "peakAt": 0.28,
+   "after2s": 0.206,
+   "readings": 191,
+   "columns": 212
+  },
+  "Tm9": {
+   "T": 1.7345,
+   "L": 0.1369,
+   "A": 12.754,
+   "rms": 0.369,
+   "peak": 9.18,
+   "peakAt": 0.33,
+   "after2s": 0.485,
+   "readings": 175,
+   "columns": 211
+  }
+ },
+ "sha256": "de56822b685d31d89d072366d184be318fccf9bdab504c78683fae9ac52b9c16"
+}

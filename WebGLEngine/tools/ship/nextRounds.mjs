@@ -24,11 +24,11 @@ export const NEXT_ROUNDS = [
     // When the round starts, keep this entry current (progress:, then blocker: "CLOSED ..." with where it landed); do not delete it.
     {
         id: "v4953-left-red-checks",
-        blocker: "OPEN -- for the chat that publishes the version after v4953.",
-        what: "Checks v4953 was published past, by Keith's choice (2026-12-27: \"publish as is\"). The full verify was ALL GREEN on both Windows computers at f3b3d96a0; afterVerdict left four red, each on one computer only and green on the other. No fault in the engine was found behind them.",
-        how: "(1) townHeadset (Intel rig): the sea's cost ratio read 3.11/4.39 = 0.71 against 0.7, one timing; the sea itself is the same to 0. Measure it more than once. (2) roundhouseRoutes (Intel rig): a TimeoutError, the gate ending at 60.6 s; Greener took 41.9 s in all. Its log there says which wait. "
-            + "(3) flyEscapeJump (Greener): the chart still read 366 wide, not 680, after setViewportSize: probably read before the page's resize event, NOT proven; wait for the redraw. (4) solidWood (Intel rig): woodMix 3.2e-3 off with its options moved, against 1e-3, in WGSL and GLSL alike. Moving the input by 3e-6 moves the wood 1.3e-3 to 2.7e-3, so the card's rounding is likely, NOT proven. Loosening MIX_TOL is Keith's to decide. "
-            + "ALSO OPEN, red on v4952 too and run by no ship step: postChain (a sixth bloomPass draw, the god rays, comes in partway through) and libmSensitivity (libm-prediction-2-adjoint, below). (.github/workflows/release.yml, named here too, was repaired on 2026-12-27: run 52084305041 unpacked v4953 and read its version on Linux, macOS and Windows, the first green run since v4487.)",
+        blocker: "OPEN IN PART -- the four checks were mended 2026-12-31 on claude/inspiring-mayer-9mdcut and wait for a run on the two Windows computers; libmSensitivity is open (libm-prediction-2-adjoint, below).",
+        what: "Checks v4953 was published past, by Keith's choice (2026-12-27: \"publish as is\"): the full verify was ALL GREEN on both Windows computers at f3b3d96a0, and afterVerdict left four red, each on one computer only. No limit was loosened to mend them.",
+        how: "(1) solidWood (Intel rig, 3.2e-3 against 1e-3) was the engine's: the shader asked the card for the sine and cosine of the wood's angle, and a card may be a little off there. woodUniforms now hands over the tangent of half the angle. The gate has a row for a card five millionths off: 4.0e-3 the old way, 5.8e-5 now. "
+            + "(2) flyEscapeJump (Greener) read the chart before the page had drawn it again; a page that draws 400 ms late gives Greener's very reading, [[366,366],366]. It waits for the drawing now. (3) roundhouseRoutes (Intel rig) died of Playwright's 30 s while a page opened, with every earlier page still drawing; pages are closed after use and a slow one is given 120 s. Which page it was is not known. "
+            + "(4) townHeadset (Intel rig, 0.71 against 0.7) timed the sea once; it takes the best of five turns now. postChain and the release check on GitHub were mended by other chats (2026-12-30 and 2026-12-27).",
         why: "So that the next publish starts from what is known instead of finding it again.",
     },
     {
@@ -430,52 +430,17 @@ export const NEXT_ROUNDS = [
     },
     {
         id: "rigid-equal-time-curve",
-        title: "the equal-time half of the rigid question: NeDO's step on the card against a cost curve that reaches it",
-        what: "H194 asked whether NeDO's rigid step is nearer the exact answer than L-BFGS given at least the same milliseconds, and could answer it "
-            + "in ONE cell at ONE count: its L-BFGS cost curve stops at 160 iterations, and on Greener 160 iterations cost 3.237 ms on CHAIN, 1.833 "
-            + "on HEAP and 15.897 on CHAIN48, against NeDO device steps of 3.94 / 7.77 / 16.43 (CHAIN), 4.16 / 8.38 / 16.51 (HEAP) and 8.54 / 17.91 "
-            + "/ 35.92 (CHAIN48) at 5, 10 and 20 iterations. So only CHAIN48 at 5 had a count that cost enough (112 iterations, 10.58 ms). HEAP's "
-            + "curve FLATTENS -- 1.79 ms at 112 iterations and 1.83 at 160 -- because the solve stalls whatever count is asked, so no extension of "
-            + "it can ever reach 4.16 ms, and that is itself the answer there rather than a gap in the measurement.",
-        how: "A short rig job on Greener. Extend the curve until it reaches each cell's NeDO time or demonstrably flattens: CHAIN needs roughly 250 "
-            + "iterations for the 5-iteration arm, 500 for 10 and 800 for 20; CHAIN48 needs past 160 for 10 and 20. Register BEFORE the run what a "
-            + "flattened curve means, so that 'L-BFGS finishes before NeDO's step costs what it costs' is a recorded outcome and not a reading taken "
-            + "afterwards. Use the reference the settled round lands on, since a gap measured against a stalled answer is what left H194 unweighed.",
-        why: "It is the only part of H194's registered question still unanswered, and the one the round was built for.",
-        where: "Greener, a short job; the curve is CPU work on that same machine so the two times are comparable",
-        blocker: "OPEN -- FREE FOR ANY CHAT, but best AFTER rigid-settled-reference, whose reference it should use. H194's recorded curve and device "
-            + "times are in brain/rig-results/head-to-head194.json (cells.KEY.curve and cells.KEY.times), its equal-time helpers around() and "
-            + "curveOf() are exported from tools/ship/headToHead193.mjs and re-exported by headToHead194.mjs, and the rig job shape to copy is the "
-            + "H194 entry in tools/ship/rigOrder.json. Needs Keith to sign the job on the rig, as every GPU round does.",
-    },
-    {
-        id: "rigid-settled-reference",
-        title: "a rigid convergence test that needs no floor arithmetic, and the re-grade H194 is still waiting for",
-        what: "H195 measured, over 120 graded steps of CHAIN, HEAP and CHAIN48, that H178's rigid reference is ON its minimum: patient passes from "
-            + "three starts taking 0 to 2,272 iterations find nothing lower, the largest fall being 7.75e-12 of the energy and the largest rise "
-            + "9.29e-14, against a bar of 1e-9. So the reference is sound and only its CONVERGENCE TEST is wrong. H195's own proposal, "
-            + "max(accept, 20 x sqrt(2 eps |E| k)), is not the fix: it reads 21.33 at one step of CHAIN48 (past its own 20), and on cloth it is loose "
-            + "by four orders -- DRAPE's floor computes as 6.20e-8 while DRAPE converges at 8.29e-11. The formula uses the TOTAL energy and the "
-            + "LARGEST diagonal curvature, where what matters is the energy's varying part along the direction still being walked. H195 also came "
-            + "back NOT WEIGHED on a clause it had added itself hours earlier: at least one patient pass must take an iteration, which fails on the "
-            + "six HEAP steps that are already solved exactly (free flight, energy 3.8e-30, gradient 2.9e-13) -- the clause cannot tell 'nothing was "
-            + "tested' from 'there was nothing to test'.",
-        how: "Register a round whose convergence test IS the settled one, since that is what H195 showed works and it needs no curvature estimate at "
-            + "all: a step counts as solved when a patient pass from an independent start finds no lower energy than the reference, by more than a "
-            + "bar fixed before the run. Carry the qualification H195's clause lacked: a step where the reference itself took 0 iterations and the "
-            + "gradient is already at 1e-12 is solved, not untested, and the check must say so in those words rather than demand an iteration. Then "
-            + "re-grade H194 under it -- its gaps are already recorded and were measured against this same reference, so only the check changes -- "
-            + "and re-grade H178, H187 and H191, whose gaps are all distances from an answer nothing has been able to better.",
-        why: "H194 is still NOT WEIGHED, and so now is H195. Both failed on convergence tests rather than on anything either round set out to measure, "
-            + "while the thing both needed -- that the reference is at the minimum -- is now measured and holds.",
-        where: "here on the CPU; the equal-time half is its own entry, rigid-equal-time-curve",
-        blocker: "OPEN -- FREE FOR ANY CHAT, nothing registered and nothing built for it. Everything it needs is already in main (v4953): "
-            + "H195's library tools/ship/headToHead195.mjs holds readStep, readCell and fellOf, which run the three patient starts and the fall, and "
-            + "its result brain/rig-results/head-to-head195.json holds all 120 graded steps with each step's three patient passes, energies, "
-            + "gradients and curvatures, so the settled test can be written and tried against that record before a single step is re-run. H194's "
-            + "gaps are in brain/rig-results/head-to-head194.json and were measured against this same reference, so re-grading it changes only the "
-            + "check. The reference is H194's own referenceOf (tools/ship/headToHead194.mjs), the cells are CHAIN, HEAP and CHAIN48 at a stride of 6 "
-            + "over 240 steps, and H195's run took 58 s on this box. Register the next free H-number first; H195 is the newest taken.",
+        title: "NeDO's rigid step against L-BFGS given no more time, times and gaps from one run",
+        what: "H194 timed it on Greener and could not grade it; H196 (2026-12-30) found why -- H194's reference skipped the gradient-judged finishing pass "
+            + "H178, H187 and H191 all use, and with it every one of the 120 graded steps converges under 1e-8 -- so those three need no re-grade, and H195's "
+            + "reading that the bar is out of reach was wrong. H196 itself is NOT WEIGHED: it matched its run to Greener's by NeDO's single-step gaps, which no "
+            + "two runs reproduce (rounding grows in NeDO's history; only its medians hold). Unweighed, 160 L-BFGS iterations cost less than NeDO's 5 on six "
+            + "bodies and end about ten orders nearer the answer.",
+        how: "H197 is registered, built, gated and in tools/ship/rigOrder.json: node tools/ship/headToHead197Cmd.mjs read, about 10 minutes on Greener. Import "
+            + "head-to-head197.json and its rig-timings line, write the result, and say on the lab's rigid page what it means for equal time.",
+        why: "It is the last open question of the rigid line, and it decides whether NeDO's rigid step is worth running for anything but its look.",
+        where: "Greener (a real GPU)",
+        blocker: "CLOSED 2026-12-31 by H197 (brain/HEAD_TO_HEAD.md, run on Greener, WEIGHED): L-BFGS ahead at equal time on CHAIN, HEAP and CHAIN48, by 750 times at the least and ten orders on six bodies; the lab's rigid text says so.",
     },
     {
         id: "rigid-reference-that-converges",
@@ -511,7 +476,7 @@ export const NEXT_ROUNDS = [
     // (LICENSE read: vendoring carries the licence text); diluuuu10's repos (triggered-discharge, Rainbow3D) have NO licence file, so only their published physics may be re-derived -- never their code.
     {
         id: "rain-scene-cloud-lab-sky",
-        blocker: "OPEN for the vendor and the node tests; the frame-time measurement is HARDWARE (the rig's GTX 1080, and a SwiftShader run for the sandbox).",
+        blocker: "HARDWARE -- built on 2027-01-02 (docs/rain-skies.md: vendor/cloud-lab, ui/cloudLabSky.mjs, a box in avatar-town.html and my-town.html, off at first). Left: C1 and C2, the time a side takes on the GTX 1080; tools/ship/cloudLabSky-selfcheck.mjs prints it there. If both hold the box is ticked from the start.",
         what: "Vendor lovisdotio/cloud-lab's engine/ (MIT, ~3.5 MB, WebGL 2, no build step) into vendor/cloud-lab/ with its LICENSE, and give the rain scenes a cloud sky: cumulonimbus / mammatus / supercell with the `storm` light for a thunderstorm, stratocumulus for drizzle.",
         how: "(a) copy engine/ unmodified plus LICENSE and the tests; run its `node --test tests/*.test.mjs` as a gate row; (b) a thin adapter that renders into its OWN canvas and hands it to the scene as a background texture (its README says that is the supported way to sit beside another renderer); "
             + "(c) map a weather code or rain rate to a family, a density and a wind; (d) MEASURE per-frame cost before wiring it in (SwiftShader in the sandbox, the GTX 1080 on the rig) and say so if it is too heavy for a scene that also draws rain; (e) register the vendored folder with whatever census gate needs it. cells.dat (3,538,944 bytes) must be served beside the modules.",
@@ -529,7 +494,7 @@ export const NEXT_ROUNDS = [
     },
     {
         id: "rain-scene-lightning-from-published-physics",
-        blocker: "OPEN for the sandbox physics; HARDWARE for the GPU solver's speed. Several rounds, not one.",
+        blocker: "DONE -- 2027-01-02 (docs/rain-skies.md: world/bolt3d.mjs, three dimensions, fading upward as light was measured to, out of the drawn clouds, in Avatar Town and my-town.html). A solver on the graphics card is not needed: a bolt takes 0.1 s on one core and grows a little in each frame. The rain garden keeps its own flat channel, because its fly was tested with it.",
         what: "A lightning bolt for the rain scenes built from the published physics -- a Laplace field solve, dielectric-breakdown growth with a branching exponent, the Heidler return-stroke current, MTLE decay along the channel, thunder delayed by the speed of sound -- NOT from diluuuu10/triggered-discharge's code (no licence file).",
         how: "Start from physics/discharge/heidler.mjs and render/heidlerWgsl.mjs, which already hold the Heidler current and its 5 percent eta discrepancy. Round 1: a CPU 2-D or small-3-D dielectric-breakdown walk with a seed, gated for determinism and for the branching exponent's effect on the fractal dimension. Round 2: the Laplace solve (Jacobi) on a grid. Round 3: a GPU port and a bolt that starts from the cloud base of rain-scene-cloud-lab-sky. Round 4: thunder from the segment list. "
             + "DONE for the rain garden (2026-12-22, brain/FLY_RAIN_WORLD_WIP.md section 3): rounds 1 and 2 are world/stormLight.mjs, a seeded channel on a 41 x 56 grid grown from the solved field with the power as a parameter, its light following the Heidler charge, and render/rainGardenGpu.mjs draws it. "
@@ -4790,35 +4755,56 @@ export const NEXT_ROUNDS = [
     },
     {
         id: "fly-escape-every-speed",
-        blocker: "OPEN -- PAUSED 2026-12-25 before it was registered; no fly of it has been trained and nothing of it has been read. FREE FOR ANY CHAT. The library, the command, the gate and the throwaway pilots are whole in commit 59247d992 (taken back out in 4d1abb361 so that the tree stays green): git checkout 59247d992 -- WebGLEngine/tools/ship/flyEscapeEvery.mjs WebGLEngine/tools/ship/takeFlyEscapeEvery.mjs WebGLEngine/tools/ship/flyEscapeEvery-selfcheck.mjs, and git show 59247d992 for the few lines in tools/ship/flyEscape.mjs (cfg.speeds) and brain/rl/escapeEnv.mjs (the pounce option).",
+        blocker: "CLOSED 2027-01-01 by ccr-ca830954-770ho4 (escape round 40, brain/FLY_ESCAPE_EVERY_WIP.md section 7). One circuit copes with both ends: trained from 0.15 to 1.2 it loses 0.68 % of the strikes at 0.15, where the one trained at 0.4 to 0.7 loses 70.3 %, and 4 of 204,565 at 1.2. It costs 0.00019 a life at the old speeds. It ends level with the hand rule on the rate (not asked).",
         what: "Escape round 40. Round 39 found the trained fly beaten by a slow creep and the published model by a fast strike. Trained from nothing on strikes at every speed from 0.15 to 1.2 cells a tick, can one circuit cope with both ends, and what does it cost at the old speeds?",
         how: "Left to do, in order: write the registration brain/FLY_ESCAPE_EVERY_WIP.md with expectations BEFORE any run (the gate reads it: the thirty words, the settings with their five-decimal trial scores, the lives, the checks); sabotage the gate in private copies; register it in the gate counts; commit and push; node tools/ship/takeFlyEscapeEvery.mjs run --jobs 4 (about 18 core-hours, 4.5 to 5 hours; it resumes after a restart); commit the results file unread; read once; verdict. Settings chosen on 4,000 trial lives (mixed, base 1,900,000,000): the model 1.5 mV at 40 ms (0.958273), the hand rule 'jump when the rate reads 2.5' (0.958275), the best size rule 1.05 (0.958063). Pilots outside the round (brain/escape40-pause in that commit), draws 67 to 69: 67 kept its first try, 69's second try came good, both losing no life at any speed; after its finer steps 67 lost 9 of 1,500 at 0.15; 68's first try was low and its second was not done. The same run answers the row fly-escape-practice.",
         why: "If one circuit can do it, round 39's two weak sides were the training's range and not the circuit's limit, and the fly can go into catch-the-fly.html as a harder opponent.",
     },
     {
         id: "fly-escape-practice",
-        blocker: "OPEN -- PAUSED 2026-12-25 before it was registered; FREE FOR ANY CHAT, and best run WITH fly-escape-every-speed: it is built into the same library, command, gate and registration (commit 59247d992, questions P1 to P5), on the same draws and lives.",
+        blocker: "CLOSED 2027-01-01 by ccr-ca830954-770ho4 (escape round 40, brain/FLY_ESCAPE_EVERY_WIP.md section 7). No gain over the lesson alone that can be told (p 0.033), better than practice without it, not to be told from the model; and 17 of 64 draws lose to slow strikes again, 11.2 % in all where the lesson alone loses none.",
         what: "Round 38's flies that were shown the model's jump lose no life and score a little under the model. Trained on by trial and error, do they keep the jump, lose it or better it, and does the slow creep then catch them as it does the flies that only practised?",
         how: "The PRACTISED way of tools/ship/flyEscapeEvery.mjs: round 38's SHOWN weights, round 36's finer steps, the same seed as that round's OPEN2, the old speeds. Asked against SHOWN, against OPEN2 (practice without the lesson) and against the model, by score; against SHOWN on lives lost at 0.15; and on when it jumps. A pilot on draw 67 had reached 0.95741 shown against the model's 0.95745 when work paused; its practice was not done.",
         why: "It says whether a lesson followed by practice beats either alone, which is the cheap way to a good fly if it does.",
     },
     {
         id: "fly-escape-pounce",
-        blocker: "OPEN -- PAUSED 2026-12-25; FREE FOR ANY CHAT. Only the scene's option is written (`pounce: { at, wait, dash }` in brain/rl/escapeEnv.mjs, commit 59247d992: a strike comes at its own speed until it is `at` cells off, stands `wait` ticks, and goes the rest at `dash`); it was tried by hand and has no gate row yet. No library, registration or run. After fly-escape-every-speed if its flies are to be in it; alone it needs only the committed ones.",
+        blocker: "CLOSED 2027-01-01 by ccr-ca830954-770ho4 (brain/FLY_ESCAPE_POUNCE_WIP.md section 8). From 1.6 cells, where the dash lands before the fly looks again, a pounce catches the trained circuit 98.28 % of the time and the one shown the jump 70.07 %; the model never, for it jumps while the strike stands. With one look or more on the way the trained circuit loses nothing. The trained flies with the held eye lost no life to any of the ten strikes.",
         what: "Escape round 41. On catch-the-fly.html creeping close and then pouncing beat all three flies in a scripted trial (300, 300 and 279 of 300). Measured properly in the scene, which flies get away from a strike that stops and pounces, and from how far?",
         how: "Register first; nothing is trained. Follow tools/ship/flyEscapeSpeeds.mjs and its gate (round 39): the same 64 draws, lives of their own, exact sign tests. Fly round 38's eight ways and round 40's flies if they are there, for example creeping at 0.3, standing 10 ticks at 1.8, 2.4 or 3.0 cells and going at 1.2. The scene looks once a tick and catches at 0.7, so from under 1.9 cells a dash of 1.2 lands before the fly looks again: only a fly that has jumped by then is safe, and that distance is arithmetic and not a finding. The gate must hold that without the option nothing changes to the bit.",
         why: "Every strike so far came straight in at one speed. A hunter that waits is the case the page showed the flies have no answer to.",
     },
     {
+        id: "fly-escape-wary",
+        blocker: "CLOSED 2027-01-01 by claude/fly-wary-training (escape round 43, brain/FLY_ESCAPE_WARY_WIP.md section 7). Yes: trained with half the strikes stalking it loses 0.37 in 100 at its worst of the thirteen and cannot be told from the model there; it is the sixth fly of catch-the-fly.html, and the hardest. It scores a little less on straight strikes, and the hand rule by size still beats it.",
+        what: "Can the 42-cell circuit learn to be as wary as the model set for every speed? Round 42's flies, trained on strikes that come straight in, lose nearly every pounce from 1.6 cells; the model loses none.",
+        how: "brain/FLY_ESCAPE_WARY_WIP.md: round 40's training with half the strikes stalking (brain/rl/escapeEnv.mjs's stalk), node tools/ship/takeFlyEscapeWary.mjs run, then read. By the rule set there the new fly goes on catch-the-fly.html or does not.",
+        why: "A fly that learned to be wary, where the page's wary model had its two numbers chosen for it.",
+    },
+    {
+        id: "fly-escape-held-eye-on-the-page",
+        blocker: "CLOSED 2027-01-01 by ccr-ca830954-770ho4 (brain/FLY_ESCAPE_POUNCE_WIP.md section 9). It is the page's fourth fly. No steady hand catches it, the old pounce does 73 times in 300, and a creep of one cell a second with a dash from 1.8 cells 285 times.",
+        what: "A harder opponent for catch-the-fly.html from flies there already are: round 38's trained fly with the eye that stops at 29 degrees (HELD2). In escape rounds 39 and 41 it lost no life to any strike, slow, fast or pouncing.",
+        how: "brain/flyCatchGame.mjs offers the open-eyed set only and its _look() tells a hand's size and growth unheld; HELD2 must be told them held to 1, as the scene without `open` does. Add it as a fourth fly of draw 36 from round 36's committed weights, fly the game's scripted hands at it (slow, fast, creep then dash with and without a stand, from 1.2 to 2.8 cells), and write its hint from what is read; it jumps at 1.77 cells from a creep of 0.15, so a dash from just outside that may be its weak side. Look too at the tip on the three others: round 41 found that standing first saves the model.",
+        why: "fly-escape-speeds-page waits for a five-hour training. This fly is trained, and needs none.",
+    },
+    {
+        id: "fly-escape-wide-model-on-the-page",
+        blocker: "CLOSED 2027-01-01 by ccr-ca830954-770ho4 (brain/FLY_ESCAPE_STALK_WIP.md section 8). It is the page's fifth fly. Nobody-has-caught-it did not last: a hand that leaves the table and comes in flat out over the edge the fly sits within 3 cells of catches it every time, and its hint says so.",
+        what: "The published model at 1.5 mV and 40 ms lost no life to any of escape round 42's thirteen strikes (243,122 met) and none of 40 scripted hands caught it in the page's game. Put it on catch-the-fly.html as a fifth fly, offered as the one nobody has caught?",
+        how: "brain/flyCatchGame.mjs's ALL takes a fly with model: { volts, tick } already; its hint should say plainly that no way to beat it is known, with the numbers of brain/FLY_ESCAPE_STALK_WIP.md section 7. Move the page's tip for 'all but the early one', the fly counts and the gate's four-fly rows (tools/ship/flyCatchGame-selfcheck.mjs). First look for a hand that does beat it: a moving aim, a turn, a hand that comes back at once after a jump; if one is found the hint says it.",
+        why: "The page has a fly for each way of being beaten and none that stands against all of them. A visitor can try what the scripts could not.",
+    },
+    {
         id: "fly-escape-speeds-page",
-        blocker: "UPSTREAM -- after fly-escape-every-speed and fly-escape-practice are read; nothing built. FREE FOR ANY CHAT; mark the row TAKEN with your branch first. ",
+        blocker: "CLOSED 2027-01-01 by ccr-ca830954-770ho4 (escape round 42, brain/FLY_ESCAPE_STALK_WIP.md section 7). The fly trained at every speed does not hold up and stays off the page, by a rule set before the run: a pounce from 1.6 cells catches it 95.05 % of the time and a creep of 0.05 alone 92.22 %. The one that practised after its lesson was no better than the lesson (round 40).",
         what: "Harder opponents on catch-the-fly.html: add the fly trained at every speed, and the one that practised after its lesson, if they earn it.",
         how: "The page's flies are brain/flyEscapeJump.mjs's open-eyed set, read by brain/flyCatchGame.mjs from the weights round 38 committed. Add the new flies the same way, one draw of the 64 named and why it was picked, each with its own 'How to beat this fly' written from the numbers its round read and not from play. A fly the round found no better is left off, and the page's notes say so. The gate plays the hands it has now (slow, fast, creep then pounce) at each new fly.",
         why: "The page tells a visitor that a slow hand beats the trained fly and a fast one the published model. If a fly without either weakness exists, that is where people can meet it.",
     },
     {
         id: "fly-escape-if-one-circuit-cannot",
-        blocker: "UPSTREAM -- only if fly-escape-every-speed reads that training at every speed does NOT mend both ends; nothing built. FREE FOR ANY CHAT; mark the row TAKEN with your branch first. ",
+        blocker: "CLOSED 2027-01-01 by ccr-ca830954-770ho4 (escape round 40, brain/FLY_ESCAPE_EVERY_WIP.md section 7): its condition did not come. Training at every speed does mend both ends, so no delay or memory was needed for it.",
         what: "If the circuit cannot cope with slow and fast strikes both, is it because it keeps nothing from one tick to the next? Give it the short delay the published model has (or the memory circuit of the earlier rounds) and train that at every speed.",
         how: "Round 37 (brain/FLY_ESCAPE_COPY_WIP.md) is the way in: with the model's delay added a fly shown the jump closed 94% of the gap, and without it 48%, though that was under the eye that stops at 29 degrees. Same draws, lives and settings as round 40, the start-again rule unchanged, and the plain circuit of round 40 as the control. Register it after round 40 is read. If round 40's flies do cope, close this row as not needed.",
         why: "It is the one explanation of a failure there that these rounds already have a tool for; without it a CANNOT in round 40 would say that training failed and not why.",
@@ -4947,17 +4933,60 @@ export const NEXT_ROUNDS = [
         why: "Every per cent Klapoetke gives is of that growing disc, so nothing can be fitted to them properly while the cells answer it differently from the fly's.",
     },
     {
-        id: "fly-lplc2-growth-exponent-and-decay",
-        blocker: "OPEN -- FREE FOR ANY CHAT, nothing registered and nothing built for it. Part 153's command walks a setting and keeps every cell's "
-            + "sum per frame, so the exponent and the calcium decay cost nothing once a setting is walked: 23 settings took 646 s. The numbers to "
-            + "beat, all from Part 154 (brain/FLY_RETINOTOPY_RF_WIP.md): miss 12.33 at an exponent of 0.25, falling monotonely from 23.84 at 3, so "
-            + "0.25 is the EDGE of the grid and the search has to go below it; and at the best setting the decay reads miss 12.10 as registered "
-            + "(1.870 s), 8.36 with the figure's faster decay (1.323 s), 13.76 with its slower and 19.20 with a 0.2 s rise. At p = 0.25 the four "
-            + "growths end at 75, 75, 79 and 72 % of the fly's. Register in brain/FLY_RETINOTOPY_RF_WIP.md as the next Part, with the five silent "
-            + "stimuli, the looms' peak times and panel h's circles held out as Part 153 held them.",
-        what: "Part 154 left the output's exponent at the edge of its grid (0.25, miss 12.33 falling monotonely from 23.84 at 3) and never fitted the calcium's decay, which moved the miss as much as any knob did: at the best setting 12.10 as registered (1.870 s), 8.36 with the figure's faster decay (1.323 s), 13.76 with its slower, 19.20 with a 0.2 s rise. At p 0.25 the four ends are 75, 75, 79 and 72 % of the fly's: the right shape at three quarters of the size, which is what a whole growth answered too strongly beside its parts looks like, and a faster decay is what would weaken it. Neither constant has been searched where it wants to go.",
-        how: "Here, on the CPU; Part 153's command keeps every cell's sum per frame, so an exponent and a calcium cost nothing once a setting is walked (23 settings took 646 s). Register first: the exponent below 0.25 and the decay together as two constants the figure itself gives, fitted to the four growths' WHOLE time courses (panel g's three mean traces, not only their ends), with the five silent stimuli, the looms' peak times and panel h's circles held out as in Part 153.",
-        why: "The round that closed fly-lplc2-partial-growths found the best value of its only live knob at the edge of the grid it had registered. That is a grid's limit, not a measurement, and it is the cheapest thing left to settle.",
+        id: "fly-t5-lets-go",
+        blocker: "CLOSED 2026-12-31 by Parts 197 and 198 (brain/FLY_RETINOTOPY_RF_WIP.md): patched input cells let go of a 10 s flash in 1.4 to 1.9 s (Kohn's figure), and under LPLC2 that is NOT ENOUGH AT ANY speed (19.6 to 21.9 against 7.49). The recordings' gratings were brief ones, so they could not say.",
+        what: "Does T5's voltage let go of something that stands still, and how fast?",
+        how: "brain/t5LetsGo.mjs, its gate, and `node tools/ship/takeLplc2OnT5.mjs --round 197 --read`.",
+        why: "It was the plainest fault of Part 194's detector under LPLC2. What is left is fly-t5-voltage-inputs.",
+    },
+    {
+        id: "fly-t5-voltage-inputs",
+        blocker: "CLOSED 2026-12-31 by Parts 199 and 200 (brain/FLY_RETINOTOPY_RF_WIP.md): patched cells described by Arenz's chain with a ceiling are WORSE (0.62, holds too long; Tm1 and Tm9 do not fit that form); Arenz's own filters MEET T5 with its HOLD once that is fitted (0.52, 10 of 12). Under LPLC2 no better (19.89 against 7.49).",
+        what: "Is T5's voltage met better by input cells as patched (voltage) than as imaged (calcium)?",
+        how: "brain/t5Patched.mjs, its gate, `node tools/ship/takeT5Patched.mjs --read` and `node tools/ship/takeLplc2OnT5.mjs --round 199 --read`.",
+        why: "Part 194's detector let go of a brief bar too soon. What is left is fly-t5-to-lplc2.",
+    },
+    {
+        id: "fly-t5-to-lplc2",
+        blocker: "CLOSED 2026-12-31 by Parts 201 and 202 (brain/FLY_RETINOTOPY_RF_WIP.md): none of eight ways of handing T5's voltage on (T4's published voltage-to-calcium step, a surround of 15 or 7 degrees, subtracting first) takes the appearance out or keeps the fast growths; best 19.76 against 7.49. The appearance is the disc's rim: a standing edge drives the detector like a moving one.",
+        what: "What between T5's voltage and LPLC2 tells an appearing disc from a growing one?",
+        how: "brain/lplc2Ways.mjs, its gate and `node tools/ship/takeLplc2OnT5.mjs --round 201 --read`.",
+        why: "What is left is fly-t5-standing-edge.",
+    },
+    {
+        id: "fly-t5-standing-edge",
+        blocker: "CLOSED 2026-12-31 by Parts 203 and 204 (brain/FLY_RETINOTOPY_RF_WIP.md): T5 DOES THIS. Its voltage to a standing grating is 1.6 times that to a moving one (middle of 11 cells), 93 % of it still there after 160 ms, and a bar of 18 degrees gives what one of 9 does; the MET detector foretold it unchanged.",
+        what: "Does the real T5 answer a standing wide edge as the detector does?",
+        how: "brain/t5Standing.mjs, its gate and `node tools/ship/takeT5Standing.mjs --read`.",
+        why: "What is left is fly-lplc2-appearing-disc.",
+    },
+    {
+        id: "fly-lplc2-appearing-disc",
+        blocker: "CLOSED 2027-01-01 by Parts 205 and 206 (brain/FLY_RETINOTOPY_RF_WIP.md): NOTHING LOCAL WILL DO. The recording is not at fault: the disc comes on at once. None of eleven readings of T5's voltage (its square, a fade, one place after another at nine settings) sets growth over appearance: best 0.32 where the fly has 6.7.",
+        what: "What, between T5 and LPLC2's calcium, tells a disc that appears from one that grows?",
+        how: "brain/lplc2SideBySide.mjs, its gate and `node tools/ship/takeLplc2SideBySide.mjs --read`.",
+        why: "What is left is fly-lplc2-other-inputs.",
+    },
+    {
+        id: "fly-lplc2-other-inputs",
+        blocker: "CLOSED 2027-01-01 by Parts 207 and 208 (brain/FLY_RETINOTOPY_RF_WIP.md): BY WIRING ONLY. One type qualifies, Li17 (GABA, 0.92 % of LPLC2's input, in the lobula, driven by Tm3 and Tm4); no recording of it was found, and dark-fed excitation on LPLC2 outnumbers it 4.4 to 1. T2 is not an LPLC2 input (210 synapses; the 46,366 are LC4's).",
+        what: "Is there an inhibitory cell with many synapses on LPLC2 that answers a disc's appearance and standing more than its growth?",
+        how: "vendor/male-cns/lplc2-drives.json, brain/lplc2Drives.mjs, its gate and `node tools/ship/takeLplc2Drives.mjs`.",
+        why: "What is left is fly-lplc2-li17-ceiling.",
+    },
+    {
+        id: "fly-lplc2-li17-ceiling",
+        blocker: "CLOSED 2027-01-01 by Parts 209 and 210 (brain/FLY_RETINOTOPY_RF_WIP.md): NO STRENGTH DOES IT. Best separation 0.11 where 3 was asked and the fly has 6.7, no better than with no inhibition: a growth at 200 degrees/s drives Li17 twice as hard as a disc that appears.",
+        what: "At any strength at all, can an inhibition wired as Li17 is keep LPLC2 quiet for an appearing disc and let it answer fast growth?",
+        how: "brain/lplc2Li17.mjs, its gate and `node tools/ship/takeLplc2Li17.mjs --read`.",
+        why: "What is left is fly-lplc2-t5-calcium.",
+    },
+    {
+        id: "fly-lplc2-t5-calcium",
+        blocker: "CLOSED 2027-01-01 by Parts 211 and 212 (brain/FLY_RETINOTOPY_RF_WIP.md): NOT LOST. T5's calcium answers one dark flash at about half of a step of motion (Fisher et al. 2015, Haag et al. 2017) where 0.18 would have been needed. The whole line on a disc's appearance is closed with it, its cause not known.",
+        what: "Does T5's own calcium answer a dark flash as strongly as its voltage does, beside a moving edge of the same contrast?",
+        how: "A look-up; nothing was built.",
+        why: "It opens again with a recording: T5's axons and LPLC2 for the same disc that appears, stands two seconds and grows, or Li17's answer to it.",
     },
     {
         id: "fly-lplc2-first-growth-weakness",
@@ -6165,8 +6194,29 @@ export const NEXT_ROUNDS = [
         why: "A page that teaches a wrong letter does harm, and its gate measures the poses against a chat's own description of each letter: a mistake in that description passes.",
     },
     {
+        id: "cpp-fly-training",
+        blocker: "DONE 2027-01-01 (branch claude/native-speedups): brain/rl/circuitBatch.cpp works out eight lives of one circuit at once, as WebAssembly (43.3 s a training against 96.9 s) or as an addon built on the machine (27.7 s), to the same weights to the bit; flyEscape.trainOne and flyEscapeOn.carryOn use it by themselves. Gate tools/ship/circuitBatch-selfcheck.mjs.",
+        what: "Training a small circuit fly took its time in one loop of JavaScript: the circuit's sums.",
+        how: "Eight lives of one candidate are walked side by side and the circuit is worked out for all of them in one call; the scenes stay JavaScript. NODE_OPTIONS=--import tools/native/useCircuitNative.mjs switches the addon on.",
+        why: "A round trains 100 to 200 flies.",
+    },
+    {
+        id: "cpp-other-circuits",
+        blocker: "DONE 2027-01-01 -- brain/rl/quickLives.mjs and brain/pinball/pinballQuick.mjs",
+        what: "The home, compass, many-odour and pinball trainings of rounds 8 to XR go through quickly() and end at the same flies to the bit: a whole training, before and after, compass 579 s and 174 s, home 1,386 s and 303 s, odours 452 s and 23 s, pinball 746 s and 94 s, round XR 944 s and 103 s. tools/ship/quickLives-selfcheck.mjs holds them.",
+        how: "Left as they are, because they are short: docking (3 s), one-odour mushroom body (8 s), painting (16 s). pinballX.mjs, pinball rounds 1 to 7 and vpxLoop train the old way: round X's file is pinned by its gate, the others' tables are other classes. The view's cosines and exponentials are now half of a home training, and must stay V8's own to keep the bits.",
+        why: "Those rounds' trainings and gates walked one life at a time in plain JavaScript.",
+    },
+    {
+        id: "terrain-crate-in-the-tree",
+        blocker: "OPEN -- KEITH'S DECISION: whether the built package (66 KB) is committed. The crate builds and agrees since 2027-01-01",
+        what: "The Rust terrain generator (wasm-terrain/) has never been in use unless somebody built it by hand. Built, it gives the same land 1.4 to 1.8 times as fast (medians on a 4-core cloud box: a new 128 x 128 tile 7.4 -> 4.8 ms, with the biome path 11.8 -> 9.0 ms; a chunk 0.15 -> 0.06 ms). Its worker, world/terrainGenWorker.js, is lost, so it runs on the page's own thread.",
+        how: "Commit world/wasm/ or not; tools/ship/wasmTerrainStatus-selfcheck.mjs and terrainWasm-selfcheck.mjs both expect it absent and change with it. The larger gain would be writing the worker again from world/terrainWorkerClient.js's protocol, so that new land costs the page nothing; try it in a browser before deciding.",
+        why: "New land is made on the page's own thread. The JavaScript path already spreads a tile over frames (world/erosion.js prewarm), so the gain on a page may be small: unmeasured.",
+    },
+    {
         id: "libm-twof-over-its-cap",
-        blocker: "OPEN -- FREE FOR ANY CHAT; mark the row TAKEN with your branch first. ",
+        blocker: "DONE 2027-01-01 (branch claude/libm-twof-cap): the code was never slower and the cap is as it was. Three trees timed side by side in a 4-core container, twof alone in each: November's 971 s, the tree before d2b118ea2 988 s, today's 460 s, the same rows to the byte; d2b118ea2 (2026-12-26) had already halved it, and December's 24 minutes were the machine. The whole gate then ran in 1,247 s one device at a time with none capped, and in 487 s four at a time (tools/roundhouse/sensitivitySweep.mjs's jobs), its lines the same but for the times. Its one red is prediction 2, row libm-prediction-2-adjoint.",
         what: "tools/roundhouse/libmSensitivity-selfcheck.mjs has a second red beside prediction 2 (row libm-prediction-2-adjoint): the device `twof` is stopped at the 1,200 s cap, so 'the whole lab ran' fails.",
         how: "Seen twice in a 4-core cloud container in the last week of December 2026, once with the machine nearly idle, where twof took about 24 minutes; November's record has it at about 14. The cause is NOT found. Time twof alone on the rig and in a container, then at the commit of November's reading: if the code is as fast as it was then, the machine is slower and the cap needs a measured value for twof; if not, find the commit that slowed it. Do not raise the cap before knowing which.",
         why: "A device that did not finish is left out of every count below it, and a gate that is red for two reasons hides the third.",
@@ -6182,14 +6232,14 @@ export const NEXT_ROUNDS = [
     // ---- 2026-12-22 -- THE RAIN GARDEN (brain/FLY_RAIN_WORLD_WIP.md; rain-garden.html). Stage 1 (ground, water, rings, falling rain, the fly's eye in it) is done: 10 of 13 forecasts held. Lightning is done: 9 of 11. The swaying tree is done: 11 of 15. The calm perched fly is done: 11 of 14. Clouds with shape are done: 11 of 13. The pond is done: 7 of 10. The predator's shadow is done: 8 of 14. The steep dive is mended up to 45 degrees: 8 of 10. The dive from overhead is mended up to 75: 9 of 11, then 11 of 11, and from straight above: 11 of 13. The tree's shade is done: 8 of 9, and on its own leaves: 8 of 8. The attacks it missed in that shade are mended and it has its left eye: 15 of 16. A predator that leaves no longer startles it, beside the pond's ripples, in the shade, on the branch or in rain: 11 of 11. A trained fly roams it, finds its way by the sky and does not startle itself: 17 of 17. Looking round twice does not help it, holding its compass while it looks round does: 12 of 13. The pond mirrors the birch, which neither startles it nor hides a predator from it: 10 of 10. Lightning thunders for whoever watches (world/thunder.mjs), and a door west of Avatar Town's fountain opens the garden on the trained fly. On a GTX 1080 the page draws what the answer key says, at 0.38 of real speed: 4 of 8. The calm fly's hard cases are flown: its cells remember for a twentieth of a second and nothing counts in its first quarter second, and it stays calm and sees more of what is faint or comes from below: 18 of 21. What is left:
     {
         id: "rain-garden-adapting-eye",
-        blocker: "OPEN",
+        blocker: "DONE -- built and flown 2027-01-01 (section 27 of brain/FLY_RAIN_WORLD_WIP.md), and NOT taken onto the page: from below 34 of 40 in time against 32, where 3 more were asked for. It lost no flight and did away with all 3 false startles in 46 quiet flights, so it may be worth a larger round of its own; gardens from 1599 on.",
         what: "What the clouds left out (section 6 of the note): the fly's eye does not get used to bright and dim.",
         how: "It needs a published time course of a fly's photoreceptors or lamina cells getting used to a new light level; look that up first, then register.",
         why: "Going from sun into cloud changes the light on the ground threefold, and a real eye makes most of that go away.",
     },
     {
         id: "rain-garden-roaming-flies",
-        blocker: "OPEN -- TAKEN 2026-12-27 by another chat (Keith: \"stage 14, our flies in the rain garden, will be worked on by different chat.\"). The walking life is there; the fly chat's files are not for others to edit.",
+        blocker: "DONE -- 2027-01-02 (Keith: \"1, 4, 5, 6\"). Flight and the smell on the wind are the fly-day chat's, in rain-garden-flight.html. The second fly is section 34 of brain/FLY_RAIN_WORLD_WIP.md: brain/flySuitor.mjs, and a box in rain-garden.html. He follows her by his own lenses, in front 0.95 of the time in 24 fresh gardens. Left over: a perch to walk along (world/swayTree.mjs's perchFrame gives one seat), and the far end of the pond, which he takes for her when he is alone.",
         what: "The rest of stage 3: the fly chat's flies court, fly and follow a smell here. Today one trained fly walks in the garden: it finds its way between two flowers by the sky, learns by smell which one is bad, goes home, and leaps from what comes at it (brain/flyRoam.mjs, section 17 of the note).",
         how: "brain/flyRainLife.mjs's setGuest takes any fly model that moves itself: every 10 ms it is handed what its eyes last saw, which side's Giant Fiber fired and the wind, and answers with the pose of its eye and its own turn. brain/flyRoam.mjs's createGuest is the example, and the last paragraph of section 17.4 says what the fly gets and what draws it. "
             + "Not there yet: real flight, a second fly for the first to see, a smell that the wind carries, a way to walk along a branch (world/swayTree.mjs's perchFrame gives one seat). Their own page looks through the flat screen and the shorter eye, which miss every steep dive: flyBothEyes.mjs's pageEyes gives both eyes taller, with the screens that see it. Measure the frame time on the rig first.",
@@ -6204,15 +6254,14 @@ export const NEXT_ROUNDS = [
     },
     {
         id: "rain-garden-fly-blind-spots",
-        blocker: "OPEN -- a registered round in the sandbox, about half an hour of flights.",
-        what: "Where the garden's fly still does not see a dark predator in time (brain/FLY_RAIN_WORLD_WIP.md section 22.6): from under its own branch (0 of 4), and one that arrives just as it ends a quick turn of 60 degrees or more (0 of 3), since its looming cells start afresh in every step of such a turn. Thinly: from behind (one of two missed), and faint ones (a fifth of the contrast: 8 of 14 missed; a tenth: all 14).",
-        how: "The turn: real flies' visual cells are told of the fly's own turns and their answer to it is taken away (Kim, Fitzgerald and Maimon 2015, doi 10.1038/nn.4083; Fenk, Kim and Maimon 2021, doi 10.1016/j.cub.2021.09.068), and a walking fly turns by some 15 degrees in a tenth of a second (Geurten et al. 2014, doi 10.3389/fnbeh.2014.00365), not by 60 and more. "
-            + "Two things to try in practice: many small quick turns with still moments between, or the shift the turn alone would make taken out of what the cells see, instead of starting them afresh. The branch: the eye has no view through it, so only another seat, or the fly looking over its edge, could help. Fresh gardens from 1345.",
-        why: "What is left is no longer the rule for counting: LASTS was kept for what it could mend, and these two it was not meant to.",
+        blocker: "DONE 2027-01-02 (claude/sweet-lovelace-8leivh): what is left is how the fly is built (sections 31 and 32). The turn was mended on 2026-12-31 (section 25: 12 of 12 in time with small steps) and the seat on 2027-01-01 (section 26: at the limb's end 30 of 40 from below in time against 3 of 10, and the page's fly sits there now). An eye that gets used to light was tried for the rest (section 27): 34 of 40 against 32, too little by its own rule, and not on the page. Why it misses was read the same day (section 29): its own swaying, on both sides alike; not the eye, the wiring or the pond. Then it got a head that holds steady (section 30): 63 of 72 from below in time against 56, no more false startles in 180 s of sitting, and it is on the page. The nine it misses were read on 2027-01-02 (section 31): six are one false start, one is late by the birch's motion, two come from where hardly any looming cell looks. Nothing to mend in them. Faint ones were read the same day (section 32): at a fifth of the contrast it sees 39 of 48 in time, at a tenth 22, and there no bar could tell them from leaves. The steady head had 4 false startles there where the neck as it was had 1; in 65 fresh sits made to test it (section 33) it was 2 against 5, so that was chance.",
+        what: "Where the garden's fly still does not see a dark predator in time (brain/FLY_RAIN_WORLD_WIP.md sections 22.6, 25.8 and 26.4): from far below ahead (60 degrees), where four of 88 cells look and it hangs on one of them (section 31); from 150 round, behind, where no cell or one looks; and what has a tenth of the contrast or less (section 32).",
+        how: "Far below is how the fly is built: leave it, unless the eye map changes. So are behind and the very faint. Nothing else is open. Gardens from 1718 on are fresh.",
+        why: "The easy ones are done: the rule for counting, the turn and the seat. These want to be understood before anything is flown again.",
     },
     {
         id: "rain-garden-more-than-one-cell",
-        blocker: "OPEN -- a small registered round in the sandbox, about ten minutes of flights.",
+        blocker: "CLOSED -- 2026-12-31 (brain/FLY_RAIN_WORLD_WIP.md section 24): 4 cells at once are never false in 90 flights, but see small and fast predators too late (0 of 20 in time); 2 cells are still false in 14. The calm fly the page has was false in none and saw all 60 in time, so it stays and no number is built in.",
         what: "The Giant Fiber here fires when ONE of 57 looming cells is active for one frame; nearly every false alarm in the rain is that. A coming predator turns on 8 or 9 at once. Does asking for more at once stop the false alarms and keep every escape?",
         how: "Fresh seeds (not 101 to 110). Registered before flying: a threshold of 2 and of 4 cells, against the model as it is, on LOOM (several speeds and sizes, since a slow or small predator may light fewer cells), RECEDE, VANISH, PASS and RINGS; the cost is escapes lost or later, in frames. Then ask why the rings do it: the same rings held still but flickering, against rings that spread.",
         why: "Post hoc on stage 1's record, 2 cells would leave 0 of 10 false alarms for a leaving predator (9 today) and 1 of 10 for rings (6). A threshold chosen after seeing the numbers is a guess until fresh seeds say so. "
@@ -7301,10 +7350,24 @@ export const NEXT_ROUNDS = [
     // ---- 2026-12-25 -- recorded by me from the rig's reading, not on Keith's direction; whether it is built is Keith's call. ----
     {
         id: "fly-real-light-panel",
-        blocker: "OPEN",
+        blocker: "CLOSED -- 2027-01-01 by claude/sweet-lovelace-8leivh (docs/fly-real-light.md, 7.2). In the panel the moving fly costs 1.32 ms back to back where it was 2.06, and the first picture comes after 2.66 s where it was 4.23. Left: once a refresh a picture still takes the card 6 ms, most likely because its clock drops when it has little to do; 2 s to the first picture is not met; the fly in the air has an entry of its own.",
         what: "The rig read the lifelike fly on 2026-12-25 (docs/fly-real.md, 6.4; GTX 1080): a moving picture in the 420 x 230 panel costs the card 5.75 ms where the row asked for 4; the first picture comes 4.23 s after the page opens where it asked for 2; and a fly in the air costs about 24 ms in the 1920 x 1080 view, which is under 60 pictures a second. The large view costs only 9 percent more than the panel with 5.4 times as many pixels, so the work is in the fly and not in the pixels: 272,550 triangles, drawn once for the eye and once for the shadow of each of two lamps. The male has the same triangles and the same drawing orders.",
         how: "First measure how the two numbers split: the 5.75 ms between the picture and the two shadows, the 4.23 s between the building in the worker, the card's programs and the first picture (the model itself was in memory after 1.59 s). Then a fly with fewer triangles for the panel and for the shadows, checked against the full one by outline and by difference of the pictures; the large view keeps the full fly at least when it stands still. The bounds stay 4 ms and 2 s, and a round of its own registers its rows before any code.",
         why: "Section 4 of the register says that a miss of the panel's row calls for this, and it would serve both flies at once.",
+    },
+    {
+        id: "fly-real-flight-large",
+        blocker: "CLOSED -- 2027-01-01 (docs/fly-real-flight.md): its wings are drawn in a layer of half the size while it flies. A GTX 1080 takes 10.1 ms a picture in the 1920 x 1080 view (23.3 before); the dots of the wings differ by 0.2 of 255, and no other state changed by a bit.",
+        what: "The lifelike fly in the air cost a GTX 1080 about 24 ms a picture in the 1920 x 1080 view, which is under 60 pictures a second.",
+        how: "As it was done; fewer copies were not needed.",
+        why: "Left out of the lighter fly of 2026-12-31 because no triangle of the body is in it.",
+    },
+    {
+        id: "fly-real-first-picture",
+        blocker: "CLOSED -- DONE 2027-01-01 (docs/fly-real-first-picture.md): 1.43 s on the GTX 1080. What shines back comes as a file, the model's build is written out (the same bytes in under half the time), and its worker begins before the card is asked for.",
+        what: "The lifelike fly's first finished picture comes 2.08 s after its page is opened in a new browser (GTX 1080; 2.66 before 2027-01-01), where 2 s were asked for (docs/fly-real-flight.md, the rig's result).",
+        how: "Two things run side by side and end together, so both must shrink: the program that lights the surroundings, 1.1 s the first time a browser makes it (0.05 s later), and the worker that builds the model, 1.25 s, of which the hairs are about half. Ideas: surroundings worked out beforehand and shipped as a picture; the hairs' points baked or built with fewer steps to the same bytes; asking for the card's name after the first picture. Register first.",
+        why: "It misses by 0.08 s. Small, but the bound was Keith's round's, and it was not moved.",
     },
     // ---- 2026-12-23 -- THE REST OF THE AVATARS AND THE AI'S FEELING, by Keith's direction. Each is its own round and any can go first, except where its blocker says. ----
     {
@@ -7368,7 +7431,7 @@ export const NEXT_ROUNDS = [
         id: "town-live-check",
         blocker: "HARDWARE -- a Quest 3, a TV, a webcam, a microphone and real lamps, all of them Keith's.",
         what: "Avatar Town meets real things for the first time: a headset, TVs, a Roku, a webcam, a voice, lamps, a graphics card. All of it was built against pretend ones.",
-        how: "docs/LIVE_CHECK_AVATARS.md is the list to walk through, sections 1 to 17; begin with 14 (the camera and the TV) and 15 (the Quest 3). The likeliest trouble is how smoothly the headset draws the town, and what a real TV makes of a live picture. Mend what it finds, and give each mend a row in the gate that should have caught it.",
+        how: "docs/LIVE_CHECK_AVATARS.md is the list to walk through, sections 1 to 17; begin with 14 (the camera and the TV) and 15 (the Quest 3). Since 2026-12-31 also the alien garden (north end of the street, east side) by day and night, in the headset, and with a friend on a second computer; and alien-plants.html on a real graphics card. The likeliest trouble is how smoothly the headset draws the town, and what a real TV makes of a live picture. Mend what it finds, and give each mend a row in the gate that should have caught it.",
         why: "Keith (2026-12-25), of the ten rounds suggested once Avatar Town was finished: \"Add all to backlog. Let's do 7, 8, and 10 ... We will do 9 when we publish here\", and then \"And item 4\".",
     },
     {
@@ -7401,14 +7464,14 @@ export const NEXT_ROUNDS = [
     },
     {
         id: "town-day-and-night",
-        blocker: "OPEN -- DONE in part 2026-12-30 by claude/focused-allen-haxlqm: the hours, the sunset, the windows and the street lamps are in (world/townDay.mjs, world/townDayScene.mjs), and so is the real weather where the owner is, with its sunset (world/townRealWeather.mjs); besides, snow, fog and raining fire (world/townFire.mjs), cars that slide on ice, and Ada and Bo who mind the weather (ui/townReact.mjs). Free for any chat: following the owner's real lamps; the guest car on another computer knows nothing of ice or fire yet.",
+        blocker: "OPEN -- DONE in part 2026-12-30 by claude/focused-allen-haxlqm: the hours, the sunset, the windows and the street lamps are in (world/townDay.mjs, world/townDayScene.mjs), and so is the real weather where the owner is, with its sunset (world/townRealWeather.mjs); besides, snow, fog and raining fire (world/townFire.mjs), cars that slide on ice, and Ada and Bo who mind the weather (ui/townReact.mjs). The nearest street lamps follow the owner's real lamps since 2026-12-31 (world/townLamps.mjs), never tried on a real one. Free for any chat: the guest car on another computer knows nothing of ice or fire yet.",
         what: "Avatar Town keeps the hours: a real clock's sun, a sunset, lit windows and street lamps, which can follow the owner's real lights. And the real weather where the owner is.",
         how: "The town is lit once, for noon: avatar-town.html sets its sky, its fog, one HemisphereLight and one DirectionalLight and leaves them. Put the hour into one pure module (the sun's height and colour, the sky's two colours, how lit a window is), let world/townScene.mjs draw windows and lamps from it, and let ui/townHome.mjs say what the real lamps are doing. simulation/DayNightCycle.js is the engine's own cycle for its other worlds. The headset cannot afford many lights: lamps glow, and only the few nearest shine. The weather (added 2026-12-26): the town has fine, clouds, rain and storm, picked by hand (world/townWeather.mjs), and the bridge answers /weather/forecast.",
         why: "Keith (2026-12-25), of the ten rounds suggested once Avatar Town was finished: \"Add all to backlog. Let's do 7, 8, and 10 ... We will do 9 when we publish here\", and then \"And item 4\".",
     },
     {
         id: "town-make-it-yours",
-        blocker: "OPEN -- FREE FOR ANY CHAT; mark the row TAKEN with your branch first.",
+        blocker: "DONE -- 2026-12-31 (claude/focused-allen-haxlqm): ai-bridge/townThings.js, world/townThings.mjs, world/townThingsScene.mjs, ui/townThings.mjs; tools/ship/townThings-selfcheck.mjs. Never tried between two computers.",
         what: "Place your own models, signs and pictures in Avatar Town. They are still there next time, and friends see them.",
         how: "world/townPlaces.mjs says what stands where and what can be walked through, and world/townScene.mjs draws it. A placed thing is a file, a place, a turn and a size: kept by the bridge beside the town's room (ai-bridge/routes/town.js) so that friends are sent the same list, with the models served from where Make My Avatar saves them. Only the town's owner places things, and a model from a friend is not taken in.",
         why: "Keith (2026-12-25), of the ten rounds suggested once Avatar Town was finished: \"Add all to backlog. Let's do 7, 8, and 10 ... We will do 9 when we publish here\", and then \"And item 4\".",
@@ -7422,10 +7485,150 @@ export const NEXT_ROUNDS = [
     },
     {
         id: "town-houses-of-the-peers",
-        blocker: "OPEN -- FREE FOR ANY CHAT; mark the row TAKEN with your branch first.",
+        blocker: "DONE 2026-12-31, twice: claude/focused-allen-haxlqm (ai-bridge/townPeers.js, world/townRow*.mjs, ui/townRow.mjs: friends see them too, as the owner chooses) and claude/busy-wozniak-3g5zgb (ai-bridge/townMachines.js, world/townMachines*.mjs, ui/townMachines.mjs: a panel for the owner alone). Joined for v4956: the first has the houses, on one lawn, and the second the panel. Never tried with two real computers.",
         what: "Each SweK computer has a small house in Avatar Town that shows whether it is there, its build and what it is doing.",
         how: "GET /lighthouse holds who has checked in; server.html and report.html show it. world/townPlaces.mjs says what stands where and world/townScene.mjs draws it. Friends and a public broadcast must not be shown the machines' names unless the owner says so.",
         why: "Suggested on 2026-12-26 by the chat that built Avatar Town; Keith, that day: \"Backlog the items so another chat can see the items\".",
+    },
+    {
+        id: "town-gpu-brain-statue",
+        blocker: "DONE -- 2026-12-31 (claude/focused-allen-haxlqm): world/townMind.mjs, world/townMindScene.mjs, ai-bridge/townMind.js (GET /town/mind), ui/townMind.mjs; tools/ship/townMind-selfcheck.mjs. Seen with maps from the brain's own processor solver; never with the brain itself on a graphics card.",
+        what: "A glass brain on a pedestal in Avatar Town with the GPU brain's live map in it: walls, danger, goals and which way it sends everybody. It lights at each new map.",
+        how: "The map is the one the brain publishes for its game (POST /ai/brain/flowfield), made at most 40 by 40 by the bridge. Friends in the town see it, without the names of the computer or the card.",
+        why: "Keith, 2026-12-31: \"like the fly model statue in the avatar plaza, can we also make one for a gpu brain, that shows activity and what the gpu brain is mapping out?\"",
+    },
+    {
+        id: "town-robot-fire-brigade",
+        blocker: "DONE -- 2026-12-30 (claude/focused-allen-haxlqm): world/townBrigade.mjs, the hose in world/townFire.mjs, helmets and water in world/townRobotsScene.mjs, ui/townRobots.mjs; tools/ship/townBrigade-selfcheck.mjs. Not seen on a graphics card.",
+        what: "When it rains fire on Avatar Town, the three robots put on helmets, hurry to the flames by the GPU brain's map and put them out with water. The owner clicks on a fire to say which first.",
+        how: "Every page works out its own fires, as before, and its robots put out what burns there; only the owner's page picks where they go.",
+        why: "Keith, 2026-12-30: \"yes, start on the robot fire brigade\".",
+    },
+    {
+        id: "town-gate-to-your-own-town",
+        blocker: "DONE -- 2026-12-30 (claude/focused-allen-haxlqm): world/townOwnGate.mjs, ui/townOwnGate.mjs, my-town.html?start=walk, and <meta name=\"swek:private\"> in ui/guide.mjs; tools/ship/townOwnGate-selfcheck.mjs. Tried on a made-up village only.",
+        what: "A gate in Avatar Town, like those to Racing City and the Rain Garden, that leads to the owner's real town (my-town.html): walk, drive or take the tour.",
+        how: "It stands on the grass by the road to the pier, only on the owner's own page and not while a picture goes out. Through it you are on foot by your house. \"What is this?\" passes nothing of that page on to an AI.",
+        why: "Suggested to Keith on 2026-12-30.",
+    },
+    {
+        id: "own-town-my-house",
+        blocker: "OPEN -- put off by Keith on 2026-12-31 (\"let's backlog making my house till later\"): ask Keith before starting.",
+        what: "The owner makes their house in my-town.html look like their own: the colours of walls and roof, the number of floors, and where the door, the driveway and the trees go.",
+        how: "Suggested, nothing built. Keep it in this browser beside the chosen house (setHome in render/cityPick.mjs) and never send it anywhere. render/townFromMap.mjs guesses all of it today: heightOf, WALLS, ROOFS, DOORS and front(); the trees are render/townGround.mjs's. The house is one of many in merged layers, so either rebuild the layers with the owner's choices in the plan, or leave that house out and draw it by itself.",
+        why: "Suggested on 2026-12-30 after the owner's own town got its hours and weather; the guesses are seldom right for one's own house.",
+    },
+    {
+        id: "own-town-sound",
+        blocker: "DONE 2026-12-31 -- world/townSounds.mjs, ui/myTownSound.mjs, the button Sound in my-town.html. Gate: tools/ship/townSounds-selfcheck.mjs, which measures at each ear what the browser plays; faults planted: one foot only, crickets by day, doors that hiss and hiss, everything from one place, no thunder; all caught. NOBODY HAS LISTENED TO IT: whether it is pleasant is Keith's to say.",
+        what: "Cars, rain, wind, thunder, birds by day, crickets at night, one's own steps, engine and bus are heard, each from where it is.",
+        how: "All of it is made by sums, no recordings. A panner gives the direction, our own sums the loudness; the nearest seven cars sound. It starts at the first press, as browsers demand.",
+        why: "Keith, 2026-12-31: \"yes, start on sound in my own town.  also items 2 and 4.\"",
+    },
+    {
+        id: "own-town-front-door",
+        blocker: "DONE 2026-12-31 -- world/townIndoors.mjs (the sums), ui/townIndoors.mjs (the picture), ui/roomBuild.mjs (reading a scanned room, taken out of ui/townRoom.mjs), the buttons Go in at my door and This is my front door. Gate: tools/ship/townIndoors-selfcheck.mjs, on the page and with a pretend headset. Eight planted faults caught: a door between two rooms taken for the front one, a scan shrunk, walls that let one through, a doorway as wide as the house, the town seen indoors, rooms seen through the walls from outside, a scan's wall left standing in the doorway, a headset's hands wiped away. NOT TRIED: a real scan, a real headset, a graphics card.",
+        what: "The door of the owner's house in their own town opens when they walk up, and behind it are the rooms they scanned for My home in Avatar Town, at their own size; in and out on foot, by a button, or in a headset.",
+        how: "A scan is seldom as large as the house on the map, so from outside the rooms are drawn only where the doorway is (the stencil), and from inside the town is. Which door of the scan is the front one is guessed from its plan, from a doorway that was cut, or else the middle of a side; the owner can say another, which is kept in the browser. Only one floor, and only rooms scanned in the same browser at the same address: they are never sent anywhere. The rooms are lit as they were scanned, by day and by night.",
+        why: "Keith, 2026-12-31: \"yes, start on the front door\"",
+    },
+    {
+        id: "own-town-whole-home",
+        blocker: "DONE 2026-12-31 -- world/roomHeights.mjs (stairs), world/townIndoors.mjs (raise, padsOf), ui/townIndoors.mjs (lamps, the fly), the buttons Lamp and Fly and the menu for the floor in my-town.html. Gate: tools/ship/townIndoors-selfcheck.mjs. NOT TRIED: a real scan with stairs, a real headset.",
+        what: "Behind the owner's front door: stairs that are in a scan can be climbed; a room scanned by itself can be said to be on another floor, and rings on the floor lead there; the rooms get dark with the town and have lamps; the fly of My home lives on the ground floor.",
+        how: "Eleven planted faults caught, among them a wall that was climbed from inside it. A lamp lights its own room only: the plan's lamps, or one under the ceiling where nobody knows of any. The light is spread by distance over the colours of the scan, without shadows. The rings are there because nobody knows where the stairs are between rooms that were scanned one by one. The room with the front door stays on the ground floor. The fly keeps to the ground floor and hides nowhere.",
+        why: "Keith, 2026-12-31: \"lets do 1, 2, 3 and put 4 in backlog\" (1: the inside of the home; 3: the fly at home)",
+    },
+    {
+        id: "own-town-real-lamps",
+        blocker: "DONE 2026-12-31 -- ui/roomLamps.mjs, ui/townIndoors.mjs, my-town.html (the menu of real lamps, the button Switch the real lamp). Gates: tools/ship/roomLamps-selfcheck.mjs, tools/ship/townIndoors-selfcheck.mjs. Fourteen planted faults caught. NOT TRIED: a real lamp.",
+        what: "The lamp of a scanned room behind the owner's front door is one of their real lamps: on and off, brightness and colour. The Lamp button switches the real one too, once the owner has allowed it.",
+        how: "The owner chooses the lamp for each room; nothing is guessed from names. Only a press switches a real lamp, never dusk or walking in. The room shows what the real lamp says, not what was wished. Lamps that cannot be asked (Govee, OpenRGB) are switched but not followed. One lamp to a room.",
+        why: "Keith, 2026-12-31: \"continue with real lights\"",
+    },
+    {
+        id: "own-town-deliveries",
+        blocker: "OPEN -- put off by Keith on 2026-12-31 (\"let's hold off on the delivery game\"): ask Keith before starting.",
+        what: "A delivery game in my-town.html: fetch packages and bring them to houses in the owner's own streets, on foot, by car or by bus, before the time runs out.",
+        how: "Suggested, nothing built. streets, nodeBy and ways in world/townVisit.mjs give the shortest way between two houses, so the time can be fair for each trip; doorwayOf in render/townFromMap.mjs says where a door is. Traffic lights, ice and rain are there already. Scores stay in the browser.",
+        why: "Suggested on 2026-12-31: there is much to see in the owner's town and nothing to do.",
+    },
+    {
+        id: "own-town-living-room-tv",
+        blocker: "OPEN -- put in the backlog by Keith on 2026-12-31 (\"add the other items to backlog\"); free for any chat.",
+        what: "Town TV on a wall of the owner's scanned room, on a wall they choose.",
+        how: "Suggested, nothing built. Look first how Town TV gets its picture outside Avatar Town. Everything behind the front door is drawn through a stencil (ui/townIndoors.mjs: renderOrder from MARK, dressFly shows how a foreign thing is fitted in); the wall can be picked as frontAt in world/townIndoors.mjs does it.",
+        why: "Suggested on 2026-12-31 after the inside of the home was finished.",
+    },
+    {
+        id: "own-town-invite-a-friend",
+        blocker: "OPEN -- put in the backlog by Keith on 2026-12-31 (\"lets do 1, 2, 3 and put 4 in backlog\"): ask Keith before starting, because it shows others where Keith lives.",
+        what: "A friend comes along into the owner's own town in my-town.html: the two walk or drive there together.",
+        how: "Suggested, nothing built. A guest would see the real street, so it is off until the owner invites one person, for one visit, and the scanned rooms need a yes of their own. ui/townFriends.mjs is how friends come into Avatar Town and could carry the places; the map would have to go from the owner to the guest, or be asked for by the guest, which gives the address away either way. Town TV, films and the live cameras stay out, as now.",
+        why: "Suggested on 2026-12-31 after the front door.",
+    },
+    {
+        id: "own-town-buses",
+        blocker: "DONE 2026-12-31 -- world/townBus.mjs, ui/townBusScene.mjs, the buses among the traffic of world/townLife.mjs, the button Take the bus. Gate: tools/ship/townBus-selfcheck.mjs, on the page and with a pretend headset; faults planted: taken in from across the street, taken in again at once, thrown out at every stop, a headset left behind, a page that lets the bus run ahead; all caught. NOT CAUGHT: a seat that takes a moment to find its height, which on level ground nobody would see. NOT TRIED: a real headset.",
+        what: "A made-up bus drives a round of the real streets, stops for people and at red lights, and takes one along, by a window seat or standing in a headset.",
+        how: "The line is a round without turning on the spot, about 2.3 km, a stop every 260 m. Where the streets have no round there is no bus. The names of its stops are those of the streets; no real timetable or line is used. On the GTX 1080 the view from the bus takes 6.7 ms at 1920 x 1080.",
+        why: "Keith, 2026-12-31: \"yes, start on sound in my own town.  also items 2 and 4.\"",
+    },
+    {
+        id: "own-town-headset",
+        blocker: "DONE 2026-12-31 -- ui/myTownHeadset.mjs, the button Enter VR in my-town.html. Gate: tools/ship/myTownHeadset-selfcheck.mjs, with a pretend headset; faults planted: turned the wrong way, turned on and on, let go into a house, a step where the headset lost its place, shadows kept when slow, the page's own loop not given back, somebody sitting left low, through walls, through parked cars; all caught. NOT TRIED WITH A HEADSET: a real town is about 1.3 million triangles, which may be heavy for one that has no computer behind it. READ ON THE GTX 1080, 2026-12-31, two pictures of 1832 x 1920 a frame, a pretend headset: 9.4 ms by day and 8.8 ms at night in the rain, 98 in 100 within 12.7, where 72 a second allows 13.9. It stood close to a large building; what a real headset and its link add is not in it.",
+        what: "Stand on your own street in a headset: walk by stick, by the ring or by your own steps, among the town's people and traffic, by the hour and weather there.",
+        how: "The hands' sums, ring, veil and hints are Avatar Town's (world/townTouch.mjs, world/townHeadsetScene.mjs). A headset lets a page in only over a secure link, so open My Town through the tunnel.",
+        why: "Keith, 2026-12-31: \"yes, start on the more realistic streets, and item 2\".",
+    },
+    {
+        id: "own-town-realistic-streets",
+        blocker: "DONE 2026-12-31 -- world/townRules.mjs (one-way, lights, parking), world/townLife.mjs, ui/townCrowd.mjs. Gate: tools/ship/townStreets-selfcheck.mjs; faults planted: red lights passed, the tour down a one-way street, cars parked into bends and streets, an old kept map not asked for again; all caught. Known: in seven runs of 90 s on the map of Hanover, New Hampshire, two had cars brushing one another for about half a second where streets meet at odd angles, one had a bicycle pass a red light, and now and then somebody walks through the corner of a parked car.",
+        what: "The owner's own town has the map's one-way streets and traffic lights, with cars parked along the kerb and on drives, and nine bicycles.",
+        how: "Where the map has lights they stand in the map's place; the timing is made up. The map seldom says where one may park, so parked cars are mostly guessed. A map kept from before is asked for once more, for the lights.",
+        why: "Keith, 2026-12-31: \"yes, start on the more realistic streets, and item 2\".",
+    },
+    {
+        id: "own-town-people-and-traffic",
+        blocker: "DONE 2026-12-31 -- world/townLife.mjs (who goes where) and ui/townCrowd.mjs (ten draws). Gate: tools/ship/townLife-selfcheck.mjs; faults planted: the wrong side of the street, cars that do not see you, no turns at a crossing, people through walls, no umbrellas, nobody goes home, people out of nothing, no care on ice, a car one can stand in, a tour that does not wait or keeps to the middle, a car that will not back up for the tour; all caught. Its speed on a card: tools/ship/townCardRun-selfcheck.mjs, section 4.",
+        what: "Cars drive the real streets of the owner's own town and people walk beside them; all are made up.",
+        how: "26 cars and 44 people live within 260 m of you and come back out of your sight. Traffic lights, one-way streets, parked cars and bicycles came after: own-town-realistic-streets.",
+        why: "Keith, 2026-12-31: \"yes, start on people and traffic in my own town\".",
+    },
+    {
+        id: "own-town-real-time-and-weather",
+        blocker: "DONE 2026-12-30 -- my-town.html follows the hour and the weather there: ui/townSky.mjs, world/townNight.mjs. Gate: tools/ship/townSky-selfcheck.mjs; its speed on a card: tools/ship/townCardRun-selfcheck.mjs, section 4. READ ON THE GTX 1080, 2026-12-31, before the new streets, buses and sound: Hanover, 1.35 million triangles, 5.6 to 6.3 ms a frame at 1920 x 1080.",
+        what: "The owner's own town has the real sun, dusk, lit windows, street lamps, headlights, rain, snow, fog and storms, or the hour and the sky one picks.",
+        how: "The weather is asked for by a place rounded to a kilometre. The street lamps are guessed along the streets where there are houses: the map seldom has them.",
+        why: "Keith, 2026-12-30: \"yes, start on the real time and weather in my own town.  1 and 2 first, then 3, and 4\".",
+    },
+    {
+        id: "town-guest-car-ice-and-fire",
+        blocker: "DONE 2026-12-30 -- each page of the town tells the room what its street is like in a word (streetWord and streetFrom in world/townFire.mjs, `street` in a step of ai-bridge/routes/town.js); brain/townDriver.mjs drives slower on ice, round what burns, and hits nobody. Gate: tools/ship/townCar-selfcheck.mjs.",
+        what: "The car that a friend's computer sends into Avatar Town knows ice and fire, as the owner's and the brain's cars do.",
+        how: "world/townRace.mjs takes { ice, fires }; the guest's car is driven elsewhere (ui/townBrains.mjs, brain/townDriver.mjs).",
+        why: "Left over from the weather round of 2026-12-30.",
+    },
+    {
+        id: "gpu-brain-maps-the-town",
+        blocker: "DONE -- 2026-12-31 (claude/focused-allen-haxlqm): world/townGround.mjs, world/townRobotsScene.mjs, ui/townRobots.mjs, ai-bridge/townMind.js (POST /town/mind); tools/ship/townGround-selfcheck.mjs. The brain itself did it on a processor; on the GTX 1080 (peer job gate-towncardrun-29ede5ad-tqw11j, 2026-12-30): it found the card, mapped the town 2.1 s after it was started, 10.8 ms a map, by its processor solver, which is its default even with a card, and all three robots arrived. The town there at 1920 x 1080, half of the frames within: noon 7.6 ms, night 8.6, storm 9.1, snow 8.8, fire 8.8; every view 98 in 100 within 15.6. The card was a fifth in use just before.",
+        what: "While no game uses it, the GPU brain maps Avatar Town, and three robots go through the plaza by its map. The owner clicks on the ground to send them.",
+        how: "The town goes to the brain as one more snapshot, so brain.js needs no change for it. A game always comes first. People, cars and each other the robots see for themselves.",
+        why: "Keith, 2026-12-31: \"yes, start on the gpu brain mapping avatar town. items 1, 2, 3, and 4.\"",
+    },
+    {
+        id: "fly-walks-in-quadverse",
+        blocker: "DONE -- 2026-12-31 (claude/focused-allen-haxlqm): ui/flyWalk.mjs knows it by its program. From its public source only: never tried in the game itself.",
+        what: "The fly walks about in Quadverse (github.com/klotzbrocken/Quadverse) on the town's big screen, as in Skyrim and Fallout.",
+        how: "Its game runs as quake3e.x64.exe with a view 100 degrees wide. The fly presses W and the space bar and turns the mouse; it does not aim or shoot. Shot, it gets up again by itself after about 20 seconds (g_forcerespawn). For one's own matches against the computer's players.",
+        why: "Keith, 2026-12-31: \"would we be able to have the fly go in https://github.com/klotzbrocken/Quadverse/releases ?\"",
+    },
+    {
+        id: "town-new-vegas-model",
+        blocker: "OPEN -- DONE in part 2026-12-31 (claude/focused-allen-haxlqm): the reader (gfx/vegasModel.mjs), the archives (ai-bridge/vegasFiles.js), the pedestal and its panel (world/townVegas.mjs, ui/townVegas.mjs); tools/ship/vegasModel-selfcheck.mjs. Only ever tried on files made in that check: needs a few model files from the owner's own copy, or the owner to try it. Bodies that move are later.",
+        what: "A model from the owner's own Fallout: New Vegas on a pedestal in Avatar Town.",
+        how: "A reader for the game's own files (NIF models, DDS pictures, BSA archives), things that do not move first. It stays on that computer and is shown to its owner only; friends, Town TV and broadcasts see an empty pedestal, because the game's art is not ours to pass on.",
+        why: "Keith, 2026-12-31: \"would we be able to have a fallout new vegas model import and show in the avatar plaza?\"",
     },
     {
         id: "town-news-on-tv",
@@ -7443,7 +7646,7 @@ export const NEXT_ROUNDS = [
     },
     {
         id: "town-doorbell-and-board",
-        blocker: "OPEN -- FREE FOR ANY CHAT; mark the row TAKEN with your branch first.",
+        blocker: "DONE -- 2026-12-30 (claude/focused-allen-haxlqm): ai-bridge/townDoor.js, world/townBoard.mjs, world/townBoardScene.mjs, ui/townBoard.mjs; tools/ship/townDoor-selfcheck.mjs. Never tried with a real lamp or between two computers.",
         what: "A real lamp blinks when a friend arrives in Avatar Town, and friends can leave notes on a board for whoever comes later.",
         how: "ui/townFriends.mjs calls came(p) when somebody arrives. The lamp is one the owner picks, goes back to how it was, and blinks at most once in a while. Notes are kept by the bridge beside ai-bridge/routes/town.js, short, plain text, limited in number, and the owner can take any down; they stay out of a public broadcast, as what friends type does.",
         why: "Suggested on 2026-12-26 by the chat that built Avatar Town; Keith, that day: \"Backlog the items so another chat can see the items\".",
@@ -7491,11 +7694,46 @@ export const NEXT_ROUNDS = [
         why: "Keith (2026-12-30): \"yes, add tinydroid to v4955 and backlog the other two\".",
     },
     {
+        id: "town-garden-that-lives",
+        blocker: "DONE 2026-12-31 on claude/busy-wozniak-3g5zgb: world/townGarden.mjs WILD, and the fly goes to the plants. tools/ship/townGarden-selfcheck.mjs.",
+        what: "The alien garden lives on its own: its plants cross and drop seeds, so that new kinds stand there between visits, and the town's fly carries the pollen.",
+        how: "world/townGarden.mjs has the beds, breed() and the ages, ai-bridge/routes/town.js a room's garden; a child is a recipe of its parents and a seed, so what happens while nobody looks can be worked out from the clock, the same on every page.",
+        why: "Suggested on 2026-12-31, after the alien garden; Keith, that day: \"2, 4, 5, 7, and backlog the other items for later\".",
+    },
+    {
+        id: "alien-plants-elsewhere",
+        blocker: "DONE 2026-12-31 on claude/busy-wozniak-3g5zgb: the voxel world (ui/voxelPlants.mjs, the demo ALIEN PLANTS GROW HERE) and the submarines' floor (render/alienReef.mjs). Atlantis is a city on dry land drawn by WebGPU and has no seabed. The rain garden: its own row, alien-plants-rain-garden.",
+        what: "Alien plants on the Atlantis seabed, in the voxel world, and in the rain garden for its fly to find.",
+        how: "world/plantForge.mjs grows one as plain arrays, for any renderer; ui/plantGrower.mjs does it on a worker. atlantis-host.html and the voxel world each draw in their own way.",
+        why: "Suggested on 2026-12-31, after the alien garden; Keith, that day: \"2, 4, 5, 7, and backlog the other items for later\".",
+    },
+    {
+        id: "alien-plants-rain-garden",
+        blocker: "DONE 2027-01-01 (claude/sweet-lovelace-8leivh): world/gardenAliens.mjs, a tick box on rain-garden.html, off unless asked for. The fly minds them no more than its flowers (brain/FLY_RAIN_WORLD_WIP.md section 28). They do not glow in the dark.",
+        what: "Alien plants in the rain garden for its fly to find.",
+        how: "world/plantForge.mjs grows one as plain arrays and world/plantMesh.mjs makes it a three.js mesh. Off unless asked for, so that the measured garden stays what it was.",
+        why: "The last third of alien-plants-elsewhere; Keith on 2026-12-31: \"2, 4, 5, 7, and backlog the other items for later\".",
+    },
+    {
+        id: "join-the-chats-after-v4955",
+        blocker: "DONE 2027-01-01 (claude/sweet-lovelace-8leivh): these and six more branches are joined for v4956. Your own town keeps the alien plants and the houses, buses and lamps; each computer has one house where two chats had built one each (world/townRow.mjs); the voxel fly looks from all 29 places of three chats.",
+        what: "Join what the other chats have finished since v4955: claude/focused-allen-haxlqm (sound and buses in your own town, in through your front door to your scanned rooms), claude/rigid-settled-reference, claude/fly-growth-decay and ccr-ca830954-770ho4 (the fly growth parts).",
+        how: "my-town.html is changed both by claude/focused-allen-haxlqm and by the alien plants of claude/busy-wozniak-3g5zgb: keep both. Generated records are rebuilt afterwards, not picked from one side.",
+        why: "Suggested on 2026-12-31, after the alien garden; Keith, that day: \"2, 4, 5, 7, and backlog the other items for later\".",
+    },
+    {
         id: "slow-gates-under-the-line",
-        blocker: "OPEN -- free for any chat.",
-        what: "Make slow gates quicker, so that more of them run in the release check's quick sweep (under 3 s each): 1,176 of 3,518 (33.4%) stand outside it, and the ceiling went to 34% for v4955.",
-        how: "Begin with what the 80 gates at 3.0 to 4.2 s share (starting a browser, walking the tree, reading the big files), as one mend may move many; then the battleship, room and town gates of v4954. By doing the same work faster, never by fewer rows, and not by timing a gate again until it reads low. sweepCoverage-selfcheck.mjs counts it; put its ceiling back down when it holds.",
+        blocker: "OPEN -- waits for the next time the release's own computer times its gates. Both rounds are done (2027-01-01, docs/slow-gates-under-the-line.md and docs/slow-gates-part-two.md): 24 and 4 gates should come under the line, with no row lost.",
+        what: "Make slow gates quicker, so that more of them run in the release check's quick sweep (under 3 s each). 1,181 of 3,522 (33.5%) stood outside it; about 32.7% is expected once they have been timed again. The ceiling stays at 34%.",
+        how: "See at the next release whether the 28 came, and put the ceiling of sweepCoverage-selfcheck.mjs back down if they did. Nothing else is planned: the pauses that could go are gone, one browser for several gates would save 0.12 s each and was not built, and the fights have no single loop left that stands out.",
         why: "Keith (2026-12-30): \"yes, raise the limit to 34% and publish v4955\", offered with this round.",
+    },
+    {
+        id: "start-page-early-chip",
+        blocker: "DONE 2027-01-01 (claude/sweet-lovelace-8leivh): the page looks again once the info tab and the stage have loaded; two rows of ui/stageInfo-selfcheck.mjs press before each. Looking for the same elsewhere found five old pages whose buttons did nothing at all; they are mended and tools/ship/pageHandlers-selfcheck.mjs reads every page for it.",
+        what: "On the start page a drawer chip pressed in the first instant, before the info tab has loaded, brings up its panel but leaves the gauges and the avatar standing beside it. Found 2027-01-01 by a gate that no longer pauses (docs/slow-gates-part-two.md).",
+        how: "Where the info tab has loaded, lock it at once if a panel is already on the stage; a row that presses the chip before it.",
+        why: "Small, but a quick visitor sees it, and pressing again does not put it right until the panel is closed.",
     },
     {
         id: "phone-cli-iphone-control",
@@ -7512,15 +7750,109 @@ export const NEXT_ROUNDS = [
         why: "Keith (2026-12-30): \"yes, add tinydroid to v4955 and backlog the other two\".",
     },
     {
+        id: "fly-day-song-on-the-page",
+        blocker: "DONE 2026-12-31 -- section 45 of brain/FLY_DAY_DEMO_WIP.md, read in 45.5: supported. On claude/inspiring-mayer-9mdcut, brain/flySingPage.mjs and the courtship act of fly-day.html.",
+        what: "The male's own song command drives his song's motor neurons in the model, and a second fly's ear hears it. Show it: two flies, one singing by its wiring, the other's ear answering, with the sound.",
+        how: "The whole nervous system is too large for a page, so cut the cells that fire while pIP10 alone is driven, as tools/flyMealCut.mjs did for sugar (about 300 cells), and hold the cut to the whole by its spikes. The courtship act gets it as a second song. Say on the page what is a stand-in: the loudness from four motor neurons' rates, no wing, no pulse beat, and sine and pulse together, which no fly does.",
+        why: "Keith (2026-12-31): \"register and run stage 18 after the four checks fix.\" The row in the backlog asks for two brains in one scene, and the page half was left out of the registration on purpose.",
+    },
+    {
+        id: "fly-day-is-the-day-carved",
+        title: "Is the day carved by the DN1p cells? The inhibition finding, with a matched control",
+        why: "Section 49.5 found that cutting the DN1p cells does not merely raise his output but destroys the day -- the window ratio falls from 7.91 to 1.33, the night stops being quiet, and the days stop agreeing (-0.039, the flat control's number). No row weighed it, so it is worth nothing yet. This round registers it, and adds a matched control that could refute it: a fourth arm silences the s-LNv and LNd_b cells, exactly the twelve of DN1pA plus DN1pB, and the claim requires that arm to keep its shape.",
+        blocker: "DONE 2027-01-01 -- section 50 of brain/FLY_DAY_DEMO_WIP.md, read in 50.5: REFUTED by its own REFUTED branch, Brier 0.1341. On claude/inspiring-mayer-9mdcut. The round refuted an unregistered finding of mine: section 49.5 said cutting the DN1p cells made the days stop agreeing (-0.039, from three days and therefore three pairs); on four fresh days they agree at +0.495, above the clock arm own 0.474. What replicated across both day sets is narrower: those cells set the day depth and its night floor, halving the window ratio (3.89 to 2.30 here, 7.91 to 1.33 there) and raising the night (1.26 to 2.60, 0.61 to 4.25). They shallow the day, they do not carve it. The matched control held at the lowest forecast in the file: silencing twelve cholinergic cells instead left the day deeper (ratio 6.89) with a quieter night. Two lessons for any later round: never report an agreement over three pairs as a finding, and remember the depth measure varies between day sets (the same clock arm read 7.91 and 3.89), so a bar set from one set is set from a noisy number.",
+    },
+    {
+        id: "fly-day-do-the-dn1p-cells-hold-the-night",
+        title: "Do the DN1p cells hold the night quiet? A paired, within-day sign test",
+        why: "Section 51 corrects 50.5 before taking any new data. Laid out day by day, the depth half of 50.5's result was POOLING: the window ratio divides a pooled busiest six-hour mean by a pooled quietest one, so one day with a nearly empty night sets the denominator for the lot. Paired within a day the cut takes depth off on 5 of 7 days and adds it on 2, two of the five by under 0.3 Hz a cell. The night rise is paired on 7 of 7: every day ever run with DN1pA and DN1pB silenced has a louder night than the same day with them intact. So this round measures differences taken WITHIN a day and counts their SIGN, which is what two broken bars (47.5's peak counts, 48.5's single-hour ratios) and one missed bar (50.5's CUT UNSHAPES, set from one day set's magnitude) have all been asking for.",
+        blocker: "DONE 2027-01-01 -- section 51 of brain/FLY_DAY_DEMO_WIP.md, read in 51.5: SUPPORTED, Brier 0.0820, the best in the file; eleven rows of twelve. On claude/inspiring-mayer-9mdcut. Paired day for day against the clock arm own day, silencing DN1pA and DN1pB raises the night window on 5 of 6 days by a median of +3.11 Hz a cell; the matched twelve cholinergic cells raise it on 2 of 6, median -0.90. Twelve of thirteen days across stages 20d, 20e and 20f. THE ONE MISSED ROW IS THE USEFUL ONE: DEPTH DOESN'T predicted 50.5 depth claim would fail again and it did not -- the cut lowers the same-day depth on 5 of 6 days, median +1.76, against the matched arm 2 of 6, median -0.27. The depth effect is real and specific; what was wrong was the POOLED RATIO as a statistic, not the claim it measured. 50.5 sentence stands and section 51 correction of it over-reached. The carry-forward lesson: a paired within-day difference settled in one round what a pooled ratio left unsettled across three. Seen and not weighed: the cut days agree at 0.235 here against 0.495 on stage 20e four days. A reader defect was found and fixed after the read and changed no row: a rename from section 50 turned CARVED into NIGHTD, so the first read printed section 50 claim sentence mangled above section 51 own verdict. The gate now holds the banner against the note; it stands at 49 checks. Seeds 0 to 431 are now spent."
+    },
+    {
+        id: "fly-day-which-dn1p-cells-hold-the-night",
+        title: "Which DN1p cells hold the night, and does any other inhibition do it?",
+        why: "Section 51.4 wrote this question into its own 'what it cannot say': nothing there distinguishes DN1pA from DN1pB, because twelve cells went silent together. And section 51's control was matched in number but not in kind -- s-LNv and LNd_b are CHOLINERGIC, so 51.5 showed only that silencing twelve cells that push does not raise the night, never whether silencing four that hold back would. Reading the circuit's own transmitters found the control that answers it: DN1a is glutamatergic with exactly four cells, the same count as DN1pB, wired onto the evening cells as the DN1p cells are (-475 over 9 edges against -1,696 over 92). So one run asks which DN1p type carries the effect and whether a different inhibiting clock type carries it too.",
+        blocker: "DONE 2027-01-01 -- section 52 of brain/FLY_DAY_DEMO_WIP.md, read in 52.5: UNDECIDED because B RISES missed; thirteen rows of fourteen; Brier 0.1001. On claude/inspiring-mayer-9mdcut. The headline replicated hardest yet: the full twelve raise the night on 6 of 6 days, median +2.89 Hz a cell, making 18 of 19 days across four day sets. THE PARTS ARE FAR LESS THAN THE WHOLE: DN1pA eight give +0.71, DN1pB four give +0.20, added 0.90 against the twelve 2.89 -- the twelve give 3.2 times the parts separately, and the depth is entirely the twelve (1.90 of span on 6 of 6 days where neither part loses any). B RISES missed at 3 of 6 and the claim needs both types to act alone, so UNDECIDED is right. THE DN1a CONTROL ROWS CAME ON A MARGIN THAT MEANS NOTHING: 0.180 against DN1pB 0.196, a gap of 0.016 Hz a cell. Four DN1a cells and four DN1pB cells are indistinguishable here. The control rules out any four inhibiting clock cells doing what the twelve do; it does not show DN1pB differs from DN1a. A row that can be won by 0.016 is a row badly set, and the note says so. Seeds 0 to 575 are now spent.",
+    },
+    {
+        id: "fly-day-does-the-cut-make-the-day-less-repeatable",
+        title: "Does silencing the DN1p cells make the day less repeatable, as well as louder at night?",
+        why: "The clearest unregistered thing in brain/FLY_DAY_DEMO_WIP.md, and now seen on TWO day sets rather than one. The full twelve-cell cut's days agree with one another at 0.243 (stage 20g, section 52.5) and 0.235 (stage 20f, section 51.5), against the clock arm's own 0.508 and 0.478 -- 30 pairs in all. Section 51.5 saw it once and refused to call it a finding from one day set, which was right; it has now held twice. And the single-type arms do NOT show it: DN1pA alone agrees at 0.545, DN1pB alone at 0.589, DN1a alone at 0.637, every one at or above the clock arm's. So the repeatability loss looks to be the same property of the full twelve that the night rise and the depth loss are -- and like those it needs registering before it counts.",
+        blocker: "DONE 2027-01-01 -- section 53 of brain/FLY_DAY_DEMO_WIP.md, read in 53.5: SUPPORTED, all twelve rows, Brier 0.0615, the best in the file. On claude/inspiring-mayer-9mdcut. FIFTEEN OF FIFTEEN day-pairs: the clock arm correlates its own two days better than the cut correlates the SAME two days at the same seeds, on every pair, drops +0.07 to +0.54, median +0.291. A paired count, not a pooled number. The pooled figures agree across three day sets: 0.199, 0.243, 0.235 against the clock arm 0.523, 0.508, 0.478. DN1pA alone loses on 9 of 15 at a median of 0.065, about a fifth of the twelve, so the loss is the full twelve and not silencing. The night effect replicated a fifth time at 6 of 6, median +2.18, making 24 of 25 days over five day sets. A KEEPS CAME AT EXACTLY ITS BAR (at most 9 of 15, came in at 9), one pair from missing and taking the claim with it; the note says so and states the weaker honest claim. A registration number was wrong and was corrected in place before any hour ran: 53.3 first said 672 hours where twenty-two days is 528. Seeds 0 to 719 are now spent.",
+    },
+    {
+        id: "fly-day-are-the-three-effects-one-effect",
+        title: "Are the cut's three effects one effect? Does the night rise ALONE account for the depth loss and the repeatability loss?",
+        why: "Sections 51.5, 52.5 and 53.5 each registered and confirmed a different consequence of silencing DN1pA and DN1pB together: the night window rises (24 of 25 days over five day sets), the same day's depth flattens (5 of 6 and 6 of 6 on two day sets), and the day is less repeatable day to day (15 of 15 pairs, median 0.291). NOTHING IN ANY OF THE THREE SEPARATES THEM, and 53.5 says so in its own 'what it cannot say': a night that rises while the rest of the day does not would BY ITSELF flatten the busiest-minus-quietest span AND lower a day-to-day correlation, because the shape the correlation is measuring has shrunk. So the three may be one thing measured three ways. That is now the clearest open question about the strongest finding in the file.",
+        blocker: "DONE -- registered as section 54 and read once in 54.5 (2027-01-01, brain/flyDay-stage20i.run.json, committed unread at 56440696f, read at the commit after). THE THREE EFFECTS ARE NOT ONE: SUPPORTED, ten rows of thirteen, Brier 0.1421. The depth loss SURVIVES putting the night aside on 5 of 6 days, median 1.28 Hz a cell, and the day-window depth is 3.25 for the clock arm against 1.64 for the cut, so section 51.5 depth finding is a second result and not a restatement of the night finding. The night rise came 6 of 6 again (30 of 31 days over six day sets) and the whole-day depth loss 6 of 6. BUT SECTION 53 HEADLINE DID NOT REPLICATE AND THAT IS THE ROUND BIGGEST FINDING: the whole-day pair count came in at 8 of 15, median 0.010, where 20h read 15 of 15 at 0.291, and the pooled form says the same (cut 0.522 against the clock arm 0.520, where three earlier day sets read 0.199, 0.243 and 0.235 against 0.523, 0.508 and 0.478). Four day sets now read 11, 13, 15 and 8 of 15, so that finding is a quantity with an unmeasured spread, not a replicated result, and 53.5 fifteen of fifteen must be read as one day set reading from here on. No bar was widened and section 53 bar was kept unchanged on purpose, which is why the row could fail. A DESIGN FAULT OF MINE: both day-only repeatability rows presuppose the whole-day effect exists, so with it absent their readings (8 of 15 against 8 of 15) say nothing about the night and may not be cited as evidence about it; three rows went red for one cause, and the rows should have been registered conditional on the whole-day row coming. Days 30 to 35, seeds 720 to 863, which no stage has run. THE FIRST DESIGN WAS CONFOUNDED AND ITS OWN CONTROL CAUGHT IT BEFORE ANY DATA WAS TAKEN: subtracting each day night rise from its night hours and re-measuring looked right, but the same subtraction on the CLOCK arm own days raises its self-agreement from 0.478 to 0.720, 0.508 to 0.730 and 0.523 to 0.687. Pushing six hours towards a common value makes any arm look more repeatable, so a restored cut would collect a free improvement the clock arm never gets. So the round does NO arithmetic on the day: it measures depth as the span of the morning, middle and evening windows only, and repeatability as the correlation of ZT 0 to 17 alone, with both arms treated identically by construction. Practice on spent days (54.2, scores nothing): the depth loss SURVIVES on all three day sets (5, 4, 6 of 6, medians 2.06, 1.15, 2.25); the repeatability loss SHRINKS on all three (10, 8, 11 of 15 against 11, 13, 15 whole-day). REPEATABILITY SURVIVES keeps section 53 own bar of 11 of 15 unchanged, so it asks whether the effect still clears the test it already cleared; its forecast is 0.35. Claim forecast 0.55.",
+    },
+    {
+        id: "fly-day-how-wide-is-the-repeatability-count",
+        title: "How wide is the day-pair repeatability count? Measure the spread instead of testing one reading against a bar.",
+        why: "Four day sets have now measured the same thing the same way: the clock arm correlates its own two days better than the cut correlates the same two days at the same seeds, on 11 of 15, 13 of 15, 15 of 15 and 8 of 15 pairs, medians about 0.221, 0.278, 0.291 and 0.010. Section 53.5 called 15 of 15 the strongest sign count anywhere in the file; section 54.5, on the very next day set, read 8 of 15 and a pooled agreement of 0.522 against the clock arm own 0.520, where the three earlier day sets read 0.199, 0.243 and 0.235 against 0.523, 0.508 and 0.478. A number that reads 15 of 15 once and 8 of 15 next is not established by either reading. The quantity is the count spread, and no round has measured it: every round so far has tested one reading against a bar, which is the wrong instrument for a quantity this unstable.",
+        blocker: "DONE -- registered 2027-01-01 as section 55 of brain/FLY_DAY_DEMO_WIP.md, built, gated (97 checks, 77 sabotages all caught), run for 960 hours in 12,185 s, committed unread at eb6c0a203 and read once. RESULT in 55.5: ONE SIX-DAY READING CANNOT SETTLE THE DAY-PAIR COUNT, SUPPORTED, eleven of thirteen rows, Brier 0.1185. The three fresh disjoint six-day sets read 10 of 15, 10 of 15 and 13 of 15, so section 53 bar of 11 passed on one equally valid day set and failed on two. Seven six-day sets have now measured the count: 11, 13, 15, 8, 10, 10, 13 of 15, median 11, four of seven clearing the bar. The effect survives pooling: over all 45 fresh pairs the clock arm correlates better on 33, median 0.144, of a registered 27. Two rows missed. THE RANGE IS AT LEAST FOUR missed at a range of 3, so the fresh spread is NARROWER than the spread between rounds, which cuts against the round own framing and raises a question it cannot answer: how much of 55.2 between-round spread is between-round rather than between-day-set. DEPTH AGAIN missed at 11 of 18 where three earlier six-day sets read 6 of 6 each, median 1.13 -- the size of the depth loss where it appears is unchanged, its day-to-day consistency is not, and the 16 of 18 framing was mine. The night rise came 17 of 18, median 2.06, carrying it to 47 of 49 days over nine disjoint day sets. Recorded in 55.5 and not hidden: the verdict turns on where 53 bar fell, because at a bar of 10 all three counts clear it (REFUTED) and at 14 all three fall below it (the third case); and 55.2 cleanest observation reversed, the cut being the STEADIER arm here (0.328, 0.393, 0.390, range 0.065) than the clock (0.473, 0.512, 0.564, range 0.091). The original registration follows, for the record. Registered 2027-01-01 before any of its code was written. THREE FRESH DISJOINT SIX-DAY SETS, days 36 to 53, seeds 864 to 1295, sharing no day with each other or with stages 20c to 20i: set A days 36 to 41, B 42 to 47, C 48 to 53. Eight arms, 960 hours (six arms of six days is 36 arm-days, plus FLAT 3 and TONE 1 is 40, times 24), the longest run in the file, about 3 h 30 m to 3 h 45 m on three workers. THE COUNT IS THE MEASUREMENT AND NO ROW BARS A SINGLE READING: the rows ask whether the three counts straddle section 53 bar of 11 of 15, how far apart they are (range at least 4), and whether the effect holds over all 45 fresh pairs at once (at least 27). No new measure is defined, deliberately. Practice recomputed from the six recorded runs before the section was written, scoring nothing: the four size-comparable six-day sets read 11, 13, 15 and 8 of 15 at medians 0.221, 0.278, 0.291 and 0.010, and stage 20e four days read 2 of 6 at -0.110, below chance the other way. The clock arm own agreement over those six sets sits in 0.458 to 0.523, a range of 0.065; the cut runs -0.039 to 0.522, a range of 0.561, nearly nine times wider, so the variation lives in the cut and not in the control. The claim, ONE SIX-DAY READING CANNOT SETTLE THE DAY-PAIR COUNT, is SUPPORTED on a straddle, REFUTED if all three fresh counts clear 11, and the third case (all three below 11) lands as UNDECIDED on purpose, to be written up in its own right rather than claimed by a rule that two opposite outcomes would satisfy. Forecast 0.55. The four spent readings are declared in 55.2 before any hour runs so they cannot be reselected afterwards, and they score nothing. 54.5 design fault is the rule kept: no row presupposes another row outcome. The original shape of this item, kept for the record: the design must NOT be another six days asking the same question a fifth time. It needs many day sets (the count itself as the measurement, not a row with a bar), the clock arm own agreement as the stability control (0.478, 0.508, 0.523, 0.520 over four day sets, the steadiest thing in the file, against the cut 0.199, 0.243, 0.235, 0.522), and it must say in advance what spread would make 53.5 claim unsupportable. Seeds 0 to 863 are spent by stages 20c to 20i, so it starts at day 36, seed 864. Note also 54.5 second design fault, which this round must not repeat: a row that presupposes another row effect must be registered conditional on that row coming, or it goes red for a cause that has nothing to do with what it asks.",
+    },
+    {
+        id: "fly-day-how-consistent-is-the-depth-loss",
+        title: "How consistent is the depth loss from day to day? It came 6 of 6 three rounds running and then 11 of 18.",
+        why: "Sections 51.5 to 54.5 presented the whole-day depth loss as a replicated finding: the cut lowers the same day depth on 6 of 6 days, three disjoint six-day sets in a row. Section 55.5, on eighteen fresh days in one run, read 11 of 18, with seven days going the other way (-0.50, -0.31, -0.26, -0.31, -0.15, -0.57, -0.11) and a median of 1.13 -- the same size as before where it appears, but nowhere near the same consistency. Eighteen days is the first reading with enough days to see that, and it means the 16 of 18 bar was set from three readings of six days each that happened to agree. The quantity to measure is the PROPORTION of days the depth falls, not whether one six-day set reads 6 of 6.",
+        blocker: "DONE -- registered 2027-01-02 as section 56 of brain/FLY_DAY_DEMO_WIP.md, built, gated (118 checks, 92 sabotages all caught), run for 1,248 hours in 14,823 s, committed unread at 42cd9d4bc and read once. RESULT in 56.5: UNDECIDED, and it is the middle outcome 56.4 named in advance; eleven of twelve rows; Brier 0.1090. THE BAND WORKED, which is the instrument design this round got right: the depth fell on 20 of 24 fresh days, inside the registered 16 to 22, locating the proportion near four-fifths where 55.4 floor at 16 of 18 could only fail, and did, twice. The four days it did not fall were 55, 65, 67 and 75, by small margins (-1.19, -0.44, -0.15, -0.78). Median loss 1.50, of 1.0. THE ONE NUMBER ARITHMETIC DOES NOT FORCE CAME: corr(clock depth, cut depth) = -0.091 over the 24 days against the practice -0.052 over 49, two independent readings of nothing, and the refute leg needed 0.50 -- so the cut does not scale the day depth down. THE ROW THAT MISSED WAS BADLY SET, AND THAT IS THE ROUND LESSON: THE CUT IS THE WIDER ARM asked for a bare strict inequality between two sample spreads, and they came in at 0.905 (cut) against 0.942 (clock) -- a gap of 0.037 where the standard error of a spread estimated from 24 days is about 0.13, three and a half times larger. The row could not have been answered by 24 days whichever way it fell. 52.5 wrote that a row winnable by 0.016 is a row badly set; this is the same fault with the sign reversed, one round later. A spread row owes a margin the way the depth row owes a band; the honest form was the cut spread exceeds the clock by at least a quarter, which the practice 0.98 against 0.65 would have met and this reading would have missed cleanly. Scored MISSED rather than reinterpreted. So the cut arm spread is now UNTESTED, neither confirmed nor overturned. The claim rule read UNDECIDED without being asked to, and the runner printed the middle-outcome line 56.4 registered for exactly this case. Seen after the read, weighing nothing: the night rise and the depth loss correlate at +0.893, and that is nearly forced -- the night is the lowest window in both arms, so depthOf is (middle minus night) in each and the loss expands to (clock middle - cut middle) + (cut night - clock night), making the night rise literally a term in the loss; that is the circularity 56.1 refused to register, and the four non-falling days are four of the five smallest night rises. The cut raised the night on 24 of 24, taking the series to 71 of 73 paired days over ten day sets. The clock agreed with itself at 0.482 over 276 pairs and the cut at 0.321. The flat control read 0.182. The tone fired 0 spikes in all 24 hours for the ninth round running. At 11.88 s an hour it was the fastest of the nine clock runs, on the largest run in the file. Four restatements were noted in section 56 in place, the eleventh in the file, and the fourth of them CORRECTS 56.4 itself: the sabotage sweep found that CELLS freshness clause has the same masking halves section 55 did, contradicting a sentence written two paragraphs earlier -- corrected in place before any hour ran, which sharpened 55.4 habit into: when I claim to have checked a guard, I had better have broken it to find out. Days 54 to 77, seeds 1296 to 1871 are now spent; 0 to 1871 in all. The original registration follows, for the record. Registered 2027-01-02 before any of its code was written; Keith chose it from the two rounds 55.5 left open (Depth consistency). TWENTY-FOUR FRESH DAYS, 54 to 77, seeds 1296 to 1871, none of the 1,296 spent by stages 20c to 20j. Four arms, 1,248 hours (WHOLE 24 and FULL 24 is 48 arm-days, plus FLAT 3 and TONE 1 is 52, times 24), the longest run in the file, about 4 h 24 m at 20j rate. THE PROPORTION IS THE MEASUREMENT AND IT IS REGISTERED AS A BAND, NOT A FLOOR: between 16 and 22 of 24 days, wrong in either direction, because 55.4 floor at 16 of 18 could only fail and said nothing about where the value is. Practice recomputed from all nine recorded day sets before the section was written, scoring nothing: 39 of 49 paired days fell (0.796), the seven six-day sets reading 5, 6, 6, 6, 3, 5 and 3 of 6, median loss 1.326, against the night rise 47 of 49 (0.959) -- so the two measures sections 51 to 55 reported side by side are not equally solid. AND THE PRACTICE RAISED THE ROUND REAL QUESTION: the clock arm own per-day depth is steady (mean 4.224, sd 0.650) and the cut arm wide (mean 2.825, sd 0.981), and corr(clock depth, cut depth) is -0.052 over the 49 days, so the clock day depth carries no information about the cut day. If that holds fresh, the cut does not scale the day depth down, it replaces it. THE OBVIOUS FORM OF THAT ROW IS CIRCULAR AND IS DELIBERATELY NOT REGISTERED: the loss IS clock minus cut, so the threshold reading (clock depth under 4.0, 10 of 17 fell; at or over, 29 of 32) and both correlations of the loss with an arm depth (+0.582 clock, -0.842 cut) are partly forced by arithmetic; only the clock-to-cut correlation is free of it and only it carries the claim. Claim: THE CUT DOES NOT SCALE THE DAY DEPTH DOWN, IT REPLACES IT, SUPPORTED if the cut per-day depth spread is wider than the clock and the two correlate inside -0.30 to 0.30, REFUTED if they correlate at 0.50 or more with the cut spread no wider, UNDECIDED otherwise and in particular if the two rows disagree. Forecast 0.60. No new measure is defined; depthOf, nightRise and depthLoss are section 51 imported unchanged, and the three new functions are readings. No day sets and no extra arms. Files: brain/flyClockDepth.mjs, tools/flyClockDepthRun.mjs, tools/ship/flyClockDepth-selfcheck.mjs, brain/flyDay-stage20k.run.json. The original shape of this item, kept for the record. Shape it the way section 55 was shaped and for the same reason: the proportion as the measurement, no row barring a single six-day reading, fresh days only (seeds 0 to 1295 are spent by stages 20c to 20j, so it starts at day 54, seed 1296), and no row presupposing another row outcome. The open question underneath is WHY the per-day depth loss is inconsistent while the arm-mean window levels are not: in 55.5 the cut was flatter in all three sets by the pooled windows (morning 2.25 to 2.98 against 4.79 to 4.95, night 0.70 to 1.60 against 2.78 to 2.94) while only 11 of 18 individual days fell. That gap between the pooled picture and the paired per-day count is the thing to design against, and it is the same kind of gap 50.5 was caught by and 51 fixed with paired differences. Do not widen the 16 of 18 bar to make the row green; the honest move is a round that reports the proportion with the number of days it was read on.",
+    },
+    {
+        id: "fly-day-is-the-cut-arms-depth-spread-wider",
+        title: "Is the cut arm's per-day depth spread wider than the clock's? Section 56 asked it unanswerably.",
+        why: "Section 56.5's only missed row, THE CUT IS THE WIDER ARM, asked for a bare strict inequality between two sample standard deviations and got 0.905 (cut) against 0.942 (clock) -- a gap of 0.037 where the standard error of a spread estimated from 24 days is about 0.13. The row could not have been answered by that run whichever way it fell, so the quantity is untested rather than refuted. It matters because it is half of section 56's claim: a cut that REPLACES the day's depth rather than scaling it should draw from a wider spread, and the practice over 49 recorded days read 0.98 against 0.65, an ordering that held in 8 of the 9 recorded day sets.",
+        blocker: "OPEN -- registered 2027-01-02 as section 57 of brain/FLY_DAY_DEMO_WIP.md, on claude/inspiring-mayer-9mdcut, before any of its code was written; Keith chose it from the two rounds 56.5 left open (Spread with margin). FORTY-EIGHT FRESH DAYS, 78 to 125, seeds 1872 to 3023, none of the 1,872 spent by stages 20c to 20k. Four arms, 2,400 hours (WHOLE 48 and FULL 48 is 96 arm-days, plus FLAT 3 and TONE 1 is 100, times 24), much the longest run in the file, 7 h 55 m to 10 h 18 m and about 7 h 55 m at 20k rate. AND THE MARGIN THIS ITEM ASKED FOR WOULD HAVE REPEATED 56 OWN FAULT, which recomputing the practice showed before any code was written: folding 20k 24 days into the record moves the pooled spread ratio from 1.51 over 49 days to 1.266 over 73, so a bar at 1.25 would sit ON TOP OF the best pooled estimate of the quantity it measures and the row would be a coin flip decided by the third decimal. The plan below was corrected in the registration itself. TWO INSTRUMENTS INSTEAD, NEITHER NEEDING A MARGIN. (1) A SIGN COUNT over eight disjoint six-day sub-sets, fixed in advance (78-83, 84-89, 90-95, 96-101, 102-107, 108-113, 114-119, 120-125): the cut per-day depth spread the wider on at least 6 of 8. Its null is exact and needs no estimate -- 6 of 8 is p = 0.1445, 7 of 8 is p = 0.0352 -- and at the practice rate of 8 of 11 a bar of 6 has about a 0.62 chance of coming. This is section 51 sign-count instrument applied to a new quantity. (2) THE RATIO ON ALL 48 DAYS AS A BAND, 1.10 to 1.90, which is 56.5 own lesson applied to the row that taught it: equality (1.00) falls below, nearly double falls above, and the practice within-set median (1.500) sits inside. At 48 days SE(log ratio) is 0.144, so the band runs 0.66 to 4.45 standard errors above equality, half-width 1.89 SE, wide on purpose. THE SIX-DAY RATIO IS NEARLY USELESS ALONE AND 20k OWN DATA PROVES IT: splitting its 24 days into four disjoint six-day sets -- one run, one box, one build, one set of days -- gives ratios 0.33, 1.73, 0.64, 2.25, a factor of seven apart, with the cut wider on 2 of 4 against that run own 24-day reading of 0.961. So the sub-set row counts SIGNS and nothing else; no row reads a sub-set ratio, median or agreement. Practice recomputed from all ten recorded day sets before the section was written, scoring nothing: the cut is the wider arm on 8 of 10 sets at a median ratio of 1.434, AND THE ONE READING WITH ENOUGH DAYS (20k, 0.961) IS ONE OF THE TWO EXCEPTIONS, the eight that favour the cut being three to six days each; over every six-day reading on record (seven six-day sets plus 20k four sub-sets) the count is 8 of 11 wider, median 1.500, range 0.33 to 2.25; pooled over all 73 recorded paired days, clock 0.761 and cut 0.964, ratio 1.266, link -0.055, night rose 71, depth fell 59, median loss 1.402. Claim: THE CUT SUBSTITUTED DEPTH IS DRAWN FROM A WIDER SPREAD THAN THE CLOCK, SUPPORTED if the four basics come and both spread rows come, REFUTED if the basics come and the ratio is at or below 1.00 while the cut is wider on 4 or fewer sub-sets, UNDECIDED otherwise and in particular when the two instruments disagree. Forecast 0.45, level with three earlier claims and above only section 52 0.35. No new measure: depthOf is section 51, sdOf and depthsOf are section 56, corrOf section 49, pairDropOf section 53, all imported unchanged. No extra arms. Four clauses follow from the frozen register and are noted in place BEFORE the sweep this time rather than after -- CELLS freshness clause (the twelfth in the file to restate itself, same masking halves as 55 and 56), the 2,400-hour clause, the cut-size clause and the eight-sub-set clause. One row is deliberately a second reading and is NOT part of the claim: THE DEPTH STILL FALLS asks section 56 band again at twice the days, which 56.5 advised against; included because the depths must be computed for the spread rows regardless so it costs nothing, and 48 days halves the error on a proportion 56.5 could place only to about a tenth. Files: brain/flyClockWide.mjs, tools/flyClockWideRun.mjs, tools/ship/flyClockWide-selfcheck.mjs, brain/flyDay-stage20l.run.json. The original shape of this item, kept for the record. The design owes a MARGIN, which is the whole lesson of 56.5: ask whether the cut's per-day depth spread exceeds the clock's by at least a stated ratio (a quarter is the natural bar, since the practice's 0.98 against 0.65 is half again), not whether it merely exceeds it. And the margin must be set against the sampling error of a spread, about sd/sqrt(2n), so the number of days and the margin are one decision, not two: at 24 days the error is ~0.13 on a spread near 0.9, so a quarter-margin is about 1.7 standard errors and still weak; 40 days brings it to ~0.10 and about 2.3. Fresh days only -- seeds 0 to 1871 are spent by stages 20c to 20k, so it starts at day 78, seed 1872. Import section 51's depthOf and section 56's sdOf and depthsOf unchanged; define no new measure. Register the clock-to-cut correlation again as a second reading of 56.5's -0.091 and the practice's -0.052, since two readings of nothing is not three. Do NOT re-ask the proportion: 56.5 located it at 20 of 24 inside a 16-to-22 band and another reading would only move it a tenth. And do not let the night rise near any row this round turns on: 56.5 found it correlates with the depth loss at +0.893 for an almost purely arithmetic reason.",
+    },
+    {
+        id: "fly-day-between-round-or-between-day-set",
+        title: "Is the day-pair count spread between day sets or between rounds? Re-run a spent day set with today's code.",
+        why: "Section 55.4 registered that the three fresh counts would span at least 4 pairs, on the strength of four earlier readings spanning 8 to 15 of 15. Three sets run in ONE job, on one box, with one build of the code, spanned 3 (10, 10, 13). So some of the between-round spread in 55.2 table may be between-ROUND variation -- different code at different commits, different hours of the machine -- rather than variation between day sets as such, and 55.5 says plainly that nothing in that round separates the two.",
+        blocker: "OPEN -- not registered. The cheap test is a reproduction: re-run a SPENT day set (stage 20h days 24 to 29, seeds 576 to 719, the 15 of 15 reading) with today code and compare the count to what that round read. It re-reads spent seeds on purpose, so it must be registered as scoring NOTHING as fresh evidence about the fly -- it is a test of the code and the box, not of the clock -- and the note must say so in the row itself, not only in what it cannot say. If the count comes back 15 of 15 the spread is between day sets and 55.5 range miss was three sets being too few; if it comes back far from 15 the spread is partly in the tooling and every between-round comparison in sections 51 to 55 is weaker than written. Either answer is worth 528 hours, about 1 h 50 m. Keep section 53 pairDropOf unchanged and import it, as 55 did.",
+    },
+    {
+        id: "fly-day-the-clocks-day-measured",
+        title: "The clock's day measured properly: between-day agreement and window means, on days never run",
+        why: "Section 48.5 established that the clock reaches his descending neurons but could not show the shape was the clock's, because its rule compared the busiest single hour to the quietest and the flat control swung 71 to 77 times too. Two measures computed after that read told the arms apart at once, and this round registers them as rows.",
+        blocker: "DONE 2027-01-01 -- section 49 of brain/FLY_DAY_DEMO_WIP.md, read in 49.5: SUPPORTED, all eleven rows, Brier 0.0593. On claude/inspiring-mayer-9mdcut. On five days never run, his descending neurons repeat their hourly profile at 0.458 day to day where the flat control repeats at 0.028, and his output swings 7.91 times across six-hour windows against the control 1.20, the night quietest on five days of five. Two cautions the read states: SHAPED and QUIET NIGHT both turn on the night window, so they are one finding twice; and per-day ratios still range 2.60 to 95.41 because a single day quietest window can fall near zero, so only the pooled ratio is to be kept. The next round is named in the read and is not this one: cutting the DN1p cells destroys the day rather than merely raising it -- the window ratio falls to 1.33, the night stops being quiet, and the days stop agreeing (-0.039). That says the shape is carved by inhibition, and it was weighed by no row.",
+    },
+    {
+        id: "fly-day-the-clocks-read-out",
+        title: "The clock's read-out: does his wiring carry the day to cells that could act on it?",
+        why: "Section 47.5 refuted the mended day and named the read-out as the cause: a mean over 52 anti-phased clock cells cancels what it adds, and in sections 46 and 47 nothing outside the clock fired at all. This round gives every non-clock cell a 4.0 mV tone, which fires nothing on its own, and reads the descending neurons, the ExR cells and the pC1 cells.",
+        blocker: "DONE 2027-01-01 -- section 48 of brain/FLY_DAY_DEMO_WIP.md, read in 48.5: UNDECIDED, seven rows of nine, Brier 0.1612. On claude/inspiring-mayer-9mdcut. What it established: a sub-threshold tone of 4.0 mV on every non-clock cell lets his wiring relay, the tone alone fires nothing in all 72 of its hours, the 1,314 descending neurons then fire in all 72 hours of the clock arm at a median 3.55 Hz a cell, and silencing the DN1p cells raises that by 1.33 to 1.73 times. What a next round must fix: the rule for whether the shape is the clock own. Section 47.5 banned counting peaks and this round replaced it with the busiest hour over the quietest, which fails the same way -- the flat control swings 71 to 77 times, because every day has a near-empty hour. The two measures to register instead, both computed after this read and scoring nothing: the hour-by-hour agreement between days (+0.613 in the clock arm, -0.187 in the flat control) and six-hour window means (7.98 times against 1.37). The output peaks at ZT 11, an hour before the window this round registered for an evening peak.",
+    },
+    {
+        id: "fly-day-the-days-shape",
+        blocker: "DONE 2027-01-01 -- section 47 of brain/FLY_DAY_DEMO_WIP.md, read in 47.5: REFUTED (four rows came, four missed, Brier 0.1806). On claude/inspiring-mayer-9mdcut. Three things a next round should take from it. The flat control passed the two-peak test on 9 of its 10 days, so a peak-counting rule measures jitter unless it is shown against such a control -- section 46.5 read that row as a shape and should not have. The mean firing over all 52 clock cells cannot show a rest, because the groups are anti-phased and their sum barely moves (19.8 to 25.7 Hz over a day, against the M cells own 13.6 to 36.8), so a day needs a read-out weighted by what each group drives, which needs a path out of the clock that 46.2 could not find within two steps. And what does hold: silencing the DN1p cells frees the E cells 1.83 times over the day, on all ten days, at the registered weight.",
+        what: "Stage 20b of the fly day: the day's shape, after stage 20 came out UNDECIDED. It mends the three faults section 46.5 named in its own registration -- nothing random, so ten seeded days were one day; a band from 6.0 mV whose floor is under the firing threshold, so groups were switched on and off rather than graded; and a dawn phase given to the DN1a, l-LNv and LPN cells that no paper had measured, which loaded four of six groups into the morning.",
+        how: "The band becomes 7.25 to 9.75 mV, which a sweep in steps of 0.25 shows is graded over its whole range (7.00 is silent, 7.25 gives 14 Hz a cell, 10.00 gives 38); each cell takes a seeded jitter of plus or minus 0.4 mV from the library\'s own counter hash, which made three seeds differ where they had been identical; and only the groups a paper names keep a phase, the l-LNv and LPN cells being held flat at the band\'s midpoint. A FLAT arm, every group flat all day, is the control that asks whether any shape is the clock\'s. The weight ladder is dropped: 46.5 found its first rung already a runaway.",
+        why: "Keith (2026-12-31), choosing from the two rounds offered after the stage 20 read: \"Fix the day\'s shape\".",
+    },
+    {
+        id: "fly-day-the-days-clock",
+        blocker: "DONE 2026-12-31 -- section 46 of brain/FLY_DAY_DEMO_WIP.md, read in 46.5: UNDECIDED (CALM and SIESTA missed, seven rows came, Brier 0.1704). On claude/inspiring-mayer-9mdcut. What is left for a next round: the ten seeded days were one day ten times, because a steady current has no Poisson draw and the trials start from rest, so a day that is to differ between seeds needs a random part; the weight ladder ran away at its first rung (x2 gave 1,028,090 spikes in an hour against 1,086 at x1), so there is no heavier weight to test with; and the day owes its shape to the phases we chose, not to his wiring.",
+        what: "Stage 20 of the fly day: a day with a midday rest. A published molecular oscillator (Goldbeter 1995's five equations for PER, ported) gives each of his clock groups a steady depolarisation over 24 hours, phased by the measured calcium peaks (s-LNv near dawn, LNd before dusk), and his whole nervous system is run for one second an hour, ten days, with the DN1p cells silenced in a second arm and a weight ladder of x2 to x16.",
+        how: "The cells are in his release by name: 52 bodies in ten types (s-LNv, l-LNv, 5thsLNv_LNd6, LNd_b, LNd_c, DN1a, DN1pA, DN1pB, LPN_a, LPN_b), all of them in the graph the taste fetch left. Three things the practice of 46.2 settled before the registration, and anyone building on this needs them: a cell driven by a Poisson rate in Shiu's model is pinned and has no refractory period, so what arrives at it cannot be read off its own firing -- drive with iExt instead, and +8 mV is the floor at which these cells fire at all; his DN1p cells inhibit his E cells with 1,696 synapses over 92 edges and his M cells with only 2, while the M cells reach the DN1s with 2, so Guo et al. 2016's feedback loop has one strong arm and two weak ones in him; and the clock reaches DNa02 in no two steps, so the day cannot be read off a descending neuron.",
+        why: "Keith (2026-12-31): \"all pass register next stage\", then \"register, build and run\". It was the backlog's stage 20 and the only numbered stage left that waits on no other chat's work.",
+    },
+    {
+        id: "fly-ride-gate-sits-where-it-falls",
+        blocker: "DONE 2027-01-02 (claude/sweet-lovelace-8leivh): the rows in the engine lay a flat field under the open sky and let the fly down on it; where it had landed by itself is printed. Whether somebody in a headset is told when a call hit no ground was not looked at.",
+        what: "tools/ship/flyRide-selfcheck.mjs fails now and then in its rows in the engine, for the fly sits somewhere else each time. 2026-12-31: of six runs one saw too little sky once the lenses were off (0.03 of the picture), and one run on a copy pointed at nine places and none was ground within reach, so the fly was not called.",
+        how: "Give the fly one known place and heading in those rows, flat ground with sky before it, instead of where it lands; keep one run at a random place that only prints. The stick's row was mended the same day (a calm turn already due came with the push). Whether somebody in a headset is told when a call hit no ground is worth a look too.",
+        why: "Found by the chat on claude/busy-wozniak-3g5zgb while it mended the stick's row. A gate that fails by chance teaches people to run it again, and the next real fault looks the same.",
+    },
+    {
         id: "fly-on-a-wall-sees-nobody-come",
-        blocker: "OPEN -- free for any chat.",
+        blocker: "DONE 2026-12-31 (claude/busy-wozniak-3g5zgb): who comes up to it slid from its flat views to the one straight out and was in neither for long, on a wall and, from head height, on flat ground too; and a turn on the spot blinded it. Twelve tilted views, and views that stay put while it turns (world/voxelFly.mjs). Left: under a block it misses about half of those who run by below. claude/sweet-lovelace-8leivh mended it the same day with four views (docs/fly-on-a-wall.md, measured with those four) and claude/focused-allen-haxlqm the day before with eight; the three were joined for v4956 with these twelve and those eight together, for each saw somebody whom the other missed.",
         what: "In the voxel world a fly that sits on the side of a block does not jump when somebody walks up to it. Seen 2026-12-30 in 2 of 14 traced runs of voxelFly-selfcheck: in both the fly had climbed (its place 9 fly lengths up) and let itself be touched at under a block; in the 12 others it sat on flat ground and jumped at 2.4 to 3.2 blocks. v4954 has it too.",
         how: "world/voxelFly.mjs turns the eyes with the body (still() ? body() : eyes), and ui/flyReact.mjs reads one picture taken that way. Put a fly on a wall by hand, walk at it from the front, the side and above, and see which part of the picture holds the walker and whether the looming cells answer: the lenses may point at the sky, or the wall may fill half of them. A real fly on a wall does flee, so the measure is the distance at which it jumps, wall against floor.",
         why: "Found by the chat on claude/busy-wozniak-3g5zgb while it looked for why one test failed now and then.",
     },
     {
         id: "gpu-timer-auto-steady-under-load",
-        blocker: "OPEN -- free for any chat.",
+        blocker: "CLOSED -- 2026-12-31 by claude/sweet-lovelace-8leivh. The row waits, for at most 10 s, for a frame that draws nothing to take next to nothing; its limit is as it was. Green twice beside six busy programs, red with a timer that never goes idle.",
         what: "gpuTimerAuto-selfcheck goes red on a busy computer (0.03 ms over a limit, three times on 2026-12-30) and is green alone. v4953 and v4954 do the same, so no release is at fault.",
         how: "Compare against something timed in the same moment, or take the least of several readings, rather than raise the limit.",
         why: "It was red in the checks of v4954, and a test that fails by the weather is one nobody reads.",
@@ -7582,7 +7914,7 @@ export const NEXT_ROUNDS = [
     },
     {
         id: "stray-slow-frames",
-        blocker: "HARDWARE -- TAKEN 2026-12-28 by claude/vigilant-feynman-r315c9 (docs/stray-slow-frames.md section 13): the page changed itself in every frame, and the browser objects of that fill its memory; a repair is in, and its reading on the card is still to come.",
+        blocker: "CLOSED -- 2026-12-31, by the owner's word. Read on the GTX 1080 (docs/stray-slow-frames.md section 22): with the little robot in layers of its own there are 11 long clear-ups of memory against 15, not the third fewer that was asked, and no fewer stray frames. Three repairs have missed their mark; what is left comes from many small makers. The stray frames are still there, three or four a minute.",
         what: "Now and then, once in 20 to 60 s, a frame of the engine page takes 50 to 100 ms where the usual one takes 16 to 18. It is not the water and not the cave search.",
         how: "One was traced: 99.9 ms in the sky's render (render/skyRenderer.js), waiting in getParameter, which makes the page wait for the card. First find out whether the others are the same: a few minutes under a trace, every slow frame named, as docs/cave-search-hitch.md section 8 did. It may only be the place where a wait made elsewhere shows up: look at what the browser's graphics process does at that moment before changing the sky.",
         why: "It is what is left of the hitch on the card.",
@@ -7598,7 +7930,7 @@ export const NEXT_ROUNDS = [
     },
     {
         id: "distant-hills-cheaper",
-        blocker: "OPEN -- waits for one run of tools/ship/engineCardRun-selfcheck.mjs on the GTX 1080 (Greener), once GitHub can be reached again.",
+        blocker: "CLOSED -- 2026-12-31. The run on the GTX 1080 for v4955 has every view with hills under 16.7 ms for 3 frames in 4: 8.5 on the ground, 16.0 from a hill, 12.5 from high up (gate-reports/engineCardRun-selfcheck.json).",
         progress: "2026-12-30 -- MOST OF THE 2 TO 3 MS WAS THE TEST. Trees on or off makes all 207 tiles again, 2 ms in every frame for some seconds, and engineCardRun's clock ran in the middle of that (seen again here: 176 of 207 still to make when its clock stopped); the extra was nearly the same in three views whose hills cover 4, 10 and 54 in 100 of the picture. It waits for them now and fails if any is left. BESIDES, the land is drawn nearest first (NearFirst in render/farGround.mjs): the colors worked out per pixel of the picture went from 2.00 to 1.25 on the ground, 1.60 to 1.25 from a hill, 1.19 to 1.18 from high up, with trees; nine pictures are the same to the last pixel. While walking 8 blocks a second the tiles need work in 81 of 3,600 frames. Close it when that run has every view under 16.7 ms for 3 frames in 4.",
         what: "Distant hills add 2 to 3 ms a frame on the GTX 1080 at 1920 x 1080 (median ms, plain / hills: on the ground 13.7 / 16.2, from a hill 15.9 / 18.2, from high up 12.3 / 15.2), so the view from a hill runs at about 55 pictures a second. Trees add next to nothing on top.",
         how: "render/farGround.mjs, drawn by render/voxelrenderer.js after the loaded chunks. First measure where the time goes: the tiles' update on the processor, their triangles, or the pixels. Not known yet. Then bring every view under 16.7 ms for 3 frames in 4, which is engineCardRun's READING row. The pictures must stay the same: render/farGround-selfcheck.mjs and render/landTrees-selfcheck.mjs.",
@@ -7617,7 +7949,7 @@ export const NEXT_ROUNDS = [
     },
     {
         id: "large-scans-off-the-main-thread",
-        blocker: "CLOSED -- 2026-12-30: both WebGL2 renderers keep the splats in a texture and send only their order, and from 60,000 splats on a worker makes it (render/splatOrder.mjs, gate render/splatOrder-selfcheck.mjs). Main thread a frame with 500,000 splats while the camera turns, here: engine/SplatRenderer.js 46.3 -> 2.7 ms, render/SplatRenderer.js 50.8 -> 0.5. The pictures are the old ones. What is left is the card's own 19 ms; engineCardRun gives the whole frame on the GTX 1080.",
+        blocker: "CLOSED -- 2026-12-30: both WebGL2 renderers keep the splats in a texture and send only their order, and from 60,000 splats on a worker makes it (render/splatOrder.mjs, gate render/splatOrder-selfcheck.mjs). Main thread a frame with 500,000 splats while the camera turns, here: engine/SplatRenderer.js 46.3 -> 2.7 ms, render/SplatRenderer.js 50.8 -> 0.5. The pictures are the old ones. What is left is the card's own 19 ms; the whole frame on the GTX 1080, read 2026-12-30: 15.4 ms with 500,000 splats (72 before), 2.6 with 50,000.",
         what: "splat-gpu.html with WebGL2 and 500,000 splats takes 72 ms a frame on the GTX 1080, of which 19 ms are the card's. 50,000 take 4.8. WebGPU read 0.8 ms, which probably leaves out the card's own time, so it is not a figure to compare with.",
         how: "engine/SplatRenderer.js: whenever the camera moves, _sort() orders every splat and _uploadSorted() copies six arrays into that order and uploads them, all on the main thread. The sort alone was measured at about 14 ms (render/splatSort.mjs), so the copying is probably the larger part; measure it. Likely cure: keep the splats' data on the card in a texture, upload only the order, and sort in a worker with the last order drawn meanwhile. "
             + "tools/ship/splatRendererGPU-selfcheck.mjs --outline holds the true shape; engineCardRun times it on the card.",

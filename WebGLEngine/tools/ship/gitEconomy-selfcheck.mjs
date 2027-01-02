@@ -46,6 +46,7 @@
 // seed, traders always between bodies that exist, routes that are the best margin at the moment they are
 // chosen, and -- the point -- routes that CHANGE because trading changed the prices.
 "use strict";
+import { until } from "./askPage.mjs";
 import fs from "node:fs";
 import path from "node:path";
 import http from "node:http";
@@ -237,9 +238,10 @@ console.log("\n3. THE PAGE: LIFE ON, THE LOG MOVES, AND THE POINTER NAMES A TRAD
         await new Promise((r) => srv.listen(0, "127.0.0.1", r));
         const br = await pw.chromium.launch({ executablePath: HEADLESS_SHELL, args: [...webglLaunchArgs().args] });
         const pg = await br.newPage({ viewport: { width: 800, height: 600 } }); const errs = []; pg.on("pageerror", (e) => errs.push(String(e).slice(0, 200)));
-        await pg.goto(`http://127.0.0.1:${srv.address().port}/`, { waitUntil: "load" }); await pg.waitForTimeout(2500);
-        const log1 = await pg.evaluate(() => document.getElementById("trade").textContent); await pg.waitForTimeout(2500);
-        const st = await pg.evaluate(() => ({ route: document.getElementById("route").textContent, log: document.getElementById("trade").textContent, drawn: document.getElementById("drawn").textContent }));
+        await pg.goto(`http://127.0.0.1:${srv.address().port}/`, { waitUntil: "load" });
+        // 2027-01-01 (docs/slow-gates-under-the-line.md): two pauses of 2.5 s are now the most that is waited, not what is always waited
+        const log1 = await until(() => pg.evaluate(() => document.getElementById("trade").textContent), (t) => t.length > 20, 2500);
+        const st = await until(() => pg.evaluate(() => ({ route: document.getElementById("route").textContent, log: document.getElementById("trade").textContent, drawn: document.getElementById("drawn").textContent })), (s) => s.log.length > 20 && s.log !== log1 && /traders/.test(s.drawn), 2500);
         // *** v4534 -- THIS SWEPT A 40-PIXEL GRID AND PASSED FOR AS LONG AS SOMETHING HAPPENED TO SIT ON ONE
         // OF ITS 240 POINTS. *** The v4534 orrery re-bake moved every orbit and it named nothing -- with
         // picking working perfectly. Measured before believing it: a 12-pixel in-page scan found traders at
@@ -289,7 +291,7 @@ console.log("\n3. THE PAGE: LIFE ON, THE LOG MOVES, AND THE POINTER NAMES A TRAD
             if (await pg.evaluate(() => (window.__labelled || []).length)) break;
             await pg.mouse.move(700, 300); await pg.mouse.wheel(0, -120); await pg.waitForTimeout(250);
         }
-        let named = null, aimed = null, aimTries = 0, covered = 0, listed = 0, stood = false;
+        let named = null, aimed = null, inFront = 0, aimTries = 0, covered = 0, listed = 0, stood = false;
         // the page publishes a new __labelled array every frame it draws: two new arrays are one whole frame begun after the slider moved
         const twoFrames = () => pg.evaluate(async () => { for (let k = 0, was = window.__labelled, end = Date.now() + 5000; k < 2 && Date.now() < end;) { if (window.__labelled !== was) { was = window.__labelled; k++; } else await new Promise((r) => setTimeout(r, 5)); } });
         const clock = () => pg.evaluate(() => document.getElementById("t").textContent);
@@ -303,7 +305,9 @@ console.log("\n3. THE PAGE: LIFE ON, THE LOG MOVES, AND THE POINTER NAMES A TRAD
             const t = L.slice().sort((x, y) => y.rpx - x.rpx)[0]; aimed = t;
             await pg.mouse.move(Math.round(t.x), Math.round(t.y)); await pg.waitForTimeout(400);   // the page picks every fourth frame
             const txt = await pg.evaluate(() => document.getElementById("pick").textContent); stood = at === await clock();
-            if (/ cr$| -- /.test(txt)) named = txt; else { await speed(pace); await pg.waitForTimeout(400); }
+            // 2027-01-01 -- a trader docked at a body can stand in front of it, and then the page rightly names the trader ("... docked at male-cns, 40 t data, 1880 cr"; about one run in three). That is no answer about the body: it is counted and
+            // time goes on until it has left. Any BODY that is named is the answer, the wrong one too.
+            const trader = /^\[[^\]]*\] /.test(txt); if (!trader && / -- /.test(txt)) named = txt; else { if (trader) inFront++; await speed(pace); await pg.waitForTimeout(400); }
         }
         await speed(pace);
         // SABOTAGES (v4925, against orrery-gpu.html's style, each restored): the panel's pointer-events:none removed -> 1 red
@@ -334,7 +338,7 @@ console.log("\n3. THE PAGE: LIFE ON, THE LOG MOVES, AND THE POINTER NAMES A TRAD
         ok("*** THE POINTER, AIMED AT A NAMED BODY, NAMES THAT BODY AND ITS PRICES ***",
            !!named && !!aimed && named.startsWith(aimed.name + " -- ") && stood,
            named ? `${stood ? "" : "THE CLOCK MOVED BETWEEN THE AIM AND THE READ: "}aimed at ${aimed.name} (radius ${aimed.rpx.toFixed(1)} px) on try ${aimTries}${dollies ? ` after ${dollies} notch(es) of dolly` : ""}, and the HUD ` +
-                   `reads: ${named} (${covered} of the ${listed} labelled bodies read were behind the HUD panel and passed over)`
+                   `reads: ${named} (${covered} of the ${listed} labelled bodies read were behind the HUD panel and passed over; ${inFront} time(s) a trader stood in front)`
                  : aimed ? `aimed at ${aimed.name} at (${Math.round(aimed.x)}, ${Math.round(aimed.y)}), on the canvas, 25 times ` +
                            "and the HUD never named it -- the pick and the projection disagree about where it is"
                  : listed ? `${covered} of ${listed} labelled bodies read over 25 tries were behind the HUD panel and none was ever on the ` +

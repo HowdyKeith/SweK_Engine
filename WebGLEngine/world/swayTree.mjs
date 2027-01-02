@@ -15,7 +15,10 @@ export const TREE = Object.freeze({
     bark: Object.freeze([Object.freeze([0.36, 0.34, 0.31]), Object.freeze([0.17, 0.12, 0.09]), Object.freeze([0.12, 0.08, 0.055])]), leaf: Object.freeze([0.075, 0.17, 0.035]),   // linear albedo of trunk, limb, twig; of a leaf
     petal: Object.freeze([Object.freeze([0.75, 0.72, 0.55]), Object.freeze([0.38, 0.22, 0.62]), Object.freeze([0.8, 0.6, 0.1])]),   // of a flower's petals, cream and violet, and its middle (world/gardenFlowers.mjs): a leaf whose word 14 is 1, 2 or 3
 });
-/** Words a part takes: centre and half length; axis and half width; a leaf's normal and a piece of wood's taper; what it is (0 leaf, 1 trunk, 2 limb, 3 twig), its share of the daylight, two spare. */
+/** Word 14 of a part that has a colour of its own (world/gardenAliens.mjs), 4 or more: linear red, green and blue, each the square of so many 31sts. colourOf reads it back. */
+export const ownColour = (c) => 4 + [0, 1, 2].reduce((s, i) => s + Math.round(31 * Math.sqrt(Math.max(0, Math.min(1, c[i])))) * 32 ** i, 0);
+export const colourOf = (w) => [0, 1, 2].map((i) => ((Math.floor((Math.round(w) - 4) / 32 ** i) % 32) / 31) ** 2);
+/** Words a part takes: centre and half length; axis and half width; a leaf's normal and a piece of wood's taper; what it is (0 leaf, 1 trunk, 2 limb, 3 twig), its share of the daylight, which colour if it is no leaf's or bark's (1 to 3 a flower's, from 4 on its own), one spare. */
 export const PART = 16;
 /** Distances from the eye, cm, that cut the tree into slabs: rain and tree are drawn slab by slab, far to near, so a leaf hides the drops behind it. */
 export const SLAB_EDGES = Object.freeze([15, 30, 45, 60, 75, 90, 110]), SLABS = SLAB_EDGES.length + 1;
@@ -118,6 +121,10 @@ export function perchFrame(W, t, i = perchOf(W.tree)) {
     const s = W.tree.wood[i]; if (!s) throw new Error(`perchFrame: piece ${i} -- one of the tree's ${W.tree.wood.length} pieces of wood`); const { turn, foot, dir } = bent(W, t, i), up = spin(unit(cross(cross(s.dir, Math.abs(s.dir[1]) > 0.99 ? [1, 0, 0] : [0, 1, 0]), s.dir)), turn[i]);
     return { eye: add(add(foot[i], dir[i], s.len / 2), up, (s.r0 + s.r1) / 2 + T.eyeOver), forward: dir[i], up };
 }
+/** The last piece of the limb that perchOf's fly sits on. */
+export function limbEnd(tree) { const i = perchOf(tree); return tree.branches.find((b) => b.pieces.includes(i)).pieces.at(-1); }
+/** The seat at the far end of that piece, given as perchFrame gives its own: { eye, forward, up }. (From brain/flyBlind.mjs; the rain garden's fly sits there since section 26 of brain/FLY_RAIN_WORLD_WIP.md.) */
+export function limbEndFrame(W, t, i = limbEnd(W.tree)) { const f = perchFrame(W, t, i), far = W.tree.wood[i].len / 2; return { ...f, eye: f.eye.map((x, k) => x + f.forward[k] * far) }; }
 
 // ---- how it is seen ---------------------------------------------------------------------------------------------------------------------------------------------
 
@@ -149,7 +156,7 @@ export function coverPart(p, o, eye, d, ang, h, less = 0) {
     const wide = p[o + 7] * (1 - (a + b) / 8 - (a * a + a * b + b * b) / 3 + ((a + b) * (a * a + b * b)) / 16); h.s = s; h.ny = Math.abs(ny); return ((b - a) / fu) * inside(v + lean * ((a + b) / 2 - u), wide, fv);
 }
 /** The light a part throws back, linear, where its surface faces up by ny (coverPart's), under the overcast sky times `lit`. */
-export function partLinear(p, o, ny, lit = 1) { const e = G.zenith * (7 / 9) * lit * p[o + 13], k = p[o + 12]; if (k < 0.5) return (p[o + 14] > 0.5 ? T.petal[Math.min(2, Math.round(p[o + 14]) - 1)] : T.leaf).map((c) => c * e * (0.6 + 0.4 * ny)); return T.bark[Math.min(2, Math.round(k) - 1)].map((c) => c * e * (0.5 + 0.5 * ny)); }
+export function partLinear(p, o, ny, lit = 1) { const e = G.zenith * (7 / 9) * lit * p[o + 13], k = p[o + 12], own = p[o + 14] > 3.5 ? colourOf(p[o + 14]) : null; if (k < 0.5) return (own || (p[o + 14] > 0.5 ? T.petal[Math.min(2, Math.round(p[o + 14]) - 1)] : T.leaf)).map((c) => c * e * (0.6 + 0.4 * ny)); return (own || T.bark[Math.min(2, Math.round(k) - 1)]).map((c) => c * e * (0.5 + 0.5 * ny)); }
 /** The same as it is stored: a part's colour. */
 export const partColour = (p, o, ny, lit = 1) => partLinear(p, o, ny, lit).map(encode);
 /** One look through a whole tree: the stored colour `under` (what is behind it) with every part laid over it, far to near. order: orderParts'. A ball hides what is behind it, and so does the ground. */

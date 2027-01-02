@@ -198,8 +198,8 @@ let sharedTmp = null; // real downloaded artefacts, reused by sections 6 and 7 r
         ok("!! install() returns immediately (fire-and-poll), not after the job finishes", startRes.ok && startRes.started);
 
         let job = null;
-        for (let i = 0; i < 90 && !(job && job.job && job.job.done); i++) {
-            await new Promise((r) => setTimeout(r, 1000));
+        for (let i = 0; i < 1800 && !(job && job.job && job.job.done); i++) {   // 90 s as before, asked twenty times as often
+            await new Promise((r) => setTimeout(r, 50));
             job = bridge.installStatus();
         }
         const jobLog = job && job.job ? job.job.log : "";
@@ -238,7 +238,7 @@ let sharedTmp = null; // real downloaded artefacts, reused by sections 6 and 7 r
         const srv = spawn(process.execPath, [path.join(ENG, "ai-bridge", "server.js")], { env, stdio: ["ignore", "pipe", "pipe"] });
         let port = null, buf = "";
         srv.stdout.on("data", (d) => { buf += d.toString(); if (buf.includes(":" + GATE_PORT)) port = GATE_PORT; });
-        for (let i = 0; i < 40 && !port; i++) await new Promise((r) => setTimeout(r, 250));
+        for (let i = 0; i < 400 && !port; i++) await new Promise((r) => setTimeout(r, 25));
 
         if (!port) {
             report("SKIPPED -- could not determine the port server.js bound to");

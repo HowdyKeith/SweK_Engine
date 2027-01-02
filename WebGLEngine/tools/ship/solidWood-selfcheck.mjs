@@ -20,6 +20,7 @@
 // THREE GOT PAST THE FIRST DRAFT, and each was the gate's fault: "the solid is not made again after a shot" (the hole was counted in the edge view as well, which had it); "the
 // sliders do not redraw" (a canvas nobody drew reads blank, and blank counted as changed); "phases left at full size" (this box's cosine is exact at ninety, so no picture can show it
 // -- it is read from the shader text instead).
+// 2026-12-31: the shaders ask the card for the angle's cosine and sine again: 2 red, the rows for a card five millionths off (5.9e-3, 4.0e-3), one a language.
 //
 // Run: node tools/ship/solidWood-selfcheck.mjs      (12 s: two browsers side by side, two backends in each)
 "use strict";
@@ -49,6 +50,8 @@ const part = async (name, f) => { try { await f(); } catch (e) { ok(false, `${na
 const refuses = (f, re) => { try { f(); return false; } catch (e) { return re.test(e.message); } };
 const worst = (a, b) => a.reduce((m, v, i) => Math.max(m, Number.isFinite(v) ? Math.abs(v - b[i]) : Infinity), 0);
 const REF = JSON.parse(fs.readFileSync(path.join(HERE, "solidWood-reference.json"), "utf8"));
+// a card whose cosine and sine are a little off, as WGSL allows and Keith's Intel one is: the same shader text with both spelled through a function that errs by five millionths
+const rough = { wgsl: "fn roughcos(x: f32) -> f32 { return cos(x) + 5e-6; } fn roughsin(x: f32) -> f32 { return sin(x) - 5e-6; }\n" + W.WOOD_WGSL.replace(/\b(cos|sin)\(/g, "rough$1("), glsl: "float roughcos(float x) { return cos(x) + 5e-6; } float roughsin(float x) { return sin(x) - 5e-6; }\n" + W.WOOD_GLSL.replace(/\b(cos|sin)\(/g, "rough$1(") };
 const NOISE_AT = [(p) => p, (p) => p.map((x) => x * 13.7 + 5), (p) => p.map((x) => x * 300)];
 const NOISE_TOL = 1e-5, MIX_TOL = 1e-3;   // the library's own run is 32-bit: ten octaves out at 13.7 p + 5 it is 5e-6 from the exact noise, and fifty times that inside a sine
 
@@ -61,8 +64,9 @@ await part("section 1", () => {
     ok(moved && Object.keys(REF.sets[1]).length === 7, "CONTROL: put any one of the seven options back to its default and the second set no longer matches");
     const a = W.woodAt(...REF.pts[0]), m = W.woodMix(...REF.pts[0]);
     ok(a.every((v, i) => Math.abs(v - (W.WOOD.color[i] + (W.WOOD.background[i] - W.WOOD.color[i]) * m)) < 1e-12), "woodAt mixes the light colour into the dark one by woodMix");
-    const u = W.woodUniforms({ scale: 1, rings: 2, lengths: 3, angle: 4, fibers: 5, fibersDensity: 6, seed: 7, filter: 8 });
-    ok([...u.a, ...u.b].join() === "1,2,3,4,5,6,7,8", "woodUniforms lays the eight numbers out in the order both shaders read");
+    const u = W.woodUniforms({ scale: 1, rings: 2, lengths: 3, angle: 90, fibers: 5, fibersDensity: 6, seed: 7, filter: 8 });
+    ok([...u.a, ...u.b].join() === "1,2,3,1,5,6,7,8", "woodUniforms lays the eight numbers out in the order both shaders read, the angle as the tangent of its half");
+    ok([0, 30, 90, 180, 270, 359, -45].every((d) => { const T = W.woodUniforms({ angle: d }).a[3], n = 1 / (1 + T * T); return Number.isFinite(T * T) && Math.hypot((1 - T * T) * n - Math.cos(d * Math.PI / 180), 2 * T * n - Math.sin(d * Math.PI / 180)) < 2e-7; }), "...from which the turn comes back at any angle, half a turn included");
     ok(refuses(() => W.woodUniforms({ lengths: 0 }), /lengths/) && refuses(() => W.woodUniforms({ rings: NaN }), /finite/), "a length of 0 and a NaN are refused by name");
     ok(W.latticeHash(0, 0, 0) !== W.latticeHash(1, 0, 0) && W.latticeHash(-1, 2, 3) >= 0, "latticeHash gives an unsigned word and tells neighbours apart");
     const head = fs.readFileSync(path.join(ENG, "render/solidWood.mjs"), "utf8").split('"use strict";')[0].split("whole:\n//\n")[1] || "", lic = head.split("\n").slice(0, -1).map((l) => l.replace(/^\/\/( {3})?/, "")).join("\n") + "\n";
@@ -134,28 +138,28 @@ const skip = webgpuSkipReason(), pages = skip ? null : openPages();   // section
 if (skip) { console.log(`  SKIP  ${skip}`); fails++; }
 else await part("section 3", async () => {
     const h = Math.SQRT1_2, Q = [0, 0, h, h];   // a quarter turn about z
-    const running = runInEngineOrigin({ launchArgs: PARITY_ARGS, engineRoot: ENG, timeoutMs: 60000, args: { pts: REF.pts, sets: REF.sets, wall, SIZE, VIEW, LIGHT, LOOK, Q }, script: `async (a) => {
+    const running = runInEngineOrigin({ launchArgs: PARITY_ARGS, engineRoot: ENG, timeoutMs: 60000, args: { rough, pts: REF.pts, sets: REF.sets, wall, SIZE, VIEW, LIGHT, LOOK, Q }, script: `async (a) => {
         const S = await import("/render/solidWood.mjs"), V = await import("/render/solidWall.mjs"), G = await import("/render/gpuDriven.mjs"), L = await import("/render/litSphere.mjs"), { requestDevice } = await import("/gfx/device.js");
         const n = a.pts.length, flat = new Float32Array(n * 4); a.pts.forEach((p, i) => flat.set(p, i * 4)); const out = { errs: [], num: {}, shot: {} };
         const rows = a.sets.length + 1, wood = a.sets.map((s) => S.woodUniforms({ ...s, filter: 0 }));
         // (the shader markers are assembled from pieces, so render/backendParity.mjs counts this gate as a gate and not as a shader)
         // row 0: the noise at p, 13.7 p + 5, 300 p; row k: woodMix under set k. Float targets, so nothing is rounded on the way out.
-        {   const c = document.createElement("canvas"), gl = c.getContext("webgl2"); if (!gl.getExtension("EXT_color_buffer_float")) throw new Error("no float target");
+        for (const [name, src] of [["glsl", S.WOOD_GLSL], ["glslRough", a.rough.glsl]]) {   const c = document.createElement("canvas"), gl = c.getContext("webgl2"); if (!gl.getExtension("EXT_color_buffer_float")) throw new Error("no float target");
             const sh = (t, s) => { const o = gl.createShader(t); gl.shaderSource(o, s); gl.compileShader(o); if (!gl.getShaderParameter(o, gl.COMPILE_STATUS)) throw new Error("GLSL: " + gl.getShaderInfoLog(o)); return o; };
             const p = gl.createProgram(); gl.attachShader(p, sh(gl.VERTEX_SHADER, "#${"version"} 300 es\\nvoid main() { gl_Position = vec4(vec2(gl_VertexID == 1 ? 3.0 : -1.0, gl_VertexID == 2 ? 3.0 : -1.0), 0.0, 1.0); }"));
-            gl.attachShader(p, sh(gl.FRAGMENT_SHADER, "#${"version"} 300 es\\nprecision highp float; precision highp int; ${"uniform"} vec4 pts[" + n + "]; ${"uniform"} vec4 a; ${"uniform"} vec4 b; ${"uniform"} int row; out vec4 o;" + S.WOOD_GLSL + "void main() { vec3 p = pts[int(gl_FragCoord.x)].xyz; float m = woodMix(p, a, b); o = row == 0 ? vec4(woodNoise(p), woodNoise(p * 13.7 + 5.0), woodNoise(p * 300.0), 1.0) : vec4(m, 0.0, 0.0, 1.0); }"));
+            gl.attachShader(p, sh(gl.FRAGMENT_SHADER, "#${"version"} 300 es\\nprecision highp float; precision highp int; ${"uniform"} vec4 pts[" + n + "]; ${"uniform"} vec4 a; ${"uniform"} vec4 b; ${"uniform"} int row; out vec4 o;" + src + "void main() { vec3 p = pts[int(gl_FragCoord.x)].xyz; float m = woodMix(p, a, b); o = row == 0 ? vec4(woodNoise(p), woodNoise(p * 13.7 + 5.0), woodNoise(p * 300.0), 1.0) : vec4(m, 0.0, 0.0, 1.0); }"));
             gl.linkProgram(p); if (!gl.getProgramParameter(p, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(p)); gl.useProgram(p);
             gl.bindTexture(gl.TEXTURE_2D, gl.createTexture()); const t = gl.getParameter(gl.TEXTURE_BINDING_2D); gl.texStorage2D(gl.TEXTURE_2D, 1, gl.RGBA32F, n, 1);
             gl.bindFramebuffer(gl.FRAMEBUFFER, gl.createFramebuffer()); gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, t, 0); gl.viewport(0, 0, n, 1);
-            gl.uniform4fv(gl.getUniformLocation(p, "pts"), flat); out.num.glsl = [];
-            for (let k = 0; k < rows; k++) { const u = wood[Math.max(0, k - 1)]; gl.uniform4fv(gl.getUniformLocation(p, "a"), u.a); gl.uniform4fv(gl.getUniformLocation(p, "b"), u.b); gl.uniform1i(gl.getUniformLocation(p, "row"), k); gl.drawArrays(gl.TRIANGLES, 0, 3); const px = new Float32Array(n * 4); gl.readPixels(0, 0, n, 1, gl.RGBA, gl.FLOAT, px); out.num.glsl.push([...px]); }
+            gl.uniform4fv(gl.getUniformLocation(p, "pts"), flat); out.num[name] = [];
+            for (let k = 0; k < rows; k++) { const u = wood[Math.max(0, k - 1)]; gl.uniform4fv(gl.getUniformLocation(p, "a"), u.a); gl.uniform4fv(gl.getUniformLocation(p, "b"), u.b); gl.uniform1i(gl.getUniformLocation(p, "row"), k); gl.drawArrays(gl.TRIANGLES, 0, 3); const px = new Float32Array(n * 4); gl.readPixels(0, 0, n, 1, gl.RGBA, gl.FLOAT, px); out.num[name].push([...px]); }
         }
-        {   const d = await (await navigator.gpu.requestAdapter()).requestDevice(); d.addEventListener("uncapturederror", (e) => out.errs.push(e.error.message.slice(0, 300)));
-            const m = d.createShaderModule({ code: S.WOOD_WGSL + "struct U { pts: array<vec4<f32>, " + n + ">, a: vec4<f32>, b: vec4<f32>, row: vec4<f32> }; @group(0) @binding(0) var<uniform> u: U; @${"vertex"} fn vs(@builtin(vertex_index) i: u32) -> @builtin(position) vec4<f32> { return vec4<f32>(select(-1.0, 3.0, i == 1u), select(-1.0, 3.0, i == 2u), 0.0, 1.0); } @${"fragment"} fn fs(@builtin(position) at: vec4<f32>) -> @location(0) vec4<f32> { let p = u.pts[i32(at.x)].xyz; let m = woodMix(p, u.a, u.b); let q = vec4<f32>(woodNoise(p), woodNoise(p * 13.7 + 5.0), woodNoise(p * 300.0), 1.0); return select(vec4<f32>(m, 0.0, 0.0, 1.0), q, u.row.x == 0.0); }" });
-            const pipe = d.createRenderPipeline({ layout: "auto", vertex: { module: m }, fragment: { module: m, targets: [{ format: "rgba32float" }] } }), tex = d.createTexture({ size: [n, 1], format: "rgba32float", usage: 17 }); out.num.wgsl = [];
+        for (const [name, src] of [["wgsl", S.WOOD_WGSL], ["wgslRough", a.rough.wgsl]]) {   const d = await (await navigator.gpu.requestAdapter()).requestDevice(); d.addEventListener("uncapturederror", (e) => out.errs.push(e.error.message.slice(0, 300)));
+            const m = d.createShaderModule({ code: src + "struct U { pts: array<vec4<f32>, " + n + ">, a: vec4<f32>, b: vec4<f32>, row: vec4<f32> }; @group(0) @binding(0) var<uniform> u: U; @${"vertex"} fn vs(@builtin(vertex_index) i: u32) -> @builtin(position) vec4<f32> { return vec4<f32>(select(-1.0, 3.0, i == 1u), select(-1.0, 3.0, i == 2u), 0.0, 1.0); } @${"fragment"} fn fs(@builtin(position) at: vec4<f32>) -> @location(0) vec4<f32> { let p = u.pts[i32(at.x)].xyz; let m = woodMix(p, u.a, u.b); let q = vec4<f32>(woodNoise(p), woodNoise(p * 13.7 + 5.0), woodNoise(p * 300.0), 1.0); return select(vec4<f32>(m, 0.0, 0.0, 1.0), q, u.row.x == 0.0); }" });
+            const pipe = d.createRenderPipeline({ layout: "auto", vertex: { module: m }, fragment: { module: m, targets: [{ format: "rgba32float" }] } }), tex = d.createTexture({ size: [n, 1], format: "rgba32float", usage: 17 }); out.num[name] = [];
             for (let k = 0; k < rows; k++) { const u = wood[Math.max(0, k - 1)], ub = d.createBuffer({ size: n * 16 + 48, usage: 72 }); d.queue.writeBuffer(ub, 0, Float32Array.from([...flat, ...u.a, ...u.b, k, 0, 0, 0]));
                 const rb = d.createBuffer({ size: 1024, usage: 9 }), e = d.createCommandEncoder(), ps = e.beginRenderPass({ colorAttachments: [{ view: tex.createView(), loadOp: "clear", storeOp: "store" }] }); ps.setPipeline(pipe); ps.setBindGroup(0, d.createBindGroup({ layout: pipe.getBindGroupLayout(0), entries: [{ binding: 0, resource: { buffer: ub } }] })); ps.draw(3); ps.end();
-                e.copyTextureToBuffer({ texture: tex }, { buffer: rb, bytesPerRow: 1024 }, [n, 1]); d.queue.submit([e.finish()]); await rb.mapAsync(1); out.num.wgsl.push([...new Float32Array(rb.getMappedRange()).slice(0, n * 4)]); }
+                e.copyTextureToBuffer({ texture: tex }, { buffer: rb, bytesPerRow: 1024 }, [n, 1]); d.queue.submit([e.finish()]); await rb.mapAsync(1); out.num[name].push([...new Float32Array(rb.getMappedRange()).slice(0, n * 4)]); }
         }
         for (const backend of ["webgpu", "webgl2"]) {
             const cv = document.createElement("canvas"); cv.width = cv.height = a.SIZE; const dev = await requestDevice(cv, { backend, offscreen: backend === "webgpu" });
@@ -175,6 +179,8 @@ else await part("section 3", async () => {
         const col = (row, c) => REF.pts.map((_, i) => o.num[lang][row][i * 4 + c]), nz = [0, 1, 2].map((c) => worst(col(0, c), REF.noise[c])), mx = REF.sets.map((_, k) => worst(col(k + 1, 0), REF.mix[k]));
         ok(Math.max(...nz) < NOISE_TOL, `${lang.toUpperCase()}'s noise is three's at all three scales`, nz.map((v) => v.toExponential(1)).join(", "));
         ok(Math.max(...mx) < MIX_TOL, `${lang.toUpperCase()}'s woodMix is the library's wood under both settings`, mx.map((v) => v.toExponential(1)).join(", "));
+        const far = REF.sets.map((_, k) => worst(REF.pts.map((_, i) => o.num[lang + "Rough"][k + 1][i * 4]), REF.mix[k]));
+        ok(Math.max(...far) < MIX_TOL && far.some((v, k) => v !== mx[k]), `...and still is on a card whose sine and cosine are five millionths off`, far.map((v) => v.toExponential(1)).join(", "));
     }
     const score = (px, want, key) => { let n = 0, sum = 0, near = 0; want.forEach((e, i) => { if (!e || (key !== null && e.cut !== key)) return; const d = Math.max(...[0, 1, 2].map((k) => Math.abs(px[i * 4 + k] - e.rgb[k]))); n++; sum += d; if (d <= 3) near++; }); return { n, mean: sum / n, share: near / n }; };
     const plainOff = (want, key) => { let n = 0, s = 0; want.forEach((e) => { if (e && e.cut === key) { n++; s += Math.max(...[0, 1, 2].map((k) => Math.abs(e.plain[k] - e.rgb[k]))); } }); return s / n; };

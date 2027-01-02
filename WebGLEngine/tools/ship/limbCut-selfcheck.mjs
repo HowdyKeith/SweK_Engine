@@ -64,7 +64,7 @@ for (const [name, make] of [["a creature with its own bones", () => new Skeletal
 
 console.log("\n2. Drawn, by the engine's own renderer");
 const run = async () => {
-    const pw = resolvePlaywright(createRequire(import.meta.url)); if (!pw) return { why: "no playwright" };
+    const pw = resolvePlaywright(createRequire(import.meta.url)); if (!pw.chromium) return { why: "no playwright" };
     const site = await startBridge(ENG), browser = await pw.chromium.launch({ executablePath: HEADLESS_SHELL, args: webglLaunchArgs().args });
     try {
         const page = await browser.newPage(), errors = []; page.on("pageerror", (e) => errors.push(e.message)); page.on("console", (m) => { if (m.type() === "error" && /EntityMesh/.test(m.text())) errors.push(m.text()); });

@@ -1,6 +1,6 @@
 // WebGLEngine/tools/ship/shipyard-selfcheck.mjs
 //
-// Run: node tools/ship/shipyard-selfcheck.mjs   (~5.8 s alone at v4953 — re-measured v4804: 7.0 s-7.3 s alone, 11.7 s the sweep's serial median; it read ~5.6s -- MEASURED, most of it the live page)
+// Run: node tools/ship/shipyard-selfcheck.mjs   (~2.3 s alone at v4956, 5.5 s before its pauses went; 5.8 s alone at v4953 — re-measured v4804: 7.0 s-7.3 s alone, 11.7 s the sweep's serial median; it read ~5.6s -- MEASURED, most of it the live page)
 //
 // v4388 -- VALKYRIEN SKIES 2's SHIPYARD, MEASURED AGAINST THIS ENGINE RATHER THAN ADMIRED.
 //
@@ -234,8 +234,9 @@ const F32 = [];
             f.src = "/ray-march-demo.html";
             document.body.appendChild(f);
             await new Promise((r) => { f.onload = r; setTimeout(r, 20000); });
-            await new Promise((r) => setTimeout(r, 2500));
             const d = f.contentDocument;
+            // asked again and again for what the rows read, for at most the 2.5 s and 0.8 s this used to wait
+            const until = async (good, ms) => { for (const end = performance.now() + ms; performance.now() < end;) { try { if (good()) return; } catch { /* not yet */ } await new Promise((r) => setTimeout(r, 40)); } };
             const shot = () => {
                 const c = d.getElementById("c"), g = c.getContext("2d");
                 const px = g.getImageData(0, 0, c.width, c.height).data;
@@ -245,13 +246,14 @@ const F32 = [];
                 for (let i = 0; i < px.length; i += 4) if (px[i + 2] > px[i] && px[i] > px[i + 1] && px[i + 2] > 60) purple++;
                 return purple;
             };
+            await until(() => shot() > 200 && (d.getElementById("ship-note").textContent || "").length > 40, 2500);
             const on = shot();
             const noteEl = d.getElementById("ship-note");
             const note = (noteEl.textContent || "").slice(0, 1200);
             const enc = noteEl.dataset.enc || "";
             const box = d.getElementById("ship");
             box.checked = false; box.onchange();
-            await new Promise((r) => setTimeout(r, 800));
+            await until(() => shot() === 0, 800);
             const off = shot();
             const noteOff = (d.getElementById("ship-note").textContent || "").slice(0, 200);
             return { on, off, note, noteOff, enc };

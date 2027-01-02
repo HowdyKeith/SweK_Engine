@@ -1,5 +1,5 @@
 {
- "built": "2026-12-30",
+ "built": "2027-01-01",
  "reports": [
   "afterVerdict-selfcheck.json",
   "backendRouting-selfcheck.json",
@@ -176,10 +176,13 @@
   "spriteStackScaleRun-selfcheck.json",
   "spriteStackTRun-selfcheck.json",
   "statedRuntime-selfcheck.json",
+  "strayFramesRun-selfcheck.json",
   "strongGunnersStudy-selfcheck.json",
   "temporalLockGPU-selfcheck.json",
   "temporalTslCoverage-selfcheck.json",
   "timingProvenance-selfcheck.json",
+  "townCardRun-selfcheck.json",
+  "townGarden-selfcheck.json",
   "townPlaysPinball-selfcheck.json",
   "townTv-selfcheck.json",
   "vorticity-selfcheck.json",

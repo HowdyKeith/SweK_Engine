@@ -25,7 +25,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { runSlice, classifyRows, restoreLost, rebuildFinished, mergeTimings, writeBase,
          CORROBORATION_BAND, UNDATED, ledgerFile, LEDGER_FILE, LOCAL_LEDGER,
-         hostOutlier, HOST_OUTLIER_FACTOR, RETRY_CAP_MS, HOLD_SPAN_MS } from "./sweepRotation.mjs";
+         hostOutlier, HOST_OUTLIER_FACTOR, RETRY_CAP_MS, HOLD_SPAN_MS, lastEdits } from "./sweepRotation.mjs";
 import { BUDGET_MS } from "./sweepCoverage.mjs";
 import { KIND } from "./quickSweep.mjs";
 
@@ -283,6 +283,17 @@ console.log("\n*** v4916 -- ONE BOX ID, MORE THAN ONE MACHINE: A CAP IS RETRIED,
         `held ${cleared.held.length}; codes now ${cleared.merged.codes.pl} and ${cleared.merged.codes.sm}`);
     // SABOTAGE (v4926), against sweepRotation.mjs, restored by copy: S1 the recordedRed test removed (v4925's rule) -> 1 red, this row
     // by name ('held 2'). S2 red read as exit 1 only -> 1 red, this row ('held 1': slugMorph's 3221225477 crash is a red too).
+    // 2027-01-01 (v4956) -- lensingPage's own numbers: 4,411 ms on the ring, 476 ms once it asked its page instead of pausing; the commit that rewrote it is later than its last written reading.
+    const E = { budgetMs: 3000, timings: { q: 4479 }, codes: { q: 0 }, at: { q: D0 }, serialAt: { q: D0 }, serialRing: { q: [4411, 4300, 4479] }, finished: { q: true }, crossings: { q: 2 } };
+    const quick = (ms, editedAt, f = E) => mergeTimings(f, [{ gate: "q", ms, code: 0, finished: true }], D1d, 20000, { heldBefore: {}, editedAt });
+    const fresh = quick(476, { q: D4h });
+    ok("!! *** v4956: a much FASTER reading of a gate whose own file was changed after its last written one is WRITTEN, its ring starts again and its crossings are cleared ***",
+        fresh.held.length === 0 && fresh.merged.timings.q === 476 && JSON.stringify(fresh.merged.serialRing.q) === "[476]" && !("q" in fresh.heldOut) && !("q" in fresh.merged.crossings), JSON.stringify(fresh.merged.serialRing.q));
+    ok("!! ...and it is HELD as before when the change is older than that reading, or cannot be dated on either side, or is another gate's, and when the reading is a SLOW one",
+        [quick(476, { q: "2026-11-15T15:59:00.000Z" }), quick(476, {}), quick(476, null), quick(476, { other: D4h }), quick(476, { q: D4h }, { ...E, serialAt: {} }), quick(32628, { q: D4h })].every((r) => r.held.length === 1 && r.merged.timings.q === 4479 && r.merged.serialRing.q.length === 3));
+    const dated = lastEdits(["a", "b", "c", "d"], (g) => ({ a: { status: 0, stdout: "2026-12-31T17:02:00+00:00\n" }, b: { status: 0, stdout: "" }, c: { status: 128, stdout: "2026-12-31T17:02:00+00:00" }, d: null })[g]), here = lastEdits(["tools/ship/sweepRotation-selfcheck.mjs", "no/such-selfcheck.mjs"]);
+    ok("the date of a gate's last change is git's own, and a file git cannot date has none", JSON.stringify(dated) === '{"a":"2026-12-31T17:02:00+00:00"}' && !("no/such-selfcheck.mjs" in here) && Object.values(here).every((t) => /^\d{4}-\d\d-\d\dT/.test(t)), JSON.stringify(here));
+    // SABOTAGED 2027-01-01, seven, each red by name: the slow side let through, an older change taken, the ring kept, the rule off, an undatable file kept, a failed git believed, an undated reading taken as old.
     const back = mergeTimings(file, [{ gate: "g", ms: 4100, code: 0, finished: true }], D4h, 20000, { heldBefore: first.heldOut });
     const flip = mergeTimings(file, [{ gate: "g", ms: 900, code: 0, finished: true }], D1d, 20000, { heldBefore: first.heldOut });
     ok("a normal reading after a hold is written and clears it; an outlier on the OTHER side starts its own count, however late",

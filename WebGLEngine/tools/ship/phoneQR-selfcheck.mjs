@@ -28,6 +28,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { createRequire } from "node:module";
 import { resolvePlaywright, browserSkipReason, HEADLESS_SHELL, webglLaunchArgs } from "./playwrightResolve.mjs";
+import { until } from "./askPage.mjs";
 
 const require_ = createRequire(import.meta.url);
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..", "..");
@@ -109,13 +110,13 @@ const modalUp = (page) => page.evaluate(() => !!document.getElementById("phone-q
 {
     console.log("\n2. *** server.html's PHONE MODE BUTTON SHOWS A QR INSTEAD OF OPENING phone.html ON THE PC ***");
     const { page, errs } = await open("/server.html");
-    await page.waitForTimeout(2500);
+    await until(() => page.evaluate(() => !!(document.getElementById("pfPhone") || {}).onclick), (v) => v, 2500);
     // If the old behaviour came back, THIS is what would catch it: a new tab rather than a modal.
     await page.evaluate(() => { window.__opened = 0; const o = window.open; window.open = function(){ window.__opened++; return o.apply(window, arguments); }; });
     ok("!! the pfPhone button exists on this page", await page.evaluate(() => !!document.getElementById("pfPhone")));
     ok("no QR modal before the click", (await modalUp(page)) === false);
     await page.evaluate(() => document.getElementById("pfPhone").click());
-    await page.waitForTimeout(2200);
+    await until(() => page.evaluate(() => { const i = document.querySelector("#phone-qr-slot img"); return !!i && i.getBoundingClientRect().width >= 100; }), (v) => v, 2200);
     ok("!! *** clicking it raises the QR modal ***", await modalUp(page));
     ok("!! *** and does NOT window.open() a phone UI onto this desktop -- the v4210 bug in one assertion ***",
         (await page.evaluate(() => window.__opened)) === 0);
@@ -131,7 +132,7 @@ const modalUp = (page) => page.evaluate(() => !!document.getElementById("phone-q
     ok("!! *** the encoded URL is the LAN address, NOT localhost -- a localhost QR is worse than none ***",
         info.url === LAN.replace(/\/+$/, "") + "/phone.html", "got " + info.url);
     await page.evaluate(() => document.getElementById("pfPhone").click());
-    await page.waitForTimeout(700);
+    await until(() => modalUp(page), (v) => !v, 700);
     ok("clicking again closes it (one modal, toggled, not stacked)", (await modalUp(page)) === false);
     ok("no uncaught page errors through the whole cycle", errs.length === 0, errs.join(" | ").slice(0, 200));
     await page.close();
@@ -141,17 +142,17 @@ const modalUp = (page) => page.evaluate(() => !!document.getElementById("phone-q
 {
     console.log("\n3. *** THE ENGINE'S OWN LEFT-RAIL BUTTON STILL WORKS -- what the lift could have broken ***");
     const { page, errs } = await open("/__rail.html");
-    await page.waitForTimeout(1800);
+    await until(() => page.evaluate(() => !!window.__ready && !!document.getElementById("phone-qr-btn")), (v) => v, 1800);
     ok("initPhoneConnectQR() resolved", await page.evaluate(() => !!window.__ready));
     ok("!! the rail button mounted", await page.evaluate(() => !!document.getElementById("phone-qr-btn")));
     ok("isPhoneQROpen() reads false before opening", (await page.evaluate(() => window.__isOpen())) === false);
     await page.evaluate(() => document.getElementById("phone-qr-btn").click());
-    await page.waitForTimeout(1500);
+    await until(() => modalUp(page), (v) => v, 1500);
     ok("!! the rail button raises the SAME modal", await modalUp(page));
     ok("!! *** isPhoneQROpen() tracks it -- this is what getActive reads, and reading `card` would throw ***",
         (await page.evaluate(() => window.__isOpen())) === true);
     await page.evaluate(() => document.getElementById("phone-qr-btn").click());
-    await page.waitForTimeout(700);
+    await until(() => modalUp(page), (v) => !v, 700);
     ok("and toggles it closed", (await modalUp(page)) === false);
     ok("no uncaught page errors from the rail path", errs.length === 0, errs.join(" | ").slice(0, 200));
     await page.close();

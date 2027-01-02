@@ -1,6 +1,7 @@
 // FILE: render/voxelrenderer.js
 // VERSION: v41 - PALETTE INDEXED BY VOXEL ID (was off-by-one, terrain rendered grey)
 import { Frustum } from "./frustum.js";   // round 43p
+import { fillTiles } from "./tileList.mjs";   // the tiles by their key, never emptied
 import { NearFirst } from "./farGround.mjs";   // what is nearest is drawn first
 import { getMaterialRegistry } from "../engine/MaterialRegistry.js";   // v398
 import { WET, WET_GLSL } from "./wetGround.mjs";   // Round WG
@@ -1818,10 +1819,9 @@ ${NIGHT_LIGHT_FS}${WET_GROUND_FS}
         // The map is used by the chunk mesher for cross-chunk neighbor
         // lookup so face culling on chunk boundaries is correct.
         const chunkMap = this._chunkMap || (this._chunkMap = new Map());
-        chunkMap.clear();
+        fillTiles(chunkMap, chunks);
         const loaded = { x0: Infinity, x1: -Infinity, z0: Infinity, z1: -Infinity };
         for (const c of chunks) {
-            chunkMap.set(c._key, c);
             if (c.cx < loaded.x0) loaded.x0 = c.cx; if (c.cx > loaded.x1) loaded.x1 = c.cx; if (c.cz < loaded.z0) loaded.z0 = c.cz; if (c.cz > loaded.z1) loaded.z1 = c.cz;
         }
 

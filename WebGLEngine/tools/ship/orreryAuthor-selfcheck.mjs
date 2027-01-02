@@ -45,6 +45,7 @@ import { licenceFor } from "../../world/orrery.mjs";
 import { build, BAKE } from "./orreryAuthorScan.mjs";
 import { resolvePlaywright, browserSkipReason, HEADLESS_SHELL, webglLaunchArgs } from "./playwrightResolve.mjs";
 import { gateReport } from "./gateReport.mjs";
+import { until } from "./askPage.mjs";
 
 const ENG = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..", "..");
 let fails = 0;
@@ -181,13 +182,13 @@ console.log("\n5. THE PAGE ACTUALLY SHOWS IT -- an unwired bake is an orphan");
         const pg = await br.newPage();
         const errs = []; pg.on("pageerror", (e) => errs.push(String(e).slice(0, 200)));
         await pg.goto(`http://127.0.0.1:${srv.address().port}/`, { waitUntil: "load" });
-        await pg.waitForTimeout(1500);
-        const shown = await pg.evaluate(() => {
-            const b = document.getElementById("authbtn"); b.click();
+        // pressed again only while the view is not up: a press on an open one would close it
+        const shown = await until(() => pg.evaluate(() => {
+            const b = document.getElementById("authbtn"); if (getComputedStyle(document.getElementById("authors")).display === "none" || !document.getElementById("alist").textContent) b.click();
             const card = document.getElementById("authors");
             return { visible: card.style.display !== "none", head: document.getElementById("ahead").textContent,
                      text: document.getElementById("alist").textContent, label: b.textContent };
-        });
+        }), (v) => v.visible && /\d+ bodies/.test(v.head) && v.text.length > 0, 1500, { every: 100 });
         ok("!! *** the author view opens and names the authors it baked ***",
             shown.visible && /\d+ authors, \d+ of \d+ bodies/.test(shown.head), `"${shown.head}", button now "${shown.label}"`);
         const named = FRESH.systems.slice(0, 3).map((s) => s.author);
