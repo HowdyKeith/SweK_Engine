@@ -3620,8 +3620,8 @@ export const NEXT_ROUNDS = [
     {
         id: "fsr4-relit-next",
         blocker: "OPEN",
-        what: "WHAT ROUND 103 LEFT OPEN ABOUT THE RELIT HISTORY: whether metal movers should keep their vectors (section 227's five losing scenes), meshes, where a shadow test is a tree and not a list, scenes with more lights or spheres, and any live page.",
-        how: "Each needs its own registered round: the section committed before its code, new scene seeds, results committed unread. Metal movers first: it is a quality test on the CPU rule and needs only a rig job.",
+        what: "WHAT ROUND 103 LEFT OPEN ABOUT THE RELIT HISTORY: meshes, where a shadow test is a tree and not a list, scenes with more lights or spheres, any live page, and why a few scenes lose by the vectors of movers that are not metal (R 117016 by 36 %). METAL IS ANSWERED, 2027-01-02: metal movers keep their vectors (round 104, sections 231 and 232), +3.45 % for the history, +3.73 % for U_TN and +3.51 % for U_TQN, and metal was the cause in only one of section 227's five losing scenes.",
+        how: "Each needs its own registered round: the section committed before its code, new scene seeds, results committed unread. The losing scenes are the small one: a quality test on the CPU rule, the vectors without the 3-frame cap and the cap without the vectors, about two hours in a cloud container.",
         why: "Section 228 lists them as not asked.",
     },
     {

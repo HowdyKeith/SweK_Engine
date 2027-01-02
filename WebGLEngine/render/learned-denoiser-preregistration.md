@@ -14141,4 +14141,37 @@ under Holm's threshold:
 **The run: in the cloud container this was written in,** on four CPU cores at the round's code commit. Each scene is rendered and graded by itself and kept as a record, in several processes, and
 one last process puts the records together. The results file is committed byte for byte and unread before section 232 reads it. If the container is lost, the run is begun again at the same commit.
 
-(Section 232 is held for round 104's verdict.)
+## 232. ROUND 104's VERDICT: METAL MOVERS KEEP THEIR VECTORS. ALL THREE HYPOTHESES HOLD, AND METAL IS NOT WHY SECTION 227's FIVE SCENES LOST
+
+render/denoise-results-upscale-metal-r104.json (sha-256 4378ce51...4512cd), run in the cloud container at fecda5fd in four parts, 53 scenes each rendered once, put together by one last process, and committed
+byte for byte and unread at a544355d. Re-derived by render/metalMovers-selfcheck.mjs, section 4.
+
+| | | mean effect | scenes | p | holds |
+|---|---|---|---|---|---|
+| H104a | Bt_SV over Bt_SM | **+3.45 %** | 41 of 48 | 2.6e-8 | yes |
+| H104b | U_TN on Bt_SV over U_TN on Bt_SM | **+3.73 %** | 43 of 48 | 8.7e-9 | yes |
+| H104c | U_TQN on Bt_SV over U_TQN on Bt_SM | **+3.51 %** | 43 of 48 | 2.2e-8 | yes |
+
+The controls hold: C1 48 of 48 three times; C2's better net is 231 % worse than Bt_SV; no scene near its floor; both nets gave the same twice.
+
+**By section 231's first outcome, metal keeps its vectors on both GPU classes. The question is closed, and the passes of round 103 stay as they are.** Nothing changes in the product.
+
+**Where it comes from (descriptive).** All of it from the metal: on the metal's own pixels the vectors are 8.02 % better for the history, 8.15 % for U_TN and 7.79 % for U_TQN, and nothing elsewhere. Over
+Bt the whole rule is +6.90, +7.76 and +7.24 % on these scenes, the relighting alone (Bt_S) +2.73, +3.14 and +2.90 %, and the rule without the metal's vectors +3.45, +4.03 and +3.72 %.
+
+**Smooth metal gains most,** not least: by thirds of 16 scenes, smoothest first (mean roughness 0.24, 0.44 and 0.63), U_TN gains 4.95, 3.77 and 2.47 %. Why is not asked here.
+
+**Section 227's five scenes** lose with the metal's vectors and without them (U_TN over Bt, %):
+
+| | R 117004 | R 117006 | R 117009 | R 117014 | R 117016 |
+|---|---|---|---|---|---|
+| no vectors on any mover (Bt_S) | -0.0 | +0.7 | +0.7 | +2.6 | +0.4 |
+| vectors on all but the metal (Bt_SM) | +0.3 | -7.1 | -1.8 | -10.7 | -36.3 |
+| vectors on all (Bt_SV) | -3.6 | -8.0 | -0.6 | -9.7 | -36.4 |
+
+On R 117004 the metal is the cause. On the other four the loss is still there when the metal stands still to the rule, and gone when every mover does: **it comes from the movers that are not metal.** Whether it is
+their vectors, or the 3-frame cap that goes with them, was not asked. So section 227's guess was wrong but for one small scene. Of this round's 48, five lose to Bt with U_TN too, the worst by 12.7 %.
+
+**The predictions.** P1 held. P2 held (3.4 to 3.7 %). P3 held (8 %). **P4 failed:** the smoothest third gains most. **P5 failed,** the one said to be least sure: one scene of the five gives back half its loss, and two were asked.
+
+**Not asked:** meshes, more lights or spheres, a live page, and what the other movers lose by on scenes like R 117016.
