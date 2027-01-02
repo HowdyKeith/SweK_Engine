@@ -61,6 +61,44 @@ float lineAt(vec2 p, float scale) {
   return max(line, smoothstep(threshold, threshold * 2.0, 40.0 * l[4] * l[4] * min(length(run), max(turn, 0.0))));
 }`;
 
+/**
+ * The same for a picture of one frame only, where nothing averages the steps of the scene's pixels away: a slanting edge runs along between two rows of them and shifts by one now and then. From here the edge is
+ * followed both ways to where it shifts next, and is taken to run straight from the middle of one shift to the middle of the other. Where it turns a corner it does not shift, and stays square.
+ */
+export const LINE_STRAIGHT_REACH = 8;
+export const LINE_STRAIGHT_GLSL = LINE_AT_GLSL.replace("float lineAt(vec2 p, float scale) {", `
+float depthAt(ivec2 k) { return texelFetch(uDepth, clamp(k, ivec2(0), textureSize(uDepth, 0) - 1), 0).r; }
+// From the edge between a and a + o, along s: how far it goes on before it shifts (x), and by what, half a pixel toward o or back (y); 0 where it ends otherwise
+vec2 follow(ivec2 a, ivec2 o, ivec2 s, float la, float lb) {
+  bool nearer = la < lb; float mid = 0.5 * (la + lb);
+  for (int i = 1; i <= ${LINE_STRAIGHT_REACH}; i++) {
+    float c = lineDepth(depthAt(a + i * s)), d = lineDepth(depthAt(a + i * s + o)); bool C = (c < mid) == nearer, D = (d < mid) == nearer;
+    if (C && !D) { mid = 0.5 * (c + d); continue; }
+    if (C == D) { bool next = (lineDepth(depthAt(a + i * s + (C ? 2 : -1) * o)) < mid) == nearer; if (next != C) return vec2(float(i) - 0.5, C ? 0.5 : -0.5); }
+    return vec2(float(i) - 0.5, 0.0);
+  }
+  return vec2(${LINE_STRAIGHT_REACH}.5, 0.0);
+}
+float stepLine(vec2 p, ivec2 at, float scale, bool across) {
+  ivec2 o = across ? ivec2(1, 0) : ivec2(0, 1), s = o.yx; vec2 off = p - vec2(at); float u = across ? off.x : off.y, t = across ? off.y : off.x, line = 0.0, z[7];
+  for (int i = 0; i < 7; i++) z[i] = depthAt(at + (i - 3) * o);
+  for (int i = 1; i < 5; i++) {                                         // the edges between this row's pixels, two on each side
+    float here = z[i - 1] + z[i + 1] - 2.0 * z[i], next = z[i] + z[i + 2] - 2.0 * z[i + 1];
+    if (next * here >= 0.0 || abs(next) < 0.5 * abs(here) || abs(here) < 0.5 * abs(next)) continue;
+    int k = i - 3; float la = lineDepth(z[i]), lb = lineDepth(z[i + 1]), big = min(4.0 * abs(la - lb), 40.0 * abs(z[i] - z[i + 1]) * max(la, lb) * max(la, lb)); if (big < 0.04) continue;
+    vec2 f = follow(at + k * o, o, s, la, lb), b = follow(at + k * o, o, -s, la, lb);
+    // f.y at f.x and b.y at -b.x; a shift at one end only reaches to the middle
+    float lean, place; if (f.y * b.y < 0.0) { lean = (f.y - b.y) / (f.x + b.x); place = f.y + lean * (t - f.x); } else { float m = 0.5 * (f.x - b.x), h = 0.5 * (f.x + b.x), e = t > m ? f.y : b.y; lean = e / h * (t > m ? 1.0 : -1.0); place = e * abs(t - m) / h; }
+    float square = sqrt(1.0 + lean * lean), inside = (float(k) + 0.5 + place - u) / square * scale, me = inside > 0.0 ? la : lb;      // above 0: on a's side
+    if ((inside > 0.0 ? z[i] : z[i + 1]) >= 0.999) continue;            // the sky has no line on its side
+    float g = min(4.0 * abs(la - lb), 40.0 * abs(z[i] - z[i + 1]) * me * me); me = me * 0.015 + 0.04;
+    line = max(line, smoothstep(me, me * 2.0, g) * clamp((1.0 + abs(lean)) / square + 0.5 - abs(inside), 0.0, 1.0));
+  }
+  return line;
+}
+float lineAt(vec2 p, float scale) {`).replace(/line = max\(line, smoothstep\(me, me \* 2\.0, g\) \* clamp\(\(abs\(slope\.x\).*\n/, "")
+  .replace("  if (sky) return line;", "  line = stepLine(p, at, scale, abs(gx) > abs(gy));\n  if (sky) return line;");
+
 /** vec3 ink(vec3 shown, float line, vec2 uv): the finished picture's color with that much of a line over it. */
 export const INK_GLSL = `
 uniform vec4 uInk;            // the line's color, and its strength

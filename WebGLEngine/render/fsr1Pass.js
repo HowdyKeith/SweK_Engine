@@ -15,7 +15,7 @@
 // Whatever draws into the scene's buffer and wants that buffer's size in pixels reads it before the canvas's (render/voxelrenderer.js, render/WaterRenderer.js,
 // render/particleSystem.js, engine/SplatRenderer.js). One that does not is drawn at, or samples the depth by, the wrong size.
 
-import { LINE_AT_GLSL, inked, setInk } from "./outlineLate.mjs";
+import { LINE_STRAIGHT_GLSL, inked, setInk } from "./outlineLate.mjs";
 
 export const FSR1_VERT_GLSL = `#version 300 es
 void main() { gl_Position = vec4(gl_VertexID == 1 ? 3.0 : -1.0, gl_VertexID == 2 ? 3.0 : -1.0, 0.0, 1.0); }`;
@@ -113,7 +113,7 @@ void main() {
 export const FSR1_SHARPNESS = 0.8;
 
 /** RCAS with the outlines over it, one display pixel on each side of a step (render/outlineLate.mjs). */
-export const RCAS_LINES_FRAG_GLSL = inked(RCAS_FRAG_GLSL, "uniform highp sampler2D uDepth;\nuniform sampler2D uPicture;\n" + LINE_AT_GLSL, "lineAt(gl_FragCoord.xy * vec2(textureSize(uDepth, 0)) / vec2(textureSize(uTex, 0)) - 0.5, float(textureSize(uTex, 0).x) / float(textureSize(uDepth, 0).x))");
+export const RCAS_LINES_FRAG_GLSL = inked(RCAS_FRAG_GLSL, "uniform highp sampler2D uDepth;\nuniform sampler2D uPicture;\n" + LINE_STRAIGHT_GLSL, "lineAt(gl_FragCoord.xy * vec2(textureSize(uDepth, 0)) / vec2(textureSize(uTex, 0)) - 0.5, float(textureSize(uTex, 0).x) / float(textureSize(uDepth, 0).x))");
 
 export class Fsr1Pass {
     constructor(gl) {

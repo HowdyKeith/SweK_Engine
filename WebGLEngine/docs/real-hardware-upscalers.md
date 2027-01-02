@@ -136,3 +136,8 @@ upscaler's own pass, before the arrow in the first run of 2027-01-01:
 - Native and bilinear were themselves up to 10 % slower than in the first run on the 1080, and up to 16 on the Intel: compare within a run, not across.
 - **The pictures**: FSR 2's outlines stand as native's do, thin and even, with a few missing on faint creases and a stray dark speck here and there on the sand. **FSR 1's slanting lines are jagged**, a row of teeth where native has a
   clean line: thinner than bilinear's, and rougher. The checks in the container asked how near native's picture they come and how much ink they have, and neither sees that.
+
+**FSR 1's teeth, put right the same day.** FSR 2 averages many frames, each of which sees an edge from a little elsewhere; FSR 1 has one, and took a slanting edge for the staircase its pixels make of it. It follows the edge now, up to
+eight scene pixels each way, to where it shifts by one, and draws straight from the middle of one shift to the middle of the next (`LINE_STRAIGHT_GLSL` in `render/outlineLate.mjs`). From one row to the next a line jumped 0.30 to 0.49
+of a display pixel, at eight slants; now 0.06 to 0.34, where native's own jumps 0.15 to 0.42. On the two views of the land FSR 1 comes from 19.8 and 22.1 dB from native to 20.0 and 22.6. Where the ground bends without a step the
+line is still made of short pieces, as native's often is. It reads more of the depth beside an edge and none elsewhere: what that costs on a card is not measured, and the times above are from before it.
