@@ -61,3 +61,24 @@ The box is ticked from the start only if C1 and C2 both hold.
 **Done otherwise than section 3 says:** cloud-lab's own tests are not in the tree. They ask for its page too, which was not taken. They were run once in its own folder, 8 of 8 passed, and our gate holds the taken files to their bytes.
 
 **Added after the look:** under the painted sky the bolt is 78 m tall. Under the real clouds it is taller (0.8 of its distance), because they begin some 30 degrees up and it should come out of them.
+
+## 5. Real clouds that begin without a stop (registered 2027-01-02, before any code; Keith: "Fix the cloud start")
+
+**What is known:** on the GTX 1080 making ready takes 1.9 s and the first picture 729 ms (C2). Both happen on the page's own thread, so the page stands still for about 2.6 s after the box is ticked. Which part takes the time was not measured apart.
+
+**What is built**, all of it in `ui/`, with `vendor/cloud-lab/` unchanged to the byte:
+
+* The clouds are drawn in a worker on an OffscreenCanvas, and the page gets finished sides.
+* A worker alone may not do: every page and worker shares one graphics process. So the worker asks for all shader programs at once and waits for the browser to say that they are done (`KHR_parallel_shader_compile`) before it touches them; and while a new cloud is made, it waits for the card after every slice, so the page's frames fit in between.
+* The painted sky stays up until the first whole sheet is there. Without a worker that can draw, it is done on the page as before.
+
+**How it is read:** the town's own page (`avatar-town.html`), storm, 1280 x 720, in a fresh browser with an empty cache. After the town has settled, 5 s are read with the box not ticked; then it is ticked, and every gap between two frames is read until the first whole sheet has been shown for 1 s. Three fresh browsers. The same three times with the way of before, to compare.
+
+| id | forecast | odds |
+|---|---|---|
+| D1 | on the GTX 1080 the longest gap between two frames is at most 60 ms in each of the three browsers | 50 % |
+| D2 | the first whole sheet is there within 6 s of ticking, in each of them | 75 % |
+| D3 | the worker's sheet and the page's are the same picture: no colour differs by more than 2 of 255 (this box, each of the three clouds) | 80 % |
+| D4 | the way of before has a gap of at least 500 ms on the GTX 1080, in the median of three | 85 % |
+
+If the town has a gap of more than 60 ms in its 5 s before the box is ticked, D1 is not read as the clouds' doing, and that is said. **The box is ticked from the start only if D1 and D2 both hold.** Somebody who has taken the tick out keeps it out.
