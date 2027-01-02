@@ -254,6 +254,8 @@ export const REACH_ARRIVALS_SINCE_V4407 = Object.freeze([
         why: "FSR 2 in the main engine: a jittered camera, its motion from depth and a history, main.js's upscaler switch on fsr2" }),
     Object.freeze({ module: "render/fsr2Movers.js",
         why: "where the things that move by themselves were a frame ago, imported by render/fsr2Pass.js and told by main.js" }),
+    Object.freeze({ module: "rig/limbCut.mjs",
+        why: "a creature with limbs cut off, as the pieces it is drawn in, imported by gpu/SkeletalAnimator.js and rig/RigSystem.js" }),
     Object.freeze({ module: "render/jitter.mjs",
         why: "the camera's jitter sequence, imported by render/fsr2Pass.js" }),
     Object.freeze({ module: "ui/aiPresenceOrbWidget.js",
