@@ -2564,3 +2564,13 @@ Keith: "Test the false starts". Section 32 counted 4 false startles with the ste
 If both startled alike, at the 1.4 in 299 s that the neck as it was would have, three or more extra would come by chance about once in twenty tries (worked out after this was committed: once in fifteen); if section 32's 4 to 1 is the truth, this finds it in about three of four. Told without a forecast: how many gardens startle, and how many startles come from 20.95 to 21.35 s.
 
 **What will be done.** Held: the page's box stays ticked. Missed: the box stays on the page but is not ticked, and its words give both numbers, what the head wins from below and what it costs. No third run decides it again.
+
+### 33.1 RESULT (2027-01-02; recorded unread at ece7d6a42, then read once)
+
+| id | forecast | still neck | steady head | |
+|---|---|---|---|---|
+| G6 | startles in 299 s with nobody there: at most two more | 5 | 2 | held |
+
+(The computer was started again after 46 of the 65 gardens; the other 19 were flown after it. Nothing was flown twice.)
+
+**The box stays ticked.** The doubt of section 32 was chance: with these sits added, both heads have startled 6 times in about 510 s, or once in a minute and a half. Seven gardens of 65 startle, none with both heads. Of the seven startles two, both without the head, come from 20.95 to 21.35 s, a stretch that holds a twelfth of the time that counts; so there is still no sign that the moment has a cause, and it is not followed further. Nor do the sits say that the head makes the fly calmer: 2 against 5 is chance's size too.
