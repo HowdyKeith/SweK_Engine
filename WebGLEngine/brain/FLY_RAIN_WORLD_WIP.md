@@ -2550,3 +2550,17 @@ In time, of 48:
 All four came between 20.95 and 21.35 s on the garden's clock, which looked like a fault. It is not one that could be found: they come at the same moment whether the eye opened at 18.5 or at 20 s; the change in the picture and the light have no such moment over twelve gardens; the gusts of 300 gardens have none; the films mostly end there. From 30.4 to 31.5 s thirty of these gardens have none.
 
 **What follows.** Nothing is changed. For faint ones nothing is open. What wants to be known is whether the steady head startles the fly more often, in many short sits in fresh gardens with either head, registered first, with a rule for the page's box. About 300 s a head would tell 4 against 1 from luck better than the 180 s so far.
+
+## 33. Does the steady head startle the fly? (registered 2027-01-02, before its run)
+
+Keith: "Test the false starts". Section 32 counted 4 false startles with the steady head and 1 without it in about 210 s, found by looking and not by a test.
+
+**The runs.** 65 gardens, 1653 to 1717, none used before; nobody comes; 10 m/s; 500 frames from 20 s on, the first 40 not counted, each garden with either head and read as in 30.2: 299 s a head. Many short sits and not a few long ones, as gardens differ more than seconds do. All of them take in the moment (20.95 to 21.35 s) at which the four came.
+
+| id | forecast | chance |
+|---|---|---|
+| G6 | **with the steady head at most two startles more than without** | 0.45 |
+
+If both startled alike, at the 1.4 in 299 s that the neck as it was would have, three or more extra would come by chance about once in twenty tries; if section 32's 4 to 1 is the truth, this finds it in about three of four. Told without a forecast: how many gardens startle, and how many startles come from 20.95 to 21.35 s.
+
+**What will be done.** Held: the page's box stays ticked. Missed: the box stays on the page but is not ticked, and its words give both numbers, what the head wins from below and what it costs. No third run decides it again.
