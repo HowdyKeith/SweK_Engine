@@ -16,7 +16,7 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import crypto from "node:crypto";
-import { fileURLToPath } from "node:url";
+import { fileURLToPath, pathToFileURL } from "node:url";
 import { spawnSync } from "node:child_process";
 import * as B from "../../brain/rl/circuitBatch.mjs";
 import * as N from "../native/circuitNative.mjs";
@@ -97,7 +97,8 @@ console.log("4. the addon");
         if (l.ok) {
             const TINY = { ...W.ROUND.RECIPE, maxSteps: 80, iters: 3, pop: 8, trainEps: 5, battery: 30 }, a = W.ROUND.trainOne("NOSTART", 1 * W.ROUND.SEEDS[2], TINY, W.ROUND.AUDIT.slice(0, 5)); B.useNative(l.addon);
             try { ok("and a training with it ends at the same record", B.engineName() === "native" && J(W.ROUND.trainOne("NOSTART", W.ROUND.SEEDS[2], TINY, W.ROUND.AUDIT.slice(0, 5))) === J(a), a.weightsHash); } finally { B.useNative(null); }
-            const ask = (home) => { const f = path.join(home, "native"); fs.mkdirSync(f, { recursive: true }); if (home.endsWith("with")) fs.copyFileSync(N.nativePath(dir), N.nativePath(f)); return spawnSync(process.execPath, ["--import", path.join(ENG, "tools/native/useCircuitNative.mjs"), "--input-type=module", "-e", `console.log((await import(${J(new URL("../../brain/rl/circuitBatch.mjs", import.meta.url).href)})).engineName())`], { encoding: "utf8", env: { ...process.env, NODE_OPTIONS: "", SWEK_HOME: home } }); };
+            const HOOK = pathToFileURL(path.join(ENG, "tools/native/useCircuitNative.mjs")).href;   // a bare drive-letter path dies on Windows before a line runs
+            const ask = (home) => { const f = path.join(home, "native"); fs.mkdirSync(f, { recursive: true }); if (home.endsWith("with")) fs.copyFileSync(N.nativePath(dir), N.nativePath(f)); return spawnSync(process.execPath, ["--import", HOOK, "--input-type=module", "-e", `console.log((await import(${J(new URL("../../brain/rl/circuitBatch.mjs", import.meta.url).href)})).engineName())`], { encoding: "utf8", env: { ...process.env, NODE_OPTIONS: "", SWEK_HOME: home } }); };
             const yes = ask(path.join(dir, "with")), no = ask(path.join(dir, "out")); ok("the switch uses it where it is built, and goes on with the WebAssembly where it is not", yes.stdout.trim() === "native" && no.stdout.trim() === "wasm" && /going on without it/.test(no.stderr), `${yes.stdout.trim()}, ${no.stdout.trim()}`);
         }
     }

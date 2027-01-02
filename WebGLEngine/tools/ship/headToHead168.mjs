@@ -17,8 +17,8 @@ export const KEEP = Object.freeze(["fly-brain.html", "brain/flyBrainPage-selfche
     "brain/flyMeal.mjs", "tools/ship/flyMeal-selfcheck.mjs",
     // 2027-01-01 -- stages 18 (his song) and 20 to 20f (his clock) likewise: new work of the fly life chat on the main library, each registered run with it. Written here when the chats' work was joined for v4956
     "brain/flySing.mjs", "brain/flySingPage.mjs", "tools/flySingCut.mjs", "tools/ship/flySing-selfcheck.mjs", "tools/ship/flySingPage-selfcheck.mjs",
-    "brain/flyClock.mjs", "brain/flyClockShape.mjs", "brain/flyClockOut.mjs", "brain/flyClockCarve.mjs", "brain/flyClockNight.mjs",
-    "tools/ship/flyClock-selfcheck.mjs", "tools/ship/flyClockShape-selfcheck.mjs", "tools/ship/flyClockOut-selfcheck.mjs", "tools/ship/flyClockCarve-selfcheck.mjs", "tools/ship/flyClockNight-selfcheck.mjs"]);
+    "brain/flyClock.mjs", "brain/flyClockShape.mjs", "brain/flyClockOut.mjs", "brain/flyClockCarve.mjs", "brain/flyClockNight.mjs", "brain/flyClockDepth.mjs", "brain/flyClockOne.mjs", "brain/flyClockRepeat.mjs", "brain/flyClockSpread.mjs", "brain/flyClockTypes.mjs",
+    "tools/ship/flyClock-selfcheck.mjs", "tools/ship/flyClockShape-selfcheck.mjs", "tools/ship/flyClockOut-selfcheck.mjs", "tools/ship/flyClockCarve-selfcheck.mjs", "tools/ship/flyClockNight-selfcheck.mjs", "tools/ship/flyClockDepth-selfcheck.mjs", "tools/ship/flyClockOne-selfcheck.mjs", "tools/ship/flyClockRepeat-selfcheck.mjs", "tools/ship/flyClockSpread-selfcheck.mjs", "tools/ship/flyClockTypes-selfcheck.mjs"]);
 /** Every code file that named lifShiuWgsl.mjs at the registration commit (a6094e180), from git grep. */
 export const BEFORE = Object.freeze(["brain/flyBrainPage-selfcheck.mjs", "brain/flywireData.mjs", "brain/lifShiuWgsl-selfcheck.mjs", "fly-brain.html",
     "tools/ship/headToHead141.mjs", ...[142, 143, 144, 146, 147, 149, 150, 151, 152, 154, 155, 157, 158, 159, 160, 161, 162, 163, 165, 166, 167]

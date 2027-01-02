@@ -71,7 +71,10 @@ export const filesOf = (rows) => [...new Set(rows.map((r) => r.file))].sort();
  */
 export const SWEEP = Object.freeze({
     version: "v4387",
-    commit: "3b4b541",
+    // 2027-01-02 (v4957) -- THE COMMIT MOVED, 3b4b541 before, AND NOT A ROW WITH IT. kernels.js now exports _p6, its one change in all that time; no swept line moved, and the other four files are the same to
+    //   the byte. Its five constants were tried again at the commit below, alone, in a checkout of its own. 315, 64 and 15: caught by physicsSuite's runSuite(). Both 45s, which the sweep could not measure, are
+    //   NOT seen by that suite, nor by pbf or portableMath; sameSolvers catches both, and it is new in v4957 (it holds the answers to the bit). So all five are caught today; the rows say what v4387 saw.
+    commit: "d87cb3d47057",
     rows: Object.freeze([
         { file: "physics/box3dLockstep.js", line: 21, was: "30", now: "30.9", state: "SURVIVED",
           confirmed: "SURVIVED", plausible: true, note: "shipHalf default -- the adapter's body size" },

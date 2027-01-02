@@ -3652,12 +3652,12 @@
   "tools/ship/flyClockOut-selfcheck.mjs": 1134,
   "tools/ship/flyClockShape-selfcheck.mjs": 1176,
   "tools/ship/flyRealFirst-selfcheck.mjs": 22914,
-  "tools/ship/flyRealHaze-selfcheck.mjs": 89001,
+  "tools/ship/flyRealHaze-selfcheck.mjs": 93958,
   "tools/ship/flyRealSplit-selfcheck.mjs": 42871,
   "tools/ship/flyRealThin-selfcheck.mjs": 82933,
   "tools/ship/flyRoamMany-selfcheck.mjs": 25565,
   "tools/ship/flySeat-selfcheck.mjs": 189,
-  "tools/ship/robotLayers-selfcheck.mjs": 18239,
+  "tools/ship/robotLayers-selfcheck.mjs": 18295,
   "tools/ship/tileList-selfcheck.mjs": 2754,
   "tools/ship/voxelFlyWall-selfcheck.mjs": 77804,
   "brain/lplc2Appearance-selfcheck.mjs": 2087,
@@ -10888,12 +10888,12 @@
   "tools/ship/flyClockOut-selfcheck.mjs": "2027-01-02T07:02:56.866Z",
   "tools/ship/flyClockShape-selfcheck.mjs": "2027-01-02T07:02:56.866Z",
   "tools/ship/flyRealFirst-selfcheck.mjs": "2027-01-01T07:52:01.813Z",
-  "tools/ship/flyRealHaze-selfcheck.mjs": "2027-01-01T09:40:43.194Z",
+  "tools/ship/flyRealHaze-selfcheck.mjs": "2027-01-02T07:11:05.838Z",
   "tools/ship/flyRealSplit-selfcheck.mjs": "2027-01-01T07:54:52.808Z",
   "tools/ship/flyRealThin-selfcheck.mjs": "2027-01-01T07:56:36.022Z",
   "tools/ship/flyRoamMany-selfcheck.mjs": "2027-01-01T07:57:21.850Z",
   "tools/ship/flySeat-selfcheck.mjs": "2027-01-02T07:02:56.866Z",
-  "tools/ship/robotLayers-selfcheck.mjs": "2027-01-01T09:41:01.634Z",
+  "tools/ship/robotLayers-selfcheck.mjs": "2027-01-02T07:09:31.440Z",
   "tools/ship/tileList-selfcheck.mjs": "2027-01-02T07:02:56.866Z",
   "tools/ship/voxelFlyWall-selfcheck.mjs": "2027-01-01T07:59:20.771Z",
   "brain/lplc2Appearance-selfcheck.mjs": "2027-01-02T07:02:56.866Z",
@@ -22189,12 +22189,12 @@
   "tools/ship/flyClockOut-selfcheck.mjs": 519,
   "tools/ship/flyClockShape-selfcheck.mjs": 600,
   "tools/ship/flyRealFirst-selfcheck.mjs": 22914,
-  "tools/ship/flyRealHaze-selfcheck.mjs": 20020,
+  "tools/ship/flyRealHaze-selfcheck.mjs": 93958,
   "tools/ship/flyRealSplit-selfcheck.mjs": 42871,
   "tools/ship/flyRealThin-selfcheck.mjs": 82933,
   "tools/ship/flyRoamMany-selfcheck.mjs": 25565,
   "tools/ship/flySeat-selfcheck.mjs": 89,
-  "tools/ship/robotLayers-selfcheck.mjs": 18239,
+  "tools/ship/robotLayers-selfcheck.mjs": 18295,
   "tools/ship/tileList-selfcheck.mjs": 1935,
   "tools/ship/voxelFlyWall-selfcheck.mjs": 77804,
   "brain/lplc2Appearance-selfcheck.mjs": 2087,
@@ -25704,12 +25704,12 @@
   "tools/ship/flyClockOut-selfcheck.mjs": "2027-01-01T07:51:17.847Z",
   "tools/ship/flyClockShape-selfcheck.mjs": "2027-01-01T07:51:18.625Z",
   "tools/ship/flyRealFirst-selfcheck.mjs": "2027-01-01T07:52:01.813Z",
-  "tools/ship/flyRealHaze-selfcheck.mjs": "2027-01-01T10:29:49.398Z",
+  "tools/ship/flyRealHaze-selfcheck.mjs": "2027-01-02T07:11:05.838Z",
   "tools/ship/flyRealSplit-selfcheck.mjs": "2027-01-01T07:54:52.808Z",
   "tools/ship/flyRealThin-selfcheck.mjs": "2027-01-01T07:56:36.022Z",
   "tools/ship/flyRoamMany-selfcheck.mjs": "2027-01-01T07:57:21.850Z",
   "tools/ship/flySeat-selfcheck.mjs": "2027-01-01T07:57:22.104Z",
-  "tools/ship/robotLayers-selfcheck.mjs": "2027-01-01T09:41:01.634Z",
+  "tools/ship/robotLayers-selfcheck.mjs": "2027-01-02T07:09:31.440Z",
   "tools/ship/tileList-selfcheck.mjs": "2027-01-01T07:57:42.687Z",
   "tools/ship/voxelFlyWall-selfcheck.mjs": "2027-01-01T07:59:20.771Z",
   "brain/lplc2Appearance-selfcheck.mjs": "2027-01-02T07:02:41.720Z",
@@ -41972,9 +41972,9 @@
    22914
   ],
   "tools/ship/flyRealHaze-selfcheck.mjs": [
-   87929,
    89001,
-   20020
+   20020,
+   93958
   ],
   "tools/ship/flyRealSplit-selfcheck.mjs": [
    42871
@@ -41990,7 +41990,8 @@
   ],
   "tools/ship/robotLayers-selfcheck.mjs": [
    18268,
-   18239
+   18239,
+   18295
   ],
   "tools/ship/tileList-selfcheck.mjs": [
    1935
