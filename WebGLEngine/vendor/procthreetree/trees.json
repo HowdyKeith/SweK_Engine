@@ -1,0 +1,93 @@
+{
+ "from": "ProcThreeTree v2.34.0, cd8dfc89f6025c0b14b83dc206132b7f8542a41c",
+ "trees": [
+  {
+   "id": "oak",
+   "name": "English Oak",
+   "seed": 3,
+   "pine": false,
+   "high": 10.138,
+   "triangles": 6184,
+   "full": 216784,
+   "bytes": 319308,
+   "sha256": "9511457621b92093a8926b6b9c4d04365e0e47b2a7430b24e160b8f5f9b36d80"
+  },
+  {
+   "id": "birch",
+   "name": "Silver Birch",
+   "seed": 3,
+   "pine": false,
+   "high": 14.02,
+   "triangles": 4576,
+   "full": 189800,
+   "bytes": 246912,
+   "sha256": "2e7e42fd03038b6abd3cd434a16969ba004ffd5e2450dd027a8d66cee2af9495"
+  },
+  {
+   "id": "maple",
+   "name": "Norway Maple",
+   "seed": 3,
+   "pine": false,
+   "high": 20.691,
+   "triangles": 4366,
+   "full": 148820,
+   "bytes": 231648,
+   "sha256": "6debac87ffd3aa22c3ed4b0df7c8aab5cf14f9f6ac9c6955fc05534e01687826"
+  },
+  {
+   "id": "beech",
+   "name": "European Beech",
+   "seed": 5,
+   "pine": false,
+   "high": 18.233,
+   "triangles": 5204,
+   "full": 176460,
+   "bytes": 265056,
+   "sha256": "af55f8e7d35d969531f61d2d913fb215fff8193abe7eac1f38aaa666805ab561"
+  },
+  {
+   "id": "linden",
+   "name": "Small-Leaved Linden",
+   "seed": 8,
+   "pine": false,
+   "high": 10.249,
+   "triangles": 6150,
+   "full": 215688,
+   "bytes": 318620,
+   "sha256": "01f19182f259ac386218f86393ca5445f6e08a1d9cb440afb3aebf8a7aaabc0a"
+  },
+  {
+   "id": "pine",
+   "name": "Scots Pine",
+   "seed": 3,
+   "pine": true,
+   "high": 15.082,
+   "triangles": 4198,
+   "full": 144044,
+   "bytes": 218720,
+   "sha256": "3d99534a5533c19ccd02375b2f39d09339295c9f86b2f30a557e20cf1275873a"
+  },
+  {
+   "id": "spruce",
+   "name": "Norway Spruce",
+   "seed": 3,
+   "pine": true,
+   "high": 24.202,
+   "triangles": 4756,
+   "full": 151914,
+   "bytes": 234876,
+   "sha256": "fc823f78a0c2b45a97fc298b2f6d12c3bb276fbb3342d49ad9fa71434962c7ce"
+  },
+  {
+   "id": "palm",
+   "name": "Coconut Palm",
+   "seed": 3,
+   "pine": false,
+   "high": 13.119,
+   "triangles": 3568,
+   "full": 30596,
+   "bytes": 193092,
+   "sha256": "20eb27a1a748b5d5a26ff244b3bbce3eed53406947d076070a68ca4cf7afc16c"
+  }
+ ]
+}
