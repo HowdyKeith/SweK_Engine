@@ -14,5 +14,6 @@
  "created": "2027-01-02T17:39:09Z",
  "commit": "555c72e0319d6bb33e8957a2eeeeeb7568ea5a67",
  "by": "vm",
- "note": "cloud sky times on the GTX 1080 (C1, C2); the first job drew in software"
+ "note": "cloud sky times on the GTX 1080 (C1, C2); the first job drew in software",
+ "sig": "586b6118ac4f1d7feef28a00bc7e6c37f1cec8e9511d01c0b8085581fa59949b"
 }
