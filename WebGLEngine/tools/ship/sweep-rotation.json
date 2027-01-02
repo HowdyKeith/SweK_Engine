@@ -1,7 +1,7 @@
 {
  "generatedFrom": "tools/ship/sweepRotation.mjs",
  "note": "The over-budget gates this rotation re-timed SERIALLY, with the reading that had evicted each. Written only by tools/ship/sweepRotation.mjs -- sweep-timings.json has a different owner. MERGED BY GATE (v4535): `at` on the file is the LAST run, `at` on a row is the run that measured that row, and a row survives until its own gate is re-timed. `poolAt` (v4725) is the last UNFILTERED stalest-first run -- --gate, --band and --killed do not move it. `poolHorizon` (v4816) is the stamp of the first pool entry that run did NOT take: it reached every entry stamped earlier and none stamped at or after it.",
- "at": "2027-01-01T23:27:57.673Z",
+ "at": "2027-01-02T04:33:14.518Z",
  "poolAt": "2027-01-01T08:40:17.242Z",
  "poolHorizon": "2026-11-27T19:57:44.612Z",
  "budgetMs": 3000,
@@ -5169,6 +5169,13 @@
    "at": "2026-09-09T12:57:13.333Z"
   },
   {
+   "gate": "tools/ship/bolt3d-selfcheck.mjs",
+   "ms": 2192,
+   "code": 1,
+   "priorMs": 2957,
+   "at": "2027-01-02T04:33:14.518Z"
+  },
+  {
    "gate": "tools/ship/bomberBankTrim-selfcheck.mjs",
    "ms": 2785,
    "code": 0,
@@ -5817,6 +5824,12 @@
    "code": 0,
    "priorMs": 3113,
    "at": "2026-12-26T08:35:19.137Z"
+  },
+  {
+   "gate": "tools/ship/cloudLabSky-selfcheck.mjs",
+   "ms": 2630,
+   "code": 0,
+   "at": "2027-01-02T04:31:45.805Z"
   },
   {
    "gate": "tools/ship/cloudSky-selfcheck.mjs",
@@ -12122,9 +12135,10 @@
   },
   {
    "gate": "tools/ship/townWorld-selfcheck.mjs",
-   "ms": 10935,
+   "ms": 24215,
    "code": 0,
-   "at": "2026-12-24T14:53:42.696Z"
+   "priorMs": 10935,
+   "at": "2027-01-02T04:32:10.208Z"
   },
   {
    "gate": "tools/ship/traderGraph-selfcheck.mjs",

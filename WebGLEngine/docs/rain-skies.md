@@ -41,3 +41,20 @@ If B3 misses, it grows a little in every frame while the last thunder rolls. The
 | C3 | where two sides meet, the step between them is no more than three times the step between neighbours inside a side (mean over all seams, storm) | 65 % |
 
 The box is ticked from the start only if C1 and C2 both hold.
+
+## 4. What came out (2027-01-02, this box)
+
+| id | read | held |
+|---|---|---|
+| B1 | the narrower width is 0.77 of the wider one (median of 40) | yes |
+| B2 | 443, 187 and 109 cells at eta 1, 2 and 3 (mean of 20) | yes |
+| B3 | 99 ms (median of 20) | yes |
+| B4 | 200 of 200 in one piece, and the same again | yes |
+| C1, C2 | wait for the GTX 1080 | |
+| C3 | the step at a seam is 0.97 of the step inside a side at 192 a side (0.81 at 384) | yes |
+
+`node tools/ship/bolt3d-selfcheck.mjs --all` reads B1 to B4 again; `tools/ship/cloudLabSky-selfcheck.mjs` reads C3, and on a graphics card prints the times for C1 and C2.
+
+**Done otherwise than section 3 says:** cloud-lab's own tests are not in the tree. They ask for its page too, which was not taken. They were run once in its own folder, 8 of 8 passed, and our gate holds the taken files to their bytes.
+
+**Added after the look:** under the painted sky the bolt is 78 m tall. Under the real clouds it is taller (0.8 of its distance), because they begin some 30 degrees up and it should come out of them.

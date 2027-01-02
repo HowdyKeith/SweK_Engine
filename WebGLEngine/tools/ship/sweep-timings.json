@@ -3340,7 +3340,7 @@
   "tools/ship/avatarTown-selfcheck.mjs": 4636,
   "tools/ship/flyAvatarPaintLong-selfcheck.mjs": 84043,
   "tools/ship/townFish-selfcheck.mjs": 27000,
-  "tools/ship/townWorld-selfcheck.mjs": 10935,
+  "tools/ship/townWorld-selfcheck.mjs": 24215,
   "tools/ship/bridgeRoutes-selfcheck.mjs": 179,
   "tools/ship/hardwareSession-selfcheck.mjs": 2653,
   "tools/ship/townFriends-selfcheck.mjs": 1331,
@@ -3722,7 +3722,9 @@
   "tools/ship/flyClockNight-selfcheck.mjs": 1239,
   "tools/ship/gardenAliens-selfcheck.mjs": 40355,
   "tools/ship/pageHandlers-selfcheck.mjs": 3529,
-  "tools/ship/flyGaze-selfcheck.mjs": 410
+  "tools/ship/flyGaze-selfcheck.mjs": 410,
+  "tools/ship/bolt3d-selfcheck.mjs": 2192,
+  "tools/ship/cloudLabSky-selfcheck.mjs": 2630
  },
  "codes": {
   "ai-bridge/assetSync-perf-selfcheck.mjs": 0,
@@ -7327,7 +7329,9 @@
   "tools/ship/flyClockNight-selfcheck.mjs": 0,
   "tools/ship/gardenAliens-selfcheck.mjs": 0,
   "tools/ship/pageHandlers-selfcheck.mjs": 0,
-  "tools/ship/flyGaze-selfcheck.mjs": 0
+  "tools/ship/flyGaze-selfcheck.mjs": 0,
+  "tools/ship/bolt3d-selfcheck.mjs": 1,
+  "tools/ship/cloudLabSky-selfcheck.mjs": 0
  },
  "at": {
   "ai-bridge/assetSync-perf-selfcheck.mjs": "2027-01-01T12:08:04.898Z",
@@ -10550,7 +10554,7 @@
   "tools/ship/avatarTown-selfcheck.mjs": "2026-12-26T10:50:21.536Z",
   "tools/ship/flyAvatarPaintLong-selfcheck.mjs": "2026-12-24T01:15:47.725Z",
   "tools/ship/townFish-selfcheck.mjs": "2026-12-24T21:21:52.000Z",
-  "tools/ship/townWorld-selfcheck.mjs": "2026-12-24T14:53:42.696Z",
+  "tools/ship/townWorld-selfcheck.mjs": "2027-01-02T04:32:10.208Z",
   "tools/ship/bridgeRoutes-selfcheck.mjs": "2027-01-01T12:08:04.898Z",
   "tools/ship/hardwareSession-selfcheck.mjs": "2027-01-01T12:08:04.898Z",
   "tools/ship/townFriends-selfcheck.mjs": "2027-01-01T12:08:04.898Z",
@@ -10932,7 +10936,9 @@
   "tools/ship/flyClockNight-selfcheck.mjs": "2027-01-01T12:08:04.898Z",
   "tools/ship/gardenAliens-selfcheck.mjs": "2027-01-01T21:17:48.123Z",
   "tools/ship/pageHandlers-selfcheck.mjs": "2027-01-01T21:17:51.922Z",
-  "tools/ship/flyGaze-selfcheck.mjs": "2027-01-01T23:27:57.673Z"
+  "tools/ship/flyGaze-selfcheck.mjs": "2027-01-01T23:27:57.673Z",
+  "tools/ship/bolt3d-selfcheck.mjs": "2027-01-02T04:33:14.518Z",
+  "tools/ship/cloudLabSky-selfcheck.mjs": "2027-01-02T04:31:45.805Z"
  },
  "capAt": {
   "ai-bridge/assetSync-perf-selfcheck.mjs": 20000,
@@ -14073,7 +14079,7 @@
   "tools/ship/avatarTown-selfcheck.mjs": 20000,
   "tools/ship/flyAvatarPaintLong-selfcheck.mjs": 600000,
   "tools/ship/townFish-selfcheck.mjs": 60000,
-  "tools/ship/townWorld-selfcheck.mjs": 60000,
+  "tools/ship/townWorld-selfcheck.mjs": 300000,
   "tools/ship/bridgeRoutes-selfcheck.mjs": 20000,
   "tools/ship/hardwareSession-selfcheck.mjs": 20000,
   "tools/ship/townFriends-selfcheck.mjs": 20000,
@@ -14473,7 +14479,9 @@
   "tools/ship/flyClockNight-selfcheck.mjs": 20000,
   "tools/ship/gardenAliens-selfcheck.mjs": 300000,
   "tools/ship/pageHandlers-selfcheck.mjs": 300000,
-  "tools/ship/flyGaze-selfcheck.mjs": 300000
+  "tools/ship/flyGaze-selfcheck.mjs": 300000,
+  "tools/ship/bolt3d-selfcheck.mjs": 300000,
+  "tools/ship/cloudLabSky-selfcheck.mjs": 300000
  },
  "finished": {
   "ai-bridge/assetSync-perf-selfcheck.mjs": true,
@@ -18073,7 +18081,9 @@
   "tools/ship/flyClockNight-selfcheck.mjs": true,
   "tools/ship/gardenAliens-selfcheck.mjs": true,
   "tools/ship/pageHandlers-selfcheck.mjs": true,
-  "tools/ship/flyGaze-selfcheck.mjs": true
+  "tools/ship/flyGaze-selfcheck.mjs": true,
+  "tools/ship/bolt3d-selfcheck.mjs": true,
+  "tools/ship/cloudLabSky-selfcheck.mjs": true
  },
  "crossings": {
   "brain/gunnerPolicy-selfcheck.mjs": 2,
@@ -21831,7 +21841,7 @@
   "tools/ship/avatarTown-selfcheck.mjs": 4636,
   "tools/ship/flyAvatarPaintLong-selfcheck.mjs": 84043,
   "tools/ship/townFish-selfcheck.mjs": 27000,
-  "tools/ship/townWorld-selfcheck.mjs": 10935,
+  "tools/ship/townWorld-selfcheck.mjs": 24215,
   "tools/ship/bridgeRoutes-selfcheck.mjs": 161,
   "tools/ship/hardwareSession-selfcheck.mjs": 2653,
   "tools/ship/townFriends-selfcheck.mjs": 1275,
@@ -22214,7 +22224,9 @@
   "tools/ship/flyClockNight-selfcheck.mjs": 343,
   "tools/ship/gardenAliens-selfcheck.mjs": 40355,
   "tools/ship/pageHandlers-selfcheck.mjs": 3529,
-  "tools/ship/flyGaze-selfcheck.mjs": 410
+  "tools/ship/flyGaze-selfcheck.mjs": 410,
+  "tools/ship/bolt3d-selfcheck.mjs": 2192,
+  "tools/ship/cloudLabSky-selfcheck.mjs": 2630
  },
  "serialAt": {
   "ai-bridge/assetSync-perf-selfcheck.mjs": "2026-12-26T20:40:11.469Z",
@@ -25333,7 +25345,7 @@
   "tools/ship/avatarTown-selfcheck.mjs": "2026-12-26T10:50:21.536Z",
   "tools/ship/flyAvatarPaintLong-selfcheck.mjs": "2026-12-24T01:15:47.725Z",
   "tools/ship/townFish-selfcheck.mjs": "2026-12-24T21:21:52.000Z",
-  "tools/ship/townWorld-selfcheck.mjs": "2026-12-24T14:53:42.696Z",
+  "tools/ship/townWorld-selfcheck.mjs": "2027-01-02T04:32:10.208Z",
   "tools/ship/bridgeRoutes-selfcheck.mjs": "2026-12-24T14:54:04.776Z",
   "tools/ship/hardwareSession-selfcheck.mjs": "2027-01-01T12:07:49.797Z",
   "tools/ship/townFriends-selfcheck.mjs": "2026-12-25T02:19:25.000Z",
@@ -25716,7 +25728,9 @@
   "tools/ship/flyClockNight-selfcheck.mjs": "2027-01-01T09:43:11.241Z",
   "tools/ship/gardenAliens-selfcheck.mjs": "2027-01-01T21:17:48.123Z",
   "tools/ship/pageHandlers-selfcheck.mjs": "2027-01-01T21:17:51.922Z",
-  "tools/ship/flyGaze-selfcheck.mjs": "2027-01-01T23:27:57.673Z"
+  "tools/ship/flyGaze-selfcheck.mjs": "2027-01-01T23:27:57.673Z",
+  "tools/ship/bolt3d-selfcheck.mjs": "2027-01-02T04:33:14.518Z",
+  "tools/ship/cloudLabSky-selfcheck.mjs": "2027-01-02T04:31:45.805Z"
  },
  "serialRing": {
   "ai-bridge/assetSync-perf-selfcheck.mjs": [
@@ -40612,7 +40626,8 @@
    27000
   ],
   "tools/ship/townWorld-selfcheck.mjs": [
-   10935
+   10935,
+   24215
   ],
   "tools/ship/bridgeRoutes-selfcheck.mjs": [
    161
@@ -42149,6 +42164,13 @@
   ],
   "tools/ship/flyGaze-selfcheck.mjs": [
    410
+  ],
+  "tools/ship/bolt3d-selfcheck.mjs": [
+   2957,
+   2192
+  ],
+  "tools/ship/cloudLabSky-selfcheck.mjs": [
+   2630
   ]
  },
  "contended": {
@@ -45651,7 +45673,9 @@
   "tools/ship/flyClockNight-selfcheck.mjs": true,
   "tools/ship/gardenAliens-selfcheck.mjs": false,
   "tools/ship/pageHandlers-selfcheck.mjs": false,
-  "tools/ship/flyGaze-selfcheck.mjs": false
+  "tools/ship/flyGaze-selfcheck.mjs": false,
+  "tools/ship/bolt3d-selfcheck.mjs": false,
+  "tools/ship/cloudLabSky-selfcheck.mjs": false
  },
  "kinds": {
   "ai-bridge/assetSync-perf-selfcheck.mjs": "loaded",
@@ -49256,7 +49280,9 @@
   "tools/ship/flyClockNight-selfcheck.mjs": "loaded",
   "tools/ship/gardenAliens-selfcheck.mjs": "alone",
   "tools/ship/pageHandlers-selfcheck.mjs": "alone",
-  "tools/ship/flyGaze-selfcheck.mjs": "alone"
+  "tools/ship/flyGaze-selfcheck.mjs": "alone",
+  "tools/ship/bolt3d-selfcheck.mjs": "alone",
+  "tools/ship/cloudLabSky-selfcheck.mjs": "alone"
  },
  "boxScale": {
   "2026-10-21T14:18:38.040Z": {

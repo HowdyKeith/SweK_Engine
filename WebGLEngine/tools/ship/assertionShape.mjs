@@ -1273,8 +1273,9 @@ export const SHAPE_AT_V4480 = Object.freeze({
     // 2027-01-01 (v4956: fly stage 20f and FSR 2's locks): gates 3595 -> 3596, usesOk 3559 -> 3560, unknownSignature 187 -> 188. Read off the gate, by me, not on Keith's direction.
     // 2027-01-01 (alien plants in the rain garden, and every page's buttons read): +2 gates, gardenAliens and pageHandlers: gates 3596 -> 3598, usesOk 3560 -> 3562, definesOk 3388 -> 3390, distinctDefinitions 107 -> 108, nameFirst 3271 -> 3272, unknownSignature 188 -> 189. Read off the gate, by me, not on Keith's direction.
     // 2027-01-01 (the rain garden's fly holds its head steady): gates 3598 -> 3599, usesOk 3562 -> 3563, unknownSignature 189 -> 190. Read off the gate, by me, not on Keith's direction.
-    gates: 3599, usesOk: 3563, definesOk: 3390, importsOk: 0,
-    distinctDefinitions: 108, nameFirst: 3272, condFirst: 101, unknownSignature: 190,
+    // 2027-01-02, lightning in three dimensions and the towns' real clouds: gates 3599 -> 3601, usesOk 3563 -> 3565, unknownSignature 190 -> 192. Read off the gate, by me, not on Keith's direction.
+    gates: 3601, usesOk: 3565, definesOk: 3390, importsOk: 0,
+    distinctDefinitions: 108, nameFirst: 3272, condFirst: 101, unknownSignature: 192,
     suspects: 0,
     // Written three times in three rounds by this session, all caught by reading and none by running.
     writtenThisSession: Object.freeze([

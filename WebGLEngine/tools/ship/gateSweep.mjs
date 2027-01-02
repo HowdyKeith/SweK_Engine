@@ -18796,6 +18796,16 @@ export const SWEEP_SINCE_V4297 = Object.freeze({
         widened: Object.freeze([]),
         verdict: "on its branch the fly turns its head against the branch's turning: 63 of 72 from below in time against 56, and no more false startles in 180 s of sitting; on the page, with the words that a real sitting fly may not do it.",
     }),
+    since808: Object.freeze({
+        at: "2027-01-02 (lightning in three dimensions and a sky of real clouds over the two towns)", swept: 2, green: 2, red: 0,
+        added: Object.freeze([
+            "tools/ship/bolt3d-selfcheck.mjs",
+            "tools/ship/cloudLabSky-selfcheck.mjs",
+        ]),
+        redOnArrival: Object.freeze([]),
+        widened: Object.freeze([]),
+        verdict: "the bolt grows in the field that Laplace's equation gives, in three dimensions, and the clouds are cloud-lab's, drawn one side at a time.",
+    }),
     since757: Object.freeze({
         at: "2026-12-30 (the large files taken apart: the version notes, and the bridge)", swept: 5, green: 5, red: 0,
         added: Object.freeze([

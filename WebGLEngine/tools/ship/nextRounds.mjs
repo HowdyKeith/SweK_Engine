@@ -476,7 +476,7 @@ export const NEXT_ROUNDS = [
     // (LICENSE read: vendoring carries the licence text); diluuuu10's repos (triggered-discharge, Rainbow3D) have NO licence file, so only their published physics may be re-derived -- never their code.
     {
         id: "rain-scene-cloud-lab-sky",
-        blocker: "OPEN for the vendor and the node tests; the frame-time measurement is HARDWARE (the rig's GTX 1080, and a SwiftShader run for the sandbox).",
+        blocker: "HARDWARE -- built on 2027-01-02 (docs/rain-skies.md: vendor/cloud-lab, ui/cloudLabSky.mjs, a box in avatar-town.html and my-town.html, off at first). Left: C1 and C2, the time a side takes on the GTX 1080; tools/ship/cloudLabSky-selfcheck.mjs prints it there. If both hold the box is ticked from the start.",
         what: "Vendor lovisdotio/cloud-lab's engine/ (MIT, ~3.5 MB, WebGL 2, no build step) into vendor/cloud-lab/ with its LICENSE, and give the rain scenes a cloud sky: cumulonimbus / mammatus / supercell with the `storm` light for a thunderstorm, stratocumulus for drizzle.",
         how: "(a) copy engine/ unmodified plus LICENSE and the tests; run its `node --test tests/*.test.mjs` as a gate row; (b) a thin adapter that renders into its OWN canvas and hands it to the scene as a background texture (its README says that is the supported way to sit beside another renderer); "
             + "(c) map a weather code or rain rate to a family, a density and a wind; (d) MEASURE per-frame cost before wiring it in (SwiftShader in the sandbox, the GTX 1080 on the rig) and say so if it is too heavy for a scene that also draws rain; (e) register the vendored folder with whatever census gate needs it. cells.dat (3,538,944 bytes) must be served beside the modules.",
@@ -494,7 +494,7 @@ export const NEXT_ROUNDS = [
     },
     {
         id: "rain-scene-lightning-from-published-physics",
-        blocker: "OPEN for the sandbox physics; HARDWARE for the GPU solver's speed. Several rounds, not one.",
+        blocker: "DONE -- 2027-01-02 (docs/rain-skies.md: world/bolt3d.mjs, three dimensions, fading upward as light was measured to, out of the drawn clouds, in Avatar Town and my-town.html). A solver on the graphics card is not needed: a bolt takes 0.1 s on one core and grows a little in each frame. The rain garden keeps its own flat channel, because its fly was tested with it.",
         what: "A lightning bolt for the rain scenes built from the published physics -- a Laplace field solve, dielectric-breakdown growth with a branching exponent, the Heidler return-stroke current, MTLE decay along the channel, thunder delayed by the speed of sound -- NOT from diluuuu10/triggered-discharge's code (no licence file).",
         how: "Start from physics/discharge/heidler.mjs and render/heidlerWgsl.mjs, which already hold the Heidler current and its 5 percent eta discrepancy. Round 1: a CPU 2-D or small-3-D dielectric-breakdown walk with a seed, gated for determinism and for the branching exponent's effect on the fractal dimension. Round 2: the Laplace solve (Jacobi) on a grid. Round 3: a GPU port and a bolt that starts from the cloud base of rain-scene-cloud-lab-sky. Round 4: thunder from the segment list. "
             + "DONE for the rain garden (2026-12-22, brain/FLY_RAIN_WORLD_WIP.md section 3): rounds 1 and 2 are world/stormLight.mjs, a seeded channel on a 41 x 56 grid grown from the solved field with the power as a parameter, its light following the Heidler charge, and render/rainGardenGpu.mjs draws it. "
