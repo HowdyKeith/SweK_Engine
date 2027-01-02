@@ -82,3 +82,7 @@ The box is ticked from the start only if C1 and C2 both hold.
 | D4 | the way of before has a gap of at least 500 ms on the GTX 1080, in the median of three | 85 % |
 
 If the town has a gap of more than 60 ms in its 5 s before the box is ticked, D1 is not read as the clouds' doing, and that is said. **The box is ticked from the start only if D1 and D2 both hold.** Somebody who has taken the tick out keeps it out.
+
+**Read on this box, 2027-01-02.** D3 held: the worker's sheet and the page's are the same to the byte, for all three clouds (96 pixels a side). On an empty page the longest gap between two frames from the start to the first sheet is 18 to 21 ms with the worker and 1,174 to 1,316 ms on the page (software renderer). In the town itself a software renderer is too slow to say anything: it has gaps of 0.2 s before the tick and of more than a second while the clouds are made, either way. **What it costs:** the first sky comes later there, after 13 to 16 s in place of 8 to 10, because every slice lets a frame of the town go first.
+
+**What the time is:** of the 64 slices two are long, the first of the cloud (486 to 566 ms) and the first of its light (215 to 299), every other at most 26. So it is the first use of a program, not the amount of work. Whether a GTX 1080 does that beside the page's frames or in their way is what D1 asks. D1, D2 and D4: job gate-cloudlabsky-a52e71d1-tr10tk.
