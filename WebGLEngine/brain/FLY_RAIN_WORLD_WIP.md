@@ -2622,3 +2622,21 @@ Four forms of the eye failed before this one: against all that lies round a plac
 
 * *She has a fourth piece.* The garden's wood has no ends, so from straight behind, which is where he follows from, one looks through all three pieces: 3 cm off she was darker than the sky beside her by 0.09, and from the side by 0.42. A fourth piece stands upright in her abdomen. Found by the gate, before any registered run.
 * The gate (`tools/ship/flySuitor-selfcheck.mjs`) and the record's writer (`tools/ship/flySuitorRun.mjs`) are there. Nothing else in 34.1, 34.3 or 34.4 has changed, and no registered garden has been flown or looked at.
+
+### 34.6 RESULT (2027-01-02, 120 gardens, committed at 62ee05a60 before being read)
+
+| | Forecast | Read | |
+|---|---|---|---|
+| E1 in front, by his own lenses | 0.75 or more | 0.95, at 3.2 cm (told where she is: 1.00, at 2.3) | held |
+| E2 half a second on end | 21 of 24 | 24 of 24 | held |
+| E3 blind | 0.25 or less | 0.00 | held |
+| E4 takes her to be where she is | 0.85 or more | 0.99 | held |
+| E5 in heavy rain | 0.65 or more | 0.97 | held |
+| E6 clear sky, and full cloud | 0.65 or more each | 0.99 and 0.97 | held |
+| E7 alone, sees somebody | 0.2 or less | 0.36 | MISSED |
+| E8 his Giant Fiber fires | 8 of 24 or fewer | 4 | held |
+
+* *The one miss.* Alone he sees somebody in 0.36 of the steps: in a third to two thirds of them in seven of the twelve gardens, hardly ever in the other five. Looked at afterwards in three of them: he turns away from the garden and walks towards one and the same place, 205 degrees round, 0.2 to 0.26 darker than its surround, where the line is 0.2. It is the far end of the pond, seen edge-on (without the pond he sees nothing there). With her there he took it for her in one garden of the 24 (3113, 9 cm behind her). No rule has been changed for it; the page says so.
+* *How near.* He stands 3.2 cm off on average, not the 2.5 meant: the fourth piece made her darker, and the sum he stands at was chosen before it.
+* *The page.* E1, E2 and E3 hold, so `rain-garden.html` has the box "A second fly to follow", off unless asked for (`?mate` opens with it). There he leaps when a Giant Fiber of his fires. No test has measured that.
+* *How she looks.* To him she is the four pieces of wood. In a person's picture round parts lie over them, as with the garden's own fly (`herBodies`); he never sees those.

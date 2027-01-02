@@ -18806,6 +18806,15 @@ export const SWEEP_SINCE_V4297 = Object.freeze({
         widened: Object.freeze([]),
         verdict: "the bolt grows in the field that Laplace's equation gives, in three dimensions, and the clouds are cloud-lab's, drawn one side at a time.",
     }),
+    since809: Object.freeze({
+        at: "2027-01-02 (a second fly in the rain garden, and the first that follows her by its own lenses)", swept: 1, green: 1, red: 0,
+        added: Object.freeze([
+            "tools/ship/flySuitor-selfcheck.mjs",
+        ]),
+        redOnArrival: Object.freeze([]),
+        widened: Object.freeze([]),
+        verdict: "the darkest place near level, against its surround, steers the chase's own circuit: in front 0.95 of the time in 24 fresh gardens; alone he is fooled by the pond's far end.",
+    }),
     since757: Object.freeze({
         at: "2026-12-30 (the large files taken apart: the version notes, and the bridge)", swept: 5, green: 5, red: 0,
         added: Object.freeze([

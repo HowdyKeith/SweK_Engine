@@ -1,7 +1,7 @@
 {
  "built": "deterministic",
  "source": "importers of WebGLEngine/vendor/<name>/, with each one's last commit",
- "head": "dca874412b2aecdb76aa143068d155fa0eb0238c",
+ "head": "62ee05a60e45ca63e3275856794491f1ecc6485a",
  "bodies": {
   "abyssal-garden": [
    {
@@ -1175,7 +1175,7 @@
    },
    {
     "path": "rain-garden.html",
-    "bytes": 35030,
+    "bytes": 37298,
     "sha": "1d46c3662210eb14dc4b774cc267c59cc75bcd12"
    },
    {
@@ -1540,7 +1540,7 @@
    },
    {
     "path": "tools/ship/gardenAliens-selfcheck.mjs",
-    "bytes": 22527,
+    "bytes": 23818,
     "sha": "b7b0629442810c2b80d62448a77fbb7dbe21b2bf"
    },
    {

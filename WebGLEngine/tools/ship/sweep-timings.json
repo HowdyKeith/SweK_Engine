@@ -3723,8 +3723,9 @@
   "tools/ship/gardenAliens-selfcheck.mjs": 40355,
   "tools/ship/pageHandlers-selfcheck.mjs": 3529,
   "tools/ship/flyGaze-selfcheck.mjs": 410,
-  "tools/ship/bolt3d-selfcheck.mjs": 2192,
-  "tools/ship/cloudLabSky-selfcheck.mjs": 2630
+  "tools/ship/bolt3d-selfcheck.mjs": 2478,
+  "tools/ship/cloudLabSky-selfcheck.mjs": 2630,
+  "tools/ship/flySuitor-selfcheck.mjs": 691
  },
  "codes": {
   "ai-bridge/assetSync-perf-selfcheck.mjs": 0,
@@ -7330,8 +7331,9 @@
   "tools/ship/gardenAliens-selfcheck.mjs": 0,
   "tools/ship/pageHandlers-selfcheck.mjs": 0,
   "tools/ship/flyGaze-selfcheck.mjs": 0,
-  "tools/ship/bolt3d-selfcheck.mjs": 1,
-  "tools/ship/cloudLabSky-selfcheck.mjs": 0
+  "tools/ship/bolt3d-selfcheck.mjs": 0,
+  "tools/ship/cloudLabSky-selfcheck.mjs": 0,
+  "tools/ship/flySuitor-selfcheck.mjs": 0
  },
  "at": {
   "ai-bridge/assetSync-perf-selfcheck.mjs": "2027-01-01T12:08:04.898Z",
@@ -10937,8 +10939,9 @@
   "tools/ship/gardenAliens-selfcheck.mjs": "2027-01-01T21:17:48.123Z",
   "tools/ship/pageHandlers-selfcheck.mjs": "2027-01-01T21:17:51.922Z",
   "tools/ship/flyGaze-selfcheck.mjs": "2027-01-01T23:27:57.673Z",
-  "tools/ship/bolt3d-selfcheck.mjs": "2027-01-02T04:33:14.518Z",
-  "tools/ship/cloudLabSky-selfcheck.mjs": "2027-01-02T04:31:45.805Z"
+  "tools/ship/bolt3d-selfcheck.mjs": "2027-01-02T05:31:51.663Z",
+  "tools/ship/cloudLabSky-selfcheck.mjs": "2027-01-02T04:31:45.805Z",
+  "tools/ship/flySuitor-selfcheck.mjs": "2027-01-02T05:32:46.356Z"
  },
  "capAt": {
   "ai-bridge/assetSync-perf-selfcheck.mjs": 20000,
@@ -14481,7 +14484,8 @@
   "tools/ship/pageHandlers-selfcheck.mjs": 300000,
   "tools/ship/flyGaze-selfcheck.mjs": 300000,
   "tools/ship/bolt3d-selfcheck.mjs": 300000,
-  "tools/ship/cloudLabSky-selfcheck.mjs": 300000
+  "tools/ship/cloudLabSky-selfcheck.mjs": 300000,
+  "tools/ship/flySuitor-selfcheck.mjs": 300000
  },
  "finished": {
   "ai-bridge/assetSync-perf-selfcheck.mjs": true,
@@ -18083,7 +18087,8 @@
   "tools/ship/pageHandlers-selfcheck.mjs": true,
   "tools/ship/flyGaze-selfcheck.mjs": true,
   "tools/ship/bolt3d-selfcheck.mjs": true,
-  "tools/ship/cloudLabSky-selfcheck.mjs": true
+  "tools/ship/cloudLabSky-selfcheck.mjs": true,
+  "tools/ship/flySuitor-selfcheck.mjs": true
  },
  "crossings": {
   "brain/gunnerPolicy-selfcheck.mjs": 2,
@@ -22225,8 +22230,9 @@
   "tools/ship/gardenAliens-selfcheck.mjs": 40355,
   "tools/ship/pageHandlers-selfcheck.mjs": 3529,
   "tools/ship/flyGaze-selfcheck.mjs": 410,
-  "tools/ship/bolt3d-selfcheck.mjs": 2192,
-  "tools/ship/cloudLabSky-selfcheck.mjs": 2630
+  "tools/ship/bolt3d-selfcheck.mjs": 2478,
+  "tools/ship/cloudLabSky-selfcheck.mjs": 2630,
+  "tools/ship/flySuitor-selfcheck.mjs": 691
  },
  "serialAt": {
   "ai-bridge/assetSync-perf-selfcheck.mjs": "2026-12-26T20:40:11.469Z",
@@ -25729,8 +25735,9 @@
   "tools/ship/gardenAliens-selfcheck.mjs": "2027-01-01T21:17:48.123Z",
   "tools/ship/pageHandlers-selfcheck.mjs": "2027-01-01T21:17:51.922Z",
   "tools/ship/flyGaze-selfcheck.mjs": "2027-01-01T23:27:57.673Z",
-  "tools/ship/bolt3d-selfcheck.mjs": "2027-01-02T04:33:14.518Z",
-  "tools/ship/cloudLabSky-selfcheck.mjs": "2027-01-02T04:31:45.805Z"
+  "tools/ship/bolt3d-selfcheck.mjs": "2027-01-02T05:31:51.663Z",
+  "tools/ship/cloudLabSky-selfcheck.mjs": "2027-01-02T04:31:45.805Z",
+  "tools/ship/flySuitor-selfcheck.mjs": "2027-01-02T05:32:46.356Z"
  },
  "serialRing": {
   "ai-bridge/assetSync-perf-selfcheck.mjs": [
@@ -42167,10 +42174,14 @@
   ],
   "tools/ship/bolt3d-selfcheck.mjs": [
    2957,
-   2192
+   2192,
+   2478
   ],
   "tools/ship/cloudLabSky-selfcheck.mjs": [
    2630
+  ],
+  "tools/ship/flySuitor-selfcheck.mjs": [
+   691
   ]
  },
  "contended": {
@@ -45675,7 +45686,8 @@
   "tools/ship/pageHandlers-selfcheck.mjs": false,
   "tools/ship/flyGaze-selfcheck.mjs": false,
   "tools/ship/bolt3d-selfcheck.mjs": false,
-  "tools/ship/cloudLabSky-selfcheck.mjs": false
+  "tools/ship/cloudLabSky-selfcheck.mjs": false,
+  "tools/ship/flySuitor-selfcheck.mjs": false
  },
  "kinds": {
   "ai-bridge/assetSync-perf-selfcheck.mjs": "loaded",
@@ -49282,7 +49294,8 @@
   "tools/ship/pageHandlers-selfcheck.mjs": "alone",
   "tools/ship/flyGaze-selfcheck.mjs": "alone",
   "tools/ship/bolt3d-selfcheck.mjs": "alone",
-  "tools/ship/cloudLabSky-selfcheck.mjs": "alone"
+  "tools/ship/cloudLabSky-selfcheck.mjs": "alone",
+  "tools/ship/flySuitor-selfcheck.mjs": "alone"
  },
  "boxScale": {
   "2026-10-21T14:18:38.040Z": {

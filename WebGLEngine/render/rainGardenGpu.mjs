@@ -16,7 +16,7 @@ const G = GARDEN, C = CLOUDS, O = POND, f = (x) => { const s = String(x); return
 /** Segments a streak is cut into along its fall, and the least half-width of a streak in pixels (a thinner drop is drawn this wide and fainter by as much). */
 export const STREAK = Object.freeze({ segments: 6, leastHalfPx: 0.6 });
 /** The extra bodies a person's view may show and the fly never does (its own body): at most this many spheres. */
-export const MAX_BODIES = 6;
+export const MAX_BODIES = 10;   // two flies of five (brain/flyRainLife.mjs's flyBodies, brain/flySuitor.mjs's herBodies)
 export const VIEW_FLOATS = 76 + 8 * MAX_BODIES + 4 * POND.waves;
 
 // a box's 36 corners, each side's two triangles wound the same way seen from outside

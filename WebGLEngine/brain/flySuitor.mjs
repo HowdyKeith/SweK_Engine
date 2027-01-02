@@ -25,6 +25,10 @@ export function herParts([x, y, z], th) {
     const f = [Math.cos(th), 0, -Math.sin(th)], out = []; for (const [on, up, half, wide] of [[-0.3, -0.1, 0.33, 0.27], [0.16, 0, 0.2, 0.22], [0.43, 0, 0.1, 0.16]]) out.push(x + on * f[0], y + up, z + on * f[2], half, ...f, wide, 0, 0, 0, 0, 3, 1, 0, 0);
     out.push(x - 0.3 * f[0], y - 0.1, z - 0.3 * f[2], 0.26, 0, 1, 0, 0.26, 0, 0, 0, 0, 3, 1, 0, 0); return Float32Array.from(out);
 }
+/** She for a person's picture only, where planks would look odd: round parts over the wood, as the garden's fly has them (brain/flyRainLife.mjs's flyBodies). The fly never sees these. */
+export function herBodies([x, y, z], th) {
+    const c = Math.cos(th), s = Math.sin(th), at = (f, l, u, r, colour, shine) => ({ c: [x + f * c - l * s, y + u, z - f * s - l * c], r, colour, shine }); return [at(-0.3, 0, -0.1, 0.48, [0.3, 0.2, 0.09], 0.25), at(0.16, 0, 0, 0.31, [0.2, 0.13, 0.07], 0.2), at(0.43, 0, 0, 0.2, [0.2, 0.13, 0.07], 0.15), at(0.47, 0.15, 0.04, 0.11, [0.45, 0.04, 0.03], 0.4), at(0.47, -0.15, 0.04, 0.11, [0.45, 0.04, 0.03], 0.4)];
+}
 /** Her walk: createHer(seed) -> { S: { x, y, th }, step(him) }: she begins SUIT.begins off in any direction, towards the middle give or take 45 degrees, and walks as the chase's passer does; a step that would bring her within SUIT.apart of him ({ x, y }) is not taken. */
 export function createHer(seed, q = SUIT, D = C.DAY_CHASE) {
     const r = stream(seed * 7919 + 3), a = 2 * Math.PI * r(), d = (2 * r() - 1) * D.passerSpread, S = { x: q.begins * Math.cos(a), y: q.begins * Math.sin(a), th: a + Math.PI + d };
@@ -61,7 +65,7 @@ export function createSuitor({ eye, home, seed, arm = "SEES", her = true, show =
     // what the eye saw is a tick old when it is handed over, so one tick less is waited for it
     const wait = arm === "SEES" ? q.late - 1 : q.late, at = (o, up) => [home.eye[0] + o.x, home.eye[1] + up, home.eye[2] - o.y];
     return {
-        S, her: she && she.S,
+        S, her: she && she.S, bodies: () => (she ? herBodies(at(she.S, 0), she.S.th) : []),
         step({ values = null, alarm = null }) {
             if (she) { const dx = she.S.x - S.x, dy = she.S.y - S.y; S.r = Math.hypot(dx, dy); S.e = wrap(Math.atan2(dy, dx) - S.th); } if (alarm) S.alarms++;
             S.seen = spot ? (values ? spot.see(values) : null) : arm === "TOLD" ? { az: S.e, dark: 1, sum: S.r < q.near ? q.enough : 0 } : null; past.push(S.seen); const p = past.length > wait ? past.shift() : null; let turned = 0;
