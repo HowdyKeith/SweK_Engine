@@ -113,3 +113,7 @@ So the stop is a quarter of what it was and still there, and the box stays off.
 | E3 | the picture is still the page's: no colour differs by more than 2 of 255, all three clouds, this box | 85 % |
 
 The box is ticked from the start only if E1 and E2 both hold.
+
+**Done otherwise than registered:** it is done only where the browser draws with Direct3D, which is every Chrome on Windows. Elsewhere nothing is compiled twice, and the four draws would cost up to four times one. So on this box the towns still draw whole, and E3 is read with the slices forced apart. E3 held at 96 pixels a side, the size D3 was read at: the worst colour is off by 1. At 192 a side two values of some 590,000, both in the cloudy sky, are off by more than 2, the worst by 4: the place of a slice is worked out in another order, and one bit of it is another.
+
+**E1 and E2** wait for the GTX 1080.

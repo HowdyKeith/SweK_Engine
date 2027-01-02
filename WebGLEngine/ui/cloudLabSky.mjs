@@ -31,11 +31,11 @@ export const SHEET_GLSL = `vec3 onSheet(sampler2D s, vec3 d){ float a = abs(d.x)
 
 /** cloud-lab's renderer on the page's own thread: it stands still while the clouds are made ready. */
 export const onPage = async (c) => (await import("../vendor/cloud-lab/engine/index.mjs")).createCloudRenderer(c);
-/** The same in a worker: draw() answers with a promise of the picture. parts: how many ms each part of making ready took; slices: how many ms the card was waited for after each slice of the last cloud or light. Refuses where there is no worker that can draw. */
-export function inWorker(c, { make = () => new Worker(new URL("./cloudLabWorker.mjs", import.meta.url), { type: "module" }) } = {}) {
+/** The same in a worker: draw() answers with a promise of the picture. parts: how many ms each part of making ready took; slices: how many ms the card was waited for after each slice of the last cloud or light. split: whether four slices are drawn one by one; left out, as the browser needs it. Refuses where there is no worker that can draw. */
+export function inWorker(c, { make = () => new Worker(new URL("./cloudLabWorker.mjs", import.meta.url), { type: "module" }), split } = {}) {
     return new Promise((yes, no) => { const w = make(), asked = new Map(); let n = 0, lost = ""; const fail = (why) => { lost = why; for (const q of asked.values()) q.no(new Error(why)); asked.clear(); w.terminate(); no(new Error(why)); };
         const it = { parts: null, slices: [], draw: (...a) => new Promise((yes, no) => { if (lost) return no(new Error(lost)); asked.set(++n, { yes, no }); w.postMessage({ draw: a, id: n }); }), dispose() { lost = "given back"; asked.clear(); w.terminate(); } };
-        w.onerror = (e) => fail(String((e && e.message) || "the worker did not start")); w.onmessage = ({ data: m }) => { if (m.error) return fail(m.error); if (m.ready) { it.parts = m.parts; return yes(it); } const q = asked.get(m.id); asked.delete(m.id); if (m.slices.length) it.slices = m.slices; if (q) q.yes(m.picture); else m.picture.close(); }; w.postMessage({ open: c.width }); });
+        w.onerror = (e) => fail(String((e && e.message) || "the worker did not start")); w.onmessage = ({ data: m }) => { if (m.error) return fail(m.error); if (m.ready) { it.parts = m.parts; return yes(it); } const q = asked.get(m.id); asked.delete(m.id); if (m.slices.length) it.slices = m.slices; if (q) q.yes(m.picture); else m.picture.close(); }; w.postMessage({ open: c.width, split }); });
 }
 const beside = (c) => (typeof Worker === "function" && typeof OffscreenCanvas === "function" ? inWorker(c).catch(() => onPage(c)) : onPage(c));
 

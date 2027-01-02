@@ -484,7 +484,7 @@ export const NEXT_ROUNDS = [
     },
     {
         id: "rain-scene-cloud-sky-first-picture",
-        blocker: "HARDWARE -- built on 2027-01-02 (docs/rain-skies.md section 5: ui/cloudLabWorker.mjs). Left: D1, D2 and D4 on the GTX 1080, which a peer job for tools/ship/cloudLabSky-selfcheck.mjs reads in its sixth part. If D1 and D2 hold the box is ticked from the start.",
+        blocker: "HARDWARE -- built on 2027-01-02 (docs/rain-skies.md section 5: ui/cloudLabWorker.mjs). The stop went from 2.3 s to 0.55 on the GTX 1080 (D1 missed); section 6 takes the rest apart. Left: E1 and E2 there, which a peer job for tools/ship/cloudLabSky-selfcheck.mjs reads in its sixth part. If both hold the box is ticked from the start.",
         what: "The towns' real clouds begin without a stop: now ticking the box costs about 1.9 s of making ready and a first picture of 729 ms on the GTX 1080, and every later side 2 ms.",
         how: "Time the parts apart first (fetching, the noise and cell textures, compiling, linking, the first draw). Then let the renderer make ready in a worker on an OffscreenCanvas, or wait for KHR_parallel_shader_compile before the first draw. vendor/cloud-lab stays byte for byte, so either goes into ui/cloudLabSky.mjs. Register: the longest frame on the page from ticking the box to the first whole sky at most 60 ms on the GTX 1080. If it holds, the box is ticked from the start.",
         why: "docs/rain-skies.md section 4: C1 held and C2 did not, and the box is ticked from the start only if both do.",

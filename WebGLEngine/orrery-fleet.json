@@ -1,7 +1,7 @@
 {
  "built": "deterministic",
  "source": "importers of WebGLEngine/vendor/<name>/, with each one's last commit",
- "head": "a52e71d18c129e8557acb98c8931856339c724f7",
+ "head": "650b35a40cd90860d8b7ce28da8383cf0cdb8bfa",
  "bodies": {
   "abyssal-garden": [
    {
@@ -179,17 +179,17 @@
   "cloud-lab": [
    {
     "path": "tools/ship/cloudLabSky-selfcheck.mjs",
-    "bytes": 29590,
+    "bytes": 32060,
     "sha": "a52e71d18c129e8557acb98c8931856339c724f7"
    },
    {
     "path": "ui/cloudLabSky.mjs",
-    "bytes": 10131,
+    "bytes": 10229,
     "sha": "a52e71d18c129e8557acb98c8931856339c724f7"
    },
    {
     "path": "ui/cloudLabWorker.mjs",
-    "bytes": 6519,
+    "bytes": 7761,
     "sha": "a52e71d18c129e8557acb98c8931856339c724f7"
    }
   ],
