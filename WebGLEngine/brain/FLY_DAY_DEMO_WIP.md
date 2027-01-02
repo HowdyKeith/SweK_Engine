@@ -10340,3 +10340,58 @@ Recomputed on **days already spent and already read** (stages 20d to 20i's recor
 - **Nothing in this round bears on any living fly**, nor on behaviour, rest, or a fly doing the same thing twice.
 
 **The order:** this section, then the code, then the run (committed unread), then the read, once. Files: `brain/flyClockSpread.mjs`, `tools/flyClockSpreadRun.mjs`, `tools/ship/flyClockSpread-selfcheck.mjs`, `brain/flyDay-stage20j.run.json`.
+
+### 55.5 RESULT (one run, 2027-01-02, `brain/flyDay-stage20j.run.json`, sha256 `0528cfc479f3e545…`, committed unread at eb6c0a203; 960 hours, 12,185 s on three workers -- the longest run in this file)
+
+**ONE SIX-DAY READING CANNOT SETTLE THE DAY-PAIR COUNT: SUPPORTED.** Eleven of thirteen rows came. Brier **0.1185**. The three fresh, disjoint six-day sets read **10 of 15, 10 of 15 and 13 of 15**, so section 53's registered bar of 11 passed on one equally valid day set and failed on two.
+
+| row | result | what came out | forecast |
+|---|---|---|---|
+| **CELLS** | **CAME** | 960 hours, sets A 36-41, B 42-47, C 48-53 sharing no day, seeds 864 to 1295, 432 distinct, none of 0 to 863; each cut takes 12 cells | 0.96 |
+| **SILENT TONE** | **CAME** | all 24 hours of the tone alone fire 0 spikes | 0.90 |
+| **REACHES** | **CAME** | the descending cells fire in 432 of 432 clock hours, median 4.08 Hz a cell | 0.85 |
+| **CALM** | **CAME** | the most 720,939 spikes an hour, of 2,000,000 | 0.85 |
+| **DAY AGAIN** | **CAME** | the three clock sets agree at **0.473, 0.512, 0.564**, each over its own fifteen pairs | 0.70 |
+| **THE CONTROL IS STEADY** | **CAME** | each of those is inside 0.40 to 0.60 | 0.80 |
+| **NOT ALL FIFTEEN** | **CAME** | the three fresh counts are 10, 10 and 13 of 15 | 0.90 |
+| **THE COUNT STRADDLES** | **CAME** | **one of the three is at or above 11 of 15 and two are below it** | 0.55 |
+| **THE RANGE IS AT LEAST FOUR** | **MISSED** | the counts run 10 to 13 -- a range of **3** pairs, of 4 | 0.50 |
+| **STILL UP OVERALL** | **CAME** | over all 45 fresh pairs at once the clock arm correlates better on **33**, median 0.144, of 27 | 0.65 |
+| **NIGHT AGAIN** | **CAME** | the cut raises the night on **17 of 18** days, median **+2.06** | 0.85 |
+| **DEPTH AGAIN** | **MISSED** | the cut flattens the whole day on **11 of 18** days, median 1.13, of 16 | 0.80 |
+| **FLAT UNSHAPED** | **CAME** | the flat control agrees at **-0.090** over 3 pairs | 0.85 |
+
+| day set | days | the count | median drop | clock arm agrees | the cut agrees | night rise | depth loss |
+|---|---|---|---|---|---|---|---|
+| **set A** | 36 to 41 | 10 of 15 | 0.194 | 0.473 | 0.328 | 5 of 6 | **3 of 6** |
+| **set B** | 42 to 47 | 10 of 15 | 0.090 | 0.512 | 0.393 | 6 of 6 | 5 of 6 |
+| **set C** | 48 to 53 | 13 of 15 | 0.124 | 0.564 | 0.390 | 6 of 6 | **3 of 6** |
+
+**What it says**
+
+- **The question the round was built to ask is answered, and the answer is that a single six-day reading does not settle this number.** Three day sets that share no day, measured with the same imported `pairDropOf` at the same bar in the same run, read 10, 10 and 13 of 15. Section 53's registered test -- at least 11 of 15 -- **passes on set C and fails on sets A and B**. By the registered claim rule that is SUPPORTED, and 53.5's "fifteen of fifteen" should be read from here on as what 54.5 already called it: one day set's reading of an unstable quantity.
+- **Seven six-day sets have now measured it: 11, 13, 15, 8, 10, 10, 13 of 15** (20f, 20g, 20h, 20i, A, B, C). The median is 11, the mean 11.4, and **four of the seven clear the bar and three do not**. Add 20e's four days at 2 of 6 and the known readings run from a third of the pairs to all of them.
+- **But the effect survives pooling, and that is the other half of the answer.** Over all 45 fresh pairs counted at once the clock arm correlates better on **33**, median +0.144, against a registered bar of 27. So the cut does make the day less repeatable on average across eighteen fresh days; what it does not do is produce a reading a six-day round can rely on. **"Too coarse an instrument" is not "no effect".**
+
+**AND THE VERDICT TURNS ON WHERE SECTION 53's BAR HAPPENS TO FALL, WHICH I SHOULD SAY BEFORE ANYONE ELSE DOES.** The three counts are 10, 10 and 13. Had 53's bar been **10**, all three would be at or above it and this round would read **REFUTED**; had it been **14**, all three would be below it and this round would read the third case. The straddle came because 11 sits in the one-pair gap inside a three-pair cluster. The bar was registered at 53.4 and never touched, the row was forecast at 0.55 -- the least confident row in the section -- and nothing was chosen after the fact; but **52.5's lesson that "a row that can be won by 0.016 is a row badly set" applies to a row that can be won by where a two-rounds-old threshold fell**, and the honest reading of the three counts is the cluster itself, not the side of 11 each falls on.
+
+**THE FRESH SPREAD IS NARROWER THAN THE SPREAD BETWEEN ROUNDS, AND THE RANGE ROW MISSED BECAUSE OF IT.** I registered that the largest fresh count minus the smallest would be at least 4 pairs, on the strength of four earlier readings spanning 8 to 15. Three sets run in one job, on one box, with one build of the code, spanned **3**. That is a real result and it cuts against the round's own framing: some of the between-round spread in 55.2's table may be between-*round* variation -- different code at different commits, different hours of the machine -- rather than variation between day sets as such. **Nothing in this round separates those**, and the row is scored as missed at a forecast of 0.50.
+
+**AND DEPTH AGAIN MISSED, WHICH MATTERS MORE THAN THE RANGE ROW.** The whole-day depth loss came **6 of 6 on three day sets in a row** (20g, 20h and 20i, the last of them at a median of 1.31) and I forecast it at 0.80 here. On eighteen fresh days it reads **11 of 18** -- 3 of 6, 5 of 6, 3 of 6 -- with seven days going the other way (-0.50, -0.31, -0.26, -0.31, -0.15, -0.57, -0.11). The median of the eighteen is 1.13, close to the earlier medians, so the *size* of the effect where it appears is unchanged; what failed is its **consistency from day to day**. Read with 54.5, where the day-only version of the same measure was already "far noisier than the whole-day one", the fair summary is that **the depth loss is a weaker and less reliable finding than sections 51.5 to 54.5 have presented it as, and this round is the first to have enough days to see that.** The bar of 16 of 18 was not widened and the forecast is scored as wrong.
+
+**The night rise is the one finding in this series that has never wobbled.** 17 of 18 days here, median +2.06 -- the largest median of any round -- carrying the running count to **47 of 49 days across nine disjoint day sets, never re-reading a seed**. Only set A's day 40 went the other way, at -0.25.
+
+**What it cannot say** is 48.4 to 55.4's lists, unchanged -- chief among them that three readings are not a distribution, that the fifteen pairs inside a set are not fifteen independent trials, that nothing here says *why* the count varies, and that nothing in this round bears on any living fly. Three more from this reading.
+
+- **The cluster of three is not a confidence interval and must not be used as one.** "The count is about 10 to 13" is a description of three numbers, not an estimate with an error on it. Sets A and B landing on exactly the same count is a coincidence of a 16-valued measure, not evidence of a true value.
+- **The range row's miss does not establish that between-round variation is the bigger source.** It is consistent with that, and it is consistent with three sets of six days simply being too few to see the spread. Distinguishing them needs many more sets, and on this round's arithmetic that is hours this file does not have to spend casually.
+- **DEPTH AGAIN's miss is not a refutation of the depth finding.** 54.5's day-only test -- the one the round was built for -- is untouched by this, the pooled window levels here still show the cut flatter in all three sets (morning 2.25-2.98 -> 4.79-4.95, night 0.70-1.60 -> 2.78-2.94), and the median loss is the same size as before. What it refutes is the *16 of 18* framing, which was mine.
+
+**Seen after the read (not registered, scores nothing)**
+
+- **55.2's cleanest observation did not hold on fresh days, and it reversed.** I wrote that the control is the steady arm and the cut the wild one, on a cut ranging -0.039 to 0.522 against a control in 0.458 to 0.523. Here the cut's three agreements are **0.328, 0.393, 0.390 -- a range of 0.065 --** and the clock's are **0.473, 0.512, 0.564 -- a range of 0.091.** On these eighteen days **the cut was the steadier arm of the two.** Whatever made 20i's cut read 0.522 is not a standing property of the cut arm.
+- Over seven six-day sets the clock arm's own agreement now sits in **0.473 to 0.564** and the cut's in **0.199 to 0.522**; the cut's range is still about three and a half times the control's, but nothing like nine times.
+- The flat control came in at **-0.090**, its first negative and its lowest of eight rounds, on three pairs -- which is what an unshaped day should look like and is also a reminder how little three pairs say.
+- The clock's own firing is untouched by the cut for the eighth round running: WHOLE 21.3, 21.5, 21.5 against FULL 22.8, 22.9, 23.0, FLAT 22.1, TONE 0.0 Hz a cell.
+- The tone alone fired 0 spikes in all 24 hours for the eighth round running.
+- **The run cost 12,185 s for 960 hours -- 12.69 s an hour**, and came in under the registered 3 h 27 m to 3 h 42 m estimate at **3 h 23 m**. Over the eight clock runs the rate has sat in 12.12 to 15.45 s an hour (20c 13.86, 20d 12.47, 20e 12.27, 20f 12.12, 20g 12.92, 20h 15.45, 20i 13.94, 20j 12.69), so this was a fast run but not the fastest, and 55.3's estimate was built from the two rounds that happened to bracket it.
