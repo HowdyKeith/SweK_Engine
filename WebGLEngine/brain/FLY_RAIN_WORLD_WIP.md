@@ -2617,3 +2617,8 @@ Four forms of the eye failed before this one: against all that lies round a plac
 **What will be done with it, said now.** rain-garden.html gets a box "a second fly" if E1, E2 and E3 hold, and says there what the others showed. There he leaps when his Giant Fiber fires, as the roaming fly does, whoever set it off. No other rule or number will be tried on these gardens.
 
 **What it will not say.** That a fly finds another one by such a rule: the circuit after it is his, the eye before it is ours. She is a path; she does not hear or answer him (sections 25 and 45 of the fly-day note have that, without a garden). Nobody flies here.
+
+### 34.5 Between the registration and the run
+
+* *She has a fourth piece.* The garden's wood has no ends, so from straight behind, which is where he follows from, one looks through all three pieces: 3 cm off she was darker than the sky beside her by 0.09, and from the side by 0.42. A fourth piece stands upright in her abdomen. Found by the gate, before any registered run.
+* The gate (`tools/ship/flySuitor-selfcheck.mjs`) and the record's writer (`tools/ship/flySuitorRun.mjs`) are there. Nothing else in 34.1, 34.3 or 34.4 has changed, and no registered garden has been flown or looked at.
