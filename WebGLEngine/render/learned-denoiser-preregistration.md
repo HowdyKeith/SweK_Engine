@@ -14074,3 +14074,71 @@ frame; every value of each image within 1e-4, mean differences of at most 7.8e-8
 
 **What it means, as section 228 fixed it.** The relit history is ready for the 1080's chain, as section 229 found it is for the Intel's: about 2.5 ms of a 38 ms frame.
 **Turning it on by default is Keith's call, for each GPU.** Nothing is switched by this section.
+
+## 231. ROUND 104 -- SHOULD METAL MOVERS KEEP THEIR VECTORS? THE RELIT HISTORY WITH THEM AND WITHOUT, ON 48 SCENES WITH METAL IN VIEW. FIXED BEFORE ITS CODE
+
+**Why.** In section 227 five scenes of 48 lost by the relit history with vectors (Bt_SV), all of family R, all with metal spheres, and U_TN's worst by 36.4 %. What a
+metal sphere shows is a reflection, which does not travel with its surface, so moving its history with the surface could be the mistake. Section 227 called that a guess
+and left the question to its own registration. Keith asked for this round.
+
+**A pilot was run, and is said here in full.** 32 scenes of family R outside every split (from seed 994300 up, those with at least 1 % of the measured frame metal), objects
+moving, 256 x 256, 4 samples in, one 256-sample reference. No committed file holds it and it decides nothing. Mean per-scene effect on the whole frame's display relMSE **over
+Bt_SV**, and the scenes better than it:
+
+| the movers that are metal | history alone | U_TN on it | U_TQN on it |
+|---|---|---|---|
+| no vectors and no cap (**Bt_SM**) | -3.47 % (4) | -3.75 % (4) | -3.73 % (4) |
+| no vectors, at most 3 frames | -3.19 % (4) | -3.58 % (4) | -3.52 % (4) |
+| no history at all | -7.56 % (2) | -8.85 % (2) | -8.52 % (2) |
+| vectors, at most 2 frames | -0.96 % (4) | -1.28 % (3) | -1.20 % (3) |
+| vectors, at most 8 frames | -0.05 % (20) | +0.27 % (22) | +0.16 % (22) |
+| no history where the roughness is under 0.2 | -0.81 % (2) | -1.19 % (2) | -1.09 % (2) |
+| no history where the roughness is under 0.4 | -3.93 % (3) | -4.74 % (3) | -4.52 % (3) |
+| no vectors on any mover (Bt_S, section 226) | -4.84 % (5) | -5.15 % (4) | -5.05 % (4) |
+
+**The guess looks wrong.** Nothing tried beats the rule as it is by 1 %, and leaving the metal out of the vectors costs 8 % on the metal's own pixels. So this round asks whether the
+vectors are right for metal, and not which rule to put in their place.
+
+**The arm.** **Bt_SM** is Bt_SV with one change: a mover that is a conductor (F0) has no velocity, in reprojection, in the relighting and for the 3-frame cap alike. Everything else is
+section 226's rule, and on a scene without metal the two are the same bit for bit. The gate holds it to that.
+
+**ROUND 104, a test only, on the CPU.** No network is trained. U_TN and U_TQN are section 226's committed candidates.
+- **Test:** 48 new scenes of family R: the first 48 seeds from 119000 up whose measured frame is at least 1 % metal by its own first hits at 256 x 256, which needs no rendering. They run
+  from 119003 to 119080 and the metal is 12.1 % of their pixels on average; the list is in render/denoiseScenes.mjs and the gate derives it again. Round 72's settings (4 samples in, two
+  2,048-sample references), objects moving (section 176). Family C has no conductor, and with only the lights moving nothing metal moves, so neither is asked.
+
+**The hypotheses,** three together under Holm (0.05), each through verdict() with the exact sign-flip test over 48. One holds if its mean per-scene effect is at least 1 % AND its p is
+under Holm's threshold:
+
+| | | against |
+|---|---|---|
+| **H104a** | Bt_SV | Bt_SM |
+| **H104b** | U_TN on Bt_SV | U_TN on Bt_SM |
+| **H104c** | U_TQN on Bt_SV | U_TQN on Bt_SM |
+
+**The controls.** C1: 44 of 48 beat the noisy input. C2: each net's shuffled-target network on Bt_SV does not beat Bt_SV; the better one is reported. C3, C4 and C5 as before.
+
+**What each outcome means, fixed now.**
+- **H104b and H104c both hold:** metal keeps its vectors on both GPU classes. The question is closed, and the passes of round 103 stay as they are.
+- **One net's holds and the other's does not:** the same, and the other is said to be not shown.
+- **Neither holds, and on neither net is Bt_SM ahead by 1 % with p under 0.05:** the vectors stay, for the rule without an exception is the simpler one. It is said that metal makes no difference shown.
+- **Bt_SM is ahead by at least 1 % with p under 0.05 (the same test the other way) on either net:** the pilot was wrong, and the exception is worth a device pass, registered then.
+
+**Descriptive, deciding nothing.**
+- The metal's pixels and the rest, for each history and for each net. Bt and Bt_S beside them, and every arm over Bt.
+- The scenes in three groups of 16 by roughness: the mean over the metal's pixels of their sphere's roughness, smoothest first.
+- **Section 227's five scenes** (R 117004, 117006, 117009, 117014 and 117016), at the same settings with the same arms: how much of each one's loss against Bt is there without the metal's
+  vectors. They were chosen because they lost, so they can show a cause and not a gain.
+- File: render/denoise-results-upscale-metal-r104.json.
+
+**Predictions, fixed now, deciding nothing.**
+- **P1:** the controls hold.
+- **P2:** all three hypotheses hold, each at 2-6 %.
+- **P3:** on the metal's own pixels Bt_SV is 4-12 % ahead of Bt_SM.
+- **P4:** the smoothest third gains least from the vectors.
+- **P5:** of the five losing scenes, leaving the metal's vectors out takes back at least half of the loss on two or more. This is the one I am least sure of.
+
+**The run: in the cloud container this was written in,** on four CPU cores at the round's code commit. Each scene is rendered and graded by itself and kept as a record, in several processes, and
+one last process puts the records together. The results file is committed byte for byte and unread before section 232 reads it. If the container is lost, the run is begun again at the same commit.
+
+(Section 232 is held for round 104's verdict.)
