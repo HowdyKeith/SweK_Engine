@@ -57,18 +57,27 @@ out vec3 vColor;
 out vec3 vNormal;
 out vec3 vVertexColor;
 out vec2 vTexCoord;
+#ifdef CUT
+out float vSide;   // below nought: skin of another piece (rig/limbCut.mjs)
+#endif
 
 void main() {
     // Round 19 — skinning. Linear blend skinning when uHasSkin is set.
     // Output is in mesh local space (still needs yaw/tilt + scale + offset).
     vec3 skinnedPos = aPos;
     vec3 skinnedNormal = aNormal;
+#ifdef CUT
+    vSide = 1.0;
+#endif
     if (uHasSkin) {
         mat4 skinMat = aWeights.x * uJointMatrices[aJoints.x]
                      + aWeights.y * uJointMatrices[aJoints.y]
                      + aWeights.z * uJointMatrices[aJoints.z]
                      + aWeights.w * uJointMatrices[aJoints.w];
         skinnedPos    = (skinMat * vec4(aPos, 1.0)).xyz;
+#ifdef CUT
+        vSide = (skinMat * vec4(aPos, 1.0)).w;
+#endif
         skinnedNormal = (skinMat * vec4(aNormal, 0.0)).xyz;
     }
 
@@ -147,6 +156,9 @@ in vec3 vColor;
 in vec3 vNormal;
 in vec3 vVertexColor;
 in vec2 vTexCoord;
+#ifdef CUT
+in float vSide;
+#endif
 out vec4 outColor;
 
 uniform sampler2D uTexture;       // round 17 — base color
@@ -226,6 +238,9 @@ vec2 parallaxOcclusion(vec2 uv, vec3 viewTS) {
 }
 
 void main() {
+#ifdef CUT
+    if (vSide < 0.0) discard;
+#endif
     vec3 normal;
     float nLen2 = dot(vNormal, vNormal);
     if (nLen2 > 0.01) {
@@ -329,16 +344,25 @@ uniform float uTime;
 uniform bool  uHasSkin;
 uniform mat4  uJointMatrices[128];
 
+#ifdef CUT
+out float vSide;
+#endif
 void main() {
     // Skinning - same as color VS. Uses last frame's joint matrices when
     // the depth pass runs before color (1-frame lag invisible at 60fps).
     vec3 skinnedPos = aPos;
+#ifdef CUT
+    vSide = 1.0;
+#endif
     if (uHasSkin) {
         mat4 skinMat = aWeights.x * uJointMatrices[aJoints.x]
                      + aWeights.y * uJointMatrices[aJoints.y]
                      + aWeights.z * uJointMatrices[aJoints.z]
                      + aWeights.w * uJointMatrices[aJoints.w];
         skinnedPos = (skinMat * vec4(aPos, 1.0)).xyz;
+#ifdef CUT
+        vSide = (skinMat * vec4(aPos, 1.0)).w;
+#endif
     }
     // Yaw + tilt rotation matrices identical to color VS. Round 81 adds roll.
     float cy = cos(aYaw),  sy = sin(aYaw);
@@ -394,8 +418,16 @@ void main() {
 
 const DEPTH_FS = `#version 300 es
 precision highp float;
+#ifdef CUT
+in float vSide;
+void main() { if (vSide < 0.0) discard; }
+#else
 void main() {}
+#endif
 `;
+
+/** The same shader for a creature with a limb off. The others keep one without a `discard`, which would cost every one of them the card's early depth test. */
+const cutSource = (src) => src.replace("#version 300 es\n", "#version 300 es\n#define CUT\n");
 
 const INSTANCE_FLOATS = 13;      // round 81 — added aTiltZ (was 12)
 const INSTANCE_BYTES  = INSTANCE_FLOATS * 4;
@@ -536,15 +568,33 @@ export class EntityMeshRenderer {
         return sh;
     }
 
-    _init() {
-        const gl = this.gl;
-        const program = gl.createProgram();
-        gl.attachShader(program, this._compile(gl.VERTEX_SHADER,   VS));
-        gl.attachShader(program, this._compile(gl.FRAGMENT_SHADER, FS));
+    _link(vs, fs, what) {
+        const gl = this.gl, program = gl.createProgram();
+        gl.attachShader(program, this._compile(gl.VERTEX_SHADER,   vs));
+        gl.attachShader(program, this._compile(gl.FRAGMENT_SHADER, fs));
         gl.linkProgram(program);
         if (!gl.getProgramParameter(program, gl.LINK_STATUS)) {
-            console.error("[EntityMesh] link:", gl.getProgramInfoLog(program));
+            console.error(`[EntityMesh] ${what}:`, gl.getProgramInfoLog(program));
         }
+        return program;
+    }
+
+    /** Runs `draw` for the whole creatures, and then for those with a limb off with the programs that can trim (made when the first limb comes off). */
+    _drawBoth(groups, cutGroups, draw) {
+        if (groups.size) draw(groups);
+        if (!cutGroups.size) return;
+        if (!this._cutSet) {
+            const gl = this.gl, P = this._link(cutSource(VS), cutSource(FS), "cut link"), D = this._link(cutSource(DEPTH_VS), cutSource(DEPTH_FS), "cut depth link");
+            this._cutSet = { program: P, depthProgram: D }; this._wholeSet = { program: this.program, depthProgram: this.depthProgram };
+            for (const k of Object.keys(this)) if (/^u[A-Z]/.test(k)) { this._wholeSet[k] = this[k]; this._cutSet[k] = k.endsWith("_depth") ? gl.getUniformLocation(D, k.slice(0, -6)) : gl.getUniformLocation(P, k); }
+        }
+        Object.assign(this, this._cutSet);
+        try { draw(cutGroups); } finally { Object.assign(this, this._wholeSet); }
+    }
+
+    _init() {
+        const gl = this.gl;
+        const program = this._link(VS, FS, "link");
         this.program = program;
         this.uViewProj = gl.getUniformLocation(program, "uViewProj");
         this.uTime     = gl.getUniformLocation(program, "uTime");
@@ -595,13 +645,7 @@ export class EntityMeshRenderer {
         // First frame on a freshly-loaded rigged mesh: animator.jointMatrices
         // is identity by default which is fine; once the color pass updates
         // it, depth pass uses last frame's pose (1-frame lag).
-        const depthProgram = gl.createProgram();
-        gl.attachShader(depthProgram, this._compile(gl.VERTEX_SHADER,   DEPTH_VS));
-        gl.attachShader(depthProgram, this._compile(gl.FRAGMENT_SHADER, DEPTH_FS));
-        gl.linkProgram(depthProgram);
-        if (!gl.getProgramParameter(depthProgram, gl.LINK_STATUS)) {
-            console.error("[EntityMesh] depth link:", gl.getProgramInfoLog(depthProgram));
-        }
+        const depthProgram = this._link(DEPTH_VS, DEPTH_FS, "depth link");
         this.depthProgram = depthProgram;
         this.uLightVP_depth       = gl.getUniformLocation(depthProgram, "uLightVP");
         this.uTime_depth          = gl.getUniformLocation(depthProgram, "uTime");
@@ -974,7 +1018,7 @@ export class EntityMeshRenderer {
         const camFwd = { x: sy * cp, y: sp, z: -cy * cp };
 
         // Group by assetId
-        const groups = new Map();
+        const groups = new Map(), cutGroups = new Map();   // the second: with a limb off
         for (const e of entities) {
             if (!e.assetId) continue;
             ENTITY_PERF.stats.totalEntities++;
@@ -989,11 +1033,20 @@ export class EntityMeshRenderer {
                 ENTITY_PERF.stats.culledFrustum++;
                 continue;
             }
-            const g = groups.get(e.assetId);
+            const to = this._animators.get(e.id)?.cut?.size ? cutGroups : groups, g = to.get(e.assetId);
             if (g) g.push(e);
-            else groups.set(e.assetId, [e]);
+            else to.set(e.assetId, [e]);
         }
-        if (groups.size === 0) return consumed;
+        if (groups.size + cutGroups.size === 0) return consumed;
+        const nowSec = performance.now() * 0.001;
+        const animDt = Math.min(0.1, Math.max(0, nowSec - this._lastAnimT));
+        this._lastAnimT = nowSec;
+        this._drawBoth(groups, cutGroups, (some) => this._renderGroups(some, camera, consumed, nowSec, animDt));
+        return consumed;
+    }
+
+    _renderGroups(groups, camera, consumed, nowSec, animDt) {
+        const gl = this.gl;
 
         // Set up shared GL state once. Disable cull for mesh draws —
         // GLB triangle winding after the VBA primitive merge isn't
@@ -1006,9 +1059,6 @@ export class EntityMeshRenderer {
 
         const mvp = camera.getViewProjMatrix?.() || camera.getMatrix?.();
         if (mvp) gl.uniformMatrix4fv(this.uViewProj, false, mvp);
-        const nowSec = performance.now() * 0.001;
-        const animDt = Math.min(0.1, Math.max(0, nowSec - this._lastAnimT));
-        this._lastAnimT = nowSec;
         if (this.uTime) gl.uniform1f(this.uTime, nowSec);
         // Round 33 — env sun direction + camera position for specular
         if (this.uSunDir) gl.uniform3fv(this.uSunDir, this.sunDir);
@@ -1195,24 +1245,13 @@ export class EntityMeshRenderer {
                     } else {
                         this._drawInstanced(mesh, mesh.indexCount, 1, !!mesh.ibo);
                     }
-                    // v837 — limb pass for severed limbs. Body pass above
-                    // shows the amputated body (detached bones pinned to
-                    // parent); this second pass shows the flying limb
-                    // (detached bones get real physics matrices, body
-                    // collapses to identity). Only invoked when the
-                    // animator is a MeshRigBridge with detached bones.
-                    if (animator.computeLimbJointMatrices && animator.detachedBones?.size > 0) {
-                        const limbMats = animator.computeLimbJointMatrices();
-                        if (limbMats) {
-                            gl.uniformMatrix4fv(this.uJointMatrices, false, limbMats);
-                            if (mesh.isMultiMaterial) {
-                                this._drawInstancedMultiMaterial(mesh, 1);
-                            } else {
-                                this._drawInstanced(mesh, mesh.indexCount, 1, !!mesh.ibo);
-                            }
-                            ENTITY_PERF.stats.drewRigged++;
-                            ENTITY_PERF.stats.limbDraws = (ENTITY_PERF.stats.limbDraws || 0) + 1;
-                        }
+                    // The limbs that are off, each a piece of its own (rig/limbCut.mjs); above was the body without them.
+                    if (animator.cut?.size) for (const limb of animator.limbDraws()) {
+                        gl.uniformMatrix4fv(this.uJointMatrices, false, limb);
+                        if (mesh.isMultiMaterial) this._drawInstancedMultiMaterial(mesh, 1);
+                        else this._drawInstanced(mesh, mesh.indexCount, 1, !!mesh.ibo);
+                        ENTITY_PERF.stats.drewRigged++;
+                        ENTITY_PERF.stats.limbDraws = (ENTITY_PERF.stats.limbDraws || 0) + 1;
                     }
                     // Round 185 — error capture (single-instance rigged path).
                     // Pass a 1-element ents synthetic so the live-instance
@@ -1362,15 +1401,18 @@ export class EntityMeshRenderer {
         const gl = this.gl;
         if (!entities || entities.length === 0) return;
         // Group by assetId
-        const groups = new Map();
+        const groups = new Map(), cutGroups = new Map();   // the second: with a limb off
         for (const e of entities) {
             if (!e.assetId) continue;
-            const g = groups.get(e.assetId);
+            const to = this._animators.get(e.id)?.cut?.size ? cutGroups : groups, g = to.get(e.assetId);
             if (g) g.push(e);
-            else groups.set(e.assetId, [e]);
+            else to.set(e.assetId, [e]);
         }
-        if (groups.size === 0) return;
+        this._drawBoth(groups, cutGroups, (some) => this._renderDepthGroups(some, lightVP));
+    }
 
+    _renderDepthGroups(groups, lightVP) {
+        const gl = this.gl;
         gl.useProgram(this.depthProgram);
         gl.uniformMatrix4fv(this.uLightVP_depth, false, lightVP);
         const nowSec = performance.now() * 0.001;
@@ -1421,14 +1463,9 @@ export class EntityMeshRenderer {
                         gl.uniformMatrix4fv(this.uJointMatrices_depth, false, animator.jointMatrices);
                     }
                     this._drawInstanced(mesh, mesh.indexCount, 1, !!mesh.ibo);
-                    // v837 — limb pass for the depth/shadow buffer.
-                    // Severed limb casts a shadow at its physics position.
-                    if (animator?.computeLimbJointMatrices && animator.detachedBones?.size > 0) {
-                        const limbMats = animator.computeLimbJointMatrices();
-                        if (limbMats) {
-                            gl.uniformMatrix4fv(this.uJointMatrices_depth, false, limbMats);
-                            this._drawInstanced(mesh, mesh.indexCount, 1, !!mesh.ibo);
-                        }
+                    if (animator?.cut?.size) for (const limb of animator.limbDraws()) {   // and its limbs' shadows
+                        gl.uniformMatrix4fv(this.uJointMatrices_depth, false, limb);
+                        this._drawInstanced(mesh, mesh.indexCount, 1, !!mesh.ibo);
                     }
                     // Round 185 — error capture (rigged shadow path)
                     this._recordGLError(assetId, mesh, entry, [e], "depth-rigged-1x");

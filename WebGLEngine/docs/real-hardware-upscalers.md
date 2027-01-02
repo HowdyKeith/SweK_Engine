@@ -77,3 +77,21 @@ and what the camera does not see is not loaded. Put right the same day; the Inte
 - **Telling it of all that moves** costs the 1080 0.28 ms with about 200 boxes and the grass in view (the boxes alone were 0.05), and the Intel 5 ms of 156, less than its rounds differ by.
 - **The second view is not what its name says.** The pictures show the camera inside a hillside: no grass and no clouds. What they cost in a view full of them is still not measured. The script looks for an open meadow now.
 - **On the Intel FSR 2's pass takes 33 ms whatever is in view**, so it saves time only where the scene is heavy, and bilinear is quicker everywhere. FAST staying on bilinear holds.
+
+## All of it: the movers, a meadow under the clouds, and a scan with smoke (2027-01-02, commit 1850503f)
+
+`render/upscalers-rig-gtx1080-movers3.json` and `render/upscalers-rig-intel-movers3.json`, as they came. Half the frames this fast or faster, in milliseconds, and in brackets FSR 2's own pass:
+
+| | native | bilinear | FSR 2 not told | FSR 2 told |
+|---|---|---|---|---|
+| GTX 1080, creatures and capes | 15.5 | 11.3 | 12.5 (0.96) | 13.1 (1.23) |
+| GTX 1080, in the grass, under the clouds | 18.8 | 12.7 | 12.7 (1.00) | 13.0 (1.35) |
+| GTX 1080, a scan and smoke | 26.3 | 22.9 | 23.9 (0.99) | 24.6 (1.49) |
+| Intel UHD 620, creatures and capes | 192.3 | 105.2 | 139.9 (31.4) | 145.6 (37.3) |
+| Intel UHD 620, in the grass, under the clouds | 199.0 | 111.9 | 137.7 (32.6) | 154.3 (45.4) |
+| Intel UHD 620, a scan and smoke | 217.1 | 118.3 | 157.6 (32.3) | 170.2 (44.9) |
+
+- **Telling it costs its pass** 0.27, 0.35 and 0.50 ms on the 1080, and 6, 13 and 13 ms on the Intel. The boxes cost the processor 0.34 and 0.56 ms.
+- **Told, FSR 2 is quicker than native everywhere here**: 15, 31 and 6 % on the 1080, 24, 22 and 22 % on the Intel. Bilinear is quickest everywhere, so FAST stays on it.
+- **The meadow on the 1080 is the least sure row**: native's rounds run from 14.6 to 20.5 ms and bilinear's from 10.8 to 17.3, by turns. The passes' own times do not swing so.
+- **The pictures**, on both cards: not told, the walked-past scan has a dotted edge and torn squares; told, its edge and squares are clean.

@@ -18574,6 +18574,15 @@ export const SWEEP_SINCE_V4297 = Object.freeze({
         widened: Object.freeze([]),
         verdict: "the lattice in WebAssembly, the SPH pairs found once and the 3D water's solve give the plain ones' numbers to the bit, over sizes from one cell, runs that blow up and the smallest and largest numbers; on 35 planted faults it is red.",
     }),
+    since746: Object.freeze({
+        at: "2027-01-02 (a limb that is cut off is off)", swept: 1, green: 1, red: 0,
+        added: Object.freeze([
+            "tools/ship/limbCut-selfcheck.mjs",
+        ]),
+        redOnArrival: Object.freeze([]),
+        widened: Object.freeze([]),
+        verdict: "a creature with a limb cut off is drawn as a body and a limb with nothing between them, with its own bones and with a rig from the library, in color and in the shadow's depth; a whole creature beside it is drawn to the bit as before; on 21 planted faults it is red.",
+    }),
     since757: Object.freeze({
         at: "2026-12-30 (the large files taken apart: the version notes, and the bridge)", swept: 5, green: 5, red: 0,
         added: Object.freeze([

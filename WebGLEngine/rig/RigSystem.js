@@ -142,6 +142,7 @@ export { _catmullRomVec3 as catmullRomVec3 };
 //   * Single-bone-per-splat weights (rigid skinning). Weighted multi-bone
 //     blending is wired but auto-bind only emits weight=1 for nearest bone.
 
+import { LimbCut } from "./limbCut.mjs";
 import { bezierEasing, parseCubicBezier } from "../ui/bezierEasing.mjs";   // v4224 -- one solver, with a fallback
 import { _mat4Identity, _mat4Multiply, _mat4Translate,
          _mat4FromQuat, _vec3Lerp, _quatSlerp,
@@ -1645,35 +1646,19 @@ export class MeshRigBridge {
         // Includes the severed root AND all its descendants (the
         // whole subtree that flew off).
         this.detachedBones = new Set();
-        // v841 — body-pass collapse mode for detached bones.
-        //   true  (clean stump): detached bones get ALL-ZERO matrix.
-        //         Pure-limb vertices weighted only to detached bones
-        //         degenerate (w=0 in clip space) and the GPU discards
-        //         them — the body looks cleanly amputated with a stump.
-        //         Boundary vertices weighted partly to non-detached
-        //         bones re-normalize naturally via homogeneous division:
-        //         their effective weight to the body's bones grows to
-        //         account for the lost detached weight, so they stay
-        //         attached at the body without warping.
-        //   false (legacy v836): detached bones pin to ancestor's joint
-        //         matrix. The limb mesh stays visible at rest pose
-        //         attached to the body. Use this for non-dismemberment
-        //         use cases of detachedBones (e.g. temporarily hiding
-        //         a bone in a way that keeps the mesh attached).
+        // The pieces it is drawn in once something is off: rig/limbCut.mjs.
+        this.cut = new LimbCut([...this.parentIdx], rig.bones.map((_, i) => i).slice(0, this.jointCount));
+        // true: the body is drawn without the limb, which flies as a piece of its own. false: the skin of the limb also stays on
+        // the body, held by the bone it was cut from (for uses of detachedBones that are not a dismemberment).
         this.cleanStump = true;
         // v838 — when each bone was detached (in bridge-local seconds at sever time).
         // v839 — now uses bridge._localTime instead of performance.now()
         // for pause-awareness (caller skips update() during pause →
         // _localTime doesn't advance → flying limbs don't age).
         this._detachedAt = new Map();
-        // v838 — bones whose flying-limb has aged past limbLifetime.
-        // Still in detachedBones (body pass keeps pinning them to parent),
-        // but the limb pass renders them with all-zero matrices so the
-        // flying-limb mesh collapses to a degenerate point (invisible).
+        // v838 — bones whose flying limb has aged past limbLifetime: still in detachedBones, and no longer drawn.
         this._hiddenLimbBones = new Set();
-        // v839 — bones that have ENTERED the fade phase. Fade is the
-        // transition from full real matrix → all-zero. Visually: limb
-        // shrinks toward its bone origin point over `limbFadeDuration`.
+        // v839 — bones that have ENTERED the fade phase: the limb shrinks toward its bones over `limbFadeDuration`.
         // Map<boneIdx, fadeStartLocalTime>.
         this._fadingBones = new Map();
         // v839 — bones whose velocity has dropped below the settle
@@ -1853,6 +1838,8 @@ export class MeshRigBridge {
         // v838/v839 — stamp the detach time using bridge-local time
         // (pause-aware). _localTime accumulates from dt passed to update().
         const now = this._localTime;
+        if (!this.cut.size) this._real = this.jointMatrices.slice();
+        this.cut.mark(boneIdx);   // a hand may come off an arm that is off already
         while (queue.length) {
             const idx = queue.shift();
             if (this.detachedBones.has(idx)) continue;
@@ -1873,6 +1860,7 @@ export class MeshRigBridge {
     /** v835/v838/v839 — clear all detached + hidden + fade + settle state (call on respawn / reset) */
     clearDetached() {
         this.detachedBones.clear();
+        this.cut.clear();
         this._detachedAt.clear();
         this._hiddenLimbBones.clear();
         this._fadingBones.clear();
@@ -2106,126 +2094,31 @@ export class MeshRigBridge {
         // v831 — reuse scratch buffer instead of allocating per call
         const tmp = this._computeTmp;
         const n = Math.min(this.jointCount, this.rig.bones.length);
-        // v836 — for the BODY render pass, collapse detached bones to their
-        // parent. Vertices weighted to a severed bone get pinned to the
-        // parent's matrix; the body mesh visually shows an amputation
-        // (no stretching toward the flying limb). Limb mesh rendering is
-        // a separate pass with its own joint matrices (see _computeLimbJointMatrices).
-        const hasDetached = this.detachedBones.size > 0;
         for (let j = 0; j < n; j++) {
-            if (hasDetached && this.detachedBones.has(j)) {
-                // v841 — clean stump mode (default). Detached bones get
-                // an all-zero matrix. Pure-limb vertices weighted only
-                // to detached bones get skinMat·V = (0,0,0,0); after
-                // perspective division (w=0) the GPU discards them, so
-                // the limb mesh disappears from the body. Boundary
-                // vertices weighted partly to non-detached bones still
-                // render correctly: their weighted sum reduces to
-                // (Σ w_i · M_i) * V, and homogeneous coordinate division
-                // by the resulting w = Σ w_i (over non-detached bones)
-                // re-normalizes the position to lie at the weighted blend
-                // of the remaining bones — i.e. on the body's surface.
-                if (this.cleanStump) {
-                    for (let k = 0; k < 16; k++) this.jointMatrices[j * 16 + k] = 0;
-                    continue;
-                }
-                // Legacy v836 path: pin to first non-detached ancestor's
-                // matrix. The limb mesh stays visible at rest pose
-                // attached to the body (not a clean stump, but consistent
-                // for non-dismemberment use cases of detachedBones).
-                let anc = this.parentIdx[j];
-                while (anc >= 0 && this.detachedBones.has(anc)) {
-                    anc = this.parentIdx[anc];
-                }
-                if (anc >= 0) {
-                    this.jointMatrices.set(
-                        this.jointMatrices.subarray(anc * 16, anc * 16 + 16),
-                        j * 16
-                    );
-                } else {
-                    // Identity fallback
-                    for (let k = 0; k < 16; k++) tmp[k] = (k % 5 === 0) ? 1 : 0;
-                    this.jointMatrices.set(tmp, j * 16);
-                }
-                continue;
-            }
             _mat4Multiply(this.curWorld, j * 16, this.inverseBind, j * 16, tmp, 0);
             this.jointMatrices.set(tmp, j * 16);
         }
+        if (this.cut.size) { this._real.set(this.jointMatrices); this.cut.write(-1, this._real, this.jointMatrices, this.cleanStump ? -1 : 1); }
         // Any extra joints beyond our rig stay identity (init'd in constructor).
     }
 
     /**
-     * v836 — Compute joint matrices for a SEPARATE limb render pass.
-     * Inverse of _computeJointMatrices's detached handling: ONLY the
-     * detached subtree gets real matrices (driven by ragdoll physics);
-     * everything else collapses to identity. Caller renders the SAME mesh
-     * with this matrix array to show the flying limb without the body.
-     *
-     * Returns a Float32Array(boneCount * 16). Allocates on first call;
-     * reused on subsequent calls for the same bridge.
-     *
-     * Visual model:
-     *   1. _computeJointMatrices fills this.jointMatrices: body visible
-     *      (detached bones pinned to parent — amputation), limb collapsed.
-     *   2. computeLimbJointMatrices() fills this._limbJointMatrices:
-     *      limb visible (real physics-driven matrices for detached bones),
-     *      body collapsed to identity (no visible body).
-     *   3. Renderer draws the mesh twice (once with each matrix array)
-     *      → body + flying limb both visible, no stretchy in-between.
-     *
-     * If no bones are detached, returns null (caller should skip the
-     * limb render pass).
+     * Where every bone is, on the body or off it: what fades shrinks toward its own bone, and what is hidden is nought. Null with nothing cut.
      */
     computeLimbJointMatrices() {
-        if (this.detachedBones.size === 0) return null;
-        if (!this._limbJointMatrices) {
-            this._limbJointMatrices = new Float32Array(this.jointCount * 16);
-        }
-        const lm = this._limbJointMatrices;
-        const tmp = this._computeTmp;
-        const n = Math.min(this.jointCount, this.rig.bones.length);
-        for (let j = 0; j < n; j++) {
-            if (this.detachedBones.has(j)) {
-                if (this._hiddenLimbBones.has(j)) {
-                    // v838 — hidden: all-zero matrix. Pure-limb vertices
-                    // weighted to this bone get skinMat·V = 0 → degenerate
-                    // → GPU discards. Boundary vertices still render
-                    // correctly because the weighted sum is dominated by
-                    // the non-zero contribution.
-                    for (let k = 0; k < 16; k++) lm[j * 16 + k] = 0;
-                } else {
-                    // Real ragdoll-driven joint matrix
-                    _mat4Multiply(this.curWorld, j * 16, this.inverseBind, j * 16, tmp, 0);
-                    // v839 — apply fade: scale rotation/scale (m0..m10) but
-                    // keep translation (m12..m14) intact. Vertices uniquely
-                    // weighted to this bone collapse smoothly toward the
-                    // bone's CURRENT world origin (its translation column)
-                    // as fade goes 1 → 0. At fade=0, all such vertices
-                    // are at the bone's origin point — degenerate but at
-                    // a defined location, not at world origin. Boundary
-                    // vertices blend correctly via the weighted sum.
-                    const f = this._fadeFactor(j);
-                    if (f < 1) {
-                        for (let k = 0; k < 12; k++) tmp[k] *= f;   // R+S portion
-                        // translation tmp[12..14] left as-is
-                    }
-                    lm.set(tmp, j * 16);
-                }
-            } else {
-                // Identity — vertices weighted to non-detached bones collapse
-                // (so the body mesh doesn't render in this pass)
-                for (let k = 0; k < 16; k++) tmp[k] = (k % 5 === 0) ? 1 : 0;
-                lm.set(tmp, j * 16);
-            }
-        }
-        // Any extra joints stay identity
-        for (let j = n; j < this.jointCount; j++) {
-            for (let k = 0; k < 16; k++) tmp[k] = (k % 5 === 0) ? 1 : 0;
-            lm.set(tmp, j * 16);
+        if (!this.cut.size) return null;
+        const lm = this._limbJointMatrices ??= new Float32Array(this.jointCount * 16);
+        lm.set(this._real);
+        for (const j of this.detachedBones) {
+            const f = this._fadeFactor(j), o = j * 16; if (f === 1 || j >= this.jointCount) continue;
+            for (let k = 0; k < 15; k++) lm[o + k] *= f;
+            if (!this._hiddenLimbBones.has(j)) for (let k = 12; k < 15; k++) lm[o + k] += (1 - f) * this.curWorld[o + k];
         }
         return lm;
     }
+
+    /** The matrices of each limb that is off and still to be seen: render/EntityMeshRenderer.js draws the skin once more for each. */
+    limbDraws() { return this.cut.size ? this.cut.limbs(this.computeLimbJointMatrices(), (j) => this._hiddenLimbBones.has(j)) : []; }
 }
 
 

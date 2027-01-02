@@ -1,7 +1,7 @@
 {
  "host": "linux-x64-4c-16gb-142c0d",
  "note": "THIS BOX'S OWN gate runtimes, written by tools/ship/boxTimings.mjs. The shared sweep-timings.json is host-claimed and a foreign box cannot write it (v4647, and that refusal is right); this is how a box records what IT measured without overwriting another machine's numbers. `kinds` says which quantity each ms is, as in the shared record: `alone` is an uncontended serial reading, `capped` is a FLOOR and not a runtime. Read for COVERAGE -- has this gate ever been timed -- and NOT for the ship-time budget, which still reads the shared file. See task #87. `serialRing` holds the last three alone readings; recordReach's margin row reads it on a box that does not own the shared record, because that row asks what a gate costs HERE and nothing here can refresh another box's ring.",
- "captured": "2027-01-01T19:13:45.037Z",
+ "captured": "2027-01-02T01:57:44.178Z",
  "timings": {
   "render/denoiseDevice-selfcheck.mjs": 5461,
   "render/denoiseTiming-selfcheck.mjs": 8195,
@@ -553,7 +553,8 @@
   "tools/ship/battleshipRocksNine-selfcheck.mjs": 14269,
   "tools/ship/battleshipRocksTwoEscorts-selfcheck.mjs": 17066,
   "tools/ship/fsr1Pass-selfcheck.mjs": 67687,
-  "tools/ship/sameSolvers-selfcheck.mjs": 5920
+  "tools/ship/sameSolvers-selfcheck.mjs": 5920,
+  "tools/ship/limbCut-selfcheck.mjs": 1709
  },
  "at": {
   "render/denoiseDevice-selfcheck.mjs": "2026-10-09T21:00:45.655Z",
@@ -1106,7 +1107,8 @@
   "tools/ship/battleshipRocksNine-selfcheck.mjs": "2026-12-30T02:09:42.849Z",
   "tools/ship/battleshipRocksTwoEscorts-selfcheck.mjs": "2026-12-30T03:37:39.022Z",
   "tools/ship/fsr1Pass-selfcheck.mjs": "2027-01-01T02:06:51.412Z",
-  "tools/ship/sameSolvers-selfcheck.mjs": "2027-01-01T19:13:45.037Z"
+  "tools/ship/sameSolvers-selfcheck.mjs": "2027-01-01T19:13:45.037Z",
+  "tools/ship/limbCut-selfcheck.mjs": "2027-01-02T01:57:44.178Z"
  },
  "kinds": {
   "render/denoiseDevice-selfcheck.mjs": "alone",
@@ -1659,7 +1661,8 @@
   "tools/ship/battleshipRocksNine-selfcheck.mjs": "alone",
   "tools/ship/battleshipRocksTwoEscorts-selfcheck.mjs": "alone",
   "tools/ship/fsr1Pass-selfcheck.mjs": "alone",
-  "tools/ship/sameSolvers-selfcheck.mjs": "alone"
+  "tools/ship/sameSolvers-selfcheck.mjs": "alone",
+  "tools/ship/limbCut-selfcheck.mjs": "alone"
  },
  "codes": {
   "render/denoiseDevice-selfcheck.mjs": 0,
@@ -2212,7 +2215,8 @@
   "tools/ship/battleshipRocksNine-selfcheck.mjs": 0,
   "tools/ship/battleshipRocksTwoEscorts-selfcheck.mjs": 0,
   "tools/ship/fsr1Pass-selfcheck.mjs": 0,
-  "tools/ship/sameSolvers-selfcheck.mjs": 0
+  "tools/ship/sameSolvers-selfcheck.mjs": 0,
+  "tools/ship/limbCut-selfcheck.mjs": 0
  },
  "serialRing": {
   "render/denoiseDevice-selfcheck.mjs": [
@@ -4509,6 +4513,11 @@
    5762,
    6093,
    5920
+  ],
+  "tools/ship/limbCut-selfcheck.mjs": [
+   1743,
+   1801,
+   1709
   ]
  }
 }
