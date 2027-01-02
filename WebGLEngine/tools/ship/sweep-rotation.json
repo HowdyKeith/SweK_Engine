@@ -1,7 +1,7 @@
 {
  "generatedFrom": "tools/ship/sweepRotation.mjs",
  "note": "The over-budget gates this rotation re-timed SERIALLY, with the reading that had evicted each. Written only by tools/ship/sweepRotation.mjs -- sweep-timings.json has a different owner. MERGED BY GATE (v4535): `at` on the file is the LAST run, `at` on a row is the run that measured that row, and a row survives until its own gate is re-timed. `poolAt` (v4725) is the last UNFILTERED stalest-first run -- --gate, --band and --killed do not move it. `poolHorizon` (v4816) is the stamp of the first pool entry that run did NOT take: it reached every entry stamped earlier and none stamped at or after it.",
- "at": "2027-01-02T11:20:21.720Z",
+ "at": "2027-01-02T12:18:49.219Z",
  "poolAt": "2027-01-02T06:32:25.416Z",
  "poolHorizon": "2026-12-02T14:58:10.927Z",
  "budgetMs": 3000,
@@ -1331,10 +1331,10 @@
   },
   {
    "gate": "brain/seatTurretCircuit-selfcheck.mjs",
-   "ms": 2871,
+   "ms": 2966,
    "code": 0,
-   "priorMs": 3087,
-   "at": "2027-01-02T11:18:38.943Z"
+   "priorMs": 3035,
+   "at": "2027-01-02T12:17:51.647Z"
   },
   {
    "gate": "brain/seatTurretGunner-selfcheck.mjs",
@@ -2489,10 +2489,10 @@
   },
   {
    "gate": "physics/optics/fresnel-selfcheck.mjs",
-   "ms": 2298,
+   "ms": 2716,
    "code": 0,
-   "priorMs": 3107,
-   "at": "2026-12-26T08:35:19.137Z"
+   "priorMs": 3028,
+   "at": "2027-01-02T12:17:54.930Z"
   },
   {
    "gate": "physics/percolation/percolation-selfcheck.mjs",
@@ -2937,10 +2937,10 @@
   },
   {
    "gate": "physics/xpbd/scheduleKey-selfcheck.mjs",
-   "ms": 2849,
+   "ms": 2753,
    "code": 0,
-   "priorMs": 3130,
-   "at": "2027-01-02T11:18:54.600Z"
+   "priorMs": 3236,
+   "at": "2027-01-02T12:17:58.057Z"
   },
   {
    "gate": "physics/xpbd/smallSteps-selfcheck.mjs",
@@ -4037,10 +4037,10 @@
   },
   {
    "gate": "tools/roundhouse/corroborationSubmit-selfcheck.mjs",
-   "ms": 2541,
+   "ms": 2975,
    "code": 0,
-   "priorMs": 3267,
-   "at": "2026-12-26T13:39:08.035Z"
+   "priorMs": 3202,
+   "at": "2027-01-02T12:18:01.538Z"
   },
   {
    "gate": "tools/roundhouse/crossDevice-selfcheck.mjs",
@@ -4660,10 +4660,10 @@
   },
   {
    "gate": "tools/roundhouse/sweepBudget-selfcheck.mjs",
-   "ms": 2883,
+   "ms": 3004,
    "code": 0,
-   "priorMs": 3092,
-   "at": "2027-01-02T11:18:57.980Z"
+   "priorMs": 3257,
+   "at": "2027-01-02T12:18:04.848Z"
   },
   {
    "gate": "tools/roundhouse/sweepDevice-selfcheck.mjs",
@@ -5225,10 +5225,10 @@
   },
   {
    "gate": "tools/ship/bomberGunDive-selfcheck.mjs",
-   "ms": 2493,
+   "ms": 2701,
    "code": 0,
-   "priorMs": 4460,
-   "at": "2026-12-26T10:32:42.088Z"
+   "priorMs": 3026,
+   "at": "2027-01-02T12:18:07.985Z"
   },
   {
    "gate": "tools/ship/bomberHeadonAim-selfcheck.mjs",
@@ -6295,10 +6295,10 @@
   },
   {
    "gate": "tools/ship/fbxIngest-selfcheck.mjs",
-   "ms": 2962,
+   "ms": 2872,
    "code": 0,
-   "priorMs": 3167,
-   "at": "2027-01-02T11:19:16.177Z"
+   "priorMs": 3143,
+   "at": "2027-01-02T12:18:11.427Z"
   },
   {
    "gate": "tools/ship/fetchCap-selfcheck.mjs",
@@ -6316,10 +6316,10 @@
   },
   {
    "gate": "tools/ship/ffmpegWasmBridge-selfcheck.mjs",
-   "ms": 2704,
+   "ms": 3243,
    "code": 0,
-   "priorMs": 3143,
-   "at": "2027-01-02T10:38:14.209Z"
+   "priorMs": 3053,
+   "at": "2027-01-02T12:18:15.692Z"
   },
   {
    "gate": "tools/ship/fingerLayer-selfcheck.mjs",
@@ -7941,10 +7941,10 @@
   },
   {
    "gate": "tools/ship/gaugeClip-selfcheck.mjs",
-   "ms": 2909,
+   "ms": 2937,
    "code": 0,
-   "priorMs": 3349,
-   "at": "2027-01-02T11:19:27.494Z"
+   "priorMs": 3132,
+   "at": "2027-01-02T12:18:19.060Z"
   },
   {
    "gate": "tools/ship/genGateCalibrate-selfcheck.mjs",
@@ -8038,10 +8038,10 @@
   },
   {
    "gate": "tools/ship/gpuDriven-selfcheck.mjs",
-   "ms": 2793,
+   "ms": 2950,
    "code": 0,
-   "priorMs": 3292,
-   "at": "2027-01-02T11:19:33.984Z"
+   "priorMs": 3177,
+   "at": "2027-01-02T12:18:22.971Z"
   },
   {
    "gate": "tools/ship/gpuGitTime-selfcheck.mjs",
@@ -8173,10 +8173,10 @@
   },
   {
    "gate": "tools/ship/headToHead118-selfcheck.mjs",
-   "ms": 3010,
+   "ms": 2926,
    "code": 0,
-   "priorMs": 3060,
-   "at": "2027-01-02T11:19:38.058Z"
+   "priorMs": 3305,
+   "at": "2027-01-02T12:18:26.933Z"
   },
   {
    "gate": "tools/ship/headToHead119-selfcheck.mjs",
@@ -8242,10 +8242,10 @@
   },
   {
    "gate": "tools/ship/headToHead136-selfcheck.mjs",
-   "ms": 2657,
+   "ms": 2605,
    "code": 0,
-   "priorMs": 3243,
-   "at": "2027-01-02T10:38:43.416Z"
+   "priorMs": 3091,
+   "at": "2027-01-02T12:18:30.381Z"
   },
   {
    "gate": "tools/ship/headToHead137-selfcheck.mjs",
@@ -8615,10 +8615,10 @@
   },
   {
    "gate": "tools/ship/headToHead48-selfcheck.mjs",
-   "ms": 3048,
+   "ms": 2858,
    "code": 0,
-   "priorMs": 3508,
-   "at": "2027-01-02T11:19:42.021Z"
+   "priorMs": 3116,
+   "at": "2027-01-02T12:18:33.950Z"
   },
   {
    "gate": "tools/ship/headToHead5-selfcheck.mjs",
@@ -8750,10 +8750,10 @@
   },
   {
    "gate": "tools/ship/headlessGpu-selfcheck.mjs",
-   "ms": 2357,
+   "ms": 3191,
    "code": 0,
-   "priorMs": 12391,
-   "at": "2027-01-02T11:19:45.325Z"
+   "priorMs": 3341,
+   "at": "2027-01-02T12:18:38.082Z"
   },
   {
    "gate": "tools/ship/hiZ-selfcheck.mjs",
@@ -11082,10 +11082,10 @@
   },
   {
    "gate": "tools/ship/subFieldNavStudy-selfcheck.mjs",
-   "ms": 2768,
+   "ms": 2987,
    "code": 0,
-   "priorMs": 3232,
-   "at": "2027-01-02T11:20:21.720Z"
+   "priorMs": 3039,
+   "at": "2027-01-02T12:18:41.698Z"
   },
   {
    "gate": "tools/ship/subFleetReconcileStudy-selfcheck.mjs",
@@ -12389,10 +12389,10 @@
   },
   {
    "gate": "tools/ship/trainNeedsCircuit-selfcheck.mjs",
-   "ms": 2818,
+   "ms": 2887,
    "code": 0,
-   "priorMs": 3953,
-   "at": "2027-01-02T10:40:04.138Z"
+   "priorMs": 3115,
+   "at": "2027-01-02T12:18:45.584Z"
   },
   {
    "gate": "tools/ship/trainPlainMix-selfcheck.mjs",
@@ -12776,10 +12776,10 @@
   },
   {
    "gate": "tools/ship/voxelHomeLean-selfcheck.mjs",
-   "ms": 3025,
+   "ms": 3036,
    "code": 0,
-   "priorMs": 4410,
-   "at": "2027-01-02T10:40:18.420Z"
+   "priorMs": 3025,
+   "at": "2027-01-02T12:18:49.219Z"
   },
   {
    "gate": "tools/ship/voxelHomeLong-selfcheck.mjs",
