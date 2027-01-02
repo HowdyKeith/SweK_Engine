@@ -1,0 +1,18 @@
+{
+ "version": 1,
+ "id": "gate-cloudlabsky-9fd0d6cb-tr13da",
+ "kind": "gate",
+ "gate": "tools/ship/cloudLabSky-selfcheck.mjs",
+ "target": {
+  "gpu": "any",
+  "peers": [
+   "Greener",
+   "greener"
+  ],
+  "platform": "win32"
+ },
+ "created": "2027-01-02T19:55:58Z",
+ "commit": "9fd0d6cb3123f76551ef21f4fd8330ca17a93c37",
+ "by": "vm",
+ "note": "real clouds, the rest of the stop: E1 and E2 on the GTX 1080, in the town itself; about 3 minutes"
+}
