@@ -1278,6 +1278,8 @@ export const SHAPE_AT_V4480 = Object.freeze({
     // 2027-01-01 (the roundhouse's three dearest solvers): one more of each of the four, tools/ship/sameSolvers-selfcheck.mjs. Read off the gate.
     // 2027-01-02 (a limb that is cut off is off): gates 3521 -> 3522, usesOk 3486 -> 3487, definesOk 3326 -> 3327, nameFirst 3209 -> 3210, tools/ship/limbCut-selfcheck.mjs.
     // 2027-01-02 (the outlines after the upscale): one more of each of the four, tools/ship/outlineLate-selfcheck.mjs.
+    // 2027-01-01 (C++ where it pays: circuitBatch's gate): gates 3596 -> 3597, usesOk 3560 -> 3561, definesOk 3388 -> 3389, nameFirst 3271 -> 3272. Read off the gate, by me, not on Keith's direction.
+    // 2027-01-01 (the other flies' trainings: quickLives' gate): gates 3597 -> 3598, usesOk 3561 -> 3562, definesOk 3389 -> 3390, nameFirst 3272 -> 3273. Read off the gate, by me, not on Keith's direction.
     gates: 3602, usesOk: 3566, definesOk: 3390, importsOk: 0,
     distinctDefinitions: 108, nameFirst: 3272, condFirst: 101, unknownSignature: 193,
     suspects: 0,

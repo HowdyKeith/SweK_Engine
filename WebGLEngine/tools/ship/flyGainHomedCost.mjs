@@ -24,6 +24,7 @@ import { HomingFly } from "../../brain/rl/homingFly.mjs";
 import { CorrectingTally } from "../../brain/rl/correctingTally.mjs";
 import { HOME_AT } from "../../brain/rl/homeEnv.mjs";
 import { wrap } from "../../brain/rl/compassEnv.mjs";
+import { quickView } from "../../brain/rl/quickLives.mjs";   // the same lives, sooner (2027-01-01)
 
 export const G5 = Object.freeze(Array.from({ length: 1200 }, (_, k) => 340000001 + 7919 * k)), G6 = Object.freeze(Array.from({ length: 1200 }, (_, k) => 350000001 + 7919 * k));
 export const SCOPING = Object.freeze(Array.from({ length: 150 }, (_, k) => 390000001 + 7919 * k));
@@ -35,7 +36,7 @@ const setName = (k) => `G${k + 4}`;
 
 /** See the header: one life of a homing fly (a HomingFly or a CorrectingTally, made fresh) in the 26-type scene. */
 export function lifeOf(fly, seed) {
-    const env = new TypedHomeEnv("type"); let o = env.reset(seed), done = false, aim = null;
+    const env = quickView(new TypedHomeEnv("type")); let o = env.reset(seed), done = false, aim = null;
     while (!done) { const r = env.step(fly.act(o)); o = r.obs; done = r.done; if (env.t === HOME_AT) aim = Number(wrap(Math.atan2(-fly.hy, -fly.hx) - Math.atan2(-env.y, -env.x)).toFixed(6)); }
     return { home: env.score(), aim };
 }

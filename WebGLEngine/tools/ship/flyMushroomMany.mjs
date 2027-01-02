@@ -19,6 +19,7 @@
 "use strict";
 import { createHash } from "node:crypto";
 import { trainDockES } from "../../brain/rl/dockPolicy.js";
+import { quickly } from "../../brain/rl/quickLives.mjs";   // the same training, sooner (2027-01-01)
 import { ManyPnOdorEnv, N_ODOURS, PER_ODOUR } from "../../brain/rl/manyPnOdorEnv.mjs";
 import { rankSum, hashWeights, packWeights, unpackWeights } from "./paintingFly.mjs";
 import { signTest } from "./voxelHome.mjs";
@@ -58,8 +59,8 @@ export function overlapOf(lives = AUDIT) {
 /** See the header. */
 export function trainOne(arm, s, recipe = RECIPE, audit = AUDIT) {
     armOk(arm, s, "trainOne");
-    const res = trainDockES({ envFactory: () => envOf(), obsDim: 1, actDim: 1, maxSteps: PER_ODOUR * N, iters: recipe.iters, pop: recipe.pop, sigma: recipe.sigma, lr: recipe.lr, trainEps: recipe.trainEps, seed: s,
-        policyFactory: () => flyOf(arm, s), ...(recipe.fresh === true ? { freshEpisodes: true } : {}), ...(recipe.battery ? { batteryEps: recipe.battery } : {}) });
+    const res = trainDockES(quickly({ envFactory: () => envOf(), obsDim: 1, actDim: 1, maxSteps: PER_ODOUR * N, iters: recipe.iters, pop: recipe.pop, sigma: recipe.sigma, lr: recipe.lr, trainEps: recipe.trainEps, seed: s,
+        policyFactory: () => flyOf(arm, s), ...(recipe.fresh === true ? { freshEpisodes: true } : {}), ...(recipe.battery ? { batteryEps: recipe.battery } : {}) }));
     const fly = flyOf(arm, s).setParams(res.params);
     return { kind: "draw", arm, s, recipe: { ...recipe }, teachHash: M.teachHash(M.teachFor(arm, s)), weightCount: res.params.length, weights: packWeights(res.params), weightsHash: hashWeights(res.params),
         rate: fly.rate(), ratesOff: auditScore(M.ratesOff(arm, s, res.params), audit), score: auditScore(fly, audit), history: res.history.map((h) => ({ it: h.it, ret: h.avgReturn })) };

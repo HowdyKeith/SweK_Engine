@@ -14,6 +14,7 @@
 "use strict";
 import { createHash } from "node:crypto";
 import { trainDockES } from "../../brain/rl/dockPolicy.js";
+import { quickly } from "../../brain/rl/quickLives.mjs";   // the same training, sooner (2027-01-01)
 import { NR } from "../../brain/rl/compassEnv.mjs";
 import { TypedHomeTrainEnv } from "../../brain/rl/typedHomeTrainEnv.mjs";
 import { CorrectingTally } from "../../brain/rl/correctingTally.mjs";
@@ -47,9 +48,9 @@ export function auditOne(s, wC, wT, lives, at = AT) {
 /** See the header: a HOMEC training with the corrected tally in the loop, and its audits on both held sets (the sets are given only by the gate, on lives of its own). */
 export function trainOne(s, F, recipe = RECIPE, battery = T.batteryOf(s), at = AT, sets = { A: HELD_A, B: HELD_B }) {
     let keptAt = -1, prev = -Infinity;
-    const res = trainDockES({ envFactory: () => new TypedHomeTrainEnv("type"), obsDim: NR + 2, actDim: 1, maxSteps: 1500, iters: recipe.iters, pop: recipe.pop, sigma: recipe.sigma, lr: recipe.lr, trainEps: recipe.trainEps, seed: s,
+    const res = trainDockES(quickly({ envFactory: () => new TypedHomeTrainEnv("type"), obsDim: NR + 2, actDim: 1, maxSteps: 1500, iters: recipe.iters, pop: recipe.pop, sigma: recipe.sigma, lr: recipe.lr, trainEps: recipe.trainEps, seed: s,
         policyFactory: () => new CorrectingTrainTally(fly(s), at.g, at.tau), ...(recipe.fresh === true ? { freshEpisodes: true } : {}), batteryEps: battery.eps, batteryBase: battery.base,
-        onIter: ({ it, bestScore }) => { if (bestScore > prev) { keptAt = it; prev = bestScore; } } });
+        onIter: ({ it, bestScore }) => { if (bestScore > prev) { keptAt = it; prev = bestScore; } } }));
     const ht = hometOf(F, s), wT = unpackWeights(ht.weights);
     return { kind: "draw", arm: "HOMEC", s, recipe: { ...recipe }, battery: { ...battery }, at: { ...at }, weightCount: res.params.length, weights: packWeights(res.params), weightsHash: hashWeights(res.params),
         hometHash: ht.weightsHash, keptAt, A: auditOne(s, res.params, wT, sets.A, at), B: auditOne(s, res.params, wT, sets.B, at), history: res.history.map((h) => ({ it: h.it, ret: h.avgReturn })) };

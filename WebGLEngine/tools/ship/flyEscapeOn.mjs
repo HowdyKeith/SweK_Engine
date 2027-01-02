@@ -19,6 +19,7 @@ import { gfFly } from "./flyEscapeGfModel.mjs";
 import { signTest } from "./voxelHome.mjs";
 import { hashWeights, packWeights, unpackWeights } from "./paintingFly.mjs";
 import { trainDockES, evaluate } from "../../brain/rl/dockPolicy.js";
+import { evaluateEight } from "../../brain/rl/circuitBatch.mjs";
 import { EscapeEnv, ACT_DIM } from "../../brain/rl/escapeEnv.mjs";
 
 export { C35 };
@@ -46,8 +47,9 @@ export function startOf(k, r35lines) {
 /** The series' trainer in the round's scene, from the fly start() makes, its variations drawn from `seed`. */
 export function carryOn(start, recipe, seed, scene = SCENE) {   // 2026-12-25 (escape round 38): another scene; without it nothing changes
     const mk = (o = {}) => new EscapeEnv({ maxSteps: recipe.maxSteps, report: ROUND.REPORT, takeoff: true, ...scene, ...o }), dims = { obsDim: ROUND.OBS_DIM, actDim: ACT_DIM };
-    const res = trainDockES({ envFactory: mk, ...dims, maxSteps: recipe.maxSteps, iters: recipe.iters, pop: recipe.pop, sigma: recipe.sigma, lr: recipe.lr, trainEps: recipe.trainEps, seed, policyFactory: start, freshEpisodes: true, batteryEps: recipe.battery });
-    const itself = evaluate(start().getParams(), { envFactory: mk, ...dims, maxSteps: recipe.maxSteps, policyFactory: start, episodes: recipe.battery }).avgReturn;
+    const eight = evaluateEight({ envFactory: mk, policy: start() }), walk = eight ? { evaluateWith: eight } : {};   // 2027-01-01: eight lives at once (brain/rl/circuitBatch.mjs), the same weights to the bit
+    const res = trainDockES({ envFactory: mk, ...walk, ...dims, maxSteps: recipe.maxSteps, iters: recipe.iters, pop: recipe.pop, sigma: recipe.sigma, lr: recipe.lr, trainEps: recipe.trainEps, seed, policyFactory: start, freshEpisodes: true, batteryEps: recipe.battery });
+    const itself = evaluate(start().getParams(), { envFactory: mk, ...walk, ...dims, maxSteps: recipe.maxSteps, policyFactory: start, episodes: recipe.battery }).avgReturn;
     return { params: res.params, history: res.history.map((h) => ({ it: h.it, ret: h.avgReturn })), own: { itself, best: res.best.avgReturn } };
 }
 const actOf = (s, w) => { const p = ROUND.policyOf("NOSTART", s); p.setParams(w); return (o) => p.act(o); };

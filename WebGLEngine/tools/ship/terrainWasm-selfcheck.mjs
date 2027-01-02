@@ -78,6 +78,20 @@ const note = (msg) => console.log("  ....  " + msg);
     ok("crate: build script states the engine runs fine WITHOUT the build", /runs fine WITHOUT/i.test(bat));
 }
 
+// 5b. 2027-01-01 -- THE CRATE'S TEST HOLDS THE JS LAND'S OWN FINGERPRINT. The Rust kept its heights in f64 where the JS keeps them in a Float32Array, and up to 7 voxels of difference read as "sin and cos slack" for
+// as long as nobody built it. With f32 heights the built crate gave every one of 20,480,000 voxels the same (radius 12, both biome paths, Linux, 2027-01-01). The two numbers are taken from the JS here and read
+// out of lib.rs, so a change of the JS land says the crate has to follow.
+{
+    const { VoxelWorld } = await import("../../world/world.js"), rs = fs.readFileSync(path.join(ENG, "wasm-terrain", "src", "lib.rs"), "utf8"), had = globalThis.window;
+    for (const [name, worley] of [["LEGACY", false], ["WORLEY", true]]) {
+        globalThis.window = { __swekWasmGen: false, __swekBiomes: worley }; const w = new VoxelWorld(); let hi = 0xcbf29ce4, lo = 0x84222325;   // FNV-1a 64 in two halves: h = (h ^ byte) * (2^40 + 0x1b3)
+        for (let cz = 62; cz <= 66; cz++) for (let cx = 62; cx <= 66; cx++) for (const b of w.generateChunk(cx, cz).voxels) { lo = (lo ^ b) >>> 0; const m = lo * 0x1b3; hi = (Math.imul(hi, 0x1b3) + Math.floor(m / 4294967296) + (lo << 8)) >>> 0; lo = m >>> 0; }
+        const got = hi.toString(16).padStart(8, "0") + lo.toString(16).padStart(8, "0"), want = (rs.match(new RegExp(`JS_LAND_${name}: u64 = 0x([0-9a-f]{16})`)) || [])[1];
+        ok(`crate: its test holds the JS land's fingerprint (${name.toLowerCase()} biomes)`, got === want, `JS ${got}, lib.rs ${want}`);
+    }
+    if (had === undefined) delete globalThis.window; else globalThis.window = had;
+}
+
 // 6. PARITY: run the real harness if a build exists; otherwise say so instead of passing quietly
 {
     const built = fs.existsSync(path.join(ENG, "world", "wasm", "terrain_wasm.js"));

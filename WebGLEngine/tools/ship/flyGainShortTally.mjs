@@ -17,6 +17,7 @@ import * as N from "./flyHomeCompassNoise.mjs";
 import * as T from "./flyTrainedHome.mjs";
 import { TypedHomeEnv } from "../../brain/rl/typedSceneEnv.mjs";
 import { TurnTally } from "../../brain/rl/turnTally.mjs";
+import { quickView } from "../../brain/rl/quickLives.mjs";   // the same lives, sooner (2027-01-01)
 
 export { SO };
 export const SO_SHA256 = "11040ccad322b273737000a35355bb9ecb93418268f775cb32da110d7cacf0d5", N_LIVES = 600, RESULTS = "brain/flyGainShortTallyRound.jsonl", SEED = 20261206, G = 2, TAU = SO.TAU, TIE = 3, RECHECK = 50;
@@ -29,7 +30,7 @@ export const WORDS = Object.freeze({
 const J = JSON.stringify, meanOf = (v) => v.reduce((a, b) => a + b, 0) / v.length, setName = (k) => `J${k}`;
 
 /** A whole life of a homing fly made fresh, in the 26-type scene: its home. */
-export function lifeOf(fly, seed) { const env = new TypedHomeEnv("type"); let o = env.reset(seed), done = false; while (!done) { const r = env.step(fly.act(o)); o = r.obs; done = r.done; } return env.score(); }
+export function lifeOf(fly, seed) { const env = quickView(new TypedHomeEnv("type")); let o = env.reset(seed), done = false; while (!done) { const r = env.step(fly.act(o)); o = r.obs; done = r.done; } return env.score(); }
 /** One fly on a set's lives (or those given); on J1 the tie: the first TIE lives as OWN and as BEFORE. */
 export function flyOne(arm, s, k, F, lives = SETS[k], tie = k === 1 ? J1.slice(0, TIE) : null) {
     const c = N.committedOf(arm, s, F), mk = (how) => new TurnTally(T.flyOf("HOMEP", s, c.weights), how, G, TAU), out = { kind: "fly", arm, s, set: k, weightsHash: c.weightsHash };

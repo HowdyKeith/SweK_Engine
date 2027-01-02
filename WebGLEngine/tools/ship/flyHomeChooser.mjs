@@ -22,6 +22,7 @@
 "use strict";
 import { createHash } from "node:crypto";
 import { trainDockES, evaluate } from "../../brain/rl/dockPolicy.js";
+import { quickly } from "../../brain/rl/quickLives.mjs";   // the same training, sooner (2027-01-01)
 import { NR, CompassEnv } from "../../brain/rl/compassEnv.mjs";
 import { HomeTrainEnv } from "../../brain/rl/homeTrainEnv.mjs";
 import { HomingTrainFly } from "../../brain/rl/homingTrainFly.mjs";
@@ -49,8 +50,8 @@ export function chooserOf(arm, s) { aOk(arm, "chooserOf"); sOk(s, "chooserOf"); 
 /** See the header: round 4's trainOne("HOMEP", s) to its trainDockES call, with the observer. */
 export function walkOne(s, recipe = RECIPE) {
     sOk(s, "walkOne"); const b = T.batteryOf(s), points = [], trainerScores = [];
-    const res = trainDockES({ envFactory: () => new HomeTrainEnv(), obsDim: NR + 2, actDim: 1, maxSteps: 1500, iters: recipe.iters, pop: recipe.pop, sigma: recipe.sigma, lr: recipe.lr, trainEps: recipe.trainEps, seed: s,
-        policyFactory: () => new HomingTrainFly(T.flyOf("HOMEP", s)), ...(recipe.fresh === true ? { freshEpisodes: true } : {}), batteryEps: b.eps, batteryBase: b.base, onPoint: (p) => points.push(Array.from(p)), onIter: ({ score }) => trainerScores.push(score) });
+    const res = trainDockES(quickly({ envFactory: () => new HomeTrainEnv(), obsDim: NR + 2, actDim: 1, maxSteps: 1500, iters: recipe.iters, pop: recipe.pop, sigma: recipe.sigma, lr: recipe.lr, trainEps: recipe.trainEps, seed: s,
+        policyFactory: () => new HomingTrainFly(T.flyOf("HOMEP", s)), ...(recipe.fresh === true ? { freshEpisodes: true } : {}), batteryEps: b.eps, batteryBase: b.base, onPoint: (p) => points.push(Array.from(p)), onIter: ({ score }) => trainerScores.push(score) }));
     const flat = Float32Array.from(points.flat()), kept = points.findIndex((p) => hashWeights(Float32Array.from(p)) === hashWeights(res.params));
     return { kind: "walk", s, recipe: { ...recipe }, battery: b, n: points.length, points: packWeights(flat), pointsHash: hashWeights(flat), trainerScores, keptAt: kept, weightsHash: hashWeights(res.params) };
 }

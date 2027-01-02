@@ -23,6 +23,7 @@ import * as TS from "./flySceneTally.mjs";
 import * as S from "./flySceneTypes.mjs";
 import * as N from "./flyHomeCompassNoise.mjs";
 import * as T from "./flyTrainedHome.mjs";
+import { quickView } from "../../brain/rl/quickLives.mjs";   // the same lives, sooner (2027-01-01)
 
 export const SEEDS = G.SEEDS, ARMS = G.ARMS, ALPHA = 0.01, RESULTS = "brain/flyCorrectionTracksRound.jsonl", FILES = G.FILES;
 export const LIVES = Object.freeze(Array.from({ length: 100 }, (_, k) => 160000001 + 7919 * k));
@@ -30,7 +31,7 @@ export const WORDS = Object.freeze(["THE CORRECTIONS TRACK THE ERROR BETTER IN T
 
 /** See the header. The home is the scene's score of the same flights, so it can be held to the rounds' own scorer. */
 export function tracksIn(inner, lives, scene) {
-    const env = scene === "plain" ? new NoisyHomeEnv(0) : scene === "type" ? new TypedHomeEnv("type") : null;
+    const env = scene === "plain" ? new NoisyHomeEnv(0) : scene === "type" ? quickView(new TypedHomeEnv("type")) : null;
     if (!env) throw new Error(`flyCorrectionTracks.tracksIn: scene "plain" or "type", not ${scene}`);
     let home = 0, n = 0, sd = 0, se = 0, sdd = 0, see = 0, sde = 0, sAbs = 0, eN = 0, eS = 0, eSS = 0;
     for (const seed of lives) {

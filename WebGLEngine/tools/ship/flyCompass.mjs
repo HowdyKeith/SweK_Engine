@@ -17,6 +17,7 @@
 // NOT HERE: the 36 trainings (the command runs them; the gate never does).
 "use strict";
 import { trainDockES } from "../../brain/rl/dockPolicy.js";
+import { quickly, quickFly, quickView } from "../../brain/rl/quickLives.mjs";   // the same training, sooner (2027-01-01)
 import { CompassEnv, stream, NR } from "../../brain/rl/compassEnv.mjs";
 import { CompassFly, REAL, NE } from "../../brain/rl/compassFly.mjs";
 import { rankSum, hashWeights, packWeights, unpackWeights, hashEdges } from "./paintingFly.mjs";
@@ -48,15 +49,15 @@ export function policyOf(arm, s) { return new CompassFly({ edges: edgesOf(arm, s
 export function ratesOff(arm, s, weights) { if (arm === "FROZEN") throw new Error("flyCompass.ratesOff: the FROZEN fly has no rates"); const w = Float32Array.from(weights); w[0] = 0; w[1] = 0; return policyOf(arm, s).setParams(w); }
 /** See the header. */
 export function auditScore(fly, lives = AUDIT, told = false) {
-    const env = new CompassEnv(); let sum = 0;
+    fly = quickFly(fly); const env = quickView(new CompassEnv()); let sum = 0;
     for (const seed of lives) { let o = env.reset(seed), done = false; while (!done) { if (told) fly.phi = env.th; const r = env.step(fly.act(o)); o = r.obs; done = r.done; } sum += env.ret; }
     return sum / lives.length;
 }
 /** See the header. */
 export function trainOne(arm, s, recipe = RECIPE, audit = AUDIT) {
     const edges = edgesOf(arm, s);
-    const res = trainDockES({ envFactory: () => new CompassEnv(), obsDim: NR + 2, actDim: 1, maxSteps: 1500, iters: recipe.iters, pop: recipe.pop, sigma: recipe.sigma, lr: recipe.lr, trainEps: recipe.trainEps, seed: s,
-        policyFactory: () => policyOf(arm, s), ...(recipe.fresh === true ? { freshEpisodes: true } : {}), ...(recipe.battery ? { batteryEps: recipe.battery } : {}) });
+    const res = trainDockES(quickly({ envFactory: () => new CompassEnv(), obsDim: NR + 2, actDim: 1, maxSteps: 1500, iters: recipe.iters, pop: recipe.pop, sigma: recipe.sigma, lr: recipe.lr, trainEps: recipe.trainEps, seed: s,
+        policyFactory: () => policyOf(arm, s), ...(recipe.fresh === true ? { freshEpisodes: true } : {}), ...(recipe.battery ? { batteryEps: recipe.battery } : {}) }));
     const fly = policyOf(arm, s).setParams(res.params);
     return { kind: "draw", arm, s, recipe: { ...recipe }, edges: edges.length, edgesHash: hashEdges(edges), weightCount: res.params.length, weights: packWeights(res.params), weightsHash: hashWeights(res.params),
         rates: fly.rates(), ratesOff: arm === "FROZEN" ? null : auditScore(ratesOff(arm, s, res.params), audit), score: auditScore(fly, audit), history: res.history.map((h) => ({ it: h.it, ret: h.avgReturn })) };

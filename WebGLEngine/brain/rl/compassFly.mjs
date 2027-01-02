@@ -15,6 +15,7 @@ import { NR, GOAL, CLOCK, MAX_TURN, wrap } from "./compassEnv.mjs";
 
 export const A_SCALE = 0.01, B_SCALE = 0.01, C_SCALE = 1e-5, STEER = 0.5, BUMP = 3, NE = EPG_INSTANCES.length;
 export const ANGLE = Object.freeze(EPG_INSTANCES.map((s) => { const m = /_([LR])([1-8])$/.exec(s); if (!m) throw new Error(`compassFly: ${s} names no glomerulus`); return (Number(m[2]) - 1) * Math.PI / 4 + (m[1] === "L" ? Math.PI / 8 : 0); }));
+const COS = Float64Array.from(ANGLE, Math.cos), SIN = Float64Array.from(ANGLE, Math.sin);
 /** The real connections: [ring, compass, synapses]. */
 export const REAL = Object.freeze(EDGES.map((e, n) => Object.freeze([e[0], e[1], SYNAPSES[n]])));
 
@@ -24,6 +25,7 @@ export class CompassFly {
         const mean = edges.reduce((s, e) => s + e[2], 0) / edges.length;
         this.w0 = new Float64Array(NE * NR);
         for (const [j, k, n] of edges) { if (!(Number.isInteger(j) && j >= 0 && j < NR && Number.isInteger(k) && k >= 0 && k < NE && n > 0)) throw new Error(`compassFly.CompassFly: no connection [${j}, ${k}, ${n}]`); this.w0[k * NR + j] = n / mean; }
+        this.at = new Int32Array(NE + 1); const ring = []; for (let k = 0; k < NE; k++) { for (let j = 0; j < NR; j++) if (this.w0[k * NR + j] !== 0) ring.push(j); this.at[k + 1] = ring.length; } this.ring = Int32Array.from(ring);   // each compass neuron's ring neurons: ring[at[k]] to ring[at[k + 1] - 1]
         this.w = Float64Array.from(this.w0); this.plastic = plastic; this.p = plastic ? Float32Array.from([0, 0, 1]) : Float32Array.from([1]); this.phi = 0; this._v = new Float64Array(NE);
     }
     paramCount() { return this.p.length; }
@@ -31,13 +33,29 @@ export class CompassFly {
     setParams(flat) { if (!flat || flat.length !== this.p.length) throw new Error(`compassFly.CompassFly.setParams: ${this.p.length} weights (got ${flat ? flat.length : flat})`); this.p = Float32Array.from(flat); return this; }
     /** The three numbers the weights give: { a, b, c }. */
     rates() { const [pa, pb, pc] = this.plastic ? this.p : [0, 0, this.p[0]]; return { a: A_SCALE * Math.max(0, pa), b: B_SCALE * Math.max(0, pb), c: C_SCALE * Math.max(0, pc) }; }
+    /** A life begins: every connection is w0 again. */
+    _fresh() { this.w.set(this.w0); }
+    /** SPEED, NOT A CHANGE OF RESULT (2027-01-01): every v_k is added up in the order of the ring neurons, as a plain loop would, so it is the same to the bit; four are carried side by side (the last four overlap the four before). */
+    _see(o) {
+        const w = this.w, v = this._v;
+        for (let n = 0; n < NE; n += 4) {
+            const k = Math.min(n, NE - 4), p = k * NR, q = p + NR, r = q + NR, s = r + NR; let a0 = 0, a1 = 0, a2 = 0, a3 = 0;
+            for (let j = 0; j < NR; j++) { const x = o[j]; a0 -= w[p + j] * x; a1 -= w[q + j] * x; a2 -= w[r + j] * x; a3 -= w[s + j] * x; }
+            v[k] = a0; v[k + 1] = a1; v[k + 2] = a2; v[k + 3] = a3;
+        }
+    }
+    /** Every connection's step; `o` is what _see was given this tick. */
+    _learn(o, a, b) {
+        const { w, w0, at, ring } = this;
+        for (let k = 0; k < NE; k++) { const bk = Math.exp(BUMP * (Math.cos(ANGLE[k] - this.phi) - 1)), q = k * NR; for (let n = at[k]; n < at[k + 1]; n++) { const j = ring[n], x = w[q + j], y = x - a * x * o[j] * bk + b * (w0[q + j] - x); w[q + j] = y < 0 ? 0 : y; } }
+    }
     act(o) {
-        if (o[CLOCK] === 0) { this.w.set(this.w0); this.phi = 0; }
-        const { a, b, c } = this.rates(), w = this.w, w0 = this.w0, v = this._v;
-        let vm = 0; for (let k = 0; k < NE; k++) { let s = 0; const q = k * NR; for (let j = 0; j < NR; j++) s -= w[q + j] * o[j]; v[k] = s; vm += s / NE; }
-        let cx = Math.cos(this.phi), cy = Math.sin(this.phi); for (let k = 0; k < NE; k++) { cx += c * (v[k] - vm) * Math.cos(ANGLE[k]); cy += c * (v[k] - vm) * Math.sin(ANGLE[k]); }
+        if (o[CLOCK] === 0) { this._fresh(); this.phi = 0; }
+        const { a, b, c } = this.rates(), v = this._v; this._see(o);
+        let vm = 0; for (let k = 0; k < NE; k++) vm += v[k] / NE;
+        let cx = Math.cos(this.phi), cy = Math.sin(this.phi); for (let k = 0; k < NE; k++) { cx += c * (v[k] - vm) * COS[k]; cy += c * (v[k] - vm) * SIN[k]; }
         this.phi = Math.atan2(cy, cx);
-        if (a > 0 || b > 0) for (let k = 0; k < NE; k++) { const bk = Math.exp(BUMP * (Math.cos(ANGLE[k] - this.phi) - 1)), q = k * NR; for (let j = 0; j < NR; j++) { if (w0[q + j] === 0) continue; const x = w[q + j], y = x - a * x * o[j] * bk + b * (w0[q + j] - x); w[q + j] = y < 0 ? 0 : y; } }
+        if (a > 0 || b > 0) this._learn(o, a, b);
         const u = Math.max(-MAX_TURN, Math.min(MAX_TURN, -STEER * Math.sin(this.phi - o[GOAL]))); this.phi = wrap(this.phi + u);
         return [u];
     }
