@@ -3725,7 +3725,17 @@
   "tools/ship/flyGaze-selfcheck.mjs": 410,
   "tools/ship/bolt3d-selfcheck.mjs": 2478,
   "tools/ship/cloudLabSky-selfcheck.mjs": 2630,
-  "tools/ship/flySuitor-selfcheck.mjs": 691
+  "tools/ship/flySuitor-selfcheck.mjs": 691,
+  "tools/ship/quickLives-selfcheck.mjs": 17098,
+  "tools/ship/flyClockDepth-selfcheck.mjs": 447,
+  "tools/ship/flyClockOne-selfcheck.mjs": 372,
+  "tools/ship/flyClockRepeat-selfcheck.mjs": 328,
+  "tools/ship/flyClockSpread-selfcheck.mjs": 301,
+  "tools/ship/flyClockTypes-selfcheck.mjs": 366,
+  "tools/ship/sameSolvers-selfcheck.mjs": 17503,
+  "tools/ship/limbCut-selfcheck.mjs": 1937,
+  "tools/ship/outlineLate-selfcheck.mjs": 23376,
+  "tools/ship/circuitBatch-selfcheck.mjs": 2614
  },
  "codes": {
   "ai-bridge/assetSync-perf-selfcheck.mjs": 0,
@@ -7333,7 +7343,17 @@
   "tools/ship/flyGaze-selfcheck.mjs": 0,
   "tools/ship/bolt3d-selfcheck.mjs": 0,
   "tools/ship/cloudLabSky-selfcheck.mjs": 0,
-  "tools/ship/flySuitor-selfcheck.mjs": 0
+  "tools/ship/flySuitor-selfcheck.mjs": 0,
+  "tools/ship/quickLives-selfcheck.mjs": 0,
+  "tools/ship/flyClockDepth-selfcheck.mjs": 0,
+  "tools/ship/flyClockOne-selfcheck.mjs": 0,
+  "tools/ship/flyClockRepeat-selfcheck.mjs": 0,
+  "tools/ship/flyClockSpread-selfcheck.mjs": 0,
+  "tools/ship/flyClockTypes-selfcheck.mjs": 0,
+  "tools/ship/sameSolvers-selfcheck.mjs": 0,
+  "tools/ship/limbCut-selfcheck.mjs": 0,
+  "tools/ship/outlineLate-selfcheck.mjs": 0,
+  "tools/ship/circuitBatch-selfcheck.mjs": 0
  },
  "at": {
   "ai-bridge/assetSync-perf-selfcheck.mjs": "2027-01-01T12:08:04.898Z",
@@ -10941,7 +10961,17 @@
   "tools/ship/flyGaze-selfcheck.mjs": "2027-01-01T23:27:57.673Z",
   "tools/ship/bolt3d-selfcheck.mjs": "2027-01-02T05:31:51.663Z",
   "tools/ship/cloudLabSky-selfcheck.mjs": "2027-01-02T04:31:45.805Z",
-  "tools/ship/flySuitor-selfcheck.mjs": "2027-01-02T05:32:46.356Z"
+  "tools/ship/flySuitor-selfcheck.mjs": "2027-01-02T05:32:46.356Z",
+  "tools/ship/quickLives-selfcheck.mjs": "2027-01-02T06:24:15.149Z",
+  "tools/ship/flyClockDepth-selfcheck.mjs": "2027-01-02T06:24:44.937Z",
+  "tools/ship/flyClockOne-selfcheck.mjs": "2027-01-02T06:24:45.507Z",
+  "tools/ship/flyClockRepeat-selfcheck.mjs": "2027-01-02T06:24:46.029Z",
+  "tools/ship/flyClockSpread-selfcheck.mjs": "2027-01-02T06:24:46.527Z",
+  "tools/ship/flyClockTypes-selfcheck.mjs": "2027-01-02T06:24:47.089Z",
+  "tools/ship/sameSolvers-selfcheck.mjs": "2027-01-02T06:25:04.810Z",
+  "tools/ship/limbCut-selfcheck.mjs": "2027-01-02T06:25:06.943Z",
+  "tools/ship/outlineLate-selfcheck.mjs": "2027-01-02T06:25:30.513Z",
+  "tools/ship/circuitBatch-selfcheck.mjs": "2027-01-02T06:25:33.327Z"
  },
  "capAt": {
   "ai-bridge/assetSync-perf-selfcheck.mjs": 20000,
@@ -14485,7 +14515,17 @@
   "tools/ship/flyGaze-selfcheck.mjs": 300000,
   "tools/ship/bolt3d-selfcheck.mjs": 300000,
   "tools/ship/cloudLabSky-selfcheck.mjs": 300000,
-  "tools/ship/flySuitor-selfcheck.mjs": 300000
+  "tools/ship/flySuitor-selfcheck.mjs": 300000,
+  "tools/ship/quickLives-selfcheck.mjs": 300000,
+  "tools/ship/flyClockDepth-selfcheck.mjs": 300000,
+  "tools/ship/flyClockOne-selfcheck.mjs": 300000,
+  "tools/ship/flyClockRepeat-selfcheck.mjs": 300000,
+  "tools/ship/flyClockSpread-selfcheck.mjs": 300000,
+  "tools/ship/flyClockTypes-selfcheck.mjs": 300000,
+  "tools/ship/sameSolvers-selfcheck.mjs": 300000,
+  "tools/ship/limbCut-selfcheck.mjs": 300000,
+  "tools/ship/outlineLate-selfcheck.mjs": 300000,
+  "tools/ship/circuitBatch-selfcheck.mjs": 300000
  },
  "finished": {
   "ai-bridge/assetSync-perf-selfcheck.mjs": true,
@@ -18088,7 +18128,17 @@
   "tools/ship/flyGaze-selfcheck.mjs": true,
   "tools/ship/bolt3d-selfcheck.mjs": true,
   "tools/ship/cloudLabSky-selfcheck.mjs": true,
-  "tools/ship/flySuitor-selfcheck.mjs": true
+  "tools/ship/flySuitor-selfcheck.mjs": true,
+  "tools/ship/quickLives-selfcheck.mjs": true,
+  "tools/ship/flyClockDepth-selfcheck.mjs": true,
+  "tools/ship/flyClockOne-selfcheck.mjs": true,
+  "tools/ship/flyClockRepeat-selfcheck.mjs": true,
+  "tools/ship/flyClockSpread-selfcheck.mjs": true,
+  "tools/ship/flyClockTypes-selfcheck.mjs": true,
+  "tools/ship/sameSolvers-selfcheck.mjs": true,
+  "tools/ship/limbCut-selfcheck.mjs": true,
+  "tools/ship/outlineLate-selfcheck.mjs": true,
+  "tools/ship/circuitBatch-selfcheck.mjs": true
  },
  "crossings": {
   "brain/gunnerPolicy-selfcheck.mjs": 2,
@@ -22232,7 +22282,17 @@
   "tools/ship/flyGaze-selfcheck.mjs": 410,
   "tools/ship/bolt3d-selfcheck.mjs": 2478,
   "tools/ship/cloudLabSky-selfcheck.mjs": 2630,
-  "tools/ship/flySuitor-selfcheck.mjs": 691
+  "tools/ship/flySuitor-selfcheck.mjs": 691,
+  "tools/ship/quickLives-selfcheck.mjs": 17098,
+  "tools/ship/flyClockDepth-selfcheck.mjs": 447,
+  "tools/ship/flyClockOne-selfcheck.mjs": 372,
+  "tools/ship/flyClockRepeat-selfcheck.mjs": 328,
+  "tools/ship/flyClockSpread-selfcheck.mjs": 301,
+  "tools/ship/flyClockTypes-selfcheck.mjs": 366,
+  "tools/ship/sameSolvers-selfcheck.mjs": 17503,
+  "tools/ship/limbCut-selfcheck.mjs": 1937,
+  "tools/ship/outlineLate-selfcheck.mjs": 23376,
+  "tools/ship/circuitBatch-selfcheck.mjs": 2614
  },
  "serialAt": {
   "ai-bridge/assetSync-perf-selfcheck.mjs": "2026-12-26T20:40:11.469Z",
@@ -25737,7 +25797,17 @@
   "tools/ship/flyGaze-selfcheck.mjs": "2027-01-01T23:27:57.673Z",
   "tools/ship/bolt3d-selfcheck.mjs": "2027-01-02T05:31:51.663Z",
   "tools/ship/cloudLabSky-selfcheck.mjs": "2027-01-02T04:31:45.805Z",
-  "tools/ship/flySuitor-selfcheck.mjs": "2027-01-02T05:32:46.356Z"
+  "tools/ship/flySuitor-selfcheck.mjs": "2027-01-02T05:32:46.356Z",
+  "tools/ship/quickLives-selfcheck.mjs": "2027-01-02T06:24:15.149Z",
+  "tools/ship/flyClockDepth-selfcheck.mjs": "2027-01-02T06:24:44.937Z",
+  "tools/ship/flyClockOne-selfcheck.mjs": "2027-01-02T06:24:45.507Z",
+  "tools/ship/flyClockRepeat-selfcheck.mjs": "2027-01-02T06:24:46.029Z",
+  "tools/ship/flyClockSpread-selfcheck.mjs": "2027-01-02T06:24:46.527Z",
+  "tools/ship/flyClockTypes-selfcheck.mjs": "2027-01-02T06:24:47.089Z",
+  "tools/ship/sameSolvers-selfcheck.mjs": "2027-01-02T06:25:04.810Z",
+  "tools/ship/limbCut-selfcheck.mjs": "2027-01-02T06:25:06.943Z",
+  "tools/ship/outlineLate-selfcheck.mjs": "2027-01-02T06:25:30.513Z",
+  "tools/ship/circuitBatch-selfcheck.mjs": "2027-01-02T06:25:33.327Z"
  },
  "serialRing": {
   "ai-bridge/assetSync-perf-selfcheck.mjs": [
@@ -42182,6 +42252,36 @@
   ],
   "tools/ship/flySuitor-selfcheck.mjs": [
    691
+  ],
+  "tools/ship/quickLives-selfcheck.mjs": [
+   17098
+  ],
+  "tools/ship/flyClockDepth-selfcheck.mjs": [
+   447
+  ],
+  "tools/ship/flyClockOne-selfcheck.mjs": [
+   372
+  ],
+  "tools/ship/flyClockRepeat-selfcheck.mjs": [
+   328
+  ],
+  "tools/ship/flyClockSpread-selfcheck.mjs": [
+   301
+  ],
+  "tools/ship/flyClockTypes-selfcheck.mjs": [
+   366
+  ],
+  "tools/ship/sameSolvers-selfcheck.mjs": [
+   17503
+  ],
+  "tools/ship/limbCut-selfcheck.mjs": [
+   1937
+  ],
+  "tools/ship/outlineLate-selfcheck.mjs": [
+   23376
+  ],
+  "tools/ship/circuitBatch-selfcheck.mjs": [
+   2614
   ]
  },
  "contended": {
@@ -45687,7 +45787,17 @@
   "tools/ship/flyGaze-selfcheck.mjs": false,
   "tools/ship/bolt3d-selfcheck.mjs": false,
   "tools/ship/cloudLabSky-selfcheck.mjs": false,
-  "tools/ship/flySuitor-selfcheck.mjs": false
+  "tools/ship/flySuitor-selfcheck.mjs": false,
+  "tools/ship/quickLives-selfcheck.mjs": false,
+  "tools/ship/flyClockDepth-selfcheck.mjs": false,
+  "tools/ship/flyClockOne-selfcheck.mjs": false,
+  "tools/ship/flyClockRepeat-selfcheck.mjs": false,
+  "tools/ship/flyClockSpread-selfcheck.mjs": false,
+  "tools/ship/flyClockTypes-selfcheck.mjs": false,
+  "tools/ship/sameSolvers-selfcheck.mjs": false,
+  "tools/ship/limbCut-selfcheck.mjs": false,
+  "tools/ship/outlineLate-selfcheck.mjs": false,
+  "tools/ship/circuitBatch-selfcheck.mjs": false
  },
  "kinds": {
   "ai-bridge/assetSync-perf-selfcheck.mjs": "loaded",
@@ -49295,7 +49405,17 @@
   "tools/ship/flyGaze-selfcheck.mjs": "alone",
   "tools/ship/bolt3d-selfcheck.mjs": "alone",
   "tools/ship/cloudLabSky-selfcheck.mjs": "alone",
-  "tools/ship/flySuitor-selfcheck.mjs": "alone"
+  "tools/ship/flySuitor-selfcheck.mjs": "alone",
+  "tools/ship/quickLives-selfcheck.mjs": "alone",
+  "tools/ship/flyClockDepth-selfcheck.mjs": "alone",
+  "tools/ship/flyClockOne-selfcheck.mjs": "alone",
+  "tools/ship/flyClockRepeat-selfcheck.mjs": "alone",
+  "tools/ship/flyClockSpread-selfcheck.mjs": "alone",
+  "tools/ship/flyClockTypes-selfcheck.mjs": "alone",
+  "tools/ship/sameSolvers-selfcheck.mjs": "alone",
+  "tools/ship/limbCut-selfcheck.mjs": "alone",
+  "tools/ship/outlineLate-selfcheck.mjs": "alone",
+  "tools/ship/circuitBatch-selfcheck.mjs": "alone"
  },
  "boxScale": {
   "2026-10-21T14:18:38.040Z": {

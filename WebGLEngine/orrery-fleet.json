@@ -1,7 +1,7 @@
 {
  "built": "deterministic",
  "source": "importers of WebGLEngine/vendor/<name>/, with each one's last commit",
- "head": "eaadaa44846b2830fa0f8cd82bad738d9a789b73",
+ "head": "23eed649eaaf82839d67414d67eadde41d5c3714",
  "bodies": {
   "abyssal-garden": [
    {
@@ -1209,14 +1209,29 @@
     "sha": "722653cd914297dafdc73456e330b3c16f5ae9d8"
    },
    {
+    "path": "tools/flyClockDepthRun.mjs",
+    "bytes": 12655,
+    "sha": "6cdcba342a7530f55c70bf410139a0e6837fe2d1"
+   },
+   {
     "path": "tools/flyClockNightRun.mjs",
     "bytes": 7960,
     "sha": "9d0e453bcd3cf79c3c05bc6a0c407d39b0fef064"
    },
    {
+    "path": "tools/flyClockOneRun.mjs",
+    "bytes": 9660,
+    "sha": "c8d526ae9d5f6c1760bf2d89e4fa67fb01125626"
+   },
+   {
     "path": "tools/flyClockOutRun.mjs",
     "bytes": 7379,
     "sha": "51f078f41ce53ed83be89c488aab05a4a53ecc37"
+   },
+   {
+    "path": "tools/flyClockRepeatRun.mjs",
+    "bytes": 9037,
+    "sha": "fb18848e9ed5fd1c83cd77f2616f1a87e3226ef4"
    },
    {
     "path": "tools/flyClockRun.mjs",
@@ -1227,6 +1242,16 @@
     "path": "tools/flyClockShapeRun.mjs",
     "bytes": 6090,
     "sha": "d435f50b37ab7ab287af62cc82e12115225e5d7d"
+   },
+   {
+    "path": "tools/flyClockSpreadRun.mjs",
+    "bytes": 10758,
+    "sha": "29e2178f894fe83bd48a9b729aba60cde61ffffd"
+   },
+   {
+    "path": "tools/flyClockTypesRun.mjs",
+    "bytes": 8076,
+    "sha": "952bbe406ef8d51657c0dc4833a48cd43e4e4563"
    },
    {
     "path": "tools/flyDayBinocularRun.mjs",
@@ -1359,9 +1384,19 @@
     "sha": "722653cd914297dafdc73456e330b3c16f5ae9d8"
    },
    {
+    "path": "tools/ship/flyClockDepth-selfcheck.mjs",
+    "bytes": 48232,
+    "sha": "6cdcba342a7530f55c70bf410139a0e6837fe2d1"
+   },
+   {
     "path": "tools/ship/flyClockNight-selfcheck.mjs",
     "bytes": 24330,
     "sha": "9d0e453bcd3cf79c3c05bc6a0c407d39b0fef064"
+   },
+   {
+    "path": "tools/ship/flyClockOne-selfcheck.mjs",
+    "bytes": 38977,
+    "sha": "c8d526ae9d5f6c1760bf2d89e4fa67fb01125626"
    },
    {
     "path": "tools/ship/flyClockOut-selfcheck.mjs",
@@ -1369,9 +1404,24 @@
     "sha": "51f078f41ce53ed83be89c488aab05a4a53ecc37"
    },
    {
+    "path": "tools/ship/flyClockRepeat-selfcheck.mjs",
+    "bytes": 32786,
+    "sha": "fb18848e9ed5fd1c83cd77f2616f1a87e3226ef4"
+   },
+   {
     "path": "tools/ship/flyClockShape-selfcheck.mjs",
     "bytes": 13613,
     "sha": "d435f50b37ab7ab287af62cc82e12115225e5d7d"
+   },
+   {
+    "path": "tools/ship/flyClockSpread-selfcheck.mjs",
+    "bytes": 40482,
+    "sha": "29e2178f894fe83bd48a9b729aba60cde61ffffd"
+   },
+   {
+    "path": "tools/ship/flyClockTypes-selfcheck.mjs",
+    "bytes": 24955,
+    "sha": "952bbe406ef8d51657c0dc4833a48cd43e4e4563"
    },
    {
     "path": "tools/ship/flyCompass-selfcheck.mjs",
@@ -1495,8 +1545,8 @@
    },
    {
     "path": "tools/ship/flyMushroomOdours.mjs",
-    "bytes": 17663,
-    "sha": "f098718fc084982ca574e78197538d2df9d1df7e"
+    "bytes": 17773,
+    "sha": "faa973673a39a0ea2918b647dd084e8e245e6be6"
    },
    {
     "path": "tools/ship/flyQuickEye-selfcheck.mjs",

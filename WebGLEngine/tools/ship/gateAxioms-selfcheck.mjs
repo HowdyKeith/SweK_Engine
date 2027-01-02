@@ -161,6 +161,8 @@ console.log(`\n  ${pure} gates assume NOTHING outside their own arithmetic.\n`);
     const GPU_GATES = Object.freeze([
         // 2027-01-02 -- cloudLabSky: the real cloud sky is drawn by cloud-lab's own shaders in headless Chromium and read back; on a real card its cost is timed.
         "tools/ship/cloudLabSky-selfcheck.mjs",
+        // 2027-01-02 (joined for v4957) -- limbCut: a creature with a limb cut off is drawn in headless Chromium, in color and in depth, and read back.
+        "tools/ship/limbCut-selfcheck.mjs",
         // 2026-12-31 -- robotLayers: pictures of the little robot as it was and as it is are compared point by point on a 2D canvas in headless Chromium.
         "tools/ship/robotLayers-selfcheck.mjs",
         // 2026-12-31 -- plantPage: the plant page draws and its picture is read back; plantsElsewhere: the voxel world's own card settings are read before and after the plants are drawn. Both in headless Chromium.

@@ -1280,8 +1280,9 @@ export const SHAPE_AT_V4480 = Object.freeze({
     // 2027-01-02 (the outlines after the upscale): one more of each of the four, tools/ship/outlineLate-selfcheck.mjs.
     // 2027-01-01 (C++ where it pays: circuitBatch's gate): gates 3596 -> 3597, usesOk 3560 -> 3561, definesOk 3388 -> 3389, nameFirst 3271 -> 3272. Read off the gate, by me, not on Keith's direction.
     // 2027-01-01 (the other flies' trainings: quickLives' gate): gates 3597 -> 3598, usesOk 3561 -> 3562, definesOk 3389 -> 3390, nameFirst 3272 -> 3273. Read off the gate, by me, not on Keith's direction.
-    gates: 3602, usesOk: 3566, definesOk: 3390, importsOk: 0,
-    distinctDefinitions: 108, nameFirst: 3272, condFirst: 101, unknownSignature: 193,
+    // every open branch joined for v4957: gates 3602 -> 3612, usesOk 3566 -> 3576, definesOk 3390 -> 3395, nameFirst 3272 -> 3277, unknownSignature 193 -> 198. Read off the gate, by me, not on Keith's direction.
+    gates: 3612, usesOk: 3576, definesOk: 3395, importsOk: 0,
+    distinctDefinitions: 108, nameFirst: 3277, condFirst: 101, unknownSignature: 198,
     suspects: 0,
     // Written three times in three rounds by this session, all caught by reading and none by running.
     writtenThisSession: Object.freeze([

@@ -18860,6 +18860,19 @@ export const SWEEP_SINCE_V4297 = Object.freeze({
         widened: Object.freeze([]),
         verdict: "a whole training, before and after, reckoned from a few iterations on a 4-core cloud box: compass 579 s and 174 s, home 1,386 s and 303 s, many odours 452 s and 23 s, pinball round 8 746 s and 94 s, round XR 944 s and 103 s; five committed records trained again at full length came out whole.",
     }),
+    since815: Object.freeze({
+        at: "2027-01-02 (every open branch joined for v4957: five gates of the fly life chat that no closing named)", swept: 5, green: 5, red: 0,
+        added: Object.freeze([
+            "tools/ship/flyClockDepth-selfcheck.mjs",
+            "tools/ship/flyClockOne-selfcheck.mjs",
+            "tools/ship/flyClockRepeat-selfcheck.mjs",
+            "tools/ship/flyClockSpread-selfcheck.mjs",
+            "tools/ship/flyClockTypes-selfcheck.mjs",
+        ]),
+        redOnArrival: Object.freeze([]),
+        widened: Object.freeze([]),
+        verdict: "the day's clock in the male's wiring, five rounds more; the gates are that chat's, run here at the join.",
+    }),
     since757: Object.freeze({
         at: "2026-12-30 (the large files taken apart: the version notes, and the bridge)", swept: 5, green: 5, red: 0,
         added: Object.freeze([
