@@ -32,7 +32,7 @@
 // diff. The refusal to write without --via is driven by the gate, not merely stated here.
 "use strict";
 import fs from "node:fs";
-import { LEDGER, readLedger } from "./releaseLedger.mjs";
+import { LEDGER, readLedger, engineVersion } from "./releaseLedger.mjs";
 import { pathToFileURL } from "node:url";
 import { parseOrExit } from "./cliArgs.mjs";   // v4826 -- an option this tool does not know is refused, not read past
 
@@ -73,6 +73,22 @@ export function rowsFrom(apiJson) {
 }
 /** The fetch's stability test: two reads of the whole list are the same release ids in the same order, and no id repeats. */
 export const stableRead = (a, b) => Array.isArray(a) && Array.isArray(b) && a.length === b.length && a.every((r, i) => r && b[i] && r.id === b[i].id) && new Set(a.map((r) => r.id)).size === a.length;
+
+/**
+ * 2027-01-02 -- AND THE RELEASE JUST PUBLISHED IS IN IT. v4957 was published at 17:22:31 and the list read at 17:22:33, twice, and both
+ * reads agreed on a list without it, so the ledger was written one release behind. GitHub answers for a release by its tag before its list
+ * shows it: when this tree's own version is published by that answer and the list lacks it, wait and read again, and after `tries` reads
+ * refuse. A version that is not published waits for nothing. `read` gives { ok, raw }; `published` a yes or no for a tag.
+ */
+export async function readListed({ read, published, tag, tries = 7, waitMs = 10000, sleep = (ms) => new Promise((r) => setTimeout(r, ms)), say = () => {} }) {
+    for (let i = 1; ; i++) {
+        const got = await read();
+        if (!got.ok || !tag || got.raw.some((r) => r && r.tag_name === tag) || !(await published(tag))) return got;
+        if (i >= tries) return { ok: false, error: `${tag} is published and the releases list still lacks it after ${tries} reads; run it again in a minute` };
+        say(`${tag} is published and the list does not show it yet; reading again in ${waitMs / 1000} s`);
+        await sleep(waitMs);
+    }
+}
 
 const RUN = process.argv[1] && import.meta.url === pathToFileURL(process.argv[1] || "").href;
 if (!RUN) { /* imported for rowsFrom() -- no network, no exit */ }
@@ -115,9 +131,10 @@ if (RUN && fromFile) {
 } else if (RUN) {
   // 2026-11-17 -- READ UNTIL TWO PASSES AGREE (stableRead): a release published while the pages are read shifts every later
   // page by one, so one pass can repeat a release and miss the new one. Up to three passes; if none agree, nothing is written.
+  const read = async () => {
   let prevPass = null;
   for (let pass = 1; pass <= 3; pass++) {
-    all = [];
+    let all = [];
     for (let page = 1; page <= 10; page++) {
     const r = await fetch(`https://api.github.com/repos/${REPO}/releases?per_page=100&page=${page}`, { headers });
     if (!r.ok) {
@@ -135,10 +152,15 @@ if (RUN && fromFile) {
     all = all.concat(j);
     if (j.length < 100) break;
     }
-    if (stableRead(all, prevPass)) break;
+    if (stableRead(all, prevPass)) return { ok: true, raw: all };
     if (pass === 3) { console.error("[refreshReleases] the releases list changed between three reads (a release being published?) -- ledger NOT written; run it again in a minute."); process.exit(1); }
     prevPass = all;
   }
+  };
+  const published = async (tag) => (await fetch(`https://api.github.com/repos/${REPO}/releases/tags/${tag}`, { headers })).ok;
+  const got = await readListed({ read, published, tag: engineVersion(), say: (l) => console.log("[refreshReleases] " + l) });
+  if (!got.ok) { console.error("[refreshReleases] " + got.error + " -- ledger NOT written."); process.exit(1); }
+  all = got.raw;
 }
 
 // *** v4450 -- WHAT A LEDGER UPDATE IS, DECLARED ONCE. *** This block used to live inside the `if (RUN)`

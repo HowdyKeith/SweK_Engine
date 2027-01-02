@@ -514,6 +514,17 @@ console.log("\n4. THE REFRESH DECIDES WHAT COUNTS AS PUBLISHED, AND IT IS DRIVEN
         stableRead(A, ids([3, 2, 1])) && !stableRead(A, ids([4, 3, 2])) && !stableRead(ids([3, 2, 2]), ids([3, 2, 2])) && !stableRead(A, null) && !stableRead(A, ids([3, 2])));
 }
 {
+    // 2027-01-02 -- the v4957 event: the release answers by its tag, and the list shows it only at the third read.
+    const { readListed } = await import("./refreshReleases.mjs"), L = (...t) => t.map((n) => ({ tag_name: "v" + n })), run = async (lists, pub, more = {}) => {
+        let n = 0, waits = []; const got = await readListed({ read: async () => ({ ok: true, raw: lists[Math.min(n++, lists.length - 1)] }), published: async (t) => pub.includes(t), tag: "v4957", sleep: async (ms) => { waits.push(ms); }, ...more }); return { got, n, waits }; };
+    const late = await run([L(4956), L(4956), L(4957, 4956)], ["v4957"]), none = await run([L(4956)], []), there = await run([L(4957)], ["v4957"]), never = await run([L(4956)], ["v4957"], { tries: 3 });
+    ok("!! *** A RELEASE PUBLISHED SECONDS AGO IS WAITED FOR ***: the list is read until it shows the version that answers by its tag", late.got.ok && late.got.raw[0].tag_name === "v4957" && late.n === 3 && late.waits.join() === "10000,10000", `${late.n} reads, waits ${late.waits}`);
+    ok("...a version that is not published, and one already in the list, are read once and waited for not at all", none.got.ok && none.n === 1 && there.got.ok && there.n === 1 && !none.waits.length && !there.waits.length);
+    ok("!! ...and a list that never shows it is refused, so no ledger is written one release behind", never.got.ok === false && never.n === 3 && /v4957 is published/.test(never.got.error));
+    const failed = await readListed({ read: async () => ({ ok: false, error: "HTTP 500" }), published: async () => true, tag: "v4957" }); ok("...and a read that failed is handed on as it is", failed.ok === false && failed.error === "HTTP 500");
+    // SABOTAGES (2027-01-02), each red by name: the published question dropped, the list not looked in, a list still short handed on, no wait, a failed read looked into (the gate dies there).
+}
+{
     // the panel's fetch (ai-bridge/githubBridge.js _allReleasesRaw), driven with a fake API in which a release is published
     // between page 1 and page 2 of the first pass -- the v4921 event, at a page size the fake makes 2 instead of 100.
     const G = createRequire(import.meta.url)("../../ai-bridge/githubBridge.js");

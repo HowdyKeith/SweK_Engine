@@ -1135,10 +1135,12 @@ async function ledgerRefresh({ repo, write, fetchRaw, writeFile } = {}) {
     const c = loadCfg();
     repo = (repo || c.engineRepo || c.defaultRepo || "").trim();
     if (!repo) return { ok: false, error: "no repo (set engineRepo in Account, or pass repo)" };
-    const got = await (fetchRaw || _allReleasesRaw)(repo);
-    if (!got.ok) return { ok: false, error: "releases API: " + got.error + " -- the ledger was NOT written" };
-    const { rowsFrom, ledgerUpdate } = await import("../tools/ship/refreshReleases.mjs");
+    const { rowsFrom, ledgerUpdate, readListed } = await import("../tools/ship/refreshReleases.mjs");
     const { readLedger, LEDGER } = await import("../tools/ship/releaseLedger.mjs");
+    // 2027-01-02: a release published seconds ago is waited for (readListed has the v4957 event)
+    const got = fetchRaw ? await fetchRaw(repo) : await readListed({ read: () => _allReleasesRaw(repo), tag: engineVersion(),
+        published: async (t) => (await _apiReadPublic(_repoPath(repo) + "/releases/tags/" + t)).ok });
+    if (!got.ok) return { ok: false, error: "releases API: " + got.error + " -- the ledger was NOT written" };
     const rows = rowsFrom(got.raw);
     const up = ledgerUpdate({ rows, prev: readLedger() || {}, repo });
     if (!write) return { ok: true, dryRun: true, repo, file: LEDGER, count: up.count, added: up.added, gone: up.gone };
