@@ -2574,3 +2574,46 @@ If both startled alike, at the 1.4 in 299 s that the neck as it was would have, 
 (The computer was started again after 46 of the 65 gardens; the other 19 were flown after it. Nothing was flown twice.)
 
 **The box stays ticked.** The doubt of section 32 was chance: with these sits added, both heads have startled 6 times in about 510 s, or once in a minute and a half. Seven gardens of 65 startle, none with both heads. Of the seven startles two, both without the head, come from 20.95 to 21.35 s, a stretch that holds a twelfth of the time that counts; so there is still no sign that the moment has a cause, and it is not followed further. Nor do the sits say that the head makes the fly calmer: 2 against 5 is chance's size too.
+
+## 34. A second fly in the garden (registered 2027-01-02, before its code is in the tree and before its run)
+
+Keith, 2027-01-02: "1, 4, 5, 6" -- 6 was the roaming flies: flight, a second fly, a smell on the wind. **Flight and the smell are there already:** the fly-day chat built them (stages 14a to 14j, `brain/FLY_DAY_DEMO_WIP.md` sections 32 to 42; rain-garden-flight.html). What is missing is a second fly for the first one to see.
+
+**The question.** The male of the fly's day follows a female by his own wiring (275 LC10a cells on to AOTU019, AOTU025 and DNa02, section 11 there), but he is TOLD where she is. Can he follow her in this garden by what his own 1,772 lenses see?
+
+### 34.1 What is built
+
+* **She** walks at 2 cm/s with the chase's wandering (up to 0.2 radian a step either way). She is as large as the garden's fly (1.2 cm) and at its height, three pieces of dark wood for the card and for the answer key alike, so nothing that draws has to change. A path, not a circuit. Neither walks through the other: no step is taken that brings their middles within 1.2 cm.
+* **His eye for her** (ours, a plain rule and not a circuit of the fly): the lenses from 15 degrees below level to 20 above. Each place (the lenses within 6 degrees) is compared with what the lenses 14 to 24 degrees off, no more than 5 higher or lower, would lead one to expect there, by a straight line in height; so a skyline, which changes with height alone, cancels. The darkest place by that measure, the last one favoured (25 degrees), is where he takes her to be, if it is darker by more than 0.2 of what lies round it. Her bearing is the middle of what is dark within 12 degrees of it.
+* **His steering** is the chase's, unchanged: `wiringOf("fly:medial")`, gain -3, at most 3.6 degrees a step, 30 ms late. He walks at 3 cm/s. He stands when what he sees of her comes to 8 or more in sum (about 2.5 cm off). With nothing seen he walks on in a curve, 1.8 degrees a step.
+
+### 34.2 Seen before this was written (practice, a scratch script, seeds 1 to 17, 4 s each, 6 looks a lens)
+
+Four forms of the eye failed before this one: against all that lies round a place he locked on to the skyline or on the ground ahead (2 of 3 gardens); against the sides at the same height still in 1 of 3; with the straight line, from 30 below level and a limit of 0.15, in 2 of 9. In the form above, nine gardens: he found her in all nine, in front of him (within 15 degrees) 0.34 to 1 of the time from 2 s on, 0.78 on average. In the worst three she walked through him, which she now cannot. His Giant Fiber fired in 3 of the 9, each time with her within 1.5 cm.
+
+### 34.3 The runs (none flown or looked at)
+
+8 s each at 8 looks a lens, both eyes, the birch, the pond, wind 4 m/s; she begins 6 cm off in any direction, walking towards him give or take 45 degrees. Scored from 2 s on, as in the chase. What his Giant Fiber says is written down and not acted on.
+
+* SEES, TOLD (her true bearing, the same wiring; he stands at 2.5 cm) and BLIND (walks straight on): the same 24 gardens, seeds 3101 to 3124, clouds 0.7, dry.
+* RAIN (25 mm/h), CLEAR (no cloud), FULL (all cloud): SEES in 12 gardens each, seeds 3131, 3151 and 3171 on.
+* ALONE: nobody else there, 12 gardens, seeds 3191 on, clouds 0.7, dry.
+
+### 34.4 Forecasts
+
+"In front" is the share of scored steps in which she is within 15 degrees of straight ahead, all gardens together.
+
+| id | forecast | how sure |
+|---|---|---|
+| E1 | SEES has her in front at least 0.75 of the time | 72 % |
+| E2 | In at least 21 of 24 gardens he has her in front for half a second on end | 88 % |
+| E3 | BLIND has her in front at most 0.25 | 92 % |
+| E4 | Where he takes her to be is within 15 degrees of where she is in at least 0.85 of the steps in which he takes her to be somewhere | 72 % |
+| E5 | In RAIN in front at least 0.65 | 65 % |
+| E6 | So under CLEAR and under FULL, each | 60 % |
+| E7 | ALONE he sees somebody in at most 0.2 of the scored steps | 50 % |
+| E8 | His Giant Fiber fires in at most 8 of the 24 gardens of SEES | 60 % |
+
+**What will be done with it, said now.** rain-garden.html gets a box "a second fly" if E1, E2 and E3 hold, and says there what the others showed. There he leaps when his Giant Fiber fires, as the roaming fly does, whoever set it off. No other rule or number will be tried on these gardens.
+
+**What it will not say.** That a fly finds another one by such a rule: the circuit after it is his, the eye before it is ours. She is a path; she does not hear or answer him (sections 25 and 45 of the fly-day note have that, without a garden). Nobody flies here.
