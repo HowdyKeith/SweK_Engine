@@ -474,6 +474,7 @@ export const DEPENDANTS_AT_V4410 = Object.freeze({
         "bomber.html",
         "dogfight.html",
         "space-battleship.html",
+        "tools/ship/fsr1Three-selfcheck.mjs",   // 2027-01-02: draws a small scene with vendor/three, to check the towns' FSR 1 against its CPU reference
         "tools/ship/afterstrikeBomber-selfcheck.mjs",   // 2026-12-21: imports vendor/three to check the attacks' turned group
         "tools/ship/treeRead-selfcheck.mjs",
         "ai-bridge/ensureThree.js",
