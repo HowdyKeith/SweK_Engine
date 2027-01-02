@@ -1,0 +1,13 @@
+{
+ "id": "gate-cloudlabsky-9fd0d6cb-tr13da",
+ "peer": "Greener",
+ "status": "ok",
+ "exit": 0,
+ "seconds": 199.07,
+ "files": [
+  "peerjob.log"
+ ],
+ "skipped": [],
+ "finished": "2027-01-02T20:04:18.382Z",
+ "note": ""
+}
