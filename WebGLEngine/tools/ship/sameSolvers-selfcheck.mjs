@@ -94,7 +94,9 @@ head("2. THE PARTICLES");
 {
     // The walk as it stood until 2027-01-01: every particle against every other for the density, every pair again for the forces, all on the particles themselves.
     const plainWorld = (o) => {
-        const w = createSphWorld(o), P = w.particles, q = w.opts, grid = new SpatialGrid(q.h), gridded = () => (q.useGrid === undefined ? P.length >= 128 : !!q.useGrid);
+        const w = createSphWorld(o), P = w.particles, q = w.opts, grid = new SpatialGrid(q.h), // by itself: the order of every pair, unless 128 or more of them leave no room for a list (one is nowhere, or too far off for the cells)
+            listed = () => { const on = P.every((p) => [p.x, p.y, p.z].every(Number.isFinite)), wide = q.h * 1.3 * (1 + 1e-6), span = (k) => Math.floor((Math.max(...P.map((p) => p[k])) - Math.min(...P.map((p) => p[k]))) / wide) + 1; return on && span("x") * span("y") * span("z") <= 8 * P.length + 4096; },
+            gridded = () => (q.useGrid === undefined ? P.length >= 128 && !listed() : !!q.useGrid);
         const pair = (A, i, j, a, b) => {
             const dx = a.x - b.x, dy = a.y - b.y, dz = a.z - b.z, r = Math.sqrt(dx * dx + dy * dy + dz * dz); if (r >= q.h || r < 1e-12) return;
             const coef = -q.mass * (a.p / (a.rho * a.rho) + b.p / (b.rho * b.rho)) * spikyGrad(r, q.h) / r, p = [coef * dx, coef * dy, coef * dz], vl = q.viscosity * q.mass * viscLaplacian(r, q.h) / (a.rho * b.rho), v = [vl * (b.vx - a.vx), vl * (b.vy - a.vy), vl * (b.vz - a.vz)];

@@ -83,6 +83,9 @@ const DEFAULTS = { h: 0.1, mass: 0.02, restDensity: 1000, stiffness: 3.0, viscos
  * out loud -- the alternative was re-cutting keys that four rounds of work established, against a trajectory
  * no more correct than the one they came from. Everything that is not an answer-key fixture -- the flesh, the
  * runtime, anything new -- gets the grid by default and the speedup with it.
+ *
+ * (2027-01-02) The default is now the kept list, which adds in the reference's own order: a world made with no useGrid and one made with this give the same numbers to the bit,
+ * as long as every particle is somewhere and none is flung far off. The pin stays as the statement of what the keys were taken on.
  */
 export const REFERENCE_WALK = Object.freeze({ useGrid: false });
 
@@ -169,7 +172,7 @@ function createSphWorld(opts = {}) {
     // OPT-IN, AND THE BRUTE FORCE STAYS. `useGrid: false` restores the old path exactly -- not as a courtesy, but
     // because spatialGrid-selfcheck.mjs asserts the two AGREE, and a fast path with no slow path to check it
     // against is a fast path nobody can trust. Deleting the brute force would delete the oracle.
-    // (2027-01-01) `useGrid: false` now asks a kept list of near pairs and gives the same sums in the same order; `plainWalk: true` beside it asks every pair, and is the oracle.
+    // (2027-01-01) `useGrid: false` asks a kept list of near pairs and gives the same sums in the same order; `plainWalk: true` asks every pair, and is the oracle.
     const grid = new SpatialGrid(o.h);
     // v2536 measured, and the numbers were right about the IMPLEMENTATION rather than about grids:
     //     200 -> brute 0.60ms / grid 1.50ms = 0.4x   THE GRID LOSES
@@ -197,8 +200,19 @@ function createSphWorld(opts = {}) {
     // selfcheck asserts the two agree, and deleting the slow path would delete the oracle.
     //
     // Same shape as brain/flowfieldAuto.js: the engine picks by size, and either can be forced for testing.
+    //
+    // *** 2027-01-02 -- THE KEPT LIST IS THE DEFAULT, AT EVERY SIZE (Keith said yes). *** nearPairs() below. The grid asks 27 cells for every particle in every step; the list is made from cells once
+    // and asked until something has gone 0.147 h. Milliseconds a step, block of water falling, means over the rebuilds too:
+    //     128 -> grid 0.105 / list 0.054      800 -> 1.01 / 0.43      3000 -> 4.61 / 2.49      12000 -> 21.6 / 7.5      30000 -> 55.4 / 15.8
+    // It adds in the order of the walk over every pair, so the last digits of a fluid of 128 particles and more are now that walk's and not the grid's. Where there can be no list (a particle at no place, or
+    // flung so far that the cells would not fit), the old choice by size stands. `useGrid: true` still asks for the grid.
     const GRID_CROSSOVER = 128;
-    const gridWanted = () => (o.useGrid === undefined ? P.length >= GRID_CROSSOVER : !!o.useGrid);
+    let walked = null;   // "grid", "list" or "every pair": what the last search for pairs went by
+    function choose(n, h) {
+        if (o.useGrid) return "grid";
+        if (!o.plainWalk && nearPairs(n, h)) return "list";
+        return o.useGrid === undefined && !o.plainWalk && n >= GRID_CROSSOVER ? "grid" : "every pair";
+    }
 
     function addParticle(pos, vel = [0, 0, 0]) {
         P.push({ x: pos[0], y: pos[1], z: pos[2], vx: vel[0], vy: vel[1], vz: vel[2], rho: 0, p: 0 });
@@ -266,7 +280,8 @@ function createSphWorld(opts = {}) {
         readPlaces();
         if (density) RHO.fill(0, 0, n);
         let at = 0;
-        if (gridWanted()) {
+        walked = choose(n, h);
+        if (walked === "grid") {
             if (density) { grid.rebuild(P); _fieldGridStamp = _steps; }
             for (let i = 0; i < n; i++) {
                 from[i] = at;
@@ -280,7 +295,7 @@ function createSphWorld(opts = {}) {
                 }
                 if (density) RHO[i] = rho;
             }
-        } else if (!o.plainWalk && nearPairs(n, h)) for (let i = 0; i < n; i++) {   // the walk below over the list: every place is a number, so a pair is either within h or not
+        } else if (walked === "list") for (let i = 0; i < n; i++) {   // the walk below over the list: every place is a number, so a pair is either within h or not
             from[i] = at;
             const x = X[i], y = Y[i], z = Z[i], end = nearFrom[i + 1];
             let rho = RHO[i] + m * (c * h2 * h2 * h2);
@@ -437,8 +452,8 @@ function createSphWorld(opts = {}) {
         addParticle, step, computeDensity, accelerations, fieldAt, shadowAt, shadowAmp,
         particles: P, opts: o,
         backendId: () => "sph",
-        /** Which neighbour path is live RIGHT NOW. Depends on the particle count, so it is a call, not a flag. */
-        usingGrid: () => (o.useGrid === undefined ? P.length >= GRID_CROSSOVER : !!o.useGrid),
+        /** What the last search for pairs went by: "list", "grid" or "every pair", or null before the first. It depends on where the particles are, so it is a call, not a flag. */
+        walk: () => walked,
         totalMomentum() { let m = [0,0,0]; for (const a of P) { m[0] += o.mass*a.vx; m[1] += o.mass*a.vy; m[2] += o.mass*a.vz; } return m; },
     };
 }

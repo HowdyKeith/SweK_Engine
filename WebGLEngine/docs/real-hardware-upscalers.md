@@ -95,3 +95,21 @@ and what the camera does not see is not loaded. Put right the same day; the Inte
 - **Told, FSR 2 is quicker than native everywhere here**: 15, 31 and 6 % on the 1080, 24, 22 and 22 % on the Intel. Bilinear is quickest everywhere, so FAST stays on it.
 - **The meadow on the 1080 is the least sure row**: native's rounds run from 14.6 to 20.5 ms and bilinear's from 10.8 to 17.3, by turns. The passes' own times do not swing so.
 - **The pictures**, on both cards: not told, the walked-past scan has a dotted edge and torn squares; told, its edge and squares are clean.
+
+## Wanted: the outlines after the upscale (2027-01-02)
+
+All the times above are from when the composite drew the outlines into the smaller picture, before the upscaler. Since 2027-01-02 FSR 1 and FSR 2 draw them in their last step, at the display's size
+(`render/outlineLate.mjs`): FSR 1 finds them there, 9 to 22 reads of the depth and the picture at every display pixel near an edge and 9 elsewhere; FSR 2 finds them while it gathers, and keeps them in
+a channel it already had. The composite reads 9 less at every scene pixel. What that comes to is not measured on a card. In the container, on two views of the land, standing still:
+
+| dB from native | lines before the upscale | lines after |
+|---|---|---|
+| FSR 1, from above | 18.5 | 19.8 |
+| FSR 1, near the ground | 20.7 | 22.1 |
+| FSR 2, from above | 19.1 | 21.3 |
+| FSR 2, near the ground | 20.2 | 22.7 |
+
+Walking past the first view, FSR 2 comes from 19.5 to 21.2. Where only a thing moves and the eye stands, and the pass is told of it as it is of every creature, its outline goes with it: a post going by at one to four
+pixels a frame comes from 34 to 36 dB to 42 to 48. At half a pixel a frame its line is a third too light, and still nearer to native than before, 32 to 28.
+
+The run is `node tools/ship/upscalerCardRun.mjs`, whose passes were 0.26 and 1.0 ms on the GTX 1080 and about 11 and 30 on the Intel.

@@ -5,7 +5,7 @@
 import path from "node:path";
 import { createRequire } from "node:module";
 import { fileURLToPath } from "node:url";
-import { LimbCut } from "../../rig/limbCut.mjs";
+import { CAP_FLOATS, FLESH, LimbCut, rimsOf } from "../../rig/limbCut.mjs";
 import { MeshRigBridge } from "../../rig/RigSystem.js";
 import { SkeletalAnimator } from "../../gpu/SkeletalAnimator.js";
 import { buildProceduralTestRig } from "../../gpu/proceduralTestRig.js";
@@ -45,6 +45,22 @@ for (const [name, make] of [["a creature with its own bones", () => new Skeletal
     a.update(0.1); const full = far(); while (!a._fadingBones.size) a.update(0.05); a.update(0.25); const half = far(); a.update(0.25); ok("!! a limb that fades shrinks toward its own bone, where that is, and is then not drawn", Math.abs(half / full - 0.5) < 0.01 && a.limbDraws().length === 0, `${half.toFixed(3)} of ${full.toFixed(3)}`);
     const keep = bridgeOf(); keep.cleanStump = false; keep.markDetached(2); keep.update(0.1); ok("   with cleanStump off the limb's skin stays on the body too", keep.jointMatrices[47] === 1 && keep.limbDraws().length === 1);
 }
+{
+    // The lids. The rig is a tube of eight sides, cut at 2 where its skin is half one bone's and half the next's: the ring at 1.5.
+    const a = bridgeOf(); a.onPose = (b) => { b.localT[2][0] += 3; b.localR[2].set([0, 0, Math.SQRT1_2, Math.SQRT1_2]); }; a.update(0.1); a.markDetached(2); a.update(0.1); const [limb] = a.limbDraws(), ring = 0.3;
+    const lid = (m) => { const o = a.cut.caps(mesh, m, []), T = []; for (let i = 0; i < o.length; i += CAP_FLOATS * 3) { const c = [0, 1, 2].map((k) => o.slice(i + k * CAP_FLOATS, i + k * CAP_FLOATS + 9)), u = [0, 1, 2].map((k) => c[1][k] - c[0][k]), v = [0, 1, 2].map((k) => c[2][k] - c[0][k]); T.push({ area: Math.hypot(u[1] * v[2] - u[2] * v[1], u[2] * v[0] - u[0] * v[2], u[0] * v[1] - u[1] * v[0]) / 2, c }); }
+        return { n: T.length, area: T.reduce((s, t) => s + t.area, 0), bone: T.filter((t) => J(t.c[0].slice(6)) === J(FLESH.core)).reduce((s, t) => s + t.area, 0), up: T[0]?.c[0].slice(3, 6).map((x) => Math.round(x * 100) / 100 || 0), all: T.flatMap((t) => t.c) }; };
+    const B = lid(a.jointMatrices), L = lid(limb), full = 8 * 0.5 * ring * ring * Math.sin(Math.PI / 4), off = (c, p) => Math.hypot(c[0] - p[0], c[1] - p[1], c[2] - p[2]), by = a.curWorld.subarray(32, 48);
+    ok("!! *** BOTH ENDS ARE CLOSED ***: the lid of each is the whole of the tube's inside, bone in the middle and flesh round it, and looks away from its own piece", [B, L].every((x) => x.n === 24 && Math.abs(x.area - full) < 1e-5 && Math.abs(x.bone / full - 0.09) < 1e-4) && J(B.up) === "[0,1,0]" && J(L.up) === "[1,0,0]", J([B, L].map(({ n, area, bone, up }) => [n, area, bone, up])));
+    ok("   ...at the cut of each: the body's at 1.5, and the limb's half a unit below its own bone, where that is, lying as it lies", B.all.every((c) => Math.abs(c[1] - 1.5) < 1e-6 && off(c, [0, 1.5, 0]) < ring + 1e-6) && L.all.every((c) => Math.abs(c[0] - (by[12] + 0.5)) < 1e-5 && off(c, [by[12] + 0.5, by[13], by[14]]) < ring + 1e-5), J([...by.subarray(12, 15)]));
+    const again = a.cut.rims(-1, mesh) === a.cut.rims(-1, mesh); a.cleanStump = false; a.update(0.1); const none = a.cut.caps(mesh, a.jointMatrices, []).length; a.cleanStump = true; a.markDetached(1); a.update(0.1); const lower = lid(a.jointMatrices), mid = a.limbDraws().map(lid);
+    ok("   ...found once, and again after another cut: the piece between two cuts has two lids. A body that keeps the limb's skin has none", again && none === 0 && lower.all.every((c) => Math.abs(c[1] - 0.5) < 1e-6) && lower.n === 24 && J(mid.map((m) => m.n).sort()) === "[24,48]", J([again, none, lower.n, mid.map((m) => m.n)]));
+    // other skins: cut across the edges and not along them, by weights; with the seam of a texture, where the corners are there twice; with a hole in it; and a sheet, which has no inside
+    const tube = (sides, { seam = false, skip = -1, round = 2 * Math.PI } = {}) => { const n = sides + (seam || round < 6 ? 1 : 0), m = { positions: [], indices: [], jointsData: [], weightsData: [] }; for (const y of [0, 1]) for (let i = 0; i < n; i++) { const t = i / sides * round; m.positions.push(Math.cos(t), y, Math.sin(t)); m.jointsData.push(0, 1, 0, 0); m.weightsData.push(...(y ? [0.2, 0.8] : [0.7, 0.3]), 0, 0); }
+        for (let i = 0; i < sides; i++) if (i !== skip) { const j = (i + 1) % n; m.indices.push(i, i + n, j + n, i, j + n, j); } return m; }, rim = (m) => rimsOf(m, [true, false]), seen = (L) => L.map((l) => l.length);
+    const cut = 0.4 / (0.4 + 0.6), at = rim(tube(12))[0] || [];
+    ok("!! a cut across the edges goes where the weights are even; a seam of the texture does not open it, nor a hole of one side; a sheet has no lid", J(seen(rim(tube(12)))) === "[24]" && at.every((p) => Math.abs(p.p[1] - cut) < 1e-5) && J(seen(rim(tube(12, { seam: true })))) === "[24]" && J(seen(rim(tube(12, { skip: 5 })))) === "[23]" && !rim(tube(12, { round: 2 })).length && !rim({}).length, J([seen(rim(tube(12))), at[0]?.p[1], seen(rim(tube(12, { seam: true }))), seen(rim(tube(12, { skip: 5 }))), seen(rim(tube(12, { round: 2 })))]));
+}
 
 console.log("\n2. Drawn, by the engine's own renderer");
 const run = async () => {
@@ -72,6 +88,9 @@ const run = async () => {
             for (const [id, a] of [["own", own], ["lib", lib]]) { a.onPose = pose(2); const joined = blobs(draw([E(id, 0)])).length; a.markDetached(2); draw([E(id, 0)]); O.boxes[id] = { joined, color: blobs(draw([E(id, 0)])), shadow: blobs(draw([E(id, 0)], 1)) }; a.onPose = pose(-1); draw([E(id, 0)]); O.boxes[id].later = blobs(draw([E(id, 0)])); }
             // one whole creature beside one that is cut: drawn to the bit as when it was alone, by the program without a discard
             own.clearDetached(); own.onPose = pose(0); lib.onPose = pose(-1); const both = draw([E("lib", -2), E("own", 2)]); let differ = 0; for (let i = 0; i < N * N; i++) if (i % N >= N / 2) for (let c = 0; c < 4; c++) if (both[i * 4 + c] !== alone[i * 4 + c]) differ++; O.differ = differ; O.left = blobs(both).length;
+            // looked at from its end, a tube without a lid is its own thin edge, and throws a ring for a shadow: both pieces lie on their backs, the cut toward us or away
+            for (const [id, a] of [["own", own], ["lib", lib]]) { a.onPose = pose(2); a.markDetached(2); const E2 = () => ({ ...E(id, 0), tiltX: Math.PI / 2, y: 2.5 }); draw([E2()]); const red = (b) => { let n = 0, bone = 0; for (let i = 0; i < N * N * 4; i += 4) { if (b[i] > 20 && b[i] > 2 * b[i + 1]) n++; else if (b[i] > 60 && b[i + 2] < 0.85 * b[i]) bone++; } return [n, bone]; };
+                const c = draw([E2()]), s = draw([E2()], 1); O.lids = { ...O.lids, [id]: { color: blobs(c), red: red(c), shadow: blobs(s), filled: s.filter((v, i) => i % 4 === 0 && v > 0).length } }; const m = { ...E2(), kind: "ogre_hp_tech" }; draw([m]); O.lids[id].machine = red(draw([m])); a.clearDetached(); }
             O.back = R.program === R.program0; O.discards = [R.program, R.depthProgram, R._cutSet.program, R._cutSet.depthProgram].map((p) => gl.getAttachedShaders(p).some((s) => /#define CUT/.test(gl.getShaderSource(s)))); O.error = gl.getError(); return O;
         });
         return { out, errors };
@@ -85,6 +104,8 @@ if (r.out) {
         // rings of skin at 0, 0.5, 1, 1.5 and 2, feet on the ground plus half a unit; the third and fourth follow bone 1 wholly or by half, so the cut runs at 1.5
         ok(`!! *** THE LIMB IS OFF ***, ${name}: one thing before; after, two and no more, the body up to the cut with straight sides where its bones are, and the limb from the cut up where it flew`, B.joined === 1 && B.color.length === 2 && near(B.color[0].slice(0, 2), [-1.3, -0.7]) && near(B.color[0].slice(2), [0.5, 2]) && Math.abs(B.color[1][0] - 0.7) < 0.11 && Math.abs(B.color[1][1] - 1.3) < 0.11 && Math.abs(B.color[1][3] - 3.5) < 0.11, J(B));
         ok("   ...its shadow the same", J(B.shadow) === J(B.color)); ok("   ...and it flies on: the limb has moved and the body has not", B.later.length === 2 && J(B.later[0]) === J(B.color[0]) && near(B.later[1].slice(0, 2), [-2.3, -1.7]), J(B.later)); }
+    for (const [id, name] of [["own", "with its own bones"], ["lib", "with a rig from the library"]]) { const { red, shadow, filled, machine } = r.out.lids[id], disc = 2 * 8 * 0.5 * 0.09 * Math.sin(Math.PI / 4) * 400;
+        ok(`!! ${name}, looked at from its end: both pieces are closed where the creature stands, flesh round bone, and so are their shadows; a machine has no flesh in it`, shadow.length === 2 && shadow.every((b) => near(b.slice(2), [2.7, 3.3])) && Math.abs(filled / disc - 1) < 0.1 && red[0] > 0.3 * disc && red[1] > 0 && machine[0] === 0, J([red, shadow, filled, Math.round(disc), machine])); }
     ok("!! a whole creature beside it is drawn to the bit as before, by the shaders that never throw a pixel away, and the renderer has those back", differ === 0 && left === 3 && back && J(discards) === "[false,false,true,true]", J([differ, left, back, discards]));
 }
 console.log(`\n${fails ? `FAIL -- ${fails} check(s)` : "PASS"} (${Date.now() - t0} ms)`); process.exit(fails ? 1 : 0);
@@ -92,3 +113,7 @@ console.log(`\n${fails ? `FAIL -- ${fails} check(s)` : "PASS"} (${Date.now() - t
 // SABOTAGE LOG, 2027-01-02: 21 faults in copies, an unchanged control green, ALL RED. In rig/limbCut.mjs: joints that stay with their own piece, sides not told apart, every cut one limb, an old table after a second cut, a limb held by its first joint
 // and not by its cut, a gone limb drawn, limbs sharing one array. In render/EntityMeshRenderer.js: the color not trimmed, the shadow not, the limb not drawn, throwing no shadow, whole creatures trimmed too, the programs not given back, the cut ones drawn
 // by the plain programs. In rig/RigSystem.js: the body keeping the limb, cleanStump ignored, a fade toward the wrong place, never whole again. In gpu/SkeletalAnimator.js: no place in the frame of the cut, the cut never written, never whole again.
+
+// SABOTAGE LOG, 2027-01-02, the lids: 16 faults in copies, an unchanged control green, ALL RED. In render/EntityMeshRenderer.js: no lids, none in the shadow, none for the limb, a machine that bleeds, lids at another creature's place, skinned a second time.
+// In rig/limbCut.mjs: old rims after a second cut, a lid for a body not trimmed, the cut halfway along each edge, a rim opened by a seam or by a hole, a sheet given a lid, a lid that looks into its piece, no bone, a lid posed by one corner and not two,
+// the limb's lid on the body's rims. The one at another creature's place was green first: the check of the shadows' boxes asked only for two of them, and asks now where they are.

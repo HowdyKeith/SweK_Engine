@@ -20,6 +20,7 @@
 
 import { colorFor, scaleFor, animFor, shininessFor, heightScaleFor } from "./entityVisuals.js";
 import { SkeletalAnimator } from "../gpu/SkeletalAnimator.js";
+import { CAP_FLOATS, FLESH, METAL } from "../rig/limbCut.mjs";
 import { MaterialSetTextureCache } from "./MaterialSetTextureCache.js";
 // Round 312 — frame-budget controls.
 import {
@@ -429,6 +430,9 @@ void main() {}
 /** The same shader for a creature with a limb off. The others keep one without a `discard`, which would cost every one of them the card's early depth test. */
 const cutSource = (src) => src.replace("#version 300 es\n", "#version 300 es\n#define CUT\n");
 
+/** These have no flesh in them. */
+const MACHINE = /robot|tech|mech|tank|turret|drone/i;
+
 const INSTANCE_FLOATS = 13;      // round 81 — added aTiltZ (was 12)
 const INSTANCE_BYTES  = INSTANCE_FLOATS * 4;
 
@@ -590,6 +594,32 @@ export class EntityMeshRenderer {
         }
         Object.assign(this, this._cutSet);
         try { draw(cutGroups); } finally { Object.assign(this, this._wholeSet); }
+    }
+
+    /** What closes the cuts of one creature, body and limbs (rig/limbCut.mjs), into `list`: with its place, which is the last one packed in `buf`. */
+    _gatherCaps(list, mesh, animator, buf, kind, assetId) {
+        if (!animator?.cut?.size) return;
+        const corners = [], look = MACHINE.test(kind + " " + assetId) ? METAL : FLESH;
+        animator.cut.caps(mesh, animator.jointMatrices, corners, look); for (const limb of animator.limbDraws()) animator.cut.caps(mesh, limb, corners, look);
+        if (corners.length) { const inst = buf.slice(0, INSTANCE_FLOATS); inst[6] = inst[7] = inst[8] = 1; list.push({ corners: new Float32Array(corners), inst }); }
+    }
+
+    /** And draws them, by the program in use: as a mesh without skin, where each creature stands. */
+    _drawCaps(list, uHasSkin) {
+        if (!list.length) return;
+        const gl = this.gl, F = CAP_FLOATS * 4;
+        if (!this._caps) {
+            const c = this._caps = { vao: gl.createVertexArray(), buf: gl.createBuffer(), inst: gl.createBuffer() }; gl.bindVertexArray(c.vao); gl.bindBuffer(gl.ARRAY_BUFFER, c.buf);
+            for (const [at, off] of [[0, 0], [4, 12], [5, 24]]) { gl.enableVertexAttribArray(at); gl.vertexAttribPointer(at, 3, gl.FLOAT, false, F, off); }
+            gl.bindBuffer(gl.ARRAY_BUFFER, c.inst); let off = 0; for (const [at, size] of [[1, 3], [2, 3], [3, 3], [7, 1], [8, 1], [9, 1], [12, 1]]) { gl.enableVertexAttribArray(at); gl.vertexAttribPointer(at, size, gl.FLOAT, false, INSTANCE_BYTES, off); gl.vertexAttribDivisor(at, 1); off += size * 4; }
+        }
+        gl.bindVertexArray(this._caps.vao); gl.vertexAttrib2f(6, 0, 0); gl.vertexAttribI4ui(10, 0, 0, 0, 0); gl.vertexAttrib4f(11, 0, 0, 0, 0);   // no texture, no skin: what _getOrCreateAssetVAO gives a mesh without
+        gl.uniform1i(uHasSkin, 0);
+        for (const { corners, inst } of list) {
+            gl.bindBuffer(gl.ARRAY_BUFFER, this._caps.buf); gl.bufferData(gl.ARRAY_BUFFER, corners, gl.STREAM_DRAW); gl.bindBuffer(gl.ARRAY_BUFFER, this._caps.inst); gl.bufferData(gl.ARRAY_BUFFER, inst, gl.STREAM_DRAW);
+            gl.drawArraysInstanced(gl.TRIANGLES, 0, corners.length / CAP_FLOATS, 1);
+        }
+        gl.bindVertexArray(null);
     }
 
     _init() {
@@ -1166,6 +1196,7 @@ export class EntityMeshRenderer {
                 // entity instead of one batched draw. For typical scene
                 // (≤20 rigged kaiju) the overhead is negligible.
                 profStart("entities.rigged");
+                const caps = [];
                 gl.uniform1i(this.uHasSkin, 1);
                 gl.bindVertexArray(entry.vao);
                 for (const e of ents) {
@@ -1253,6 +1284,7 @@ export class EntityMeshRenderer {
                         ENTITY_PERF.stats.drewRigged++;
                         ENTITY_PERF.stats.limbDraws = (ENTITY_PERF.stats.limbDraws || 0) + 1;
                     }
+                    this._gatherCaps(caps, mesh, animator, buf, kind, assetId);
                     // Round 185 — error capture (single-instance rigged path).
                     // Pass a 1-element ents synthetic so the live-instance
                     // count reflects this single draw, not the loop's overall.
@@ -1262,6 +1294,7 @@ export class EntityMeshRenderer {
                     ENTITY_PERF.stats.drewRigged++;   // round 313 — counter wired
                 }
                 gl.bindVertexArray(null);
+                if (caps.length) { gl.uniform1i(this.uHasTexture, 0); gl.uniform1i(this.uHasParallax, 0); this._drawCaps(caps, this.uHasSkin); }
                 this.lastAssetsUsed++;
                 profEnd("entities.rigged");
             } else {
@@ -1430,6 +1463,7 @@ export class EntityMeshRenderer {
             const isRigged = mesh.isRigged && mesh.skin && mesh.animations?.length > 0;
 
             if (isRigged) {
+                const caps = [];
                 gl.uniform1i(this.uHasSkin_depth, 1);
                 gl.bindVertexArray(entry.vao);
                 for (const e of ents) {
@@ -1467,10 +1501,12 @@ export class EntityMeshRenderer {
                         gl.uniformMatrix4fv(this.uJointMatrices_depth, false, limb);
                         this._drawInstanced(mesh, mesh.indexCount, 1, !!mesh.ibo);
                     }
+                    this._gatherCaps(caps, mesh, animator, buf, kind, assetId);
                     // Round 185 — error capture (rigged shadow path)
                     this._recordGLError(assetId, mesh, entry, [e], "depth-rigged-1x");
                 }
                 gl.bindVertexArray(null);
+                this._drawCaps(caps, this.uHasSkin_depth);
             } else {
                 // Non-rigged batched path - one upload + one draw per asset.
                 gl.uniform1i(this.uHasSkin_depth, 0);

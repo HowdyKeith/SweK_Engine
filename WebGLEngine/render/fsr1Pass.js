@@ -15,6 +15,8 @@
 // Whatever draws into the scene's buffer and wants that buffer's size in pixels reads it before the canvas's (render/voxelrenderer.js, render/WaterRenderer.js,
 // render/particleSystem.js, engine/SplatRenderer.js). One that does not is drawn at, or samples the depth by, the wrong size.
 
+import { LINE_AT_GLSL, inked, setInk } from "./outlineLate.mjs";
+
 export const FSR1_VERT_GLSL = `#version 300 es
 void main() { gl_Position = vec4(gl_VertexID == 1 ? 3.0 : -1.0, gl_VertexID == 2 ? 3.0 : -1.0, 0.0, 1.0); }`;
 
@@ -110,6 +112,9 @@ void main() {
 /** RCAS's strength in [0, 1], 1 the sharpest: the value fsr-three.html starts at. */
 export const FSR1_SHARPNESS = 0.8;
 
+/** RCAS with the outlines over it, one display pixel on each side of a step (render/outlineLate.mjs). */
+export const RCAS_LINES_FRAG_GLSL = inked(RCAS_FRAG_GLSL, "uniform highp sampler2D uDepth;\nuniform sampler2D uPicture;\n" + LINE_AT_GLSL, "lineAt(gl_FragCoord.xy * vec2(textureSize(uDepth, 0)) / vec2(textureSize(uTex, 0)) - 0.5, float(textureSize(uTex, 0).x) / float(textureSize(uDepth, 0).x))");
+
 export class Fsr1Pass {
     constructor(gl) {
         this.gl = gl;
@@ -119,7 +124,7 @@ export class Fsr1Pass {
         this.width = this.height = this.outWidth = this.outHeight = 0;
         this.src = this.mid = null;   // { tex, fbo }: the scene's picture, and EASU's
         try {
-            this.easu = this._compile(EASU_FRAG_GLSL); this.rcas = this._compile(RCAS_FRAG_GLSL);
+            this.easu = this._compile(EASU_FRAG_GLSL); this.rcas = this._compile(RCAS_FRAG_GLSL); this.lines = this._compile(RCAS_LINES_FRAG_GLSL); const at = {}; this._lineAt = (n) => (at[n] ??= gl.getUniformLocation(this.lines, n));
             this.vao = gl.createVertexArray();
             this._at = { easuTex: gl.getUniformLocation(this.easu, "uTex"), easuOut: gl.getUniformLocation(this.easu, "uOut"), rcasTex: gl.getUniformLocation(this.rcas, "uTex"), rcasSharp: gl.getUniformLocation(this.rcas, "uSharp") };
             this.ok = true;
@@ -159,7 +164,8 @@ export class Fsr1Pass {
 
     get inputFBO() { return this.src && this.src.fbo; }
 
-    render() {
+    /** With the scene's depth, its picture (whose alpha marks grass) and bloomPass's outlineLook(), the outlines too. */
+    render(depthTex = null, _solid = null, sceneTex = null, look = null) {
         if (!this.ok || !this.src) return;
         const gl = this.gl, a = this._at;
         gl.disable(gl.DEPTH_TEST); gl.disable(gl.BLEND); gl.disable(gl.SCISSOR_TEST);
@@ -167,8 +173,11 @@ export class Fsr1Pass {
         gl.activeTexture(gl.TEXTURE0); gl.bindVertexArray(this.vao);
         gl.bindFramebuffer(gl.FRAMEBUFFER, this.mid.fbo); gl.useProgram(this.easu); gl.bindTexture(gl.TEXTURE_2D, this.src.tex);
         gl.uniform1i(a.easuTex, 0); gl.uniform2f(a.easuOut, this.outWidth, this.outHeight); gl.drawArrays(gl.TRIANGLES, 0, 3);
-        gl.bindFramebuffer(gl.FRAMEBUFFER, this.outputFBO || null); gl.useProgram(this.rcas); gl.bindTexture(gl.TEXTURE_2D, this.mid.tex);
-        gl.uniform1i(a.rcasTex, 0); gl.uniform1f(a.rcasSharp, this.sharpness); gl.drawArrays(gl.TRIANGLES, 0, 3);
+        gl.bindFramebuffer(gl.FRAMEBUFFER, this.outputFBO || null); gl.useProgram(look ? this.lines : this.rcas); gl.bindTexture(gl.TEXTURE_2D, this.mid.tex);
+        if (look) { const at = this._lineAt; gl.uniform1i(at("uTex"), 0); gl.uniform1f(at("uSharp"), this.sharpness); setInk(gl, at, look); [["uDepth", depthTex], ["uPicture", sceneTex]].forEach(([n, t], i) => { gl.activeTexture(gl.TEXTURE1 + i); gl.bindTexture(gl.TEXTURE_2D, t); gl.uniform1i(at(n), 1 + i); }); }
+        else { gl.uniform1i(a.rcasTex, 0); gl.uniform1f(a.rcasSharp, this.sharpness); }
+        gl.drawArrays(gl.TRIANGLES, 0, 3);
+        if (look) for (let i = 2; i >= 0; i--) { gl.activeTexture(gl.TEXTURE0 + i); gl.bindTexture(gl.TEXTURE_2D, null); }
         gl.bindVertexArray(null); gl.bindTexture(gl.TEXTURE_2D, null);
     }
 }

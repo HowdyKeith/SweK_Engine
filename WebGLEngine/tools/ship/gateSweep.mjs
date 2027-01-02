@@ -18583,6 +18583,15 @@ export const SWEEP_SINCE_V4297 = Object.freeze({
         widened: Object.freeze([]),
         verdict: "a creature with a limb cut off is drawn as a body and a limb with nothing between them, with its own bones and with a rig from the library, in color and in the shadow's depth; a whole creature beside it is drawn to the bit as before; on 21 planted faults it is red.",
     }),
+    since747: Object.freeze({
+        at: "2027-01-02 (the outlines after the upscale)", swept: 1, green: 1, red: 0,
+        added: Object.freeze([
+            "tools/ship/outlineLate-selfcheck.mjs",
+        ]),
+        redOnArrival: Object.freeze([]),
+        widened: Object.freeze([]),
+        verdict: "drawn by the upscaler at the display's size, a line is one display pixel on each side of a step, where a scene of that size has it, in the same color under every tone mapping, tint and corner shading; on slanting edges, creases, a land and a wire FSR 1 and FSR 2 both come nearer to native than with the lines drawn before, and so does a post that goes by an eye that stands; on 27 planted faults it is red.",
+    }),
     since757: Object.freeze({
         at: "2026-12-30 (the large files taken apart: the version notes, and the bridge)", swept: 5, green: 5, red: 0,
         added: Object.freeze([

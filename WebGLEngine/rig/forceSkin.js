@@ -85,12 +85,14 @@ export class ForceSkin {
             jbo: mesh.jbo,
             wbo: mesh.wbo,
             jointsComponentType: mesh.jointsComponentType,
+            jointsData: mesh.jointsData, weightsData: mesh.weightsData,
         };
 
         mesh.isRigged = true;
         mesh.jbo = jbo;
         mesh.wbo = wbo;
         mesh.jointsComponentType = gl.UNSIGNED_SHORT;
+        mesh.jointsData = mrb.joints; mesh.weightsData = mrb.weights;      // rig/limbCut.mjs closes a cut by them
         // Build a synthetic skin descriptor. inverseBindMatrices match the
         // MeshRigBinding's computed inverses so the bridge can use them.
         const ibm = [];
@@ -137,6 +139,7 @@ export class ForceSkin {
         mesh.jbo = savedFlags.jbo;
         mesh.wbo = savedFlags.wbo;
         mesh.jointsComponentType = savedFlags.jointsComponentType;
+        mesh.jointsData = savedFlags.jointsData; mesh.weightsData = savedFlags.weightsData;
         // Delete our GL buffers
         try { gl.deleteBuffer(jbo); } catch {}
         try { gl.deleteBuffer(wbo); } catch {}

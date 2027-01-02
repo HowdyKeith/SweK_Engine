@@ -1219,8 +1219,9 @@ export const SHAPE_AT_V4480 = Object.freeze({
     // 2027-01-01 (FSR 2 in the main engine): one more of each of the four, tools/ship/fsr2Pass-selfcheck.mjs. Read off the gate.
     // 2027-01-01 (the roundhouse's three dearest solvers): one more of each of the four, tools/ship/sameSolvers-selfcheck.mjs. Read off the gate.
     // 2027-01-02 (a limb that is cut off is off): gates 3521 -> 3522, usesOk 3486 -> 3487, definesOk 3326 -> 3327, nameFirst 3209 -> 3210, tools/ship/limbCut-selfcheck.mjs.
-    gates: 3522, usesOk: 3487, definesOk: 3327, importsOk: 0,
-    distinctDefinitions: 98, nameFirst: 3210, condFirst: 101, unknownSignature: 176,
+    // 2027-01-02 (the outlines after the upscale): one more of each of the four, tools/ship/outlineLate-selfcheck.mjs.
+    gates: 3523, usesOk: 3488, definesOk: 3328, importsOk: 0,
+    distinctDefinitions: 98, nameFirst: 3211, condFirst: 101, unknownSignature: 176,
     suspects: 0,
     // Written three times in three rounds by this session, all caught by reading and none by running.
     writtenThisSession: Object.freeze([

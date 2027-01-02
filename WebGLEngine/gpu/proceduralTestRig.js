@@ -395,6 +395,7 @@ export function buildProceduralTestRig(gl) {
         nodes: buildNodes(),
         jointsData: geom.joints,
         weightsData: geom.weights,
+        _rawPositions: geom.positions, _rawIndices: geom.indices,      // as in gpu/autoSpineRig.js
         isRigged: true,
         jbo,
         wbo,
