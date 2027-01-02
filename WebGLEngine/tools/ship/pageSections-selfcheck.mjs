@@ -400,10 +400,10 @@ const ui = fs.readFileSync(path.join(ROOT, "server.html"), "utf8");
     ok("...and the exported registry carries the dates", !!j && J(j.added) === J(rec.added) && toJSON().sections.every((x) => x.id === RECENT_ID || !("added" in x)));
     // 2026-12-02 (v4937): this row pinned the four to this section for good, which the lease row above forbids after their week -- the two could not both pass after
     // 2026-11-29. It now holds what the lease says: each of the four is in exactly one of this section and UNPLACED, and in UNPLACED (with a reason) once its week is out. Sabotaged (byte-safe runner): L1 an expired page back here and still UNPLACED 6 red; L2 one dropped from UNPLACED 1 red, this row.
-    const FOUR = ["splat-gpu.html", "gizmo-demo.html", "lights-demo.html", "lights-gpu.html"], outOfLease = (p) => !rec.added[p];
-    ok("...and the four pages Keith's note named are never in both this section and UNPLACED, and are in UNPLACED with a reason once their week is out",
-        FOUR.every((p) => rec.pages.includes(p) !== UNPLACED.has(p)) && FOUR.filter(outOfLease).every((p) => UNPLACED.has(p) && String(UNPLACED.get(p)).length > 40),
-        FOUR.map((p) => p + (rec.pages.includes(p) ? " here" : " UNPLACED")).join(", "));
+    const FOUR = ["splat-gpu.html", "gizmo-demo.html", "lights-demo.html", "lights-gpu.html"], outOfLease = (p) => !rec.added[p], filed = (p) => SECTIONS.some((x) => x.id !== RECENT_ID && x.pages.includes(p));   // 2027-01-02: they have a drawer now (More Renders), which the row did not allow for
+    ok("...and the four pages Keith's note named are in exactly one of this section, UNPLACED (with a reason) and a drawer, and not in this one once their week is out",
+        FOUR.every((p) => [rec.pages.includes(p), UNPLACED.has(p), filed(p)].filter(Boolean).length === 1) && FOUR.filter(outOfLease).every((p) => !rec.pages.includes(p) && (filed(p) || String(UNPLACED.get(p)).length > 40)),
+        FOUR.map((p) => p + (rec.pages.includes(p) ? " here" : filed(p) ? " filed" : " UNPLACED")).join(", "));
 }
 function J(x) { return JSON.stringify(x); }
 

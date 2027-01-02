@@ -8,12 +8,12 @@ import { SECTIONS, RECENT_ID } from "./pageSections.mjs";
 
 export const SHELVES = Object.freeze([
     { id: "play", icon: "\u{1F3AE}", label: "Games", drawers: ["gametheory"] },
-    { id: "avatars", icon: "\u{1F642}", label: "Avatars & faces", drawers: ["avatars", "face"] },
-    { id: "worlds", icon: "\u{1F30A}", label: "Worlds, sea & sky", drawers: ["racing"] },
+    { id: "avatars", icon: "\u{1F642}", label: "Avatars & faces", drawers: ["avatars", "avatars2", "face"] },
+    { id: "worlds", icon: "\u{1F30A}", label: "Worlds, sea & sky", drawers: ["racing", "towns", "skysea"] },
     { id: "space", icon: "\u{1F680}", label: "Space & flight", drawers: ["endlesssky", "ev", "flightsim", "spacecombat"] },
     { id: "brains", icon: "\u{1F9E0}", label: "Brains & AI", drawers: ["brain", "flybrain"] },
     { id: "physics", icon: "\u{269B}\u{FE0F}", label: "Physics & maths", drawers: ["physicslab", "sampling", "optics", "cosmic", "em", "discretise", "boundaries", "matter", "box3d", "fluidgpu", "celltrack"] },
-    { id: "render", icon: "\u{2728}", label: "Graphics", drawers: ["voxels", "spritestack", "rendertsl", "renders", "blobs", "webgpu", "slugtext", "toroidal", "rtx", "fsr", "denoiser"] },
+    { id: "render", icon: "\u{2728}", label: "Graphics", drawers: ["voxels", "spritestack", "rendertsl", "renders", "renders2", "blobs", "webgpu", "slugtext", "toroidal", "rtx", "fsr", "denoiser"] },
     { id: "make", icon: "\u{1F3A8}", label: "Make & media", drawers: ["youtubes"] },
     { id: "home", icon: "\u{1F3E0}", label: "Home & phones", drawers: ["smarthome"] },
     { id: "share", icon: "\u{1F517}", label: "Peers & sharing", drawers: ["nearshare"] },

@@ -997,6 +997,7 @@ window.addEventListener("load", function () {
             <a href="/sprite-stack-adapters.html" target="_blank" rel="noopener" title="Sprite Stack Adapters -- the adapter ladder and the flicker walk (Round P): press Ladder or Flicker walk and copy the result block it writes.">Stack Adapters</a>
             <a href="/sprite-stack-ties.html" target="_blank" rel="noopener" title="Sprite Stack Ties -- which one flickers? The same scrolling walk with and without the two fixes for flickering pixels, unlabelled: six questions, then a line to copy (Round T).">Stack Ties</a>
             <a href="/rainbow.html" target="_blank" rel="noopener" title="Rainbow -- a double rainbow over the hills, worked out from the optics of raindrops and checked against exact scattering: sun height, rain, and drops all one size for the extra inner bows (Round RB). In the game: weather.rainbow().">Rainbow</a>
+            <a href="/sky.html" target="_blank" rel="noopener" title="Sky -- the colour of the whole sky for any height of the sun.">Sky</a>
             <a href="/sprite-stack-adapters-standalone.html" target="_blank" rel="noopener" title="Sprite Stack Adapters, one file -- the same page with every module it needs carried inside it (tools/ship/standalonePage.mjs), so it can be saved and opened from disk on a machine with a browser and no clone. About 2.3 MB.">Stack Adapters (one file)</a>
             <a href="/csg.html" target="_blank" rel="noopener" title="CSG solid modelling with dual contouring: primitives combined by booleans into an EXACT signed distance field, contoured live from Hermite data -- a crossing point and an ANALYTIC normal on every grid edge. v3417 measured marching tetrahedra cutting a sharp corner by 0.377-0.387 of a cell, FLAT across a 4x refinement, because a vertex can only sit on a grid EDGE and a corner never does. Dual contouring puts the vertex INSIDE the cell: worst cut/h over 24 runs is 1.1e-4. Toggle mass-point to watch the same field round the corner again at 0.60 -- the number that proves it works is the number that catches it done wrong." style="color:#9fe6c0;text-decoration:none;border:1px solid #2a5a3a;padding:2px 6px;border-radius:3px;font-size:11px;">&#9635; CSG</a>
             <a href="/backend-dom.html" target="_blank" rel="noopener" title="Third backend: DOM/CSS against WebGL2. THE MEASUREMENT THE SANDBOX CANNOT MAKE -- no GPU, no browser, so every claim about a CSS renderer as a no-GPU fallback has been speculation. Both paths draw the SAME quads at the same counts on THIS machine and animate every one every frame, so neither wins by being static. Reports MEDIAN frame time (one GC pause must not decide a verdict) and the quad count at which DOM stops holding 60fps. IT DECIDES NOTHING: a ceiling is only meaningful against a required load and nobody has stated one. Press run, copy the block back." style="color:#9fe6c0;text-decoration:none;border:1px solid #2a5a3a;padding:2px 6px;border-radius:3px;font-size:11px;">&#9636; 3rd backend</a>
@@ -1432,7 +1433,10 @@ window.addEventListener("load", function () {
         <button class="gtab" data-tab="voxels"><span class="gtabTog">&#9656;</span><span>&#129482; Voxels</span><span class="gtabState"></span></button>
         <button class="gtab" data-tab="spritestack"><span class="gtabTog">&#9656;</span><span>&#129374; Sprite Stacking</span><span class="gtabState"></span></button>
         <button class="gtab" data-tab="renders"><span class="gtabTog">&#9656;</span><span>&#129513; Renders</span><span class="gtabState"></span></button>
+        <button class="gtab" data-tab="renders2"><span class="gtabTog">&#9656;</span><span>&#128161; More Renders</span><span class="gtabState"></span></button>
         <button class="gtab" data-tab="racing"><span class="gtabTog">&#9656;</span><span>&#127950; Racing City</span><span class="gtabState"></span></button>
+        <button class="gtab" data-tab="towns"><span class="gtabTog">&#9656;</span><span>&#127969; Towns &amp; Gardens</span><span class="gtabState"></span></button>
+        <button class="gtab" data-tab="skysea"><span class="gtabTog">&#9656;</span><span>&#127752; Sky, Sea &amp; Snow</span><span class="gtabState"></span></button>
         <!-- v4329 -- KEITH: "lets make a link panel section for Render TSL and put all the related TSL links in
              there, including all the test links I should and want to click on". The pages are MOVED here by
              pageSections.mjs like every other drawer; the TEST LINKS above them are hand-written because they are
@@ -1445,6 +1449,7 @@ window.addEventListener("load", function () {
         <button class="gtab" data-tab="rendertsl"><span class="gtabTog">&#9656;</span><span>&#128302; Render TSL</span><span class="gtabState"></span></button>
         <button class="gtab" data-tab="slugtext"><span class="gtabTog">&#9656;</span><span>&#9999;&#65039; Slug Text</span><span class="gtabState"></span></button>
         <button class="gtab" data-tab="avatars"><span class="gtabTog">&#9656;</span><span>&#128100; Avatars</span><span class="gtabState"></span></button>
+        <button class="gtab" data-tab="avatars2"><span class="gtabTog">&#9656;</span><span>&#129712; More Avatars</span><span class="gtabState"></span></button>
         <button class="gtab" data-tab="toroidal"><span class="gtabTog">&#9656;</span><span>&#127760; Toroidal Buffers</span><span class="gtabState"></span></button>
         <button class="gtab" data-tab="rtx"><span class="gtabTog">&#9656;</span><span>&#128294; RTX</span><span class="gtabState"></span></button>
         <button class="gtab" data-tab="youtubes"><span class="gtabTog">&#9656;</span><span>&#9654;&#65039; YouTubes</span><span class="gtabState"></span></button>
@@ -1997,6 +2002,26 @@ window.addEventListener("load", function () {
           <div class="gpanelHdr">&#129374; Sprite Stacking</div>
           <div style="font-size:11px;color:var(--dim);margin:6px 0;">A voxel model cut into one flat slice per layer and drawn as a stack, so that thousands of models are one drawing order (docs/sprite-stacking.md). Start with Sprite Stack; the lab, the table and the world draw more of them, Stack Tight trims the slices, and Stack Adapters and Stack Ties ask about speed and flicker. Pages are MOVED here from Arriving by tools/ship/pageSections.mjs.</div>
           <div data-panel-pages="spritestack" style="display:flex;gap:5px;flex-wrap:wrap;align-items:center;"></div>
+        </div>
+        <div class="gpanel" data-panel="towns" hidden>
+          <div class="gpanelHdr">&#127969; Towns &amp; Gardens</div>
+          <div style="font-size:11px;color:var(--dim);margin:6px 0;">Towns you walk in and what grows and happens there. Avatar Town itself is under Avatars. The room and film pages are opened by a phone or a headset from a code on the town's page. Pages are MOVED here from Arriving by tools/ship/pageSections.mjs.</div>
+          <div data-panel-pages="towns" style="display:flex;gap:5px;flex-wrap:wrap;align-items:center;"></div>
+        </div>
+        <div class="gpanel" data-panel="skysea" hidden>
+          <div class="gpanelHdr">&#127752; Sky, Sea &amp; Snow</div>
+          <div style="font-size:11px;color:var(--dim);margin:6px 0;">Weather and water: the sky and the rainbow, the seas with their readings, two worlds under water, and the snow. Pages are MOVED here from Arriving by tools/ship/pageSections.mjs.</div>
+          <div data-panel-pages="skysea" style="display:flex;gap:5px;flex-wrap:wrap;align-items:center;"></div>
+        </div>
+        <div class="gpanel" data-panel="avatars2" hidden>
+          <div class="gpanelHdr">&#129712; More Avatars</div>
+          <div style="font-size:11px;color:var(--dim);margin:6px 0;">The Avatars drawer is full, so these three live here: the painted fly, the lifelike fly, and OpenUltron's orb. Pages are MOVED here from Arriving by tools/ship/pageSections.mjs.</div>
+          <div data-panel-pages="avatars2" style="display:flex;gap:5px;flex-wrap:wrap;align-items:center;"></div>
+        </div>
+        <div class="gpanel" data-panel="renders2" hidden>
+          <div class="gpanelHdr">&#128161; More Renders</div>
+          <div style="font-size:11px;color:var(--dim);margin:6px 0;">Renders and WebGPU are full, so these live here: many lights three ways, Gaussian splats, gizmos, the card's timer check, and some effects. Pages are MOVED here from Arriving by tools/ship/pageSections.mjs.</div>
+          <div data-panel-pages="renders2" style="display:flex;gap:5px;flex-wrap:wrap;align-items:center;"></div>
         </div>
         <div class="gpanel" data-panel="renders" hidden>
           <div class="gpanelHdr">&#129513; Renders</div>

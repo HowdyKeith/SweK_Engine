@@ -561,7 +561,7 @@ export const SECTIONS = [
     // (data-group-chips) and, now, a plain page-mover row (data-panel-pages) for exactly this case -- pages that
     // belong under the subject without being a whole second panel each.
     { id: "gametheory", tab: "gametheory", label: "Game Theory", note: "appended -- pages with no chip of their own",
-      pages: ["wadmap.html", "uvtt.html", "skyrim.html", "slotmachine.html", "pachinko.html", "pipboy-models.html",
+      pages: ["sub-vs-ship3d.html", "wadmap.html", "uvtt.html", "skyrim.html", "slotmachine.html", "pachinko.html", "pipboy-models.html",
               "fallout.html", "flight.html", "fpscontrol.html", "fpsmirror.html", "eve.html",
               // v4948 -- Keith filed both here when their week in Recent New Pages ran out: coin-pusher.html (the Jolt arcade coin pusher, beside pachinko.html)
               // and sleigh.html (Santa's Sleigh, the bomber flown over a village; Flight Simulation, where bomber.html lives, is full at 15 of 15).
@@ -766,6 +766,16 @@ export const SECTIONS = [
     // its name are the ones he was shown on 2026-12-25 (backlog page-drawers-2026-12). The one-file build of the adapters page, which waited in UNPLACED, stands beside the page it is made from.
     { id: "spritestack", tab: "spritestack", label: "Sprite Stacking", note: "a voxel model drawn as a stack of flat slices, natively in three.js: the viewer, the lab, the table, the tight quads, the world, the adapter ladder and the flicker questions (docs/sprite-stacking.md)",
       pages: ["sprite-stack.html", "sprite-stack-lab.html", "sprite-stack-table.html", "sprite-stack-tight.html", "sprite-stack-world.html", "sprite-stack-adapters.html", "sprite-stack-ties.html", "sprite-stack-adapters-standalone.html"] },
+    // UNNUMBERED (2027-01-02) -- FOUR DRAWERS FOR WHAT WAITED BEHIND FULL ONES. Keith: "1, 2, 3, 4, and 5", the fourth "Tidy the page drawers". The grouping and the names are mine and not his; he can move any of them with one line.
+    // sub-vs-ship3d.html went to Game Theory, which had one place left. bomber-city, my-town and alien-plants are in Towns & Gardens and, for the rest of their week, in Recent New Pages too.
+    { id: "towns", tab: "towns", label: "Towns & Gardens", note: "towns you walk in, their plants, and the pages a phone or a headset opens for them",
+      pages: ["my-town.html", "bomber-city.html", "alien-plants.html", "town-brain.html", "town-pinball.html", "room-scan.html", "room-corners.html", "room-headset.html", "room-fly.html", "move-film.html"] },
+    { id: "skysea", tab: "skysea", label: "Sky, Sea & Snow", note: "weather, water and the ground under it: the sky, the rainbow, the seas and the snow",
+      pages: ["sky.html", "rainbow.html", "water-2d.html", "ocean-default.html", "ocean-sea.html", "ocean-readings.html", "ocean-spike.html", "sea-host.html", "atlantis-host.html", "garden-host.html", "snow-deform.html", "snow-gpu.html"] },
+    { id: "avatars2", tab: "avatars2", label: "More Avatars", note: "the avatars that came when the Avatars drawer was full at 15: two flies and the orb",
+      pages: ["fly-avatar.html", "fly-real.html", "openultron-orb.html"] },
+    { id: "renders2", tab: "renders2", label: "More Renders", note: "rendering pages that came when Renders and WebGPU were full at 15: many lights, splats, gizmos and effects",
+      pages: ["lights-three.html", "lights-demo.html", "lights-gpu.html", "splat-gpu.html", "gizmo-demo.html", "gl-timer-check.html", "little-planet.html", "zoom-blur.html", "svg-forge.html", "scene-view.html"] },
     // UNNUMBERED (2026-11-23) -- RECENT NEW PAGES, KEITH'S DEFAULT. Four new pages (splat-gpu, gizmo-demo, lights-demo, lights-gpu) had no drawer: the WebGPU one was full at 15 of 15 and
     // the rest were drawer decisions, so they sat in UNPLACED -- an inbox that, by this file's own v3227 finding, nobody empties. Keith: "By default, if a new page cannot be placed anywhere, it can go
     // into the Recent New Pages section. New pages that are less than a week old could also be listed." and, asked how to date a page: "use the file's first commit date, one week."
@@ -840,24 +850,6 @@ export const MAX_PER_PANEL = 15;
  * look identical, and the second one gets placed by a guess.
  */
 export const UNPLACED = new Map([
-    ["fly-real.html", "its week in Recent New Pages ran out (added 2026-12-24, moved here 2026-12-31) with no drawer chosen; which drawer is Keith's call (beside fly-avatar.html fits)."],
-    ["fly-avatar.html", "its week in Recent New Pages ran out (added 2026-12-23, moved here 2026-12-30) with no drawer chosen; which drawer is Keith's call (Avatars fits, and is full at 15 of 15)."],
-    ["rainbow.html", "its week in Recent New Pages ran out (added 2026-12-23, moved here 2026-12-30) with no drawer chosen; which drawer is Keith's call (beside sky.html fits)."],
-    ["room-scan.html", "the page a phone opens to send a video of a room to Avatar Town (2026-12-27); reached by a code on the town's page. Which drawer, if any, is Keith's call."],
-    ["room-corners.html", "the page a phone opens to tap a room's corners into Avatar Town (linked 2026-12-30); reached by a code on the town's page. Which drawer, if any, is Keith's call."],
-    ["room-headset.html", "the page a Meta Quest opens to send its room to Avatar Town (linked 2026-12-30); reached by an address on the town's page. Which drawer, if any, is Keith's call."],
-    ["room-fly.html", "a fly on your real walls, in a Meta Quest (linked 2026-12-30); reached by an address on the town's page. Which drawer, if any, is Keith's call."],
-    ["move-film.html", "the page a phone opens to send a film of you moving to Avatar Town (2026-12-27); reached by a code on the town's page. Which drawer, if any, is Keith's call."],
-    ["openultron-orb.html", "its week in Recent New Pages ran out (added 2026-12-21, moved here 2026-12-29) with no drawer chosen; which drawer is Keith's call (the Avatars drawer is the nearest fit)."],
-    ["town-pinball.html", "Avatar Town as a table for Visual Pinball (2026-12-24). On the Play shelf (pageShelves.mjs); the drawer is Keith's call."],
-    ["town-brain.html", "A guest's page for Avatar Town (2026-12-24): opened from the town's Invite friends on another computer. On the Avatars shelf (pageShelves.mjs); the drawer is Keith's call."],
-    ["lights-three.html", "its week in Recent New Pages ran out (added 2026-11-28, moved here at v4943) with no drawer chosen; which drawer is Keith's call (clustered lights on three.js)."],
-    ["sub-vs-ship3d.html", "its week in Recent New Pages ran out (added 2026-11-28, moved here at v4943) with no drawer chosen; which drawer is Keith's call (the sub against the ship in 3D)."],
-    ["gl-timer-check.html", "its week in Recent New Pages ran out (added 2026-12-01, moved here at v4943) with no drawer chosen; which drawer is Keith's call (the GPU timer query check)."],
-    ["splat-gpu.html", "its week in Recent New Pages ran out on 2026-12-02 (v4937) with no drawer chosen; the WebGPU drawer is full at 15 of 15, and which drawer is Keith's call (Gaussian splats on the card)."],
-    ["gizmo-demo.html", "its week in Recent New Pages ran out on 2026-12-02 (v4937) with no drawer chosen; the WebGPU drawer is full at 15 of 15, and which drawer is Keith's call (the gizmos, view cube and grid)."],
-    ["lights-demo.html", "its week in Recent New Pages ran out on 2026-12-02 (v4937) with no drawer chosen; the WebGPU drawer is full at 15 of 15, and which drawer is Keith's call (clustered lights on WebGL2)."],
-    ["lights-gpu.html", "its week in Recent New Pages ran out on 2026-12-02 (v4937) with no drawer chosen; the WebGPU drawer is full at 15 of 15, and which drawer is Keith's call (clustered lights on WebGPU)."],
     // v4778-merge -- the four rtx-line pages that waited here (rtx-viewer, es-box3d-6dof, es-aircraft,
     // fly-connectome) were filed by Keith into their own RTX drawer above -- see that section's note.
     // fsr.html and fsr-three.html, which waited here from v4623 and v4776 for a drawer decision (the note below), were
@@ -905,20 +897,10 @@ export const UNPLACED = new Map([
     // records that as Keith's call ("THE RATCHET IS SUPPOSED TO GO DOWN AGAIN when a new section is named --
     // and naming it is Keith's call"). So the twelve are linked, findable, and each says what it is waiting
     // for, which is a different state from unexamined.
-     ["ocean-default.html", "the default water drawn from the CPU Gerstner surface the physics stands on (slice 2 of ocean-optin-surface), with buoys; whether it joins a water drawer, a graphics drawer or the physics bench is Keith's, and waits for the opt-in sea (slice 4) so the two ocean pages can be placed together"],
-     ["sea-host.html", "v4895 -- the same-origin host for the patched vendored sea (world/ocean/seaMain.mjs) that publishes window.seaApi; battleship3d and the sub-aquarium draw it. A host page, linked from server.html beside the other snow and sea pages and not yet filed in a drawer."],
-     ["atlantis-host.html", "2026-12-05 -- the same-origin host for the vendored Atlantis (noniv/atlantis, MIT; generated by tools/ship/takeAtlantisPatch.mjs): alone it is upstream's page, with ?host the bomber page's scenery behind its main view (window.atlantisApi). Needs WebGPU. Linked from server.html beside the sea host since the v4939 publish; a host page, not yet filed in a drawer."],
-     ["garden-host.html", "2026-12-05 -- the same-origin host for the vendored Abyssal Garden (noniv/abyssal-garden, MIT; generated by tools/ship/takeGardenPatch.mjs): alone it is upstream's page, with ?host the sub aquarium's underwater backdrop (window.gardenApi). Needs WebGPU. Linked from server.html beside the sea host since the v4939 publish; a host page, not yet filed in a drawer."],
-     ["snow-deform.html", "v4895 -- the toroidal deformation field on the GPU (the snowflow lift, step 1): a drawing page for the read side. Linked from server.html and not yet filed in a drawer."],
-     ["snow-gpu.html", "v4895 -- the snow frame on the GPU: clipmap, three shadow cascades, aerial perspective, glints, sastrugi and SSS, TAA. Linked from server.html and not yet filed in a drawer; Keith decides which drawer."],
-     ["ocean-readings.html", "the rig's HUD readings of the vendored sea as a table, bars and a computed pixel-cost line, per adapter (slice 5 of ocean-optin-surface); it sits beside ocean-sea.html, ocean-default.html and ocean-spike.html and is placed with them, which is Keith's call"],
-     ["ocean-sea.html", "the opt-in GPU sea (slice 4 of ocean-optin-surface): the vendored web-ocean sea behind the tier switch, timed from its own HUD and kept only if it holds the frame budget, with a computed table of where it differs from the physics surface; it sits beside ocean-default.html and ocean-spike.html and is placed with them, which is Keith's call"],
-     ["ocean-spike.html", "a level-1 SPIKE of noniv/web-ocean in a frame, unnumbered and awaiting its first rig reading; whether it becomes a water drawer page, a graphics page or is dropped is the level-2 decision, which is Keith's and waits on that reading"],
     ["sfx.html", "audio/sfxModel.mjs -- THERE IS NO AUDIO DRAWER IN THIS TREE. Twenty-four sections and none of them is about sound, which is a gap a placement cannot close"],
     ["spellbook.html", "world/spellBook.mjs over physics/voxel/fracture.js and audio/sfxPlay.js -- it spans world, physics and audio, so any single drawer would be a third of the answer"],
     ["odometer.html", "ui/odometer.js -- a DOM/CSS widget, not a canvas page. There is no UI drawer, and it is the only page of its kind so far, which is not yet a panel"],
     ["destructible.html", "physics/mesh/meshCSG.mjs. csg.html sits in Voxel & Render and this would join it, but that drawer is at 14 of 15 and five other v4314 pages have an equal claim on the last slot"],
-    ["scene-view.html", "three's GLTFLoader and OrbitControls -- a scene VIEWER rather than a render technique. Voxel & Render is the near fit and it has one slot; see the note above about why nothing took it"],
     // *** AND ONE THAT IS MINE. *** krbn-lyapunov.html was linked at v4313 and filed nowhere, so it entered
     // registerResidue's list in the same round it left pageReach's. THE GATE THAT WOULD HAVE CAUGHT IT WAS
     // ALREADY RED, which is how a red gate stops being a gate: nothing distinguishes 45 from 46.
@@ -1016,13 +998,9 @@ export const UNPLACED = new Map([
     // no room in it this round, or fit no drawer at all -- reported rather than guessed at.
     ["beam.html", "elasticity/buckling is matter-shaped (\"dynamics\") but PL: Matter & Chaos is at MAX_PER_PANEL (15 of 15) and, unlike cosmic-web.html, has no cleaner second subject home to try instead"],
     ["euler-blast.html", "the same euler2d machinery PL: Fluids already holds several pipelines of, but that drawer reached MAX_PER_PANEL (15 of 15) this same round -- a capacity shortfall, not a taxonomy question"],
-    ["little-planet.html", "a stereographic render pass over procPlanet.js -- a clean Renders fit, but Renders reached MAX_PER_PANEL (15 of 15) this same round"],
     ["render-review.html", "a render-batch review/publish tool -- no existing drawer is about curating and shipping what the engine already produced, and two pages is not yet a family (see youtube-export.html)"],
     ["skillbook.html", "a deterministic-mock trial/critic/verdict harness -- re-examined on this second pass and still no clean subject fit: not GPU Brain (no policy, no /ai/ route), not PetFBI (no lost-pet workflow)"],
-    ["svg-forge.html", "an SVG-extrude-plus-holofoil shader technique -- a clean Renders fit, but Renders reached MAX_PER_PANEL (15 of 15) this same round"],
-    ["water-2d.html", "a parallax water shader technique -- a clean Renders fit, but Renders reached MAX_PER_PANEL (15 of 15) this same round"],
     ["youtube-export.html", "a cross-subsystem showcase/export compositor -- no single drawer owns it, and paired with render-review.html it is still only two pages, not yet a family worth naming a drawer for"],
-    ["zoom-blur.html", "a post-fx render pass over procPlanet.js -- a clean Renders fit, but Renders reached MAX_PER_PANEL (15 of 15) this same round"],
     ["cosmic-web.html", "fits PL: Cosmic & Relativity by subject (Zel'dovich large-scale structure), but already has a hand-written 'Blast Wax' convenience anchor elsewhere on the page -- the same two-anchor conflict pageSectionsReport-selfcheck.mjs caught for blob-selfie.html and backend-physics-check.html earlier this round"],
     ["blob-shock.html", "fits Blobs by subject ('metaballs hit by a shockwave'), but already has a hand-written 'Tomograph' convenience anchor elsewhere on the page -- same two-anchor conflict as cosmic-web.html"],
     ["blob-selfie.html", "fits PL: Optics & Imaging by subject (tomography/reconstruction over the blobulator), but already has a hand-written convenience anchor inside the fluidgpu panel -- claiming it in optics too would give it two anchors, which pageSectionsReport-selfcheck.mjs measures and correctly refuses"],

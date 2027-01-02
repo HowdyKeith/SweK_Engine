@@ -79,7 +79,7 @@
    "f": "alien-plants.html",
    "t": "Alien Plants",
    "d": "Grow alien plants from a seed, with their glass and glow, breed two into a third, and take one to Avatar Town, to your own town, or away as a model.",
-   "g": "recentnew",
+   "g": "towns",
    "s": "worlds",
    "p": 0
   },
@@ -223,7 +223,7 @@
    "f": "atlantis-host.html",
    "t": "SweK &middot; Atlantis host",
    "d": "The vendored Atlantis (noniv, MIT), a garden city at golden hour drawn with WebGPU, hosted so a page can put it behind its own view: with ?host its camera is the parent's. Needs WebGPU.",
-   "g": "",
+   "g": "skysea",
    "s": "worlds",
    "p": 0
   },
@@ -495,8 +495,8 @@
    "f": "bomber-city.html",
    "t": "Bomber over a real city",
    "d": "The bomber's own fight above your own town, or any of 359 real places from OpenCities. The buildings are solid, and the bomber can drop bombs. Each place needs the internet the first time only.",
-   "g": "recentnew",
-   "s": "space",
+   "g": "towns",
+   "s": "worlds",
    "p": 0
   },
   {
@@ -1567,7 +1567,7 @@
    "f": "fly-avatar.html",
    "t": "SweK &middot; Fly Avatar (a procedural fly, painted in software)",
    "d": "A fruit fly built from rules (a tripod gait, a takeoff, a song, a groom), painted by a software ray-caster, that stands in the avatar corner and acts out what the host says, and replays what hand-written flies did in the escape environment.",
-   "g": "",
+   "g": "avatars2",
    "s": "avatars",
    "p": 0
   },
@@ -1623,7 +1623,7 @@
    "f": "fly-real.html",
    "t": "SweK &middot; Real Fly (the published fruit fly model, moving)",
    "d": "A lifelike fruit fly, female or male: the published flybody model with skin, bristles and clear wings, that stands, cleans itself, walks, feeds, sings and flies. Both are also choices in the avatar corner, where they do what the host says.",
-   "g": "",
+   "g": "avatars2",
    "s": "avatars",
    "p": 0
   },
@@ -1711,7 +1711,7 @@
    "f": "garden-host.html",
    "t": "SweK &middot; Garden host",
    "d": "The vendored Abyssal Garden (noniv, MIT), an underwater world drawn with WebGPU, hosted so a page can put it behind its own view: with ?host its camera is the parent's. Needs WebGPU.",
-   "g": "",
+   "g": "skysea",
    "s": "worlds",
    "p": 0
   },
@@ -1775,7 +1775,7 @@
    "f": "gizmo-demo.html",
    "t": "gizmos",
    "d": "Move, turn and scale boxes with handles, with a view cube and an endless grid.",
-   "g": "",
+   "g": "renders2",
    "s": "render",
    "p": 0
   },
@@ -1783,7 +1783,7 @@
    "f": "gl-timer-check.html",
    "t": "WebGL2 timer check",
    "d": "Is the WebGL2 GPU timer right on this card: one pass of known cost, timed by its own query, the auto timer and a CPU stopwatch",
-   "g": "",
+   "g": "renders2",
    "s": "render",
    "p": 0
   },
@@ -2279,7 +2279,7 @@
    "f": "lights-demo.html",
    "t": "many lights",
    "d": "Sixty-four moving lights with soft shadows and a moon.",
-   "g": "",
+   "g": "renders2",
    "s": "render",
    "p": 0
   },
@@ -2287,7 +2287,7 @@
    "f": "lights-gpu.html",
    "t": "many lights (WebGPU)",
    "d": "The many-lights scene on WebGPU, with fog and shafts of light.",
-   "g": "",
+   "g": "renders2",
    "s": "render",
    "p": 0
   },
@@ -2295,7 +2295,7 @@
    "f": "lights-three.html",
    "t": "many lights (three.js)",
    "d": "The engine's many lights on an ordinary three.js scene.",
-   "g": "",
+   "g": "renders2",
    "s": "render",
    "p": 0
   },
@@ -2319,8 +2319,8 @@
    "f": "little-planet.html",
    "t": "Little Planet",
    "d": "A stereographic little-planet view of a procedurally baked planet: procPlanet's equirectangular bake sampled through a fragment pass on gfx/device.js on either backend, held texel for texel to a CPU twin by tools/ship/stereographic-selfcheck.mjs. Seed, zoom, roll and tilt sliders; roll animates.",
-   "g": "",
-   "s": "worlds",
+   "g": "renders2",
+   "s": "render",
    "p": 0
   },
   {
@@ -2471,8 +2471,8 @@
    "f": "move-film.html",
    "t": "SweK &middot; Film My Moves",
    "d": "Film a dance, a wave or a walk with your phone and send it to your SweK computer, where your avatar in Avatar Town does the same. Open it from the town's My moves panel.",
-   "g": "",
-   "s": "avatars",
+   "g": "towns",
+   "s": "worlds",
    "p": 0
   },
   {
@@ -2527,8 +2527,8 @@
    "f": "my-town.html",
    "t": "My Town",
    "d": "Your own town in 3D from the open map: type your address, see your house and its street, walk or drive through town, or take the tour.",
-   "g": "recentnew",
-   "s": "space",
+   "g": "towns",
+   "s": "worlds",
    "p": 0
   },
   {
@@ -2615,7 +2615,7 @@
    "f": "ocean-default.html",
    "t": "SweK &middot; Default ocean",
    "d": "The cheap default water: a Gerstner sea drawn as a mesh from the very surface the physics stands on, with buoys that float on it. The HUD re-asks the physics about drawn vertices every frame and prints how far apart the two answers are. WebGL2, no WebGPU needed.",
-   "g": "",
+   "g": "skysea",
    "s": "worlds",
    "p": 0
   },
@@ -2623,7 +2623,7 @@
    "f": "ocean-readings.html",
    "t": "SweK &middot; Ocean readings",
    "d": "What the vendored web-ocean sea costs, from the rig's own HUD lines: GPU time per resolution on an Intel UHD 620 and an NVIDIA Pascal, the multiple of the 30 fps budget, and a computed pixel-cost line with its residuals, all derived from the stored readings.",
-   "g": "",
+   "g": "skysea",
    "s": "worlds",
    "p": 0
   },
@@ -2631,7 +2631,7 @@
    "f": "ocean-sea.html",
    "t": "SweK &middot; Ocean (opt-in GPU sea)",
    "d": "The opt-in water mode: the vendored web-ocean WebGPU sea behind a tier switch, kept only if it holds the frame budget on this GPU (it is timed from its own HUD), with a computed table of where it does not match the physics surface.",
-   "g": "",
+   "g": "skysea",
    "s": "worlds",
    "p": 0
   },
@@ -2639,7 +2639,7 @@
    "f": "ocean-spike.html",
    "t": "SweK &middot; Ocean spike",
    "d": "A spike: the web-ocean WebGPU sea (an FFT ocean with whitecaps, foam and a physically based sky; MIT, vendored byte for byte) run as it is in a frame, with resolution choices and a button that records its FPS and GPU time, so the cost on this GPU is known before any of it is taken into the engine. Not depth-composited and not used by any physics.",
-   "g": "",
+   "g": "skysea",
    "s": "worlds",
    "p": 0
   },
@@ -2671,7 +2671,7 @@
    "f": "openultron-orb.html",
    "t": "- OpenUltron neural orb",
    "d": "A red dust cloud with a web of nerves, in ten moods from idle to error.",
-   "g": "",
+   "g": "avatars2",
    "s": "avatars",
    "p": 0
   },
@@ -3087,7 +3087,7 @@
    "f": "rainbow.html",
    "t": "Rainbow",
    "d": "A double rainbow over the hills, worked out from the way raindrops bend light.",
-   "g": "",
+   "g": "skysea",
    "s": "worlds",
    "p": 0
   },
@@ -3255,32 +3255,32 @@
    "f": "room-corners.html",
    "t": "SweK &middot; Tap My Room's Corners",
    "d": "Go round your room with an Android phone, tap its corners, doors and furniture through the camera, and it stands in your house in Avatar Town at its true size. Open it from the town's My room panel.",
-   "g": "",
-   "s": "avatars",
+   "g": "towns",
+   "s": "worlds",
    "p": 0
   },
   {
    "f": "room-fly.html",
    "t": "SweK &middot; A Fly On My Real Walls",
    "d": "Wear a Meta Quest, see your own room, and a fly as long as a cat walks on your real walls, hides behind your real couch, flees your hand and comes where you point. Open it from Avatar Town's My room panel.",
-   "g": "",
-   "s": "avatars",
+   "g": "towns",
+   "s": "worlds",
    "p": 0
   },
   {
    "f": "room-headset.html",
    "t": "SweK &middot; My Room From My Headset",
    "d": "A Meta Quest already knows your room. Open this page in its browser and it sends the walls, doors, windows and furniture to your SweK computer, where the room stands in your house in Avatar Town. Open it from the town's My room panel.",
-   "g": "",
-   "s": "avatars",
+   "g": "towns",
+   "s": "worlds",
    "p": 0
   },
   {
    "f": "room-scan.html",
    "t": "SweK &middot; Scan My Room",
    "d": "Record your room with your phone and send the video to your SweK computer, which makes it into a room for your house in Avatar Town. Open it from the town's My room panel.",
-   "g": "",
-   "s": "avatars",
+   "g": "towns",
+   "s": "worlds",
    "p": 0
   },
   {
@@ -3367,8 +3367,8 @@
    "f": "scene-view.html",
    "t": "Scene Viewer",
    "d": "Open a .glb exported by swekExport.scene() on a phone, tablet or TV. Uses the file's own camera and applies the sun/fog recipe from scene.extras. Gamepad and D-pad aware.",
-   "g": "",
-   "s": "make",
+   "g": "renders2",
+   "s": "render",
    "p": 0
   },
   {
@@ -3399,7 +3399,7 @@
    "f": "sea-host.html",
    "t": "SweK &middot; Sea host",
    "d": "The patched vendored web-ocean sea, hosted for a parent page: live tuning, an external camera and a 64-point GPU height probe through window.seaApi. Needs WebGPU.",
-   "g": "",
+   "g": "skysea",
    "s": "worlds",
    "p": 0
   },
@@ -3511,7 +3511,7 @@
    "f": "sky.html",
    "t": "Sky — precomputed atmospheric scattering",
    "d": "The colour of the whole sky for any height of the sun.",
-   "g": "",
+   "g": "skysea",
    "s": "worlds",
    "p": 0
   },
@@ -3615,7 +3615,7 @@
    "f": "snow-deform.html",
    "t": "SweK &middot; Snow deform",
    "d": "A walker leaves a trail in a nested-ring clipmap terrain: a persistent toroidal deformation field, read with a band-limiting filter at every vertex, under a Nishita sky baked once and re-baked when the sun moves. Lifted from Noniv/snowflow_demo (MIT).",
-   "g": "",
+   "g": "skysea",
    "s": "worlds",
    "p": 0
   },
@@ -3623,7 +3623,7 @@
    "f": "snow-gpu.html",
    "t": "SweK &middot; Snow GPU",
    "d": "The snowflow lift on WebGPU: a compute-stepped deformation field, a one-draw nested-ring clipmap placed and lifted in the vertex stage, a PCSS sun shadow, a baked Nishita sky and a TAA resolve. Needs WebGPU; snow-deform.html is the CPU version.",
-   "g": "",
+   "g": "skysea",
    "s": "worlds",
    "p": 0
   },
@@ -3711,7 +3711,7 @@
    "f": "splat-gpu.html",
    "t": "Splats on the GPU",
    "d": "Photographed 3D scenes made of soft splats, sorted and drawn on the graphics card.",
-   "g": "",
+   "g": "renders2",
    "s": "render",
    "p": 0
   },
@@ -3895,7 +3895,7 @@
    "f": "sub-vs-ship3d.html",
    "t": "Sub vs Ship 3D",
    "d": "A submarine against a surface ship, replayed in 3D over the physics sea: torpedoes one way, depth charges the other. Pick the ship's class, its helm and a seed.",
-   "g": "",
+   "g": "gametheory",
    "s": "play",
    "p": 0
   },
@@ -3911,8 +3911,8 @@
    "f": "svg-forge.html",
    "t": "SweK &middot; SVG forge",
    "d": "Paste an SVG and forge it into a 3D metal medal/badge: its paths are parsed and bevel-extruded, holes and inner points preserved (the vector counterpart to the raster sprite-loft). Controls for thickness, bevel, color and metalness; orbit to inspect. Parsing is pinned by svgExtrudeCore-selfcheck. For faction insignia, achievement medals, and 3D UI ornaments.",
-   "g": "",
-   "s": "make",
+   "g": "renders2",
+   "s": "render",
    "p": 0
   },
   {
@@ -4039,16 +4039,16 @@
    "f": "town-brain.html",
    "t": "SweK &middot; A Guest for the Town",
    "d": "Open this on another computer and it runs a guest's brain there: a fly that jumps when somebody rushes at it, a car that drives round the streets, a fish that swims in the pond, or a crab that lives on the beach of your Avatar Town.",
-   "g": "",
-   "s": "avatars",
+   "g": "towns",
+   "s": "worlds",
    "p": 0
   },
   {
    "f": "town-pinball.html",
    "t": "SweK &middot; Town Pinball",
    "d": "Avatar Town as a small pinball table for Visual Pinball: the fountain, two houses, and a fly that sees the ball coming. Watch a brain play it here, or download it and play it yourself.",
-   "g": "",
-   "s": "play",
+   "g": "towns",
+   "s": "worlds",
    "p": 0
   },
   {
@@ -4327,7 +4327,7 @@
    "f": "water-2d.html",
    "t": "2D Water",
    "d": "Kingdom-style 2D water on gfx/device.js in both shader languages: two seeded displacement maps scrolled at two speeds and by the pointer's x over a parallax divider, their sum displacing the scene sample, a tint curved by the sample's greyness, and foam where both channels pass a threshold. After StefanJo3107/2D-Water-Shader (MIT), read and hand-written. Held texel for texel and mask for mask to a CPU twin by tools/ship/water2d-selfcheck.mjs.",
-   "g": "",
+   "g": "skysea",
    "s": "worlds",
    "p": 0
   },
@@ -4479,7 +4479,7 @@
    "f": "zoom-blur.html",
    "t": "Zoom Blur",
    "d": "A zoom blur on gfx/device.js: every pixel averages the scene along the line toward a centre that follows the pointer, in both shader languages, with no luminance or depth gate and the output replacing the scene. Beside it, render/bloomPass.js's GODRAYS_FS run raw on the same scene toward the same centre. Held to a CPU twin by tools/ship/zoomBlur-selfcheck.mjs.",
-   "g": "",
+   "g": "renders2",
    "s": "render",
    "p": 0
   }
