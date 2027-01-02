@@ -2561,6 +2561,6 @@ Keith: "Test the false starts". Section 32 counted 4 false startles with the ste
 |---|---|---|
 | G6 | **with the steady head at most two startles more than without** | 0.45 |
 
-If both startled alike, at the 1.4 in 299 s that the neck as it was would have, three or more extra would come by chance about once in twenty tries; if section 32's 4 to 1 is the truth, this finds it in about three of four. Told without a forecast: how many gardens startle, and how many startles come from 20.95 to 21.35 s.
+If both startled alike, at the 1.4 in 299 s that the neck as it was would have, three or more extra would come by chance about once in twenty tries (worked out after this was committed: once in fifteen); if section 32's 4 to 1 is the truth, this finds it in about three of four. Told without a forecast: how many gardens startle, and how many startles come from 20.95 to 21.35 s.
 
 **What will be done.** Held: the page's box stays ticked. Missed: the box stays on the page but is not ticked, and its words give both numbers, what the head wins from below and what it costs. No third run decides it again.
