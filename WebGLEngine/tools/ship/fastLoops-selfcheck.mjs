@@ -51,8 +51,129 @@ await (async () => {   // the compass-and-goal circuit
     let n = 0, good = !!now; for (const k of names) for (let i = 0; i < 60; i++) { const H = Math.sin(i * 2.3) * 3.1, G = Math.cos(i * 1.1) * 3.1; n++; if (!same(F.wiringOf(k).cells(H, G), O.wiringOf(k).cells(H, G))) good = false; } ok("!! flySteering.cells: all 220 activities at 60 headings and goals, for both circuits and a shuffle of each", good && n === 240, `${names.join(", ")}: ${n} comparisons`);
 })().catch((e) => ok("!! flySteering.cells could be compared", false, String(e.stack || e).slice(0, 300)));
 
+// 2027-01-02, v4957: seven more.
+await (async () => {   // battleship's density of placements
+    const NP = await import("../../brain/navalPolicy.mjs"), rnd = B.mulberry32(11);
+    const old = function(board, remainingShips, n) {
+        const dens = new Array(n * n).fill(0);
+        for (const len of remainingShips) {
+            for (let r = 0; r < n; r++) for (let c = 0; c < n; c++) {
+                for (const [dr, dc] of [[0, 1], [1, 0]]) {
+                    const er = r + dr * (len - 1), ec = c + dc * (len - 1);
+                    if (er >= n || ec >= n) continue;
+                    let fits = true;
+                    for (let k = 0; k < len && fits; k++) {
+                        const s = board[(r + dr * k) * n + (c + dc * k)];
+                        if (s === NP.MISS || s === NP.SUNK) fits = false;
+                    }
+                    if (!fits) continue;
+                    for (let k = 0; k < len; k++) {
+                        const i = (r + dr * k) * n + (c + dc * k);
+                        if (board[i] === NP.UNKNOWN) dens[i]++;
+                    }
+                }
+            }
+        }
+        return dens;
+    }
+    const at = (n, p) => Array.from({ length: n * n }, () => { const u = rnd(); return u < p ? NP.MISS : u < 2 * p ? NP.HIT : u < 2.5 * p ? NP.SUNK : NP.UNKNOWN; }), all = [[10, 0], [10, 0.1], [10, 0.25], [7, 0.15], [3, 0.1]].flatMap(([n, p]) => [[5, 4, 3, 3, 2], [1], [n + 1, n]].map((ships) => [at(n, p), ships, n]));
+    ok("!! navalPolicy.densityMap: fifteen boards, empty and shot at, with ships as long as the board and longer", all.every((a) => same(NP.densityMap(...a), old(...a))) && all.some((a) => NP.densityMap(...a).some((v) => v > 9)));
+})();
+await (async () => {   // what drawing a shape changes, and the spans of a convex one
+    const PF = await import("../../fx/primitiveFit.mjs"), rnd = B.mulberry32(12), view = (i) => ({ w: i.w ?? i.width, h: i.h ?? i.height, data: i.data });
+    const old = function(target, current, spans, colour, alpha) {
+        const t = view(target), c = view(current);
+        let delta = 0;
+        for (const [y, x0, x1] of spans) {
+            for (let x = x0; x < x1; x++) {
+                const i = (y * t.w + x) * 4;
+                for (let k = 0; k < 3; k++) {
+                    const tv = t.data[i + k], cv = c.data[i + k];
+                    const nv = PF.quantise(cv * (1 - alpha) + colour[k] * alpha);
+                    delta += (tv - nv) * (tv - nv) - (tv - cv) * (tv - cv);
+                }
+            }
+        }
+        return delta;
+    }
+    const W = 40, H = 30, img = (k) => ({ w: W, h: H, width: W, height: H, data: Float64Array.from({ length: W * H * 4 }, () => (k ? rnd() * 255 : Math.floor(rnd() * 256))) }), a = img(0), b = img(1); let good = true, n = 0, turned = 0;
+    for (let i = 0; i < 300; i++) { const shape = PF.randomShape("triangle", W, H, rnd), spans = PF.spansOf(shape, W, H), c = [rnd() * 255, rnd() * 255, rnd() * 300], al = [0.5, 0.3, 1, rnd()][i % 4]; if (!spans.length) continue; n++; if (spans.some((q) => q[2] <= q[1])) turned++; if (!Object.is(PF.differenceChange(a, b, spans, c, al), old(a, b, spans, c, al))) good = false; }
+    ok("!! primitiveFit.differenceChange: 300 triangles over two pictures, and no span of them runs backwards", good && n > 200 && turned === 0, `${n} triangles`);
+})();
+await (async () => {   // a frame's blur
+    const SM = await import("../../brain/stealthMotion.mjs"), rnd = B.mulberry32(13), kernel = (sigma) => { const r = Math.max(1, Math.ceil(3 * sigma)), k = new Array(2 * r + 1); let s = 0; for (let i = -r; i <= r; i++) { k[i + r] = Math.exp(-(i * i) / (2 * sigma * sigma)); s += k[i + r]; } return k.map((v) => v / s); };
+    const old = function(f, sigmaPx) {
+        if (!(sigmaPx > 0)) return { w: f.w, h: f.h, data: Float32Array.from(f.data) };
+        const k = kernel(sigmaPx), r = (k.length - 1) / 2, { w, h } = f, tmp = new Float32Array(w * h), out = new Float32Array(w * h);
+        for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { let s = 0; for (let i = -r; i <= r; i++) s += k[i + r] * f.data[y * w + Math.min(w - 1, Math.max(0, x + i))]; tmp[y * w + x] = s; }
+        for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { let s = 0; for (let i = -r; i <= r; i++) s += k[i + r] * tmp[Math.min(h - 1, Math.max(0, y + i)) * w + x]; out[y * w + x] = s; }
+        return { w, h, data: out };
+    }
+    ok("!! stealthMotion.blurFrame: four sizes of frame by four widths of blur, some wider than the frame", [[40, 30], [9, 25], [3, 4], [31, 1]].every(([w, h]) => [0.4, 1.7, 3, 6].every((q) => { const f = SM.newFrame(w, h); for (let i = 0; i < f.data.length; i++) f.data[i] = rnd(); return same(SM.blurFrame(f, q).data, old(f, q).data); })));
+})();
+await (async () => {   // the cloth's Jacobi sweep
+    const SK = await import("../../physics/xpbd/scheduleKey.mjs");
+    const old = function(pred, invMass, cons, lam, dt, scale) {
+        const dP = new Float64Array(pred.length);
+        for (let j = 0; j < cons.length; j++) {
+            const c = cons[j], w1 = invMass[c.i], w2 = invMass[c.j], wsum = w1 + w2;
+            if (wsum === 0) continue;
+            const ax = 3 * c.i, bx = 3 * c.j;
+            const dx = pred[ax] - pred[bx], dy = pred[ax + 1] - pred[bx + 1], dz = pred[ax + 2] - pred[bx + 2];
+            const len = Math.sqrt(dx * dx + dy * dy + dz * dz);
+            if (len < 1e-12) continue;
+            const C = len - c.rest, aTilde = c.compliance / (dt * dt);
+            const dLambda = (-C - aTilde * lam[j]) / (wsum + aTilde);
+            lam[j] += scale * dLambda;
+            const s = scale * dLambda / len;
+            dP[ax] += w1 * s * dx; dP[ax + 1] += w1 * s * dy; dP[ax + 2] += w1 * s * dz;
+            dP[bx] -= w2 * s * dx; dP[bx + 1] -= w2 * s * dy; dP[bx + 2] -= w2 * s * dz;
+        }
+        for (let k = 0; k < pred.length; k++) pred[k] += dP[k];
+    }
+    const run = (stiff, scale, pinAll) => { const sc = SK.scene(6, 5, stiff), w = Float64Array.from(sc.init.invMass); if (pinAll) w.fill(0, 0, 12); const p = SK.predicted(sc).pred, q = Float64Array.from(p), l = new Float64Array(sc.cons.length), m = new Float64Array(sc.cons.length); let good = true; for (let i = 0; i < 40; i++) { SK.jacobiPass(p, w, sc.cons, l, 1 / 60, scale); old(q, w, sc.cons, m, 1 / 60, scale); if (!same(p, q) || !same(l, m)) good = false; }
+        const r = SK.runSchedule(sc, 40, "jacobi", { scale }), u = SK.predicted(sc).pred, v = new Float64Array(sc.cons.length); for (let i = 0; i < 40; i++) old(u, sc.init.invMass, sc.cons, v, SK.DT, scale); return good && same(r.pred, u) && same(r.lam, v); };
+    ok("!! scheduleKey.jacobiPass and runSchedule: every point and multiplier of 40 sweeps, soft and hard, with one row pinned and with two", [[SK.COMPLIANT, 0.2, false], [SK.RIGID, 0.2, false], [SK.COMPLIANT, 0.5, true]].every((a) => run(...a)));
+})();
+await (async () => {   // the cells of a field from the nearest to the farthest
+    const SF = await import("../../brain/subFieldNav.mjs"), rnd = B.mulberry32(14), old = (o, dist) => [...o].sort((p, q) => dist[p] - dist[q] || p - q), lists = [0, 1, 2, 500, 3000].map((n) => [Array.from({ length: n }, (_, i) => 2 * i), Float64Array.from({ length: 2 * n }, () => Math.floor(rnd() * 40) * Math.SQRT2)]);
+    lists.push([[0, 1, 2, 3], Float64Array.of(0, -0, 0, -1)], [[0, 1, 2], Float32Array.of(0.1, 0.1, 0.05)]); ok("!! subFieldNav.nearestFirst: seven lists, with many equal distances, a minus zero and none at all", lists.every(([o, d]) => { const was = old(o, d), got = SF.nearestFirst([...o], d); return got.length === was.length && got.every((v, i) => v === was[i]); }));
+})();
+await (async () => {   // the shade in a voxel corner
+    const AO = await import("../../voxel/voxelAO.js"), R = await import("../../voxel/voxelRLE.js"), rnd = B.mulberry32(15), d = { sx: 8, sy: 12, sz: 8 }, v = Uint8Array.from({ length: 768 }, () => (rnd() < 0.5 ? 0 : 1 + Math.floor(rnd() * 3))), rle = R.encodeRLE((v[0] = 2, v), d); let good = true, n = 0; const levels = new Set();
+    for (const solid of [(t) => t !== 0, (t) => t === 2]) for (const nn of [[1, 0, 0], [-1, 0, 0], [0, 1, 0], [0, -1, 0], [0, 0, 1], [0, 0, -1]]) for (let k = 0; k < 150; k++) { const p = [0, 1, 2].map((i) => Math.floor(rnd() * 15) - 2), du = rnd() < 0.5 ? -1 : 1, dw = rnd() < 0.5 ? -1 : 1, [u, w] = AO.tangents(nn), S = [0, 1, 2].map((i) => Math.floor(p[i] - 0.5 * nn[i] - 0.5 * (du * u[i] + dw * w[i])) + nn[i]);
+        const occ = (a, b) => (solid(R.getRLE(rle, S[0] + a * u[0] + b * w[0], S[1] + a * u[1] + b * w[1], S[2] + a * u[2] + b * w[2])) ? 1 : 0), s1 = occ(du, 0), s2 = occ(0, dw), cr = occ(du, dw), was = ((s1 && s2) ? 0 : 3 - (s1 + s2 + cr)) / 3; n++; levels.add(was); if (AO.vertexAO(rle, p, nn, du, dw, solid) !== was) good = false; }
+    ok("!! voxelAO.vertexAO: 1,800 corners of a made-up block, on all six faces and off its edges, against getRLE asked three times", good && levels.size === 4, `${n} corners`);
+})();
+await (async () => {   // a rough surface's furnace
+    const MF = await import("../../physics/render/microfacet.mjs"), nrm = (v) => { const l = Math.hypot(v[0], v[1], v[2]) || 1; return [v[0] / l, v[1] / l, v[2] / l]; };
+    const old = function(alpha, cosO, { strong = false, N = 500, M = 500, plant = {}, noJacobian = false } = {}) {
+        const so = Math.sqrt(Math.max(0, 1 - cosO * cosO)), wo = [so, 0, cosO];
+        const thMax = strong ? Math.PI / 2 : Math.PI;
+        const dth = thMax / N, dph = Math.PI / M;
+        let s = 0;
+        for (let i = 0; i < N; i++) {
+            const th = (i + 0.5) * dth, ct = Math.cos(th), st = Math.sin(th);
+            for (let j = 0; j < M; j++) {
+                const ph = (j + 0.5) * dph;
+                const wi = [st * Math.cos(ph), st * Math.sin(ph), ct];
+                const hl = Math.hypot(wo[0] + wi[0], wo[1] + wi[1], wo[2] + wi[2]);
+                if (hl < 1e-9) continue;
+                const wh = nrm([wo[0] + wi[0], wo[1] + wi[1], wo[2] + wi[2]]);
+                const mask = strong ? MF.G2(cosO, ct, alpha, plant)
+                                    : ((wo[0] * wh[0] + wo[1] * wh[1] + wo[2] * wh[2]) / cosO > 0 ? MF.G1(cosO, alpha, plant) : 0);
+                s += MF.D(wh[2], alpha, plant) * mask / ((noJacobian ? 1 : 4) * Math.abs(cosO)) * st * dth * dph;
+            }
+        }
+        return s * 2;
+    }
+    ok("!! microfacet.furnaceIntegral: weak and strong, steep and flat, without its Jacobian", [[0.5, 0.7, {}], [0.1, 0.2, { strong: true }], [1, 1, {}], [0.3, 0.05, { noJacobian: true }]].every(([a, c, o]) => Object.is(MF.furnaceIntegral(a, c, { ...o, N: 90, M: 70 }), old(a, c, { ...o, N: 90, M: 70 }))));
+})();
+
 console.log(`\n${fails ? fails + " FAIL" : "all checks pass"}   (${passes} passed)`); process.exitCode = fails ? 1 : 0;
 
 // Faults put into the six modules one at a time, 2027-01-01, each in a copy of the tree: 18 of 19 red. kinetics: the prompt term divided last, k3 from k1, the trace one step late, the tail begun one step on; ising: the odds for the other sign or without the bond factor, a draw spent on a sure flip, the generator
 // not put back; cartPole: the cost by its last number alone, the fall seen later, downward lost, every plant sent the short way; bell: the kept sums by the settings alone or by one of them, two sides swapped, kron turned over; flySteering: a step too few, the threshold forgotten.
 // Not red: bell not keeping its second setting, which only makes it work the sums out each time. Two of them went by unseen until this gate's own cases were mended (a list that began with 0; settings that never changed one at a time).
+// Faults put into the seven of 2027-01-02, in a copy of the tree: 23 of 26 red, one of them (a place before the block read as empty) only once the made-up block began with a solid cell. Not red: two that move a colour by less than the rounding to a byte can show, and the half-vector's second
+// part left out of the cosine, which that arithmetic multiplies by nought.

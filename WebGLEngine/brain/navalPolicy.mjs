@@ -100,23 +100,14 @@ export const UNKNOWN = 0, MISS = 1, HIT = 2, SUNK = 3;
  */
 export function densityMap(board, remainingShips, n) {
     const dens = new Array(n * n).fill(0);
-    for (const len of remainingShips) {
-        for (let r = 0; r < n; r++) for (let c = 0; c < n; c++) {
-            for (const [dr, dc] of [[0, 1], [1, 0]]) {
-                const er = r + dr * (len - 1), ec = c + dc * (len - 1);
-                if (er >= n || ec >= n) continue;
-                let fits = true;
-                for (let k = 0; k < len && fits; k++) {
-                    const s = board[(r + dr * k) * n + (c + dc * k)];
-                    if (s === MISS || s === SUNK) fits = false;
-                }
-                if (!fits) continue;
-                for (let k = 0; k < len; k++) {
-                    const i = (r + dr * k) * n + (c + dc * k);
-                    if (board[i] === UNKNOWN) dens[i]++;
-                }
-            }
-        }
+    // one step along the ship is +1 across and +n down; a lane is read up to its first stopped cell (held to the old loop, bit for bit, by tools/ship/fastLoops-selfcheck.mjs)
+    for (const len of remainingShips) for (let r = 0; r < n; r++) for (let c = 0; c < n; c++) for (let way = 0; way < 2; way++) {
+        if ((way ? r : c) + len - 1 >= n) continue;
+        const at = r * n + c, step = way ? n : 1, end = at + step * len;
+        let i = at;
+        while (i < end && board[i] !== MISS && board[i] !== SUNK) i += step;
+        if (i < end) continue;
+        for (i = at; i < end; i += step) if (board[i] === UNKNOWN) dens[i]++;
     }
     return dens;
 }

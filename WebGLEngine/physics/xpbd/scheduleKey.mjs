@@ -128,21 +128,26 @@ export function predicted(sc, gravity = GRAVITY) {
 // ONE JACOBI SWEEP: every constraint is evaluated against the SAME snapshot and the corrections are summed and
 // applied together, which is what makes it a different SCHEDULE rather than a different solver. `scale` is
 // 16-GPUCloth.py's jacobiScale. Nothing here reads clothLoop's per-colour ordering.
-export function jacobiPass(pred, invMass, cons, lam, dt, scale) {
+// The constraints' numbers are laid side by side once for a whole run (packed), and a constraint with both ends pinned is left out there; held to the old loop, bit for bit, by tools/ship/fastLoops-selfcheck.mjs.
+export function jacobiPass(pred, invMass, cons, lam, dt, scale) { jacobiPacked(pred, packed(invMass, cons, dt), lam, scale); }
+function packed(invMass, cons, dt) {
+    const live = []; for (let j = 0; j < cons.length; j++) if (invMass[cons[j].i] + invMass[cons[j].j] !== 0) live.push(j);
+    const n = live.length, at = new Int32Array(3 * n), num = new Float64Array(5 * n);
+    live.forEach((j, k) => { const c = cons[j], w1 = invMass[c.i], w2 = invMass[c.j]; at.set([j, 3 * c.i, 3 * c.j], 3 * k); num.set([w1, w2, w1 + w2, c.rest, c.compliance / (dt * dt)], 5 * k); });
+    return { n, at, num };
+}
+function jacobiPacked(pred, { n, at, num }, lam, scale) {
     const dP = new Float64Array(pred.length);
-    for (let j = 0; j < cons.length; j++) {
-        const c = cons[j], w1 = invMass[c.i], w2 = invMass[c.j], wsum = w1 + w2;
-        if (wsum === 0) continue;
-        const ax = 3 * c.i, bx = 3 * c.j;
+    for (let q = 0, a = 0, b = 0; q < n; q++, a += 3, b += 5) {
+        const j = at[a], ax = at[a + 1], bx = at[a + 2], w1 = num[b], w2 = num[b + 1];
         const dx = pred[ax] - pred[bx], dy = pred[ax + 1] - pred[bx + 1], dz = pred[ax + 2] - pred[bx + 2];
         const len = Math.sqrt(dx * dx + dy * dy + dz * dz);
         if (len < 1e-12) continue;
-        const C = len - c.rest, aTilde = c.compliance / (dt * dt);
-        const dLambda = (-C - aTilde * lam[j]) / (wsum + aTilde);
-        lam[j] += scale * dLambda;
-        const s = scale * dLambda / len;
-        dP[ax] += w1 * s * dx; dP[ax + 1] += w1 * s * dy; dP[ax + 2] += w1 * s * dz;
-        dP[bx] -= w2 * s * dx; dP[bx + 1] -= w2 * s * dy; dP[bx + 2] -= w2 * s * dz;
+        const aTilde = num[b + 4], was = lam[j], dLambda = (num[b + 3] - len - aTilde * was) / (num[b + 2] + aTilde), move = scale * dLambda;
+        lam[j] = was + move;
+        const s = move / len, s1 = w1 * s, s2 = w2 * s;
+        dP[ax] += s1 * dx; dP[ax + 1] += s1 * dy; dP[ax + 2] += s1 * dz;
+        dP[bx] -= s2 * dx; dP[bx + 1] -= s2 * dy; dP[bx + 2] -= s2 * dz;
     }
     for (let k = 0; k < pred.length; k++) pred[k] += dP[k];
 }
@@ -152,9 +157,10 @@ export function runSchedule(sc, iters, mode, { scale = 0.2, colourOrder = null, 
     const buf = predicted(sc, gravity);
     const lam = new Float64Array(sc.cons.length);
     const order = colourOrder || sc.colors.map((_, i) => i);
+    const pack = mode === "colour" ? null : packed(sc.init.invMass, sc.cons, DT);
     for (let it = 0; it < iters; it++) {
         if (mode === "colour") for (const ci of order) solveColorPass(buf.pred, sc.init.invMass, sc.cons, sc.colors[ci], lam, DT, false);
-        else jacobiPass(buf.pred, sc.init.invMass, sc.cons, lam, DT, scale);
+        else jacobiPacked(buf.pred, pack, lam, scale);
     }
     return { pred: Float64Array.from(buf.pred), lam, xPred: Float64Array.from(predicted(sc, gravity).pred) };
 }

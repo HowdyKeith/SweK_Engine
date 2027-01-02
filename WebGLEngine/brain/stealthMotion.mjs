@@ -33,9 +33,10 @@ function kernel(sigma) {
 /** A separable Gaussian blur of one frame, `sigmaPx` pixels, edges clamped (a new frame; sigma 0 or less copies). */
 export function blurFrame(f, sigmaPx) {
     if (!(sigmaPx > 0)) return { w: f.w, h: f.h, data: Float32Array.from(f.data) };
-    const k = kernel(sigmaPx), r = (k.length - 1) / 2, { w, h } = f, tmp = new Float32Array(w * h), out = new Float32Array(w * h);
-    for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { let s = 0; for (let i = -r; i <= r; i++) s += k[i + r] * f.data[y * w + Math.min(w - 1, Math.max(0, x + i))]; tmp[y * w + x] = s; }
-    for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { let s = 0; for (let i = -r; i <= r; i++) s += k[i + r] * tmp[Math.min(h - 1, Math.max(0, y + i)) * w + x]; out[y * w + x] = s; }
+    const k = kernel(sigmaPx), r = (k.length - 1) / 2, { w, h } = f, tmp = new Float32Array(w * h), out = new Float32Array(w * h), src = f.data;
+    // the clamp is needed only where the kernel hangs over an edge; the sums are taken in the same order (held to the old loop, bit for bit, by tools/ship/fastLoops-selfcheck.mjs)
+    for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { let s = 0; const o = y * w + x; if (x >= r && x + r < w) for (let i = -r; i <= r; i++) s += k[i + r] * src[o + i]; else for (let i = -r; i <= r; i++) s += k[i + r] * src[y * w + Math.min(w - 1, Math.max(0, x + i))]; tmp[o] = s; }
+    for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { let s = 0; const o = y * w + x; if (y >= r && y + r < h) for (let i = -r, p = o - r * w; i <= r; i++, p += w) s += k[i + r] * tmp[p]; else for (let i = -r; i <= r; i++) s += k[i + r] * tmp[Math.min(h - 1, Math.max(0, y + i)) * w + x]; out[o] = s; }
     return { w, h, data: out };
 }
 
