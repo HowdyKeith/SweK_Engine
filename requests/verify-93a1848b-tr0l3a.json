@@ -1,0 +1,21 @@
+{
+ "version": 1,
+ "id": "verify-93a1848b-tr0l3a",
+ "kind": "verify",
+ "target": {
+  "gpu": "any",
+  "peers": [
+   "Greener",
+   "greener"
+  ],
+  "platform": "win32"
+ },
+ "created": "2027-01-02T13:21:10Z",
+ "commit": "93a1848b0e90d0b83c5868ce3a0af0d7c759ae89",
+ "by": "vm",
+ "shipVersion": "v4957",
+ "afterVerdict": true,
+ "freshClone": true,
+ "timeoutS": 14400,
+ "note": "v4957 before publishing: verify, then afterVerdict, in a fresh clone of main"
+}
