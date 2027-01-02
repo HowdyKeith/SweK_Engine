@@ -8,7 +8,7 @@
 // tools/ship/townWood-selfcheck.mjs holds them.
 "use strict";
 import fs from "node:fs"; import http from "node:http"; import path from "node:path"; import { createHash } from "node:crypto"; import { createRequire } from "node:module"; import { fileURLToPath } from "node:url"; import { resolvePlaywright, webglLaunchArgs } from "../ship/playwrightResolve.mjs"; import { parseOrExit } from "../ship/cliArgs.mjs";
-const ENG = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..", ".."), OUT = path.join(ENG, "vendor/procthreetree"), cli = parseOrExit("bakeTrees", { values: { "--from": "path" }, flags: ["--write"] }), from = cli.values["--from"];
+const ENG = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..", ".."), OUT = path.join(ENG, "vendor", "procthreetree"), cli = parseOrExit("bakeTrees", { values: { "--from": "path" }, flags: ["--write"] }), from = cli.values["--from"];
 if (!from || !fs.existsSync(path.join(from, "src/tree.js"))) { console.error("bakeTrees: --from <a clone of github.com/SamG-Coder/ProcThreeTree> is needed"); process.exit(2); }
 /** id, the library's name for the species, its seed, and whether it stands where a conifer would. */
 export const SPECIES = [["oak", "English Oak", 3], ["birch", "Silver Birch", 3], ["maple", "Norway Maple", 3], ["beech", "European Beech", 5], ["linden", "Small-Leaved Linden", 8], ["pine", "Scots Pine", 3, true], ["spruce", "Norway Spruce", 3, true], ["palm", "Coconut Palm", 3]];

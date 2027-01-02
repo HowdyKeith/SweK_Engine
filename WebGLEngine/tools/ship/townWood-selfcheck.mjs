@@ -4,11 +4,14 @@
 //
 // REAL AND ALIEN TREES IN THE TOWNS (render/townWood.mjs, ui/townTrees.mjs, vendor/procthreetree, tools/trees/bakeTrees.mjs; docs/real-trees.md T1, T2, T3, T6): the files are the ones that were baked; a card shows the same
 // tree as the mesh it stands for; the trees near you are meshes and no tree is drawn twice; the towns keep their simple trees until the others are ready, when they fail, and when you say so.
-// NOT MEASURED here: what it costs a graphics card (T4, T5).
+// NOT MEASURED here: what it costs a graphics card (T4, T5); a job for a checkout that asks for this gate by name reads both, or SWEK_WOOD_CARD=1.
+// Broken on copies, 2027-01-02, 31 faults, 30 of them red by name: pictures of the wrong side or height, the card not turned or not lit, a mesh and its card both drawn, no limit to the near ones, conifers mixed up, the sway upside down, leaves cut wrongly, no glow, an alien kind left out, trees lost;
+// the simple trees left standing, or taken away on failure, or not put back; what was made not given back; the choice not kept; a wood never opened; real trees in the town of toys. Two went by at first and have rows now: a card that darkens itself with its own shadow, and starting with real trees on any computer.
+// The one that stays green changes no more than rounding: the card's colour kept in a linear picture and not an sRGB one. Either is read back to the same light, and only the darkest steps are coarser.
 "use strict";
 import fs from "node:fs"; import path from "node:path"; import http from "node:http"; import { createHash } from "node:crypto"; import { createRequire } from "node:module"; import { fileURLToPath } from "node:url";
 import * as W from "../../render/townWood.mjs"; import { readRecipe } from "../../world/townGarden.mjs"; import { climb, hardwareLadder, probeRenderer } from "./hardwareLadder.mjs"; import { resolvePlaywright, browserSkipReason, HEADLESS_SHELL, webglLaunchArgs } from "./playwrightResolve.mjs";
-const ENG = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..", ".."), DIR = path.join(ENG, "vendor/procthreetree"), J = (v) => JSON.stringify(v, (k, q) => (typeof q === "number" ? +q.toFixed(3) : q)); let fails = 0;
+const ENG = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..", ".."), DIR = path.join(ENG, "vendor", "procthreetree"), J = (v) => JSON.stringify(v, (k, q) => (typeof q === "number" ? +q.toFixed(3) : q)); let fails = 0;
 const ok = (name, cond, detail) => { console.log(`  ${cond ? "PASS" : "FAIL"}  ${name}${detail ? "   " + detail : ""}`); if (!cond) fails++; };
 console.log("1. the files and the sums");
 { const { trees } = JSON.parse(fs.readFileSync(path.join(DIR, "trees.json"), "utf8")), bad = []; let all = 0; for (const t of trees) { const b = fs.readFileSync(path.join(DIR, t.id + ".glb")); all += b.length; if (createHash("sha256").update(b).digest("hex") !== t.sha256 || b.length !== t.bytes || b.readUInt32LE(0) !== 0x46546c67 || b.readUInt32LE(8) !== b.length) bad.push(t.id); }

@@ -484,7 +484,7 @@ export const NEXT_ROUNDS = [
     },
     {
         id: "rain-scene-cloud-sky-first-picture",
-        blocker: "HARDWARE -- built on 2027-01-02 (docs/rain-skies.md section 5: ui/cloudLabWorker.mjs). The stop went from 2.3 s to 0.55 on the GTX 1080 (D1 missed); section 6 takes the rest apart. Left: E1 and E2 there, which a peer job for tools/ship/cloudLabSky-selfcheck.mjs reads in its sixth part. If both hold the box is ticked from the start.",
+        blocker: "DONE -- 2027-01-02 (docs/rain-skies.md section 6): on the GTX 1080 the longest gap is 28 ms and the first sky comes within 2.0 s, so the box is ticked from the start where there is a graphics card. Not measured: My Town on a card, and weaker cards.",
         what: "The towns' real clouds begin without a stop: now ticking the box costs about 1.9 s of making ready and a first picture of 729 ms on the GTX 1080, and every later side 2 ms.",
         how: "Time the parts apart first (fetching, the noise and cell textures, compiling, linking, the first draw). Then let the renderer make ready in a worker on an OffscreenCanvas, or wait for KHR_parallel_shader_compile before the first draw. vendor/cloud-lab stays byte for byte, so either goes into ui/cloudLabSky.mjs. Register: the longest frame on the page from ticking the box to the first whole sky at most 60 ms on the GTX 1080. If it holds, the box is ticked from the start.",
         why: "docs/rain-skies.md section 4: C1 held and C2 did not, and the box is ticked from the start only if both do.",
@@ -7562,7 +7562,7 @@ export const NEXT_ROUNDS = [
     },
     {
         id: "own-town-living-room-tv",
-        blocker: "OPEN -- put in the backlog by Keith on 2026-12-31 (\"add the other items to backlog\"); free for any chat.",
+        blocker: "DONE -- 2027-01-02, by claude/sweet-lovelace-8leivh: stand before a wall and press Hang a TV here (ui/townWallTv.mjs, tools/ship/townWallTv-selfcheck.mjs). Avatar Town runs behind the page and its TV picture is shown on the wall. Not measured: a real scan, a headset (its picture stands still there), what the second town costs a graphics card.",
         what: "Town TV on a wall of the owner's scanned room, on a wall they choose.",
         how: "Suggested, nothing built. Look first how Town TV gets its picture outside Avatar Town. Everything behind the front door is drawn through a stencil (ui/townIndoors.mjs: renderOrder from MARK, dressFly shows how a foreign thing is fitted in); the wall can be picked as frontAt in world/townIndoors.mjs does it.",
         why: "Suggested on 2026-12-31 after the inside of the home was finished.",

@@ -116,4 +116,15 @@ The box is ticked from the start only if E1 and E2 both hold.
 
 **Done otherwise than registered:** it is done only where the browser draws with Direct3D, which is every Chrome on Windows. Elsewhere nothing is compiled twice, and the four draws would cost up to four times one. So on this box the towns still draw whole, and E3 is read with the slices forced apart. E3 held at 96 pixels a side, the size D3 was read at: the worst colour is off by 1. At 192 a side two values of some 590,000, both in the cloudy sky, are off by more than 2, the worst by 4: the place of a slice is worked out in another order, and one bit of it is another.
 
-**E1 and E2** wait for the GTX 1080.
+**Read on the GTX 1080, 2027-01-02** (job gate-cloudlabsky-9fd0d6cb-tr13da, card quiet, three fresh browsers each way, in a storm in Avatar Town):
+
+| id | read | held |
+|---|---|---|
+| E1 | the longest gap is 26, 28 and 25 ms; before the tick 27, 30 and 29 | yes |
+| E2 | the first whole sheet after 2.0, 1.7 and 1.6 s | yes |
+| E3 | above | at 96 pixels, not at 192 |
+
+The stop is gone: nothing tells the tick from the seconds before it. The way of before still stops for 2.3 to 2.4 s in the same browsers. So by the rule the box is ticked from the start, in both towns.
+
+**Three things that the rule did not foresee, decided 2027-01-02:** a computer without a graphics card starts with the painted sky, because there the clouds take every frame; the town that plays on a living room's TV does too, because it would be the second to make clouds; and whoever has taken the tick out keeps it out.
+**Not measured:** My Town on a card (the same code, but only Avatar Town was timed), ticked while the town itself is still loading, and any card weaker than a GTX 1080. The E3 that failed at 192 is a difference nobody can see (4 of 255 in two values of 590,000).

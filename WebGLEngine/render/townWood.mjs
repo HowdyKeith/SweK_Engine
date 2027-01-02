@@ -15,7 +15,7 @@ export function sideOf([x, y, z]) { const l = Math.hypot(x, y, z) || 1, e = Math
 export function wayOf({ side, row }) { const a = side * 2 * Math.PI / AROUND, e = HEIGHTS[row] * RAD; return [Math.sin(a) * Math.cos(e), Math.sin(e), Math.cos(a) * Math.cos(e)]; }
 /** The alien trees: of each kind one seed, grown in the page. pine: stands where a conifer would. */
 export const ALIENS = Object.freeze([["parasol.3"], ["weeper.11"], ["bottlewood.2"], ["netwood.5"], ["netwood.12"], ["lungtree.3"], ["softree.3"], ["spiretower.3", true], ["staghorn.5", true]].map(([recipe, pine = false]) => Object.freeze({ recipe, pine })));
-export const HOME = "/vendor/procthreetree/";
+export const LIST = "/vendor/procthreetree/trees.json", HOME = LIST.slice(0, LIST.lastIndexOf("/") + 1);
 
 /** How a tree leans: metres for a point `up` (0 the foot, 1 the top) of a tree `high` metres high. u: world/townScene.mjs's wind. */
 const LEAN = "uniform float uWind, uTime; float swekLean(float up, float high, vec2 at) { float p = at.x * 0.7 + at.y * 0.4; return high * up * up * uWind * (0.010 + 0.011 * sin(uTime * 1.3 + p) + 0.005 * sin(uTime * 3.7 + 2.0 * p)); }\n";

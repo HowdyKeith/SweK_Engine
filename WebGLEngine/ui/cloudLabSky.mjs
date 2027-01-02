@@ -62,9 +62,9 @@ export function createCloudLabSky({ size = SKY.size, engine = beside, canvas = (
         free() { gone = true; if (draws) draws.dispose(); draws = null; },
     };
 }
-/** The box to tick, for a page that has a weather: it remembers, and says when it cannot be. `tell(words)` says it. */
-export function cloudBox(weather, { store = globalThis.localStorage, tell = () => {}, make = createCloudLabSky, still = false, changed = () => {} } = {}) {
-    const box = Object.assign(document.createElement("input"), { type: "checkbox", id: "realClouds" }), label = Object.assign(document.createElement("label"), { title: "Clouds with depth, seen from below, by Lovis Odin's Cloud Lab. They take more of the graphics card than the painted ones." }); label.append(box, " real clouds"); let was = ""; try { was = store.getItem(KEEP); } catch (e) {}
+/** The box to tick, for a page that has a weather: it remembers, and says when it cannot be. `tell(words)` says it. `first`: ticked for whoever has never touched it (docs/rain-skies.md section 6: on a GTX 1080 nothing stops for it); who has taken the tick out keeps it out. */
+export function cloudBox(weather, { store = globalThis.localStorage, tell = () => {}, make = createCloudLabSky, still = false, first = false, changed = () => {} } = {}) {
+    const box = Object.assign(document.createElement("input"), { type: "checkbox", id: "realClouds" }), label = Object.assign(document.createElement("label"), { title: "Clouds with depth, seen from below, by Lovis Odin's Cloud Lab. They take more of the graphics card than the painted ones." }); label.append(box, " real clouds"); let was = null; try { was = store.getItem(KEEP); } catch (e) {}
     const set = () => { weather.clouds = box.checked ? make({ still }) : null; changed(box.checked); }; weather.onCloudsFail = (why) => { box.checked = false; weather.clouds = null; changed(false); tell("The real clouds cannot be drawn here: " + why + ". The painted ones stay."); };
-    box.onchange = () => { try { store.setItem(KEEP, box.checked ? "on" : ""); } catch (e) {} set(); }; if (was === "on") { box.checked = true; set(); } return label;
+    box.onchange = () => { try { store.setItem(KEEP, box.checked ? "on" : ""); } catch (e) {} set(); }; if (was === "on" || (was === null && first)) { box.checked = true; set(); } return label;
 }
