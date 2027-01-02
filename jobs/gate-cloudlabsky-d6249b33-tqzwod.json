@@ -15,5 +15,6 @@
  "commit": "d6249b33ea027c91d8978661c35c9a0d66ffea2b",
  "by": "vm",
  "timeoutS": 600,
- "note": "Times the real clouds for the towns on the GTX 1080 (C1 and C2 of docs/rain-skies.md). Under a minute."
+ "note": "Times the real clouds for the towns on the GTX 1080 (C1 and C2 of docs/rain-skies.md). Under a minute.",
+ "sig": "608fbe8b0b63462a2110f5f5d173977a62a919e641aee7a3ac78721d02715eb6"
 }
