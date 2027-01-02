@@ -1,7 +1,7 @@
 {
  "built": "deterministic",
  "source": "importers of WebGLEngine/vendor/<name>/, with each one's last commit",
- "head": "039144900cc7c6a1aa59d43a0c67f9dd854fdfd9",
+ "head": "d0a5c81d2333acb610ae354ca37a85cb3853fc44",
  "bodies": {
   "abyssal-garden": [
    {
@@ -1503,8 +1503,8 @@
    },
    {
     "path": "tools/ship/flyRoamRun.mjs",
-    "bytes": 9065,
-    "sha": "1d46c3662210eb14dc4b774cc267c59cc75bcd12"
+    "bytes": 9376,
+    "sha": "aa0b3405466ea7c4af82a068d299d74ae2481c91"
    },
    {
     "path": "tools/ship/flySing-selfcheck.mjs",
