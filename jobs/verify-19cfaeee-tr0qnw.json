@@ -17,5 +17,6 @@
  "afterVerdict": true,
  "freshClone": true,
  "timeoutS": 14400,
- "note": "v4957 again: the one red of the last run is mended (recordReach's margin). verify, then afterVerdict, fresh clone of main"
+ "note": "v4957 again: the one red of the last run is mended (recordReach's margin). verify, then afterVerdict, fresh clone of main",
+ "sig": "ab56aab245099ec5129cd5a16bac5e62aad309783994b8cc32deca699f0fa8d8"
 }
