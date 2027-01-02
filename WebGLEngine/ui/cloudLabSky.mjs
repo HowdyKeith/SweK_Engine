@@ -1,6 +1,7 @@
 // WebGLEngine/ui/cloudLabSky.mjs -- 2027-01-02 -- A REAL CLOUD SKY FOR THE TOWNS, from below. Registered first: docs/rain-skies.md section 3. Gate: tools/ship/cloudLabSky-selfcheck.mjs.
 //
 // vendor/cloud-lab (Lovis Odin, MIT) draws clouds with depth on a canvas of its own. This looks up through it from the ground in five directions, one at a time with a pause between, and puts them together in one picture, the sheet.
+// Since 2027-01-02 it is drawn beside the page, by ui/cloudLabWorker.mjs, so ticking the box does not stop the page; where that cannot be, on the page (onPage).
 // world/townScene.mjs's dome shows the last two sheets, fading from one to the next, so the clouds drift and no frame waits for a whole sky.
 //   recipeFor(weather)     which cloud, which light, how dense, and where the eye stands in it
 //   createCloudLabSky()    the sheets, as they come
@@ -28,23 +29,35 @@ export const SHEET_GLSL = `vec3 onSheet(sampler2D s, vec3 d){ float a = abs(d.x)
   else { bool f = c >= a; float u = f ? d.x / d.z : -d.z / d.x; vec2 o = f ? (d.z > 0.0 ? vec2(0.0) : vec2(0.0, 0.5)) : (d.x > 0.0 ? vec2(1.0, 0.0) : vec2(1.0, 0.5)); p = o + vec2(clamp(0.5 + 0.5 * u, e, 1.0 - e), clamp(0.5 - 0.5 * d.y / max(a, c), e, 0.5 - e)); }
   return texture2D(s, vec2(p.x, 2.0 - p.y) * 0.5).rgb; }`;
 
+/** cloud-lab's renderer on the page's own thread: it stands still while the clouds are made ready. */
+export const onPage = async (c) => (await import("../vendor/cloud-lab/engine/index.mjs")).createCloudRenderer(c);
+/** The same in a worker: draw() answers with a promise of the picture. parts: how many ms each part of making ready took; slices: how many ms the card was waited for after each slice of the last cloud or light. Refuses where there is no worker that can draw. */
+export function inWorker(c, { make = () => new Worker(new URL("./cloudLabWorker.mjs", import.meta.url), { type: "module" }) } = {}) {
+    return new Promise((yes, no) => { const w = make(), asked = new Map(); let n = 0, lost = ""; const fail = (why) => { lost = why; for (const q of asked.values()) q.no(new Error(why)); asked.clear(); w.terminate(); no(new Error(why)); };
+        const it = { parts: null, slices: [], draw: (...a) => new Promise((yes, no) => { if (lost) return no(new Error(lost)); asked.set(++n, { yes, no }); w.postMessage({ draw: a, id: n }); }), dispose() { lost = "given back"; asked.clear(); w.terminate(); } };
+        w.onerror = (e) => fail(String((e && e.message) || "the worker did not start")); w.onmessage = ({ data: m }) => { if (m.error) return fail(m.error); if (m.ready) { it.parts = m.parts; return yes(it); } const q = asked.get(m.id); asked.delete(m.id); if (m.slices.length) it.slices = m.slices; if (q) q.yes(m.picture); else m.picture.close(); }; w.postMessage({ open: c.width }); });
+}
+const beside = (c) => (typeof Worker === "function" && typeof OffscreenCanvas === "function" ? inWorker(c).catch(() => onPage(c)) : onPage(c));
+
 /**
  * { want(weather), step(dt), sheets: [the older canvas, the newer], turn: how many sheets have been made, mix: 0..1 from the older to the newer, ready, error, ms: how long each side took until it was on the sheet, free() }.
- * still: one sheet for each weather, and then nothing moves. engine: what gives cloud-lab's renderer for a canvas, and canvas: what gives a canvas; both for tests.
+ * still: one sheet for each weather, and then nothing moves. engine: what gives cloud-lab's renderer for a canvas, whose draw() draws on it or promises a picture, and canvas: what gives a canvas; both for tests.
  */
-export function createCloudLabSky({ size = SKY.size, engine = async (c) => (await import("../vendor/cloud-lab/engine/index.mjs")).createCloudRenderer(c), canvas = (w, h) => Object.assign(document.createElement("canvas"), { width: w, height: h }), clock = () => performance.now(), still = false } = {}) {
-    const eye = canvas(size, size), sheets = [0, 1, 2].map(() => canvas(2 * size, 2 * size)), pens = sheets.map((c) => c.getContext("2d")); let draws = null, error = "", gone = false, recipe = null, key = "", side = 0, rest = 0, time = 0, turn = 0, mix = 1, at = 2, full = false, shot = null /* what this sheet is of: one cloud, one light and one moment for all five sides */; const ms = [];
+export function createCloudLabSky({ size = SKY.size, engine = beside, canvas = (w, h) => Object.assign(document.createElement("canvas"), { width: w, height: h }), clock = () => performance.now(), still = false } = {}) {
+    const eye = canvas(size, size), sheets = [0, 1, 2].map(() => canvas(2 * size, 2 * size)), pens = sheets.map((c) => c.getContext("2d")); let draws = null, error = "", gone = false, recipe = null, key = "", side = 0, rest = 0, time = 0, turn = 0, mix = 1, at = 2, full = false, shot = null /* what this sheet is of: one cloud, one light and one moment for all five sides */, waits = false, ticket = 0; const ms = [];
     engine(eye).then((r) => { if (gone) r.dispose(); else draws = r; }, (e) => { error = String((e && e.message) || e); });
     eye.addEventListener && eye.addEventListener("webglcontextlost", () => { error = "the graphics card took its picture away"; draws = null; });
     return {
-        ms, get error() { return error; }, get turn() { return turn; }, get mix() { return mix; }, get recipe() { return recipe; }, get ready() { return turn > 0 && !!recipe && !error; }, get sheets() { return [sheets[(at + 1) % 3], sheets[(at + 2) % 3]]; },
-        want(w) { const r = recipeFor(w), k = JSON.stringify(r); if (k === key) return; const other = !recipe || !r || r.cloud !== recipe.cloud; key = k; recipe = r; if (other) { side = 0; full = false; rest = 0; } },
+        ms, get parts() { return draws && draws.parts; }, get slices() { return (draws && draws.slices) || []; }, get error() { return error; }, get turn() { return turn; }, get mix() { return mix; }, get recipe() { return recipe; }, get ready() { return turn > 0 && !!recipe && !error; }, get sheets() { return [sheets[(at + 1) % 3], sheets[(at + 2) % 3]]; },
+        want(w) { const r = recipeFor(w), k = JSON.stringify(r); if (k === key) return; const other = !recipe || !r || r.cloud !== recipe.cloud; key = k; recipe = r; if (other) { ticket++; side = 0; full = false; rest = 0; } },
         step(dt, wind = 0.5) {
             if (gone || error || !draws || !recipe) return; time += dt * SKY.fast * (0.4 + wind); if (mix < 1) mix = Math.min(1, mix + dt / SKY.fade);
             /* a whole sheet waits until the one before it is all there */ if (full) { if (mix < 1) return; at = (at + 1) % 3; turn++; mix = turn > 1 ? 0 : 1; full = false; side = 0; return; }
-            if (still && !side && shot && shot.key === key) return; if ((rest -= dt) > 0) return; rest = turn ? SKY.pause : 0; if (!side) shot = { key, time, recipe }; const s = SIDES[side], { eye: position, ...look } = shot.recipe, t = clock();
-            try { draws.draw(look, { position, yaw: s.yaw, pitch: s.pitch, fov: 90 }, shot.time, { quality: 0, accumulate: false }); pens[at].drawImage(eye, 0, 0, size, size * s.h, s.x * size, s.y * size, size, size * s.h); } catch (e) { error = String((e && e.message) || e); return; }
-            ms.push(clock() - t); if (ms.length > 200) ms.shift(); if (++side === SIDES.length) full = true;
+            if (still && !side && shot && shot.key === key) return; if (waits || (rest -= dt) > 0) return; rest = turn ? SKY.pause : 0; if (!side) shot = { key, time, recipe }; const s = SIDES[side], { eye: position, ...look } = shot.recipe, t = clock();
+            const mine = ticket, put = (from) => { pens[at].drawImage(from, 0, 0, size, size * s.h, s.x * size, s.y * size, size, size * s.h); ms.push(clock() - t); if (ms.length > 200) ms.shift(); if (++side === SIDES.length) full = true; }, sorry = (e) => { error = String((e && e.message) || e); };
+            try { const later = draws.draw(look, { position, yaw: s.yaw, pitch: s.pitch, fov: 90 }, shot.time, { quality: 0, accumulate: false }); if (!later || !later.then) return put(eye);
+                /* a picture of a sky that is no longer asked for is thrown away */ waits = true; later.then((p) => { waits = false; if (!gone && mine === ticket) put(p); if (p.close) p.close(); }).catch((e) => { waits = false; if (!gone) sorry(e); });
+            } catch (e) { sorry(e); }
         },
         free() { gone = true; if (draws) draws.dispose(); draws = null; },
     };
