@@ -2525,3 +2525,28 @@ Four of the 88 look lower than 45 degrees below the eye's equator. In the garden
 That is not a fault of the page's: the cells stand where the connectome's eye map has them (Zhao et al. 2025, by brain/flyLatticeCalibration48Run.json), and of the right eye's 91 only three were left out for lying off the map, at 12, 29 and 51 below and 106 to 135 to the right, none of them there.
 
 **What follows.** Nothing is changed. Asking for two cells would stop the false start and lose most of the ten caught from ahead and far below. What the swaying still costs is one or two of 72. I had written in the backlog that most of the nine come from ahead on the right; that counted the false start's share in with them, and two of nine is the truth.
+
+## 32. Faint attackers (read 2027-01-02; nothing forecast, so it decides nothing)
+
+Keith: "Look at faint attackers". The backlog's "a fifth of the contrast: 8 of 14 missed" was section 22's, at the fly's old seat further in on the limb, with its neck as it was. So it was read again where the page's fly sits now: gardens 1221 to 1232 (section 22's own), at the limb's end, 10 m/s, four attackers a garden (60 to one side and 60 to the other, and a pair from 0 to 150 round; level or from 30 up), with either head. Every garden was drawn with nobody and with the dark attacker; a faint one is the first and a share of the difference, so each share is the same flight.
+
+In time, of 48:
+
+| share of the contrast | still neck | steady head | steady head, all but the attacker held still |
+|---|---|---|---|
+| 1 (dark) | 46 | 41 | |
+| 0.35 | 43 | 40 | |
+| **0.2** | **40** | **39** | 39 |
+| 0.15 | 32 | 34 | 37 |
+| **0.1** | **20** | **22** | 34 |
+| 0.05 | 0 | 4 | 12 |
+
+- **A fifth of the contrast is no blind spot any more.** 40 and 39 of 48, as good as with everything held still; nobody had counted it again since the seat was moved, though section 27's 8 of 10 had said so already. Of the steady head's nine lost, four are one false start (1229, before the attacker shows), four come from 150 round, where no cell or one looks (section 31's map), and one comes from 90 round while the birch has the level up at 11.
+- **At a tenth it is lost, and there is no bar that would save it.** A cell's signal goes with the square of the contrast. At a tenth the attacker's best cell gives 0 to 2.9 (thousands) in the flights that are missed; the leaves alone had given 0.1 to 1.6 in the half second before, and the level stands at 0.4 to 13. So the attacker moves the cells no more than the birch does. Held still, 12 more are seen; of the other 14, four are the false start and ten are not seen even then.
+- **Behind** (150 round) it is the same at every contrast: none of four seen in time at a fifth.
+
+**The steady head and false starts: a doubt.** 1229 is the third garden in which the steady head startles about a second into the film, after 1619 and 1634. All gardens with either head, sections 30 and 32 together (48 gardens, about 210 s that count): **4 startles with the steady head, 1 with the neck as it was**. Three of the four fell outside the sits that G3 and G5 counted, so both forecasts stand as they were registered, and they may have been lucky. In these twelve gardens, where nothing comes from below, the head also brought nothing for dark attackers: 41 against 46, four of the five by that one false start.
+
+All four came between 20.95 and 21.35 s on the garden's clock, which looked like a fault. It is not one that could be found: they come at the same moment whether the eye opened at 18.5 or at 20 s; the change in the picture and the light have no such moment over twelve gardens; the gusts of 300 gardens have none; the films mostly end there. From 30.4 to 31.5 s thirty of these gardens have none.
+
+**What follows.** Nothing is changed. For faint ones nothing is open. What wants to be known is whether the steady head startles the fly more often, in many short sits in fresh gardens with either head, registered first, with a rule for the page's box. About 300 s a head would tell 4 against 1 from luck better than the 180 s so far.
