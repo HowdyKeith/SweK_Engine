@@ -140,4 +140,23 @@ upscaler's own pass, before the arrow in the first run of 2027-01-01:
 **FSR 1's teeth, put right the same day.** FSR 2 averages many frames, each of which sees an edge from a little elsewhere; FSR 1 has one, and took a slanting edge for the staircase its pixels make of it. It follows the edge now, up to
 eight scene pixels each way, to where it shifts by one, and draws straight from the middle of one shift to the middle of the next (`LINE_STRAIGHT_GLSL` in `render/outlineLate.mjs`). From one row to the next a line jumped 0.30 to 0.49
 of a display pixel, at eight slants; now 0.06 to 0.34, where native's own jumps 0.15 to 0.42. On the two views of the land FSR 1 comes from 19.8 and 22.1 dB from native to 20.0 and 22.6. Where the ground bends without a step the
-line is still made of short pieces, as native's often is. It reads more of the depth beside an edge and none elsewhere: what that costs on a card is not measured, and the times above are from before it.
+line is still made of short pieces, as native's often is. It reads more of the depth beside an edge and none elsewhere: the times above are from before it, and what it costs is next.
+
+### FSR 1's straight lines, on both cards (2027-01-02, commit 53110a0b)
+
+`render/upscalers-rig-gtx1080-straight.json` and `render/upscalers-rig-intel-straight.json`, as they came; every frame drawn, no trouble. Half the frames this fast or faster, in milliseconds, and in brackets FSR 1's own pass,
+before the arrow in the run above:
+
+| | view | native | bilinear | FSR 1 | FSR 2 |
+|---|---|---|---|---|---|
+| GTX 1080 | on the ground | 9.2 | 8.2 | 8.5 (0.39 -> 0.47) | 10.0 |
+| GTX 1080 | from a hill | 14.6 | 10.5 | 11.3 (0.43 -> 0.80) | 12.4 |
+| GTX 1080 | from high up | 11.3 | 8.8 | 9.2 (0.36 -> 0.41) | 10.6 |
+| Intel UHD 620 | on the ground | 80.2 | 42.2 | 58.7 (17.5 -> 17.2) | 93.1 |
+| Intel UHD 620 | from a hill | 199.7 | 105.5 | 122.2 (14.5 -> 16.9) | 160.9 |
+| Intel UHD 620 | from high up | 147.2 | 83.2 | 97.3 (13.4 -> 14.4) | 138.1 |
+
+- **Following the edges costs** up to 0.4 ms on the 1080 and up to 2.4 on the Intel, most from the hill, where the picture is full of edges. FSR 2's pass, in which nothing changed, came out within 2 % of the last run on the 1080
+  and 6 % on the Intel: that is how far such a difference can be trusted.
+- **Against native** FSR 1 still saves 8, 23 and 19 % on the 1080 and 27, 39 and 34 % on the Intel. Bilinear stays the quickest everywhere.
+- **The pictures**: the teeth are gone, a long edge has a clean line as native's. Where many thin lines stand close together, on the sand from the hill, they are somewhat more broken up than before.
