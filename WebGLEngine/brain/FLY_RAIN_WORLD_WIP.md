@@ -2501,3 +2501,27 @@ Held: the box stays ticked. Missed: the box stays on the page but is not ticked,
 | G5 | startles in 120 s with nobody there: at most two more | 0 | 0 | held |
 
 The box stays ticked. All sits together: one startle in 180 s with either. The two early startles of 30.5 fell in the second before an attacker shows, in gardens where the sits say such things are rare; they remain two against none.
+
+## 31. The nine that the steady head still misses (read 2027-01-02; nothing forecast, so it decides nothing)
+
+Keith: "Look at the nine misses". The gardens of 30.2 were drawn again with the steady head: all twelve from 30 degrees right and 60 below, 1620's from 120 right, and the misses twice more, once with the birch carried along with the eye (only the ground, the pond and the sky move past it) and once with the eye held and the birch moving against it. The nine are three different things:
+
+- **Six are one false start.** In 1619 one cell of the left eye counted for three frames 1.1 s into the film, before the attacker shows, and one cell is enough for the Giant Fiber. Its signal was 0.6 of the level; it is the short memory (LASTS) that let it count. With either half of the motion taken away it does not happen. The attacker itself was then noticed in time in all six ways (30.5 says five; it is six).
+- **One is late** (1620, from 120 right, 30 below): the birch's motion past the eye raised the level from 5 to 15 (thousands) just as the attacker came, and the fly left at 81 degrees, 70 being the limit. With the birch carried along it left at 62.
+- **Two are never seen** (1621 and 1626, from 30 right, 60 below), **and swaying is not why.** With everything but the attacker held still, 1626 and 1621 still miss. There is hardly anything there to see them with.
+
+**How many cells look down there.** A dark ball coming out of an even, empty view, the right eye, how many of its 88 looming cells count at most before it is 70 degrees wide, against a middling (0.45) and a dark (0.2) view:
+
+| from, below or above | 30 right | 60 right | 90 right | 120 right |
+|---|---|---|---|---|
+| 45 above | 3, 4 | 6, 6 | 6, 6 | 4, 4 |
+| level | 7, 5 | 11, 6 | 8, 10 | 4, 3 |
+| 45 below | 6, 6 | 9, 6 | 3, 3 | 3, 2 |
+| 60 below | 3, **0** | 2, 2 | 1, 1 | 0, 0 |
+| 75 below | 1, 0 | 1, 0 | 0, 0 | 0, 0 |
+
+Four of the 88 look lower than 45 degrees below the eye's equator. In the garden every one of the ten caught from 30 right and 60 below was caught by one to three cells, mostly by one. The ground ahead of and under the attacker is dark there (0.26 in both gardens that missed, the attacker 0.12), and a cell wants an edge moving out on all four sides. Three gardens as dark as that were caught, by one cell each. So it is a matter of luck there, and the two lost it.
+
+That is not a fault of the page's: the cells stand where the connectome's eye map has them (Zhao et al. 2025, by brain/flyLatticeCalibration48Run.json), and of the right eye's 91 only three were left out for lying off the map, at 12, 29 and 51 below and 106 to 135 to the right, none of them there.
+
+**What follows.** Nothing is changed. Asking for two cells would stop the false start and lose most of the ten caught from ahead and far below. What the swaying still costs is one or two of 72. I had written in the backlog that most of the nine come from ahead on the right; that counted the false start's share in with them, and two of nine is the truth.
