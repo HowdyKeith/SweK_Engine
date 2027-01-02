@@ -1,0 +1,56 @@
+1. what was taken
+  PASS  !! vendor/cloud-lab is the folder that was taken, byte for byte, with its licence   []
+2. which clouds
+  PASS  !! a thunderstorm hangs over you, rain and cloud are a broken deck, a fine day has one cloud far off; raining fire keeps the painted sky
+  PASS  by night it is the moon's light, in bad weather the storm's, at dusk on a good day gold
+  PASS  !! the light comes from where the town's sun is, in steps, and never from under the edge
+3. five pictures, one sky
+  PASS  !! *** EVERY DIRECTION IS READ WHERE IT WAS DRAWN ***, on all five, and nothing below the horizon is asked for   1200 directions, 2.2e-16
+  PASS  !! *** NO FRAME DRAWS MORE THAN ONE SIDE ***, and after the first sky there is a pause between two   [6,34]
+  PASS  !! the five sides of a sheet are of one moment and one light, though the sun moved on between
+  PASS  each goes to its own place on the sheet, the four round it only with their upper halves
+  PASS  and it gives back what it took
+  PASS  nothing is shown before the first sheet is whole
+  PASS  !! *** ONE SKY FADES INTO THE NEXT ***: a new one comes only when the last is all there, and begins from nothing beside the one that was shown   [0,8]
+  PASS  another kind of cloud begins a sheet of its own
+  PASS  and raining fire stops it
+  PASS  !! for whoever asked for less movement there is one sheet for each weather, and then nothing moves   [5,10]
+  PASS  !! when it cannot, it says so and stops
+3b. drawn beside the page
+  PASS  !! while a picture is on its way no other is asked for, and nothing waits
+  PASS  it goes on the sheet when it comes, and is given back   [[0],[0]]
+  PASS  !! a picture of a sky no longer asked for is thrown away, and the new sky begins at its first side   [[0],[0,1]]
+  PASS  and five pictures make a sheet   [0,2,3,4,5,6]
+  PASS  a picture that fails is said
+  PASS  !! the page opens the worker once, asks it side by side, and gets each its own answer
+  PASS  !! a worker that fails is ended, and what was asked of it is answered
+  PASS  ...and one that does not start is refused, so the page does it
+  PASS  the worker draws what it is asked, sends the picture away without a copy, and says what it could not   [[{"ready":true,"parts":{"a":1}},null],[{"id":6,"picture":"picture","ms":0,"slices":[5]},["picture"]],[{"id":7,"picture":"picture","ms":0,"slices":[5]},["picture"]],[{"error":"cannot","id":8},null]]
+  PASS  !! every program the engine makes is known before one is made   [["v","one"],["v","two"]]
+  PASS  !! *** ALL ARE ASKED FOR AT ONCE, AND NONE IS TOUCHED BEFORE THE BROWSER SAYS IT IS DONE ***   ["compile v","compile one","compile v","compile two","link v,one","link v,two","flush","done?","rest","done?","rest","done?","rest","done?","done?"]
+  PASS  !! the engine gets those programs and compiles nothing again   ["touched","touched","use v,two","utrue"]
+  PASS  !! *** THE CARD IS WAITED FOR AFTER EVERY SLICE ***, and not after a side   ["draw","draw","wait","draw","wait","draw"]
+  PASS  a program that was not made ready is an error and not a black sky   link this program was not made ready
+4. the real one, in a browser
+  PASS  !! *** C3: THE FIVE PICTURES MEET WITHOUT A SEAM ***: the step between two is no more than three times the step inside one; and there are clouds on them   ["","1.25",50.333333333333336]
+  PASS  !! the towns' shader reads a sheet where onSheet says, to the pixel, in 4,096 directions   [0.5138014489402849,0]
+  PASS  !! *** THE CLOUDS ARE DRAWN BESIDE THE PAGE ***, in a worker, when nothing else is said, and it waited after each of the 64 slices   64
+5. a graphics card's time (only printed)
+  ----  the harness's hardware pair: ANGLE (NVIDIA, NVIDIA GeForce GTX 1080 (0x00001B80) Direct3D11 vs_5_0 ps_5_0, D3D11)
+  ----  {"card":"ANGLE (NVIDIA, NVIDIA GeForce GTX 1080 (0x00001B80) Direct3D11 vs_5_0 ps_5_0, D3D11)","made":1895,"storm":{"first":715.4,"median":1.8,"worst":2.9},"cloudy":{"first":47.6,"median":2,"worst":2.9},"fine":{"first":39,"median":0.9,"worst":2.4}}
+  PASS  it was timed
+6. the town itself: the longest gap between two frames from the tick to the first sky (docs/rain-skies.md section 5)
+  ----  ANGLE (NVIDIA, NVIDIA GeForce GTX 1080 (0x00001B80) Direct3D11 vs_5_0 ps_5_0, D3D11)
+  ----  worker 1: {"settled":7514,"before":[[34,813],[25,2796],[25,4145],[24,235]],"after":[[518,1528],[65,2128],[26,3261],[26,2478]],"first":2318,"error":"","drew":true,"parts":{"read":57,"compile":1344,"create":31},"slices":"546 19 8 8 1 1 0 1 1 0 0 0 1 3 4 0 0 1 1 1 0 1 0 0 0 0 1 1 0 1 0 0 0 0 1 3 4 1 0 0 83 13 8 7 8 0 0 1 0 1 0 1 3 4 0 0 0 0 0 1 0 0 0 0"}
+  ----  page 1: {"settled":7531,"before":[[27,2810],[27,3178],[26,2077],[26,328]],"after":[[2252,78],[87,2355],[26,3144],[25,2878]],"first":2468,"error":"","drew":true,"slices":""}
+  ----  worker 2: {"settled":7011,"before":[[28,1082],[28,4762],[27,2045],[27,3678]],"after":[[589,1562],[83,2246],[26,2562],[25,2511]],"first":2447,"error":"","drew":true,"parts":{"read":76,"compile":1340,"create":35},"slices":"615 21 12 8 8 1 0 1 0 1 0 1 0 1 0 1 0 1 1 1 1 1 1 3 5 1 0 0 0 1 1 4 4 1 0 0 0 0 1 0 94 14 8 1 1 1 5 3 0 1 1 0 0 0 1 1 0 1 0 1 0 0 1 0"}
+  ----  page 2: {"settled":9523,"before":[[34,27],[30,694],[28,964],[26,3277]],"after":[[2454,60],[81,2536],[30,2729],[28,3211]],"first":2648,"error":"","drew":true,"slices":""}
+  ----  worker 3: {"settled":9515,"before":[[27,4759],[26,4243],[26,1078],[26,4126]],"after":[[582,1616],[98,2244],[26,2759],[25,2209]],"first":2447,"error":"","drew":true,"parts":{"read":68,"compile":1366,"create":45},"slices":"602 10 1 1 0 0 1 1 1 1 1 4 6 8 8 1 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 1 0 0 0 0 0 1 0 1 102 9 6 1 1 1 0 1 1 1 1 1 1 1 2 3 1 1 1 1 1 1 1 1"}
+  ----  page 3: {"settled":9553,"before":[[32,1661],[29,1362],[27,4361],[27,1861]],"after":[[2274,100],[81,2403],[27,3444],[27,2827]],"first":2517,"error":"","drew":true,"slices":""}
+  PASS  the sky came every time
+  ----  D1, at most 60 ms in each: 518, 589, 582; before the tick 34, 28, 27
+  ----  D2, at most 6,000 ms in each: 2318, 2447, 2447
+  ----  D4, at least 500 ms in the median: 2252, 2454, 2274, median 2274
+
+all checks pass
+[peerjobs] CARD QUIET; before 0% in use, 1823 of 8192 MiB, 139 MHz P8; after 0% in use, 1823 of 8192 MiB, 1607 MHz P0
