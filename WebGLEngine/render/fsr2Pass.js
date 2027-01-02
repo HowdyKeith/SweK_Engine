@@ -22,13 +22,12 @@
 //     behind it. Thin is asked of the depth (render/temporalLock.mjs's depth ridge): a pattern, a shadow's edge and a spark are thin in the picture alone
 //   - the two added by weight: how near a sample landed, against how much the history has gathered, which its alpha carries
 //
-// WHAT MOVES BY ITSELF. Creatures, their limbs, projectiles, loose cubes, turrets, cloths and flies are taken back with their boxes (render/fsr2Movers.js). The grass and the
+// WHAT MOVES BY ITSELF. Creatures, their limbs (cut off and flying too), projectiles, loose cubes, turrets, cloths and flies are taken back with their boxes (render/fsr2Movers.js). The grass and the
 // clouds draw their own way back into the same picture (`also`: functions, each handed this frame's and the last one's matrices from the eye), the clouds only while the eye
 // flies. Water, particles, splats and beams are see-through and leave no depth, so there is nothing to take back: where the scene changed when they were drawn, the history counts for less.
 // For splats and gpuParticles both were tried (2027-01-01): each drawn a second time to say where it was gave a scan walked past 6 dB, smoke -2, and this, which costs one copy, 8 and 1.
 //
-// *** WHAT IT DOES NOT HAVE YET. *** A limb cut off and flying is looked up where it would have been had it stood still, and only the box keeps its
-// old picture from trailing. A line that is only painted has no lock, and may shimmer. Both are in tools/ship/nextRounds.mjs.
+// *** WHAT IT DOES NOT HAVE YET. *** A line that is only painted has no lock, and may shimmer: tools/ship/nextRounds.mjs.
 import { makeJitterState, jitterCurrent, advanceJitter } from "./jitter.mjs";
 import { Movers, MOVER_FLOATS, MOVERS_VERT_GLSL, MOVERS_FRAG_GLSL } from "./fsr2Movers.js";
 import { FSR1_VERT_GLSL, RCAS_FRAG_GLSL } from "./fsr1Pass.js";

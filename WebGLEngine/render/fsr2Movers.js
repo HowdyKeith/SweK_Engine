@@ -79,8 +79,9 @@ export function boneBoxes(gl, mesh) {
     return out.sort((a, b) => b.h[0] * b.h[1] * b.h[2] - a.h[0] * a.h[1] * a.h[2]);
 }
 
-/** For seeScene: an entity's bones and where its animator has them, from render/EntityMeshRenderer.js; null for one without. */
-export const bonesIn = (r) => (e) => { const mesh = r.assetVAOs.get(e.assetId)?.mesh, now = r._animators.get(e.id)?.jointMatrices; return now && mesh?.isRigged && mesh.jbo && mesh.wbo ? { boxes: boneBoxes(r.gl, mesh), now } : null; };
+/** For seeScene: an entity's bones and where its animator has them, from render/EntityMeshRenderer.js; null for one without. `cut`: the bones of limbs that are off (rig/RigSystem.js), which are drawn a second time, by `flown`. */
+export const bonesIn = (r) => (e) => { const mesh = r.assetVAOs.get(e.assetId)?.mesh, an = r._animators.get(e.id), now = an?.jointMatrices; if (!now || !mesh?.isRigged || !mesh.jbo || !mesh.wbo) return null;
+    return { boxes: boneBoxes(r.gl, mesh), now, cut: an.detachedBones, flown: an.computeLimbJointMatrices?.() }; };
 
 const keys = new WeakMap();
 /** A key for the i-th part of a thing that has no name of its own. */
@@ -118,7 +119,7 @@ export function seeScene(movers, { entities = [], boundsOf = () => null, bonesOf
         const E = entityRows(e.yaw ?? 0, e.tiltX ?? 0, e.tiltZ ?? 0, sx, sy, sz), at = [e.x, e.y + sy * 0.5, e.z], B = bonesOf(e);
         movers.see(e.id, makeBox(E, at, [c[0], c[1] + up, c[2]], [h[0] * (1 + WIDER), h[1] * 0.995 + up, h[2] * (1 + WIDER)]));
         if (B) for (let i = 0; i < B.boxes.length; i++) {   // mesh to bone's place, and then as the whole creature is turned and put
-            const { joint, c: mid, h: half } = B.boxes[i], o = joint * 16, J = B.now, rows = new Array(9), to = new Array(3);
+            const { joint, c: mid, h: half } = B.boxes[i], o = joint * 16, J = B.cut?.has(joint) ? B.flown : B.now, rows = new Array(9), to = new Array(3);
             for (let r = 0; r < 3; r++) { for (let k = 0; k < 3; k++) rows[r * 3 + k] = E[r * 3] * J[o + k * 4] + E[r * 3 + 1] * J[o + k * 4 + 1] + E[r * 3 + 2] * J[o + k * 4 + 2]; to[r] = at[r] + E[r * 3] * J[o + 12] + E[r * 3 + 1] * J[o + 13] + E[r * 3 + 2] * J[o + 14]; }
             movers.see(part(B.now, i), makeBox(rows, to, mid, half));
         }
