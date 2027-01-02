@@ -675,6 +675,10 @@ export const DEPENDANTS_AT_V4410 = Object.freeze({
         // 2026-12-30 (real weather, fire and ice in Avatar Town): by name, off the gate.
         "tools/ship/townReact-selfcheck.mjs",
         "tools/ship/townFromMap-selfcheck.mjs", "tools/ship/townVisit-selfcheck.mjs",
+        // 2027-01-02, the towns' real trees: the gate, the tool that packs them, and the choice.
+        "tools/ship/townWood-selfcheck.mjs",
+        "tools/trees/bakeTrees.mjs",
+        "ui/townTrees.mjs",
     ]),
     "three-webgpu": Object.freeze([
         // 2026-12-31: the plant page, by name, off the gate.
@@ -1178,10 +1182,17 @@ export const DEPENDANTS_AT_V4410 = Object.freeze({
         // 2026-12-23: the gate of the avatars' mouths.
         "tools/ship/avatarVoice-selfcheck.mjs",
     ]),
+    // 2027-01-02, later -- vendor/procthreetree (SamG-Coder/ProcThreeTree, MIT): eight trees grown with it, for the two towns, with their gate and the tool that grew them.
+    "procthreetree": Object.freeze([
+        "render/townWood.mjs",
+        "tools/ship/townWood-selfcheck.mjs",
+        "tools/trees/bakeTrees.mjs",
+    ]),
     // 2027-01-02 -- vendor/cloud-lab (lovisdotio/cloud-lab, clouds marched in a shader, MIT) arrived for the sky over the two towns, with its gate.
     "cloud-lab": Object.freeze([
         "tools/ship/cloudLabSky-selfcheck.mjs",
         "ui/cloudLabSky.mjs",
+        "ui/cloudLabWorker.mjs",
     ]),
     // 2026-12-31 -- vendor/astrobotany (AdamJSturrock/AstrobotanyJS, plants from a seed, MIT) arrived for the garden in Avatar Town and the plant page.
     "astrobotany": Object.freeze([

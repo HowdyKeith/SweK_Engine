@@ -1077,3 +1077,13 @@ export const COMMIT_BELT_DRIFT_20270102 = Object.freeze({
             why: "arrived with the towns' real clouds (7304fd5b: its folder engine/, its LICENSE, and PROVENANCE)" }),
     }),
 });
+// 2027-01-02, later -- one arrival on top of the record above: vendor/procthreetree, eight trees grown with SamG-Coder/ProcThreeTree (MIT), for My Town and Avatar Town.
+export const COMMIT_BELT_DRIFT_20270102B = Object.freeze({
+    ...COMMIT_BELT_DRIFT_20270102,
+    bodiesNow: 48,   // 47 -> 48, procthreetree
+    arrivedSince4475: Object.freeze({
+        ...COMMIT_BELT_DRIFT_20270102.arrivedSince4475,
+        "procthreetree": Object.freeze({ now: Object.freeze(["740a8f8a"]),
+            why: "arrived with the towns' real trees (740a8f8a: eight baked trees, trees.json, its LICENSE, and PROVENANCE)" }),
+    }),
+});

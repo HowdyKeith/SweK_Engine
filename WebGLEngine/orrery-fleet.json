@@ -1,7 +1,7 @@
 {
  "built": "deterministic",
  "source": "importers of WebGLEngine/vendor/<name>/, with each one's last commit",
- "head": "650b35a40cd90860d8b7ce28da8383cf0cdb8bfa",
+ "head": "740a8f8aa3c4acb510245f935424da850689f60d",
  "bodies": {
   "abyssal-garden": [
    {
@@ -162,8 +162,8 @@
    },
    {
     "path": "tools/ship/copiedOutsideVendor-selfcheck.mjs",
-    "bytes": 29206,
-    "sha": "7304fd5b54817403417ba442ce0af14b07e8aff7"
+    "bytes": 29381,
+    "sha": "740a8f8aa3c4acb510245f935424da850689f60d"
    },
    {
     "path": "tools/ship/jointDrive-selfcheck.mjs",
@@ -180,17 +180,17 @@
    {
     "path": "tools/ship/cloudLabSky-selfcheck.mjs",
     "bytes": 32060,
-    "sha": "a52e71d18c129e8557acb98c8931856339c724f7"
+    "sha": "9fd0d6cb3123f76551ef21f4fd8330ca17a93c37"
    },
    {
     "path": "ui/cloudLabSky.mjs",
     "bytes": 10229,
-    "sha": "a52e71d18c129e8557acb98c8931856339c724f7"
+    "sha": "9fd0d6cb3123f76551ef21f4fd8330ca17a93c37"
    },
    {
     "path": "ui/cloudLabWorker.mjs",
     "bytes": 7761,
-    "sha": "a52e71d18c129e8557acb98c8931856339c724f7"
+    "sha": "9fd0d6cb3123f76551ef21f4fd8330ca17a93c37"
    }
   ],
   "draco": [
@@ -231,8 +231,8 @@
    },
    {
     "path": "avatar-town.html",
-    "bytes": 106661,
-    "sha": "7304fd5b54817403417ba442ce0af14b07e8aff7"
+    "bytes": 108027,
+    "sha": "740a8f8aa3c4acb510245f935424da850689f60d"
    },
    {
     "path": "finger-layer.html",
@@ -839,8 +839,8 @@
    },
    {
     "path": "server.html",
-    "bytes": 990214,
-    "sha": "8e2b3ac384c3293148dcbdf0a478ae56b226968e"
+    "bytes": 993119,
+    "sha": "3d8a8b5fc04579768e268600ae1329a7ab3e2016"
    },
    {
     "path": "tools/ship/artifactWeight.mjs",
@@ -1753,6 +1753,7 @@
     "sha": "06d66ee7deb694f3ae79e734e2d102d9f53268e4"
    }
   ],
+  "procthreetree": [],
   "santon2025": [
    {
     "path": "brain/crabCV35Agg.mjs",
@@ -2040,8 +2041,8 @@
    },
    {
     "path": "avatar-town.html",
-    "bytes": 106661,
-    "sha": "7304fd5b54817403417ba442ce0af14b07e8aff7"
+    "bytes": 108027,
+    "sha": "740a8f8aa3c4acb510245f935424da850689f60d"
    },
    {
     "path": "avatarpreview.html",
@@ -2265,8 +2266,8 @@
    },
    {
     "path": "my-town.html",
-    "bytes": 28487,
-    "sha": "7304fd5b54817403417ba442ce0af14b07e8aff7"
+    "bytes": 29056,
+    "sha": "740a8f8aa3c4acb510245f935424da850689f60d"
    },
    {
     "path": "paint-model.html",
@@ -2445,8 +2446,8 @@
    },
    {
     "path": "server.html",
-    "bytes": 990214,
-    "sha": "8e2b3ac384c3293148dcbdf0a478ae56b226968e"
+    "bytes": 993119,
+    "sha": "3d8a8b5fc04579768e268600ae1329a7ab3e2016"
    },
    {
     "path": "shipavatar.html",
@@ -2819,6 +2820,11 @@
     "sha": "cec6bc43657c975c20ad3c67dce2c4ef103e9451"
    },
    {
+    "path": "tools/ship/townWood-selfcheck.mjs",
+    "bytes": 27676,
+    "sha": "740a8f8aa3c4acb510245f935424da850689f60d"
+   },
+   {
     "path": "tools/ship/treeRead-selfcheck.mjs",
     "bytes": 20981,
     "sha": "94d2f6ae2ab9c3bcafa04ffcb24510ae9ad198ab"
@@ -2832,6 +2838,11 @@
     "path": "tools/ship/webgpuHarness.mjs",
     "bytes": 101978,
     "sha": "68f4e620b08ee698baf3f4ec0d2f0d989a7ddab9"
+   },
+   {
+    "path": "tools/trees/bakeTrees.mjs",
+    "bytes": 10163,
+    "sha": "740a8f8aa3c4acb510245f935424da850689f60d"
    },
    {
     "path": "toroidal-wave.html",
@@ -2872,6 +2883,11 @@
     "path": "ui/townRoom.mjs",
     "bytes": 45450,
     "sha": "fea02df4081612b14ede160c84a9c95c14b6f8aa"
+   },
+   {
+    "path": "ui/townTrees.mjs",
+    "bytes": 5290,
+    "sha": "740a8f8aa3c4acb510245f935424da850689f60d"
    },
    {
     "path": "universal-viewer.html",

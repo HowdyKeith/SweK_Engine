@@ -130,6 +130,9 @@ export const VENDORED = Object.freeze([
     { path: "vendor/cloud-lab", kind: KIND.THIRD_PARTY, spdx: "MIT", grant: GRANT.LICENCE_FILE, file: "LICENSE",
       upstream: "https://github.com/lovisdotio/cloud-lab", pin: "ca81df1",
       note: "2027-01-02, the real clouds over Avatar Town and my-town.html (ui/cloudLabSky.mjs): its folder engine/, byte for byte." },
+    { path: "vendor/procthreetree", kind: KIND.THIRD_PARTY, spdx: "MIT", grant: GRANT.LICENCE_FILE, file: "LICENSE",
+      upstream: "https://github.com/SamG-Coder/ProcThreeTree", pin: "cd8dfc8",
+      note: "2027-01-02, the real trees of my-town.html and Avatar Town (render/townWood.mjs): eight trees grown with it and packed by tools/trees/bakeTrees.mjs; none of its code." },
     { path: "vendor/flybody", kind: KIND.THIRD_PARTY, spdx: "Apache-2.0", grant: GRANT.LICENCE_FILE, file: "LICENSE",
       upstream: "https://github.com/TuragaLab/flybody", pin: "d015e9b",
       note: "2026-12-24, the body of the \"real fly\" avatar choice and of its page: the published fruit fly model's skeleton and its 85 meshes, " +

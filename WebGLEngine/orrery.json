@@ -3511,6 +3511,58 @@
    ]
   },
   {
+   "name": "procthreetree",
+   "arrived": "2027-01-02",
+   "sha": "740a8f8aa3c4acb510245f935424da850689f60d",
+   "bytes": 2032994,
+   "files": [
+    {
+     "path": "beech.glb",
+     "bytes": 265056
+    },
+    {
+     "path": "birch.glb",
+     "bytes": 246912
+    },
+    {
+     "path": "LICENSE",
+     "bytes": 1084
+    },
+    {
+     "path": "linden.glb",
+     "bytes": 318620
+    },
+    {
+     "path": "maple.glb",
+     "bytes": 231648
+    },
+    {
+     "path": "oak.glb",
+     "bytes": 319308
+    },
+    {
+     "path": "palm.glb",
+     "bytes": 193092
+    },
+    {
+     "path": "pine.glb",
+     "bytes": 218720
+    },
+    {
+     "path": "PROVENANCE.txt",
+     "bytes": 1615
+    },
+    {
+     "path": "spruce.glb",
+     "bytes": 234876
+    },
+    {
+     "path": "trees.json",
+     "bytes": 2063
+    }
+   ]
+  },
+  {
    "name": "santon2025",
    "arrived": "2026-11-26",
    "sha": "a5c162abd8f9e690d4afc1f40618b75f996863fe",
