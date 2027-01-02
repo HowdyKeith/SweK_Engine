@@ -7,7 +7,7 @@
 //
 //   node tools/ship/upscalerCardRun.mjs              on a card. A software renderer is refused
 //   node tools/ship/upscalerCardRun.mjs --from 2     the second and third views only, into files of their own
-//   node tools/ship/upscalerCardRun.mjs --movers     two views, one with 18 creatures walking and 6 capes in it (render/fsr2Movers.js) and one in the grass under the clouds: FSR 2 told where they were, and not told ("fsr2untold"). In its
+//   node tools/ship/upscalerCardRun.mjs --movers     three views, one with 18 creatures walking and 6 capes in it (render/fsr2Movers.js), one in the grass under the clouds, and one with a scan of 60,000 splats and smoke: FSR 2 told of them, and not told ("fsr2untold"). In its
 //                                                    pictures "standing still" is the camera: they walk on
 //   node tools/ship/upscalerCardRun.mjs --soft       a small rehearsal without one: its numbers mean nothing
 "use strict";
@@ -46,7 +46,7 @@ try {
         // the page's own GPU timer (render/gpuTimerAuto.js, in index.html) keeps one query open all the time, and there can be only one: the two passes are named to it
         const T = w.__gpuTimerAuto; let seen = null; for (const [name, C] of [["fsr1", Fsr1Pass], ["fsr2", Fsr2Pass]]) { const was = C.prototype.render; C.prototype.render = function (...a) { return T ? T.time(name, () => was.apply(this, a)) : was.apply(this, a); }; }
         const { Movers } = await import("/render/fsr2Movers.js"), told = Movers.prototype.moved; Movers.prototype.moved = function (...a) { const out = R.untold ? [null, 0] : told.apply(this, a); R.boxes = out[1]; return out; };
-        const pass2 = Fsr2Pass.prototype.render; Fsr2Pass.prototype.render = function (...a) { if (R.untold) this.also = []; return pass2.apply(this, a); };   // the grass and the clouds; main.js hands them over anew each frame
+        const pass2 = Fsr2Pass.prototype.render; Fsr2Pass.prototype.render = function (...a) { if (R.untold) this.also = []; return pass2.apply(this, a); }; const under = Fsr2Pass.prototype.under; Fsr2Pass.prototype.under = function (...a) { if (!R.untold) under.apply(this, a); };   // the grass and the clouds, which main.js hands over anew each frame; and what is see-through
         const draw = w.renderer.render; w.renderer.render = function (...a) { if (a[1] === w.camera) R.drawn++; return draw.apply(this, a); };
         // one loop of its own: it stands the camera where it belongs (and sways it, when it should move), and holds the card to finishing each frame
         const px = new Uint8Array(4); let last = 0, n = 0; const loop = () => { if (R.on) { gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, px); const t = performance.now(); if (last) R.ms.push(t - last); last = t; if (T && T.lastLabels && T.lastLabels !== seen) { seen = T.lastLabels; if (R.ms.length > 4) { R.gpu.push(T.last); const d = seen[w.swek.upscaler.get()]; if (d) R.pass.push(d); } } } else last = 0;
@@ -57,7 +57,13 @@ try {
     const ground = await page.evaluate(() => { let y = 120; while (y > 0 && !window.world.getVoxel(0, y, 0)) y--; return y || 20; });
     const VIEWS = [{ name: "standing on the ground", x: 0.5, y: ground + 3.2, z: 0.5, yaw: 0.6, pitch: -0.05 }, { name: "from a hill", x: 0, y: ground + 25, z: 40, yaw: 0, pitch: -0.25 }, { name: "from high up", x: 0, y: ground + 110, z: 0, yaw: 2.2, pitch: -0.45 }];
     if (MOVERS) {
-        const v = { name: "creatures and capes", x: 0, y: ground + 25, z: 40, yaw: 0, pitch: -0.25 }; VIEWS.splice(0, 3, v, { name: "in the grass, under the clouds", x: 0.5, y: ground + 2.6, z: 0.5, yaw: 0.6, pitch: 0.02 });
+        const v = { name: "creatures and capes", x: 0, y: ground + 25, z: 40, yaw: 0, pitch: -0.25 }; 
+        // a grassy place with open land before it: the first runs stood at a fixed one, which was inside a hillside
+        const open = await page.evaluate(async () => { const { VOXEL } = await import("/world/voxelFormat.js"), W = window.world, seen = new Map(), top = (x, z) => { x = Math.floor(x); z = Math.floor(z); const k = x + "," + z; if (!seen.has(k)) { let y = 160; while (y > 0 && !W.getVoxel(x, y, z)) y--; seen.set(k, [y, W.getVoxel(x, y, z) === VOXEL.GRASS]); } return seen.get(k); }; let best = null;
+            for (let x = -40; x <= 40; x += 4) for (let z = -40; z <= 40; z += 4) { const [y, green] = top(x, z); if (!green || y < 1) continue; let high = false; for (let i = -3; i <= 3; i++) for (let j = -3; j <= 3; j++) if (top(x + i, z + j)[0] > y + 1) high = true; if (high) continue;
+                for (let a = 0; a < 8; a++) { const yaw = a * Math.PI / 4; let grass = 0, shut = 0; for (const side of [-0.5, -0.25, 0, 0.25, 0.5]) for (let d = 2; d <= 40; d += 2) { const [h, g] = top(x + Math.sin(yaw + side) * d, z - Math.cos(yaw + side) * d); if (h > y + 1 + d * 0.06) shut += d < 16 ? 5 : 1; if (g && h > y - 4 && d <= 20) grass++; } const score = grass - 4 * shut; if (!best || score > best.score) best = { score, x: x + 0.5, y: y + 3.2, z: z + 0.5, yaw }; } } return best; });
+        if (!open || open.score < 5) throw new Error(`no open grass was found (${JSON.stringify(open)})`);
+        VIEWS.splice(0, 3, v, { name: "in the grass, under the clouds", ...open, pitch: 0.06 }, { ...v, name: "a scan and smoke" });
         await page.evaluate(async (v) => {
             const w = window, R = w.__upRun; R.view = v; (await import("/gpu/proceduralTestRig.js")).registerProceduralTestRig(w.entityMeshRenderer.assetLoader);
             R.herd = () => Array.from({ length: 18 }, (_, i) => { const t = performance.now() / 1000 + i, c = i % 6 - 2.5, far = 9 + 4 * (i / 6 | 0); return { id: "walker" + i, kind: "prop", assetId: "test_rig", animClip: ["walk", "attack"][i % 2], x: v.x + c * far * 0.22 + Math.cos(t), y: v.y - 1.2 - far * 0.25, z: v.z - far + Math.sin(t), yaw: -t, scaleX: 2, scaleY: 2.5, scaleZ: 2 }; });
@@ -69,6 +75,12 @@ try {
     const use = async (m) => { const got = await page.evaluate((m) => { window.dispatchEvent(new Event("mousemove")); window.__upRun.untold = m === "fsr2untold"; window.swek.upscaler.set(m.replace("untold", "")); return window.swek.upscaler.get(); }, m); if (got !== m.replace("untold", "")) throw new Error(`${m} was refused: the switch says ${got}`); await page.waitForTimeout(soft ? 300 : 500); };
     for (const [vi, v] of VIEWS.entries()) { if (vi + 1 < FROM) continue;
         await page.evaluate((v) => Object.assign(window.__upRun, { view: v, move: false }), v); if (MOVERS && vi) await page.evaluate(() => { window._renderBridge.getVisibleEntities = () => []; window.capeShield.destroyAll(); });
+        if (MOVERS && vi === 2) await page.evaluate((v) => {
+            let s = 11; const R = () => (s = s * 16807 % 2147483647) / 2147483647, n = 60000, c = { count: n, positions: new Float32Array(n * 3), scales: new Float32Array(n * 3).fill(0.012), rotations: new Float32Array(n * 4), colors: new Uint8Array(n * 4) };
+            for (let i = 0; i < n; i++) { const u = R() * 2 - 1, a = R() * 6.2832, q = Math.sqrt(1 - u * u), p = [q * Math.cos(a), u, q * Math.sin(a)]; c.positions.set(p, i * 3); c.rotations[i * 4] = 1; c.colors.set((Math.floor(p[0] * 6 + 9) + Math.floor(p[1] * 6 + 9)) & 1 ? [230, 210, 60, 240] : [40, 60, 160, 240], i * 4); }
+            const scans = window.splatScene._ref; scans.autoSave = false; scans.loadParsed(c, "ball"); scans.placeAt(v.x - 2, v.y - 2.5, v.z - 9, 2);
+            const puff = () => { if (window.__upRun.view?.name === "a scan and smoke") window.gpuParticles.spawnBurst({ x: v.x + 3, y: v.y - 4.5, z: v.z - 9, count: 8, speed: 3, life: 2.5, size: 0.7, spreadAngle: 0.5, shape: 4, color: [0.8, 0.8, 0.82] }); requestAnimationFrame(puff); }; requestAnimationFrame(puff);
+        }, v);
         let left; for (const t = Date.now(); ;) { await page.waitForTimeout(500); left = await page.evaluate(() => { let k = 0; for (const [id] of window.world.chunks) if (!window.renderer.meshes.has(id)) k++; const s = window.distantHills.state(); return k + (s.shown ? s.waiting : 0); }); if (!left && Date.now() - t > 3000 || Date.now() - t > (soft ? 25000 : 60000)) break; }
         const ms = Object.fromEntries(MODES.map((m) => [m, { all: [], pass: [], gpu: [], drawn: 0, rounds: [], scene: null }]));
         for (let r = 0; r < ROUNDS; r++) for (const m of r % 2 ? [...MODES].reverse() : MODES) {

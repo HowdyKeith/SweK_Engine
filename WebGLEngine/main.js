@@ -9330,14 +9330,6 @@ function loop(t, xrFrame) {
         }
         if (!_stageClean) highlight.render(camera);   // no box round a block that is not shown
         selectionHighlight.render(camera);   // v613 — persistent cyan box for clicked voxel
-        // v401 — GPU particle system. Update + render alongside debris
-        // so the same blend/depth-write state expectations hold. The
-        // camera passed here needs viewProj/right/up; the engine's
-        // camera class exposes them.
-        if (gpuParticles?.isSupported()) {
-            gpuParticles.update(dt);
-            markStays(true); gpuParticles.render(camera); markStays(false);
-        }
         profEnd("render.debris+markers");
         if (entityRenderer) {
             profStart("render.entities");
@@ -9350,10 +9342,7 @@ function loop(t, xrFrame) {
             if (fsr2Pass?.viewProj) seeScene(fsr2Pass.movers, { entities: allEntities, boundsOf: (e) => consumedByMesh.has(e.id) ? entityMeshRenderer.assetVAOs.get(e.assetId)?.mesh.bounds : null, bonesOf: bonesIn(entityMeshRenderer), debris: [voxelDebris, floatingDebris], ragdolls: [civilianRagdolls] });   // where each was a frame ago
             profEnd("render.entities");
         }
-        // v785 — splats (after entity meshes so they composite correctly)
         try { window.rigSystem?.update?.(performance.now() * 0.001); } catch (e) {}
-        try { splatScene.draw(camera); } catch (e) { /* render-loop must not throw */ }
-        try { window.rigSystem?.drawOverlays?.(camera.viewProj, gl); } catch (e) {}
         try { window.worldLabels?.updateAll?.(fsr2Pass?.viewProj || camera.viewProj, canvas.width, canvas.height); } catch (e) {}
         // v873 — cape-shield overlay (defensive cloth barriers spawned via capeShield.spawnNear() etc)
         try { window.capeShieldManager?.update?.(); } catch (e) {}
@@ -9362,6 +9351,29 @@ function loop(t, xrFrame) {
         try { window.magicCarpetMain?.update?.(); } catch (e) {}
         try { window.magicCarpetMain?.drawOverlays?.(camera.viewProj, gl); } catch (e) {}
         try { voxelFly.draw(); } catch (e) {}   // 2026-12-29 -- the fly that lives here
+        // Round 43r - OGRE defender turrets (half-dome + rotating tube)
+        // rendered as a dedicated instanced pass. Empty list when no OGRE
+        // active so cost is zero outside the scenario.
+        if (ogreScenario.active) {
+            turretRenderer.sunDir   = renderer.sunDir;
+            turretRenderer.fogColor = renderer.fogColor;
+            turretRenderer.fogNear  = renderer.fogNear;
+            turretRenderer.fogFar   = renderer.fogFar;
+            turretRenderer.render(ogreScenario.getTurretInstances(), camera);
+        }
+        if (fsr2Pass?.viewProj) try { const C = window.magicCarpetMain; seeMore(fsr2Pass.movers, { turrets: ogreScenario.active ? ogreScenario.getTurretInstances() : [], cloths: [...(window.capeShieldManager?.shields || []).filter((s) => s.alive), ...(C?.mounted ? [C] : [])], flies: voxelFly.it?.seen?.() || [] }); } catch (e) {}
+        // 2027-01-01 -- see-through, and no depth of their own: after all that is solid, which used to paint over the smoke before it. FSR 2 keeps the picture from before them, and so knows where they are.
+        if (fsr2Pass?.viewProj && (gpuParticles.aliveCount || gpuParticles.pendingSpawns || splatScene.layers.size || window.kaijuManager?._activeBeams?.size)) fsr2Pass.under(bloomPass.sceneFBO);
+        // v401 — GPU particle system. Update + render alongside debris
+        // so the same blend/depth-write state expectations hold. The
+        // camera passed here needs viewProj/right/up; the engine's
+        // camera class exposes them.
+        if (gpuParticles?.isSupported()) {
+            gpuParticles.update(dt);
+            markStays(true); gpuParticles.render(camera); markStays(false);
+        }
+        try { splatScene.draw(camera); } catch (e) { /* render-loop must not throw */ }
+        try { window.rigSystem?.drawOverlays?.(camera.viewProj, gl); } catch (e) {}
         // v796 — beam ribbons. Iterate kaijuManager._activeBeams (set by camera
         // while LMB held + beam attack). Skipped when no entries.
         try {
@@ -9383,17 +9395,6 @@ function loop(t, xrFrame) {
                 }
             }
         } catch (e) { /* render-loop must not throw */ }
-        // Round 43r - OGRE defender turrets (half-dome + rotating tube)
-        // rendered as a dedicated instanced pass. Empty list when no OGRE
-        // active so cost is zero outside the scenario.
-        if (ogreScenario.active) {
-            turretRenderer.sunDir   = renderer.sunDir;
-            turretRenderer.fogColor = renderer.fogColor;
-            turretRenderer.fogNear  = renderer.fogNear;
-            turretRenderer.fogFar   = renderer.fogFar;
-            turretRenderer.render(ogreScenario.getTurretInstances(), camera);
-        }
-        if (fsr2Pass?.viewProj) try { const C = window.magicCarpetMain; seeMore(fsr2Pass.movers, { turrets: ogreScenario.active ? ogreScenario.getTurretInstances() : [], cloths: [...(window.capeShieldManager?.shields || []).filter((s) => s.alive), ...(C?.mounted ? [C] : [])], flies: voxelFly.it?.seen?.() || [] }); } catch (e) {}
         // Round 50 — copy depth so water + particles can sample it
         // for shoreline foam + soft alpha. Round 51 — also copy color
         // so water can SSR-sample it for reflections.

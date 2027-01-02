@@ -10,6 +10,7 @@
 //   2b THE MOVERS    a box that slides, turns, does both, and is followed by the camera: with its vector its own pixels are as near to the right answer as native's, and without
 //                   it far from it; water and sparks, which have none, lose their history instead of their looks
 //   2d SWAY          the engine's own grass and clouds, told where they were and not told
+//   2e SEE-THROUGH   the engine's own splats, smoke and sparks, with the scene before them kept (the pass's under()) and not
 //   2c THE LOCKS     wires of a third of a scene pixel, against a pass whose locks are wiped every frame: their own pixels, the whole picture, and how much they shimmer
 //   3  THE ENGINE   index.html with the switch moved: the chain, the sizes, a camera that is jittered for the scene and for nothing else, a TV wall and a headset without it
 //
@@ -179,6 +180,26 @@ const swaying = partsRun.then(() => runInEngineOrigin({ engineRoot: ENG, timeout
         out.err = gl.getError(); return out;
     }` }));
 
+// 2e: a scan and gpuParticles over the small land, with the picture before them kept and not, against the right answer
+const through = swaying.then(() => runInEngineOrigin({ engineRoot: ENG, timeoutMs: 120000, script: `async () => {
+        const LAB = ${LAB}, out = {}, { SplatScene } = await import("/gpu/SplatScene.js"), { GPUParticles } = await import("/render/GPUParticles.js"), L = await LAB({ W: 210, H: 150 }), { gl, W, H } = L, size = W * H, real = Math.random;
+        // a ball of splats, chequered: a thick one is a shell of small ones, a thin one a mist of large ones
+        const ball = (n, op, big) => { let s = 11; const R = () => (s = s * 16807 % 2147483647) / 2147483647, c = { count: n, positions: new Float32Array(n * 3), scales: new Float32Array(n * 3).fill(big), rotations: new Float32Array(n * 4), colors: new Uint8Array(n * 4) }; for (let i = 0; i < n; i++) { const u = R() * 2 - 1, a = R() * 6.2832, q = Math.sqrt(1 - u * u), r = op < 100 ? Math.cbrt(R()) : 1, p = [q * Math.cos(a) * r, u * r, q * Math.sin(a) * r]; c.positions.set(p, i * 3); c.rotations[i * 4] = 1; c.colors.set((Math.floor(p[0] * 4 + 9) + Math.floor(p[1] * 4 + 9)) & 1 ? [230, 210, 60, op] : [40, 60, 160, op], i * 4); } return c; };
+        const near = { x: 0, y: 1.7, z: 3, pitch: -0.05 }, walk = (i) => ({ ...near, x: -0.6 + i * 0.04 }), thick = [4000, 250, 0.04], smoke = { count: 12, shape: 4, size: 0.5, speed: 2.5, g: 0.5, color: [0.75, 0.75, 0.78] }, spark = { count: 3, shape: 1, size: 0.06, speed: 4, g: 6, color: [1, 0.7, 0.3] };
+        const runs = { scanPast: [thick, walk], scanMoves: [thick, () => near, (i) => [-0.5 + i * 0.05, 1.6, -3]], scanStill: [thick, () => near], mistPast: [[1500, 60, 0.1], walk], smoke: [smoke, () => near], smokePast: [smoke, walk], sparks: [spark, () => near] };
+        for (const [name, [what, cam, at]] of Object.entries(runs)) { const n = 24, last = 2, a = L.make(), o = L.make(), r = out[name] = { native: 0, without: 0, kept: 0, px: 0 }; let S = null, P = null;
+            if (Array.isArray(what)) { S = new SplatScene(gl, { width: W, height: H }, { autoSave: false }); S.loadParsed(ball(...what), "x"); S.placeAt(0, 1.6, -3, 1); } else P = new GPUParticles(gl, { maxParticles: 4000, maxSpawnsPerFlush: 500, gravity: what.g, drag: 0.4 });
+            let s3 = 3; const step = () => { Math.random = () => (s3 = s3 * 16807 % 2147483647) / 2147483647; P.spawnBurst({ x: 0, y: 0.6, z: -2.5, life: 1.2, spreadAngle: 0.7, ...what }); Math.random = real; P.update(1 / 60); }; if (P) for (let i = 0; i < 40; i++) step();
+            const eye = (p) => Object.assign(L.look(L.cam(), p), { fovY: Math.PI / 4, yaw: 0, pitch: p.pitch }), over = (c) => { gl.enable(gl.DEPTH_TEST); if (P) P.render(c); else S.draw(c); };
+            for (let i = 0; i < n; i++) { const p = cam(i); if (P) step(); else if (at) S.setPosition(...at(i));
+                const go = (pass, keep) => { const c = eye(p); pass.begin(c); L.draw(L.low, c); if (keep) pass.under(L.low.fbo); over(c); pass.end(c); L.copy(L.low, pass); pass.render(L.low.dep, L.low.tex, L.low.tex); return L.read(L.out); }, x = go(a, true), y = go(o, false); if (i < n - last) continue;
+                const s = new Float32Array(size * 3); for (let q = 0; q < 64; q++) { const c = eye(p), dx = ((q % 8 + 0.5) / 8 - 0.5) * 2 / W, dy = (((q >> 3) + 0.5) / 8 - 0.5) * 2 / H; for (const m of [c.viewProj, c.projMatrix]) for (let k = 0; k < 16; k += 4) { m[k] += dx * m[k + 3]; m[k + 1] += dy * m[k + 3]; } L.draw(L.big, c); over(c); const z = L.read(L.big); for (let m = 0, j = 0; m < z.length; m += 4) for (let u = 0; u < 3; u++) s[j++] += z[m + u] / 64; }
+                const c = eye(p); L.draw(L.big, c); const bare = L.read(L.big); over(c); const pics = { native: L.read(L.big), without: y, kept: x }, own = (j) => [0, 1, 2].some((u) => Math.abs(bare[j * 4 + u] - s[j * 3 + u]) > 12);
+                for (const q in pics) { let e = 0, m = 0; for (let j = 0; j < size; j++) if (own(j)) for (let u = 0; u < 3; u++) { e += (pics[q][j * 4 + u] - s[j * 3 + u]) ** 2; m++; } r[q] += 10 * Math.log10(65025 * m / e) / last; r.px = m / 3; } }
+            a.release(); o.release(); S?.dispose(); P?.destroy(); }
+        out.err = gl.getError(); return out;
+    }` }));
+
 // the page with its own server behind it: without one the engine shows an empty stage
 const engine = async () => {
     const pw = resolvePlaywright(createRequire(import.meta.url)), skip = browserSkipReason(pw); if (skip) return { reason: skip };
@@ -231,6 +252,11 @@ const engine = async () => {
             const sways = (n) => new Promise((done) => { const was = Fsr2Pass.prototype.render; let k = 0; Fsr2Pass.prototype.render = function (...a) { was.apply(this, a); if (++k < n) return; Fsr2Pass.prototype.render = was; const M = new Float32Array(this.width * this.height * 4); gl.bindFramebuffer(gl.FRAMEBUFFER, this.move.fbo); gl.readPixels(0, 0, this.width, this.height, gl.RGBA, gl.FLOAT, M); gl.bindFramebuffer(gl.FRAMEBUFFER, null); let c = 0; for (let j = 3; j < M.length; j += 4) if (M[j] === 0.5) c++; done(c); }; });
             const grassWas = w._gfxSettings.grass; w._gfxSettings.grass = true; up = 6; stand(); await sleep(600); R.grass = await sways(3); w._gfxSettings.grass = false; await sleep(200); R.bare = await sways(3);
             up = 50; stand(); cam.pitch = 0.5; await sleep(200); R.sky = await sways(3); let fly = true; const on = () => { if (!fly) return; cam.position.x += 0.8; cam.pitch = 0.5; requestAnimationFrame(on); }; on(); R.flown = await sways(4); fly = false; w._gfxSettings.grass = grassWas;
+            // a scan and smoke, 12 in front of the eye, and a creature: who is drawn when, and where the picture from before them differs from the one after
+            bridge.getVisibleEntities = () => [{ id: "t", kind: "prop", assetId: "sea_turtle", x: far[0], y: far[1], z: far[2] - 4, scaleX: 0.25, scaleY: 0.4, scaleZ: 0.2 }]; up = 50; const n3 = 400, scan = { count: n3, positions: new Float32Array(n3 * 3).map((_, i) => Math.sin(i * 12.9)), scales: new Float32Array(n3 * 3).fill(0.15), rotations: new Float32Array(n3 * 4).map((_, i) => i % 4 ? 0 : 1), colors: new Uint8Array(n3 * 4).fill(250) };
+            const veils = () => new Promise((done) => { const log = [], undo = [], wrap2 = (o, fn, name) => { const was = o[fn], own = Object.hasOwn(o, fn); o[fn] = function (...a) { log.push(name); return was.apply(this, a); }; undo.push(() => { if (own) o[fn] = was; else delete o[fn]; }); }; let k = 0; wrap2(w.entityMeshRenderer, "render", "creatures"); wrap2(pass, "under", "kept"); wrap2(w.gpuParticles, "render", "particles"); wrap2(w.splatScene._ref, "draw", "scan");
+                const was = Fsr2Pass.prototype.render; Fsr2Pass.prototype.render = function (...a) { const order = log.join(" "); log.length = 0; was.apply(this, a); if (++k < 3) return; Fsr2Pass.prototype.render = was; undo.forEach((u) => u()); let px = [0, 0]; if (this.veiled) { const rd = (t) => { const b = new Float32Array(this.width * this.height * 4), f = gl.createFramebuffer(); gl.bindFramebuffer(gl.FRAMEBUFFER, f); gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, t, 0); gl.readPixels(0, 0, this.width, this.height, gl.RGBA, gl.FLOAT, b); gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.deleteFramebuffer(f); return b; }, x = rd(this.bare.tex), y = rd(a[1]); for (let j = 0; j < x.length; j += 4) if (Math.abs(x[j] - y[j]) + Math.abs(x[j + 1] - y[j + 1]) > 0.02) px[j / 4 % this.width < this.width / 2 ? 0 : 1]++; } done({ order, veiled: !!this.veiled, px }); }; });
+            w.gpuParticles.clear(); stand(); await sleep(200); R.clear = await veils(); w.splatScene._ref.loadParsed(scan, "gate"); w.splatScene._ref.placeAt(far[0] - 3, far[1], far[2], 1); for (let i = 0; i < 30; i++) w.gpuParticles.spawn({ x: far[0] + 3 + Math.sin(i), y: far[1] + Math.cos(i * 3), z: far[2], life: 60, size: 0.6, shape: 4, r: 1, g: 1, b: 1 }); const fall = w.gpuParticles.gravity; w.gpuParticles.gravity = 0; stand(); await sleep(200); R.veils = await veils(); w.gpuParticles.gravity = fall; w.splatScene._ref.removeLayer("main"); await sleep(200); R.only = await veils(); w.gpuParticles.clear(); stand(); await sleep(200); R.gone = await veils(); bridge.getVisibleEntities = real2;
             return R;
         });
         return { result, errors };
@@ -322,6 +348,15 @@ console.log("\n2d. WHAT SWAYS AND DRIFTS (dB over the grass's or the clouds' own
         ok("   ...and to an eye that stays they say nothing: the same picture to the bit", b.same && b.px === 0 && b.untold > 40, f(b)); }
 }
 
+console.log("\n2e. WHAT IS SEE-THROUGH AND HAS NO DEPTH (dB over its own pixels: native, FSR 2 without the picture from before it, and with)");
+{
+    const r = await through, P = r.result || {}, f = (q) => `native ${q.native.toFixed(1)}, without ${q.without.toFixed(1)}, with ${q.kept.toFixed(1)}; ${q.px} pixels`; ok("   all seven drawn, and no GL error", Object.keys(P).length === 8 && P.err === 0, r.reason || J(r.pageErrors || ""));
+    //              name, nearer than without it by, and than native by
+    const W = { scanPast: ["*** A SCAN WALKED PAST ***", 5, 2.5], scanMoves: ["a scan that moves", 6, 3.5], mistPast: ["a mist of splats walked past", 1.5, 3], smoke: ["smoke", 0.4, 4], smokePast: ["smoke walked past", 2.5, 3], sparks: ["sparks", 1.5, 2.5] };
+    for (const [k, [name, more, past]] of Object.entries(W)) if (P[k]) ok(`!! ${name}: its old picture goes, and it is nearer the answer than without and than native`, P[k].kept > P[k].without + more && P[k].kept > P[k].native + past && P[k].px > 3000, f(P[k]));
+    if (P.scanStill) ok("!! ...and a scan that stands before an eye that stays gives up less than 0.8 dB for it", P.scanStill.kept > P.scanStill.without - 0.8 && P.scanStill.kept > P.scanStill.native + 5, f(P.scanStill));
+}
+
 console.log("\n3. THE ENGINE, RUNNING IT");
 {
     const r = await engineRun;
@@ -341,6 +376,7 @@ console.log("\n3. THE ENGINE, RUNNING IT");
         ok("!! standing still they have no box at all, and the pass is given the scene before its water and particles and after", Q.n === 0 && Q.c.every((c) => c.held === 0 && c.loose === 0 && c.own > 150) && Q.thin, J([Q.n, Q.thin]));
         ok("!! a box with the eye in it holds what is in it too", I.n === 1 && I.c.every((c) => c.own > 150 && c.held === c.own), I.c.map((c) => `${c.held} of ${c.own}`).join("; "));
         ok("!! the engine's own grass tells it of its sway, its clouds only when the eye flies, and nobody else says a thing", R0.grass > 300 && R0.bare === 0 && R0.sky === 0 && R0.flown > 300, J([R0.grass, R0.bare, R0.sky, R0.flown]));
+        ok("!! *** A SCAN AND SMOKE *** in the running engine: drawn after every creature, the picture from before them kept just then, and it differs where each of them is; smoke alone is enough, and with neither there, before or after, nothing is kept", R0.clear.order === "creatures particles scan" && !R0.clear.veiled && R0.veils.order === "creatures kept particles scan" && R0.veils.veiled && R0.veils.px.every((n) => n > 300) && R0.only.veiled && R0.only.px[0] < 50 && R0.only.px[1] > 300 && !R0.gone.veiled, J([R0.clear, R0.veils, R0.only, R0.gone]));
         const B = R0.bones, K = R0.cape, sum = (L) => L.c.reduce((a, c) => [a[0] + c.own, a[1] + c.held], [0, 0]);
         ok("!! *** A CREATURE THAT STANDS AND MOVES ITS LIMBS, AND A CAPE ***, in the running engine, its bones asked of the card: boxes for what moves and no more, and nearly every pixel held", B.n >= 1 && B.n <= 3 && sum(B)[0] > 150 && K.n > 12 && K.n <= 24 && sum(K)[0] > 150 && sum(K)[1] / sum(K)[0] > 0.9, `bones ${B.n}: ${sum(B)}; cape ${K.n}: ${sum(K)}`);
     }
@@ -390,3 +426,7 @@ process.exit(fails ? 1 : 0);
 // jitter left in; a cloud wherever the slab is, one no farther than an arm, the eye's step turned round, one told to an eye that stays, told over the land (GREEN until pillars stood before the sky), and farther off than the sky's own
 // depth, WHICH WAS IN THE FIRST DRAFT: it threw the history away near the horizon, and a camera that only looked up did not show it; a puff over the land, its last eye forgotten, its whole square, one told to an eye that stays; and nobody
 // asked at all. A viewport set again before they draw was taken out and nothing missed it, so it stayed out.
+//
+// AND FOR THE SPLATS, THE SMOKE AND THE BEAMS, 2027-01-01: 10 faults in copies, against sections 2e and 3, control green, all RED: the question never asked of them; the finished picture compared with itself; under() keeping nothing, not
+// giving the scene back, and never forgotten; a change counted only when it is large; and in main.js the picture kept when there is nothing, kept for scans only, kept after they are drawn, and the smoke drawn before the creatures again.
+// The engine's five were GREEN at first because the copies were links and the page's server served the real files: they need real ones.

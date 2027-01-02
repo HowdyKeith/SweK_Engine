@@ -25,9 +25,9 @@ It ends with `DONE` and names the files to send back, all in `WebGLEngine\rig-ou
 
 When both are in, the folder can be deleted.
 
-**With things that move in view:** `node tools\ship\upscalerCardRun.mjs --movers`. Two views, one with 18 creatures walking and 6 capes and one in the grass under the clouds, and
-FSR 2 twice: told where each bone, square of cloth, blade and cloud was a frame ago, and not told (`fsr2untold`). The difference in its pass is what the boxes cost the card; what they
-cost the processor is said beside it, and is in both. In its pictures "standing still" is the camera: the creatures walk on. It leaves one `.json` and two `.jpg`.
+**With things that move in view:** `node tools\ship\upscalerCardRun.mjs --movers`. Three views: 18 creatures walking and 6 capes; in the grass under the clouds; and a scan of
+60,000 splats with smoke beside it. FSR 2 twice: told where each bone, square of cloth, blade and cloud was a frame ago and what the picture was before the scan and the smoke, and not told (`fsr2untold`). The difference in its pass is what that costs the card; what they
+cost the processor is said beside it, and is in both. In its pictures "standing still" is the camera: the creatures walk on. It leaves one `.json` and three `.jpg`.
 
 ## The first runs (2027-01-01, commit a85efb2f)
 
@@ -62,3 +62,18 @@ The pictures were taken at different moments of the walk, so they do not say whi
 
 **The Intel's run stopped** (`TROUBLE: Timeout 60000ms`) and measured nothing. That was the script's fault: it waited for the creatures before it stood the camera in front of them,
 and what the camera does not see is not loaded. Put right the same day; the Intel's numbers are still wanted.
+
+## The movers, the grass and the clouds (2027-01-01, commit b8c217fc, before the splats and the smoke)
+
+`render/upscalers-rig-gtx1080-movers2.json` and `render/upscalers-rig-intel-movers2.json`, as they came. Half the frames this fast or faster, in milliseconds, and in brackets FSR 2's own pass:
+
+| | native | bilinear | FSR 2 not told | FSR 2 told |
+|---|---|---|---|---|
+| GTX 1080, creatures and capes | 15.4 | 11.2 | 12.6 (0.93) | 13.1 (1.21) |
+| Intel UHD 620, creatures and capes | 211.7 | 108.6 | 156.8 (33.4) | 155.8 (38.2) |
+| GTX 1080, second view | 8.7 | 7.9 | 9.4 (0.95) | 9.4 (1.03) |
+| Intel UHD 620, second view | 70.1 | 38.6 | 75.5 (33.8) | 77.1 (35.3) |
+
+- **Telling it of all that moves** costs the 1080 0.28 ms with about 200 boxes and the grass in view (the boxes alone were 0.05), and the Intel 5 ms of 156, less than its rounds differ by.
+- **The second view is not what its name says.** The pictures show the camera inside a hillside: no grass and no clouds. What they cost in a view full of them is still not measured. The script looks for an open meadow now.
+- **On the Intel FSR 2's pass takes 33 ms whatever is in view**, so it saves time only where the scene is heavy, and bilinear is quicker everywhere. FAST staying on bilinear holds.

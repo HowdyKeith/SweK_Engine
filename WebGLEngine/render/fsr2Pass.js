@@ -8,6 +8,7 @@
 //   begin(camera)        moves the camera's matrices by this frame's jitter, IN PLACE: whatever draws the scene reads those arrays. viewProj is the matrix without it
 //   end(camera)          gives the matrices back. Nothing outside the scene -- picking, labels, the next frame's motion -- may see the jitter
 //   movers, also         render/fsr2Movers.js: what moves by itself, told before end(); and who draws its own way back: 0.5 in its alpha, where a box has 1
+//   under(fbo)           before the splats, gpuParticles and beams are drawn: the scene without them is kept, for the same question as the water's
 //   render(depthTex, ..) after bloomPass's composite has written inputFBO: the history, the sharpened picture to outputFBO (null = screen), this frame's depth
 //
 // WHAT THE SHADER DOES at a display pixel (tools/ship/fsr2Pass-selfcheck.mjs holds the parts to their CPU twins, and the whole to a picture with 64 samples a pixel):
@@ -23,10 +24,11 @@
 //
 // WHAT MOVES BY ITSELF. Creatures, their limbs, projectiles, loose cubes, turrets, cloths and flies are taken back with their boxes (render/fsr2Movers.js). The grass and the
 // clouds draw their own way back into the same picture (`also`: functions, each handed this frame's and the last one's matrices from the eye), the clouds only while the eye
-// flies. Water and particles are see-through and leave no depth, so there is nothing to take back: where the scene changed when they were drawn, the history counts for less.
+// flies. Water, particles, splats and beams are see-through and leave no depth, so there is nothing to take back: where the scene changed when they were drawn, the history counts for less.
+// For splats and gpuParticles both were tried (2027-01-01): each drawn a second time to say where it was gave a scan walked past 6 dB, smoke -2, and this, which costs one copy, 8 and 1.
 //
-// *** WHAT IT DOES NOT HAVE YET. *** Splats, a limb cut off and flying, and gpuParticles are looked up where they would have been had they stood still, and only the box keeps
-// their old picture from trailing. A line that is only painted has no lock, and may shimmer. Both are in tools/ship/nextRounds.mjs.
+// *** WHAT IT DOES NOT HAVE YET. *** A limb cut off and flying is looked up where it would have been had it stood still, and only the box keeps its
+// old picture from trailing. A line that is only painted has no lock, and may shimmer. Both are in tools/ship/nextRounds.mjs.
 import { makeJitterState, jitterCurrent, advanceJitter } from "./jitter.mjs";
 import { Movers, MOVER_FLOATS, MOVERS_VERT_GLSL, MOVERS_FRAG_GLSL } from "./fsr2Movers.js";
 import { FSR1_VERT_GLSL, RCAS_FRAG_GLSL } from "./fsr1Pass.js";
@@ -43,7 +45,7 @@ export const FSR2_NEARER = 0.9;
 export const FSR2_FORGET = 8;
 /** The share of a scene pixel the camera's own step must have slid a nearer thing by, before the strict question is asked. */
 export const FSR2_SLID = 0.1;
-/** Water and particles: where they change a scene pixel by a quarter it counts as theirs, and a history a quarter away from what is there is worth nothing. */
+/** Water, particles and splats: where they change a scene pixel by a quarter it counts as theirs, and a history a quarter away from what is there is worth nothing. */
 export const FSR2_THIN = 4, FSR2_THIN_DIFFERS = 4;
 /** A thin thing is nearer than this share of the distance to what is on both sides of it. */
 export const FSR2_LOCK_BEFORE = 0.95;
@@ -96,6 +98,8 @@ uniform mat4 uBack, uBackSky;        // this frame's clip space to the last one'
 uniform float uStep;                 // how far the eye went, times the scene pixels a unit covers at distance 1
 uniform sampler2D uSolid, uFull;     // the scene before its water and particles were drawn, and after
 uniform bool uThin;                  // are there such two
+uniform sampler2D uUnder;            // and before its splats, gpuParticles and beams, which come before the water
+uniform bool uVeiled;                // are there any
 uniform bool uFresh;                 // no history yet
 uniform sampler2D uLocks;            // the last frame's locks
 uniform float uLife;                 // a lock's share of its life in one frame
@@ -117,6 +121,9 @@ vec4 smoothHist(vec2 uv) {
        + (H(x0.x, x3.y) * w0.x + H(x12.x, x3.y) * w12.x + H(x3.x, x3.y) * w3.x) * w3.y;
 }
 
+// by what share of itself a colour is another
+float changed(vec3 a, vec3 b) { vec3 z = abs(a - b) / (max(a, b) + 0.1); return max(z.r, max(z.g, z.b)); }
+
 void main() {
   ivec2 size = textureSize(uTex, 0), top = size - 1;
   vec2 uv = gl_FragCoord.xy / uOut, p = uv * vec2(size) - 0.5 + uJit;
@@ -129,7 +136,7 @@ void main() {
     vec2 o = p - vec2(t); float g = texelFetch(uIs, k, 0).g; if (g > 0.0) { light += y.x; lit += 1.0; }
     float w = lz(o.x) * lz(o.y), d = texelFetch(uDepth, k, 0).r;
     sum += c * w; all += w; lo = min(lo, c); hi = max(hi, c); ylo = min(ylo, y); yhi = max(yhi, y);
-    if (uThin) { vec3 s = texelFetch(uSolid, k, 0).rgb, f = texelFetch(uFull, k, 0).rgb, z = abs(f - s) / (max(f, s) + 0.1); thin = max(thin, max(z.r, max(z.g, z.b))); }
+    if (uThin) { vec3 s = texelFetch(uSolid, k, 0).rgb; thin = max(thin, changed(s, texelFetch(uFull, k, 0).rgb)); if (uVeiled) thin = max(thin, changed(texelFetch(uUnder, k, 0).rgb, s)); }
     if (abs(o.x) < 1.0 && abs(o.y) < 1.0) { if (d < dn) { dn = d; near = k; } if (g < 0.0 && max(abs(o.x), abs(o.y)) < ${f1(FSR2_LOCK_REACH)}) { seenThin = 1.0; mine = max(mine, -1.0 / g); } }
   }
   vec3 now = clamp(sum / max(all, 1e-4), lo, hi);
@@ -248,10 +255,10 @@ export class Fsr2Pass {
         this.reset();
     }
 
-    /** The eight textures given back; the next resize makes them again. */
+    /** Its textures given back; the next resize makes them again. */
     release() {
-        for (const t of [this.src, ...this.hist, ...this.was, this.move, ...this.locks]) if (t) { this.gl.deleteFramebuffer(t.fbo); this.gl.deleteTexture(t.tex); }
-        this.src = this.move = null; this.hist = []; this.was = []; this.locks = []; this.width = this.height = this.outWidth = this.outHeight = 0; this.last = this.now = null; this.movers?.clear();
+        for (const t of [this.src, ...this.hist, ...this.was, this.move, this.bare, ...this.locks]) if (t) { this.gl.deleteFramebuffer(t.fbo); this.gl.deleteTexture(t.tex); }
+        this.src = this.move = this.bare = null; this.hist = []; this.was = []; this.locks = []; this.width = this.height = this.outWidth = this.outHeight = 0; this.last = this.now = null; this.movers?.clear();
     }
 
     /** Forget the history: the next frame starts one. */
@@ -266,9 +273,17 @@ export class Fsr2Pass {
         if (!this.ok || !this.src) return;
         const [jx, jy] = jitter || jitterCurrent(this.jitter), vp = Float32Array.from(camera.viewProj), e = camera.viewEye || camera.position;
         this.now = { vp, proj: camera.projMatrix && Float32Array.from(camera.projMatrix), jit: [jx, jy], eye: [e.x, e.y, e.z] };
-        this.viewProj = vp;
+        this.viewProj = vp; this.veiled = false;
         for (const m of [camera.viewProj, camera.projMatrix]) if (m) shift(m, 2 * jx / this.width, 2 * jy / this.height);
         if (!jitter) advanceJitter(this.jitter);
+    }
+
+    /** What is see-through is about to be drawn into `fbo`, the scene's, and before the copy render() is given: this is how it looks without. Once a frame, and only when there is such a thing. */
+    under(fbo) {
+        if (!this.viewProj) return;
+        const gl = this.gl, { width: w, height: h } = this; this.bare ??= this._target(w, h, gl.RGBA16F, gl.NEAREST);
+        gl.bindFramebuffer(gl.READ_FRAMEBUFFER, fbo); gl.bindFramebuffer(gl.DRAW_FRAMEBUFFER, this.bare.fbo); gl.blitFramebuffer(0, 0, w, h, 0, 0, w, h, gl.COLOR_BUFFER_BIT, gl.NEAREST);
+        gl.bindFramebuffer(gl.FRAMEBUFFER, fbo); this.veiled = true;
     }
 
     end(camera) {
@@ -305,14 +320,14 @@ export class Fsr2Pass {
             gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, depthTex); for (const draw of this.also) draw(v); gl.bindVertexArray(this.vao);
         }
         this.boxesDrawn = n; this.movers.turn();
-        at = on("accum", this.hist[0].fbo, this.outWidth, this.outHeight, [["uTex", this.src.tex], ["uDepth", depthTex], ["uHist", this.hist[1].tex], ["uWas", this.was[1].tex], ["uMove", this.move.tex], ["uSolid", solidTex], ["uFull", fullTex], ["uLocks", this.locks[1].tex], ["uIs", this.was[0].tex]]);
+        at = on("accum", this.hist[0].fbo, this.outWidth, this.outHeight, [["uTex", this.src.tex], ["uDepth", depthTex], ["uHist", this.hist[1].tex], ["uWas", this.was[1].tex], ["uMove", this.move.tex], ["uSolid", solidTex], ["uFull", fullTex], ["uLocks", this.locks[1].tex], ["uIs", this.was[0].tex], ["uUnder", this.veiled ? this.bare.tex : null]]); gl.uniform1i(at("uVeiled"), this.veiled ? 1 : 0);
         gl.uniform2f(at("uOut"), this.outWidth, this.outHeight); gl.uniform2f(at("uJit"), ...now.jit); gl.uniform2f(at("uJitWas"), ...(last || now).jit); gl.uniform2f(at("uToInvW"), ...r.toInvW);
         gl.uniformMatrix4fv(at("uBack"), false, Float32Array.from(r.back)); gl.uniformMatrix4fv(at("uBackSky"), false, Float32Array.from(r.sky)); gl.uniform1i(at("uFresh"), last ? 0 : 1); gl.uniform1f(at("uLife"), FSR2_LOCK_ROUNDS / this.jitter.phaseCount); gl.uniform1i(at("uThin"), solidTex && fullTex ? 1 : 0);
         gl.uniform1f(at("uStep"), last ? Math.hypot(...now.eye.map((v, i) => v - last.eye[i])) * Math.hypot(now.vp[1], now.vp[5], now.vp[9]) * this.height / 2 : 0);
         gl.drawArrays(gl.TRIANGLES, 0, 3);
         at = on("rcas", this.outputFBO || null, this.outWidth, this.outHeight, [["uTex", this.hist[0].tex]]);
         gl.uniform1f(at("uSharp"), this.sharpness); gl.drawArrays(gl.TRIANGLES, 0, 3);
-        for (let i = 8; i >= 0; i--) { gl.activeTexture(gl.TEXTURE0 + i); gl.bindTexture(gl.TEXTURE_2D, null); }
+        for (let i = 9; i >= 0; i--) { gl.activeTexture(gl.TEXTURE0 + i); gl.bindTexture(gl.TEXTURE_2D, null); }
         gl.bindVertexArray(null);
         this.hist.reverse(); this.locks.reverse(); this.was.reverse(); this.last = now; this.now = null;
     }
