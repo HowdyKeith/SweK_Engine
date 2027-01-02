@@ -1,0 +1,18 @@
+{
+ "version": 1,
+ "id": "gate-cloudlabsky-555c72e0-tr0x19",
+ "kind": "gate",
+ "gate": "tools/ship/cloudLabSky-selfcheck.mjs",
+ "target": {
+  "gpu": "any",
+  "peers": [
+   "Greener",
+   "greener"
+  ],
+  "platform": "win32"
+ },
+ "created": "2027-01-02T17:39:09Z",
+ "commit": "555c72e0319d6bb33e8957a2eeeeeb7568ea5a67",
+ "by": "vm",
+ "note": "cloud sky times on the GTX 1080 (C1, C2); the first job drew in software"
+}
