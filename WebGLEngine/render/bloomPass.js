@@ -396,6 +396,7 @@ export class BloomPass {
         this.eyeRect = [0, 0, 1, 1];
         // Round 49 — outline pass
         this.outlineStrength = 0.85;
+        this.outlineLater = false;   // true: the composite leaves them out, and who set it draws them after its own work, by outlineLook() (render/outlineLate.mjs)
         this.outlineColor = [0.05, 0.05, 0.08];
         // Round 52 — SSAO
         this.ssaoStrength = 0.85;       // 0 = off, 1 = full
@@ -565,6 +566,9 @@ export class BloomPass {
     }
 
     /** The camera this frame was drawn with, as the matrix it was drawn with; null = the engine's own lens. One call per eye in a headset, after setEyeRect(). */
+    /** The outlines as the composite would draw them, and what it does to the picture after: null when they are off. */
+    outlineLook() { const strength = this.outlineStrength ?? 0.85; return strength > 0.001 ? { strength, color: this.outlineColor ?? [0.05, 0.05, 0.08], vignette: this.vignetteStrength ?? 0.45, tintAway: this.tintAway } : null; }
+
     setView(viewProj) { this._view = viewProj; }
 
     /** What the corner shading needs of it: where the ray through a uv goes (uv * xy + zw, one unit deep) and 1 / distance of a depth value (depth * x + y). */
@@ -920,7 +924,7 @@ export class BloomPass {
         gl.activeTexture(gl.TEXTURE2);
         gl.bindTexture(gl.TEXTURE_2D, this.sceneDepth);
         gl.uniform1i(gl.getUniformLocation(this.compositeProg, "uSceneDepth"), 2);
-        gl.uniform1f(gl.getUniformLocation(this.compositeProg, "uOutlineStrength"), this.outlineStrength ?? 0.85);
+        gl.uniform1f(gl.getUniformLocation(this.compositeProg, "uOutlineStrength"), this.outlineLater ? 0 : this.outlineStrength ?? 0.85);
         gl.uniform3fv(gl.getUniformLocation(this.compositeProg, "uOutlineColor"), this.outlineColor ?? [0.05, 0.05, 0.08]);
         gl.uniform2f(gl.getUniformLocation(this.compositeProg, "uTexelSize"), 1.0 / this.width, 1.0 / this.height);
         // Round 52 — SSAO multiplier binding

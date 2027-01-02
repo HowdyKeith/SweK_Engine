@@ -80,7 +80,7 @@ const MUTATIONS = [
       file: "physics/sph/kernels.js", find: "15 / (Math.PI * _p6(h))", replace: "14 / (Math.PI * _p6(h))",
       breaks: "SPH pressure -- the kernel would not integrate to 1" },
     { name: "SPH pressure loses its density symmetry (momentum invented)",
-      file: "physics/sph/sph.js", find: "(a.p/(a.rho*a.rho) + b.p/(b.rho*b.rho))", replace: "(a.p/(a.rho*a.rho) + b.p/(a.rho*a.rho))",
+      file: "physics/sph/sph.js", find: "(pa/(ra*ra) + pb/(rb*rb))", replace: "(pa/(ra*ra) + pb/(ra*ra))",
       // v2886 CORRECTION. v2884 declared this ambiguity and got the direction BACKWARDS: it claimed the first
       // occurrence was the brute-force loop and therefore the one the gates exercise. IT IS THE GRID LOOP, and
       // the gates do NOT exercise it -- they use ~200 particles against a GRID_CROSSOVER of 1000. So the
@@ -88,7 +88,8 @@ const MUTATIONS = [
       // MEASURED: mutate the first occurrence and the weight check does not move at all (0.155519, identical to
       // six decimals). Mutate the second and it FAILS at 0.861836 against a 0.25 tolerance. The gate v2494 built
       // works perfectly; the mutation was never reaching it. Now replaceAll patches both paths.
-      occurrences: 2, covers: "both pressure loops (grid and brute-force) since v2886 -- replaceAll",
+      // 2027-01-01: the grid and the brute force find the pairs and one loop pushes them, so there is one place now.
+      occurrences: 1, covers: "the one pressure loop, whichever walk found the pairs",
       breaks: "momentum conservation -- the exact bug v2484 caught by hand" },
     { name: "the metaball shadow constant 32/35 becomes 33/35",
       file: "simulation/tomo/blobPhantom.js", find: "32 / 35", replace: "33 / 35",

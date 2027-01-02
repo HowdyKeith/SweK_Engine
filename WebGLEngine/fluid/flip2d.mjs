@@ -231,6 +231,12 @@ class Flip2D {
     _splat(field, wsum, w, hgt, gx, gy, val, wscale) {
         const i0 = Math.floor(gx), j0 = Math.floor(gy);
         const fx = gx - i0, fy = gy - j0;
+        if (i0 >= 0 && j0 >= 0 && i0 < w - 1 && j0 < hgt - 1) {   // all four inside: the loop below written out, in its order
+            const ex = 1 - fx, ey = 1 - fy, n = i0 + j0 * w, m = n + w; let wt;
+            wt = ex * ey * wscale; field[n] += wt * val; wsum[n] += wt; wt = fx * ey * wscale; field[n + 1] += wt * val; wsum[n + 1] += wt;
+            wt = ex * fy * wscale; field[m] += wt * val; wsum[m] += wt; wt = fx * fy * wscale; field[m + 1] += wt * val; wsum[m + 1] += wt;
+            return;
+        }
         for (let dj = 0; dj <= 1; dj++) for (let di = 0; di <= 1; di++) {
             const i = i0 + di, j = j0 + dj; if (i < 0 || j < 0 || i >= w || j >= hgt) continue;
             const wt = (di ? fx : 1 - fx) * (dj ? fy : 1 - fy) * wscale;
@@ -240,6 +246,10 @@ class Flip2D {
     _sample(field, w, hgt, gx, gy) {   // bilinear sample of a face field
         let i0 = Math.floor(gx), j0 = Math.floor(gy);
         const fx = gx - i0, fy = gy - j0; let s = 0;
+        if (i0 >= 0 && j0 >= 0 && i0 < w - 1 && j0 < hgt - 1) {   // the same, and the same order
+            const ex = 1 - fx, ey = 1 - fy, n = i0 + j0 * w, m = n + w;
+            return 0 + ex * ey * field[n] + fx * ey * field[n + 1] + ex * fy * field[m] + fx * fy * field[m + 1];
+        }
         for (let dj = 0; dj <= 1; dj++) for (let di = 0; di <= 1; di++) {
             let i = i0 + di, j = j0 + dj; i = Math.max(0, Math.min(w - 1, i)); j = Math.max(0, Math.min(hgt - 1, j));
             s += (di ? fx : 1 - fx) * (dj ? fy : 1 - fy) * field[i + j * w];
@@ -285,6 +295,17 @@ class Flip2D {
                 ? (this.u[this.ui(i + 1, j)] - this.u[this.ui(i, j)] + this.v[this.vi(i, j + 1)] - this.v[this.vi(i, j)]) : 0;
         }
         const invDt = 1.0 / dt;
+        // The fluid cells inside the border, in the order the sweeps visit them, with how many of each one's four neighbors are open. The cells' kinds hold still while the pressure is found, so this is
+        // asked once a projection and not once a cell a sweep. A neighbor that is not fluid is read all the same: its pressure is made 0 first, and + 0 changes no sum that began at 0.
+        const nc = nx * ny, wet = this._wet && this._wet.length === nc ? this._wet : (this._wet = new Int32Array(nc)), open = this._open && this._open.length === nc ? this._open : (this._open = new Uint8Array(nc));
+        const wetCells = () => {
+            const T = this.type; let n = 0;
+            for (let j = 1; j < ny - 1; j++) for (let i = 1, c = this.ci(1, j); i < nx - 1; i++, c++) {
+                if (T[c] !== FLUID) continue;
+                wet[n] = c; open[n++] = (T[c - 1] !== SOLID) + (T[c + 1] !== SOLID) + (T[c - nx] !== SOLID) + (T[c + nx] !== SOLID);
+            }
+            return n;
+        };
         // v3225 -- THE DEVICE BRANCH. OPT-IN, and it REFUSES rather than falling back silently: a solver that
         // quietly ran on the CPU when asked for the GPU would make multigrid.html's numbers meaningless and
         // would be the "flag that lies about which code ran" voxel-viewer already refuses to be (v2866).
@@ -309,34 +330,27 @@ class Flip2D {
             // warm-start RBGS residual ~0.23 vs fresh ~0.12 on the same dynamic frames.
             this.p.fill(0);
             const om = this.omega;
+            const n = wetCells(), p = this.p, div = this.div, order = new Int32Array(n); let m = 0, turn = 0;
+            for (let color = 0; color < 2; color++) { for (let q = 0; q < n; q++) { const c = wet[q]; if ((((c % nx) + ((c / nx) | 0)) & 1) === color && open[q] > 0) order[m++] = q; } if (!color) turn = m; }
             for (let it = 0; it < this.iters; it++) {
                 for (let color = 0; color < 2; color++) {
-                    for (let j = 1; j < ny - 1; j++) for (let i = 1; i < nx - 1; i++) {
-                        if (((i + j) & 1) !== color) continue;
-                        const c = this.ci(i, j); if (this.type[c] !== FLUID) continue;
-                        const tL = this.type[this.ci(i - 1, j)], tR = this.type[this.ci(i + 1, j)], tD = this.type[this.ci(i, j - 1)], tU = this.type[this.ci(i, j + 1)];
-                        let denom = 0, sum = 0;
-                        if (tL !== SOLID) { denom++; if (tL === FLUID) sum += this.p[this.ci(i - 1, j)]; }
-                        if (tR !== SOLID) { denom++; if (tR === FLUID) sum += this.p[this.ci(i + 1, j)]; }
-                        if (tD !== SOLID) { denom++; if (tD === FLUID) sum += this.p[this.ci(i, j - 1)]; }
-                        if (tU !== SOLID) { denom++; if (tU === FLUID) sum += this.p[this.ci(i, j + 1)]; }
-                        if (denom > 0) { const gs = (sum - this.div[c] * invDt) / denom; this.p[c] += om * (gs - this.p[c]); }
+                    for (let s = color ? turn : 0, end = color ? m : turn; s < end; s++) {
+                        const q = order[s], c = wet[q], sum = 0 + p[c - 1] + p[c + 1] + p[c - nx] + p[c + nx];
+                        const gs = (sum - div[c] * invDt) / open[q]; p[c] += om * (gs - p[c]);
                     }
                 }
             }
         } else {
+            const n = wetCells(), div = this.div, T = this.type, over = this.overRelax;
+            // both buffers begin with 0 wherever the sweeps do not write: the first sweep reads last step's pressure, and a cell may have run dry since. No sweep ever wrote the border, and none reads it as fluid
+            if (this.iters > 0) for (let j = 1; j < ny - 1; j++) for (let i = 1, c = this.ci(1, j); i < nx - 1; i++, c++) if (T[c] !== FLUID) { this.p[c] = 0; this.pNew[c] = 0; }
             for (let it = 0; it < this.iters; it++) {
-                for (let j = 1; j < ny - 1; j++) for (let i = 1; i < nx - 1; i++) {
-                    const c = this.ci(i, j); if (this.type[c] !== FLUID) { this.pNew[c] = 0; continue; }
-                    const tL = this.type[this.ci(i - 1, j)], tR = this.type[this.ci(i + 1, j)], tD = this.type[this.ci(i, j - 1)], tU = this.type[this.ci(i, j + 1)];
-                    let denom = 0, sum = 0;
-                    if (tL !== SOLID) { denom++; if (tL === FLUID) sum += this.p[this.ci(i - 1, j)]; }
-                    if (tR !== SOLID) { denom++; if (tR === FLUID) sum += this.p[this.ci(i + 1, j)]; }
-                    if (tD !== SOLID) { denom++; if (tD === FLUID) sum += this.p[this.ci(i, j - 1)]; }
-                    if (tU !== SOLID) { denom++; if (tU === FLUID) sum += this.p[this.ci(i, j + 1)]; }
-                    this.pNew[c] = denom > 0 ? (sum - this.div[c] * invDt) / denom * this.overRelax : 0;
+                const p = this.p, to = this.pNew;
+                for (let q = 0; q < n; q++) {
+                    const c = wet[q], denom = open[q], sum = 0 + p[c - 1] + p[c + 1] + p[c - nx] + p[c + nx];
+                    to[c] = denom > 0 ? (sum - div[c] * invDt) / denom * over : 0;
                 }
-                const tmp = this.p; this.p = this.pNew; this.pNew = tmp;
+                this.p = to; this.pNew = p;
             }
         }
         // subtract pressure gradient -> divergence-free (only across non-solid faces)

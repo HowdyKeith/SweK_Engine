@@ -31,7 +31,7 @@
 // machine precision, and it is a property to TEST rather than assume: a fluid that slowly drifts across the room
 // still looks completely convincing.
 "use strict";
-import { poly6, spikyGrad, viscLaplacian } from "./kernels.js";
+import { poly6, POLY6, _p6 } from "./kernels.js";
 
 // clampPressure: a weakly-compressible fluid PUSHES; it does not PULL.
 //
@@ -83,6 +83,9 @@ const DEFAULTS = { h: 0.1, mass: 0.02, restDensity: 1000, stiffness: 3.0, viscos
  * out loud -- the alternative was re-cutting keys that four rounds of work established, against a trajectory
  * no more correct than the one they came from. Everything that is not an answer-key fixture -- the flesh, the
  * runtime, anything new -- gets the grid by default and the speedup with it.
+ *
+ * (2027-01-02) The default is now the kept list, which adds in the reference's own order: a world made with no useGrid and one made with this give the same numbers to the bit,
+ * as long as every particle is somewhere and none is flung far off. The pin stays as the statement of what the keys were taken on.
  */
 export const REFERENCE_WALK = Object.freeze({ useGrid: false });
 
@@ -169,6 +172,7 @@ function createSphWorld(opts = {}) {
     // OPT-IN, AND THE BRUTE FORCE STAYS. `useGrid: false` restores the old path exactly -- not as a courtesy, but
     // because spatialGrid-selfcheck.mjs asserts the two AGREE, and a fast path with no slow path to check it
     // against is a fast path nobody can trust. Deleting the brute force would delete the oracle.
+    // (2027-01-01) `useGrid: false` asks a kept list of near pairs and gives the same sums in the same order; `plainWalk: true` asks every pair, and is the oracle.
     const grid = new SpatialGrid(o.h);
     // v2536 measured, and the numbers were right about the IMPLEMENTATION rather than about grids:
     //     200 -> brute 0.60ms / grid 1.50ms = 0.4x   THE GRID LOSES
@@ -196,39 +200,136 @@ function createSphWorld(opts = {}) {
     // selfcheck asserts the two agree, and deleting the slow path would delete the oracle.
     //
     // Same shape as brain/flowfieldAuto.js: the engine picks by size, and either can be forced for testing.
+    //
+    // *** 2027-01-02 -- THE KEPT LIST IS THE DEFAULT, AT EVERY SIZE (Keith said yes). *** nearPairs() below. The grid asks 27 cells for every particle in every step; the list is made from cells once
+    // and asked until something has gone 0.147 h. Milliseconds a step, block of water falling, means over the rebuilds too:
+    //     128 -> grid 0.105 / list 0.054      800 -> 1.01 / 0.43      3000 -> 4.61 / 2.49      12000 -> 21.6 / 7.5      30000 -> 55.4 / 15.8
+    // It adds in the order of the walk over every pair, so the last digits of a fluid of 128 particles and more are now that walk's and not the grid's. Where there can be no list (a particle at no place, or
+    // flung so far that the cells would not fit), the old choice by size stands. `useGrid: true` still asks for the grid.
     const GRID_CROSSOVER = 128;
-    const gridWanted = () => (o.useGrid === undefined ? P.length >= GRID_CROSSOVER : !!o.useGrid);
+    let walked = null;   // "grid", "list" or "every pair": what the last search for pairs went by
+    function choose(n, h) {
+        if (o.useGrid) return "grid";
+        if (!o.plainWalk && nearPairs(n, h)) return "list";
+        return o.useGrid === undefined && !o.plainWalk && n >= GRID_CROSSOVER ? "grid" : "every pair";
+    }
 
     function addParticle(pos, vel = [0, 0, 0]) {
         P.push({ x: pos[0], y: pos[1], z: pos[2], vx: vel[0], vy: vel[1], vz: vel[2], rho: 0, p: 0 });
         return P.length - 1;
     }
 
+    // SPEED, NOT A CHANGE OF RESULT (2027-01-01): the walks below read flat arrays of numbers rather than the particles themselves, find the pairs within h once a step rather than once for the density and again
+    // for the forces, and keep the order every sum was always added in. tools/ship/sameSolvers-selfcheck.mjs holds them, to the bit, to the walk written out plainly.
+    let room = 0, X, Y, Z, VX, VY, VZ, RHO, PR, AX, AY, AZ, from, pairs = new Int32Array(1024), dist2 = new Float64Array(1024);
+    function makeRoom(n) {
+        if (n <= room) return;
+        room = Math.max(n, 2 * room, 64);
+        [X, Y, Z, VX, VY, VZ, RHO, PR, AX, AY, AZ] = Array.from({ length: 11 }, () => new Float64Array(room)); from = new Int32Array(room + 1);
+    }
+    function widen() { const a = new Int32Array(2 * pairs.length), b = new Float64Array(2 * pairs.length); a.set(pairs); b.set(dist2); pairs = a; dist2 = b; }
+    /**
+     * THE PAIRS WORTH ASKING ABOUT, for the walk over every pair (2027-01-01): those that were within `reach`, a little more than h, when the list was made, in the walk's own order. Until some particle has gone more than half of that
+     * little from where it was then, no other pair can have come within h; so the list is asked, and the walk gives the same pairs, the same distances and the same order. Whatever is at no place sends the walk back to every pair.
+     */
+    const MORE = 0.3;
+    let near = new Int32Array(1024), nearFrom = new Int32Array(1), nearN = -1, nearH = NaN, wasX, wasY, wasZ;
+    let metI = new Int32Array(1024), metJ = new Int32Array(1024), cellHead = new Int32Array(0), cellNext = new Int32Array(0);
+    function nearPairs(n, h) {
+        const far = 0.49 * MORE * h, far2 = far * far;   // 0.49 and not 0.5: what the roundings could add
+        if (!(far2 > 0)) return false;
+        let keep = nearN === n && nearH === h;
+        for (let i = 0; i < n; i++) {
+            const x = X[i], y = Y[i], z = Z[i]; if (!(x - x === 0 && y - y === 0 && z - z === 0)) { nearN = -1; return false; }
+            if (keep) { const dx = x - wasX[i], dy = y - wasY[i], dz = z - wasZ[i]; if (!(dx*dx + dy*dy + dz*dz <= far2)) keep = false; }
+        }
+        if (keep) return true;
+        const reach = h * (1 + MORE), reach2 = reach * reach; let at = 0;
+        if (nearFrom.length < n + 1) nearFrom = new Int32Array(room + 1);
+        // Cells a hair wider than the reach, so that partners are in touching cells; each particle j, in order, is told its partners i < j, and is put at the end of each one's: so every i has its j in order, as the walk does.
+        let x0 = Infinity, y0 = Infinity, z0 = Infinity, x1 = -Infinity, y1 = -Infinity, z1 = -Infinity;
+        for (let i = 0; i < n; i++) { const x = X[i], y = Y[i], z = Z[i]; if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; if (z < z0) z0 = z; if (z > z1) z1 = z; }
+        const wide = reach * (1 + 1e-6), nx = Math.floor((x1 - x0) / wide) + 1, ny = Math.floor((y1 - y0) / wide) + 1, nz = Math.floor((z1 - z0) / wide) + 1, cells = nx * ny * nz;
+        if (!(cells <= 8 * n + 4096)) { nearN = -1; return false; }   // flung far apart: the walk over every pair
+        if (cellHead.length < cells) cellHead = new Int32Array(2 * cells); if (cellNext.length < n) cellNext = new Int32Array(room); cellHead.fill(-1, 0, cells); nearFrom.fill(0, 0, n + 1);
+        for (let j = 0; j < n; j++) {
+            const x = X[j], y = Y[j], z = Z[j], cx = Math.floor((x - x0) / wide), cy = Math.floor((y - y0) / wide), cz = Math.floor((z - z0) / wide), ax = cx > 0 ? cx - 1 : 0, bx = cx + 1 < nx ? cx + 1 : cx;
+            for (let gz = cz > 0 ? cz - 1 : 0; gz <= cz + 1 && gz < nz; gz++) for (let gy = cy > 0 ? cy - 1 : 0; gy <= cy + 1 && gy < ny; gy++) for (let g = ax + nx * (gy + ny * gz), last = g + bx - ax; g <= last; g++)
+                for (let i = cellHead[g]; i >= 0; i = cellNext[i]) {
+                    const dx = X[i] - x, dy = Y[i] - y, dz = Z[i] - z; if (dx*dx + dy*dy + dz*dz > reach2) continue;
+                    if (at === metI.length) { const a = new Int32Array(2 * at), b = new Int32Array(2 * at); a.set(metI); b.set(metJ); metI = a; metJ = b; }
+                    metI[at] = i; metJ[at++] = j; nearFrom[i + 1]++;
+                }
+            const own = cx + nx * (cy + ny * cz); cellNext[j] = cellHead[own]; cellHead[own] = j;
+        }
+        if (near.length < at) near = new Int32Array(metI.length);
+        for (let i = 0; i < n; i++) nearFrom[i + 1] += nearFrom[i];
+        for (let q = 0; q < at; q++) near[nearFrom[metI[q]]++] = metJ[q];
+        for (let i = n; i > 0; i--) nearFrom[i] = nearFrom[i - 1]; nearFrom[0] = 0;
+        nearN = n; nearH = h; wasX = X.slice(0, n); wasY = Y.slice(0, n); wasZ = Z.slice(0, n);
+        return true;
+    }
+    function readPlaces() { const n = P.length; makeRoom(n); for (let i = 0; i < n; i++) { const a = P[i]; X[i] = a.x; Y[i] = a.y; Z[i] = a.z; } }
+
+    /**
+     * The pairs: particle i's partners j > i are pairs[from[i]] to pairs[from[i + 1] - 1], in the order the walk meets them, each with its squared distance. With `density`, every particle's density too.
+     * A pair is kept unless it is surely h or more apart: a place that is not a number is not surely anything, and the forces have always passed such a pair on.
+     */
+    function findPairs(density) {
+        const n = P.length, h = o.h, h2 = h * h, c = POLY6(h), m = o.mass;
+        readPlaces();
+        if (density) RHO.fill(0, 0, n);
+        let at = 0;
+        walked = choose(n, h);
+        if (walked === "grid") {
+            if (density) { grid.rebuild(P); _fieldGridStamp = _steps; }
+            for (let i = 0; i < n; i++) {
+                from[i] = at;
+                const x = X[i], y = Y[i], z = Z[i], count = grid.gather(x, y, z), near = grid.found;
+                let rho = 0;
+                for (let q = 0; q < count; q++) {
+                    const j = near[q], dx = x - X[j], dy = y - Y[j], dz = z - Z[j], r2 = dx*dx + dy*dy + dz*dz;
+                    if (r2 >= h2) continue;
+                    if (r2 < h2) { const d = h2 - r2; rho += m * (c * d * d * d); }
+                    if (j > i) { if (at === pairs.length) widen(); pairs[at] = j; dist2[at++] = r2; }
+                }
+                if (density) RHO[i] = rho;
+            }
+        } else if (walked === "list") for (let i = 0; i < n; i++) {   // the walk below over the list: every place is a number, so a pair is either within h or not
+            from[i] = at;
+            const x = X[i], y = Y[i], z = Z[i], end = nearFrom[i + 1];
+            let rho = RHO[i] + m * (c * h2 * h2 * h2);
+            for (let q = nearFrom[i]; q < end; q++) {
+                const j = near[q], dx = x - X[j], dy = y - Y[j], dz = z - Z[j], r2 = dx*dx + dy*dy + dz*dz;
+                if (r2 >= h2) continue;
+                const d = h2 - r2, w = m * (c * d * d * d); rho += w; RHO[j] += w;
+                if (at === pairs.length) widen();
+                pairs[at] = j; dist2[at++] = r2;
+            }
+            RHO[i] = rho;
+        } else for (let i = 0; i < n; i++) {
+            // Each pair once. Particle j's density still grows in the order 0, 1, 2 ...: the partners before it when they are i, itself, then the partners after it.
+            from[i] = at;
+            const x = X[i], y = Y[i], z = Z[i];
+            let rho = RHO[i];
+            if (x - x === 0 && y - y === 0 && z - z === 0 && 0 < h2) rho += m * (c * h2 * h2 * h2);
+            for (let j = i + 1; j < n; j++) {
+                const dx = x - X[j], dy = y - Y[j], dz = z - Z[j], r2 = dx*dx + dy*dy + dz*dz;
+                if (r2 >= h2) continue;
+                if (r2 < h2) { const d = h2 - r2, w = m * (c * d * d * d); rho += w; RHO[j] += w; }
+                if (at === pairs.length) widen();
+                pairs[at] = j; dist2[at++] = r2;
+            }
+            RHO[i] = rho;
+        }
+        from[n] = at;
+    }
+
     // DENSITY -- this is exactly the blobulator's field, with the kernel normalised so the number means kg/m^3.
     function computeDensity() {
-        const h2 = o.h * o.h;
-        if (gridWanted()) {
-            grid.rebuild(P); _fieldGridStamp = _steps;
-            for (let i = 0; i < P.length; i++) {
-                const a = P[i];
-                let rho = 0;
-                grid.forEachNear(a.x, a.y, a.z, (j) => {
-                    const b = P[j];
-                    const r2 = (a.x-b.x)**2 + (a.y-b.y)**2 + (a.z-b.z)**2;
-                    if (r2 < h2) rho += o.mass * poly6(r2, o.h);
-                });
-                a.rho = rho;
-                const p = pressureOf(rho, o);   // v2881: one EOS, two call sites -- SAME as the
-                a.p = o.clampPressure ? Math.max(0, p) : p;      // brute force below, copied not remembered.
-            }
-            return;
-        }
-        for (const a of P) {
-            let rho = 0;
-            for (const b of P) {
-                const r2 = (a.x-b.x)**2 + (a.y-b.y)**2 + (a.z-b.z)**2;
-                if (r2 < h2) rho += o.mass * poly6(r2, o.h);
-            }
+        findPairs(true);
+        for (let i = 0; i < P.length; i++) {
+            const a = P[i], rho = RHO[i];
             a.rho = rho;
             const p = pressureOf(rho, o);   // v2881: routed through the single EOS (ideal or Tait)
             a.p = o.clampPressure ? Math.max(0, p) : p;      // see the header: below zero it pulls, and surfaces are always below
@@ -237,65 +338,41 @@ function createSphWorld(opts = {}) {
 
     // ACCELERATIONS, not forces -- see the header. Returning F and dividing by rho later is what broke momentum.
     // The density lives INSIDE the symmetric coefficient so that m*a_i and m*a_j cancel exactly.
-    // Extracted VERBATIM from the brute-force loop so both paths run the SAME physics. Rewriting the maths
-    // by hand into a second function is how you get a fast path that is quietly a different simulation.
-    function pairForce(A, i, j, a, b) {
-        const dx = a.x-b.x, dy = a.y-b.y, dz = a.z-b.z;
-        const r = Math.sqrt(dx*dx + dy*dy + dz*dz);
-        if (r >= o.h || r < 1e-12) return;   // `continue` in the loop this came from; per-pair, that is `return`
-        // pressure: dv_i/dt = -sum_j m_j (p_i/rho_i^2 + p_j/rho_j^2) grad W_ij. Coefficient symmetric in
-        // i<->j; grad W_ij = -grad W_ji; equal masses -> the accelerations cancel in floating point.
-        const coef = -o.mass * (a.p/(a.rho*a.rho) + b.p/(b.rho*b.rho)) * spikyGrad(r, o.h) / r;
-        const px = coef * dx, py = coef * dy, pz = coef * dz;
-        A[i][0] += px; A[i][1] += py; A[i][2] += pz;
-        A[j][0] -= px; A[j][1] -= py; A[j][2] -= pz;
-        // viscosity: mu * m * (v_j - v_i) / (rho_i rho_j) * laplacian W. rho_i*rho_j is symmetric and
-        // (v_j - v_i) flips sign under the swap, so this cancels for the same reason.
-        const vl = o.viscosity * o.mass * viscLaplacian(r, o.h) / (a.rho * b.rho);
-        const vx = vl * (b.vx-a.vx), vy = vl * (b.vy-a.vy), vz = vl * (b.vz-a.vz);
-        A[i][0] += vx; A[i][1] += vy; A[i][2] += vz;
-        A[j][0] -= vx; A[j][1] -= vy; A[j][2] -= vz;
+    //
+    // THE SUBTLE BIT. Each pair is visited ONCE and pushes BOTH of its particles -- Newton's third law. A grid hands back every neighbour including the ones with a
+    // lower index, so a naive port VISITS EVERY PAIR TWICE AND DOUBLES EVERY FORCE. Keeping only `j > i` (findPairs) is what keeps the grid path honest, and it is the
+    // reason the selfcheck compares forces and not just timings.
+    function pushPairs() {
+        const n = P.length, h = o.h, press = -45 / (Math.PI * _p6(h)), drag = 45 / (Math.PI * _p6(h)), minusM = -o.mass, vm = o.viscosity * o.mass;
+        for (let i = 0; i < n; i++) { const a = P[i]; VX[i] = a.vx; VY[i] = a.vy; VZ[i] = a.vz; RHO[i] = a.rho; PR[i] = a.p; }
+        AX.fill(0, 0, n); AY.fill(0, 0, n); AZ.fill(0, 0, n);
+        for (let i = 0; i < n; i++) {
+            const x = X[i], y = Y[i], z = Z[i], ux = VX[i], uy = VY[i], uz = VZ[i], ra = RHO[i], pa = PR[i], end = from[i + 1];
+            let ax = AX[i], ay = AY[i], az = AZ[i];
+            for (let q = from[i]; q < end; q++) {
+                const r = Math.sqrt(dist2[q]);
+                if (r >= h || r < 1e-12) continue;
+                const j = pairs[q], rb = RHO[j], pb = PR[j], dx = x - X[j], dy = y - Y[j], dz = z - Z[j], d = h - r;
+                // pressure: dv_i/dt = -sum_j m_j (p_i/rho_i^2 + p_j/rho_j^2) grad W_ij. Coefficient symmetric in
+                // i<->j; grad W_ij = -grad W_ji; equal masses -> the accelerations cancel in floating point.
+                const coef = minusM * (pa/(ra*ra) + pb/(rb*rb)) * (press * d * d) / r;
+                const px = coef * dx, py = coef * dy, pz = coef * dz;
+                // viscosity: mu * m * (v_j - v_i) / (rho_i rho_j) * laplacian W. rho_i*rho_j is symmetric and
+                // (v_j - v_i) flips sign under the swap, so this cancels for the same reason.
+                const vl = vm * (drag * d) / (ra * rb);
+                const vx = vl * (VX[j]-ux), vy = vl * (VY[j]-uy), vz = vl * (VZ[j]-uz);
+                ax += px; ay += py; az += pz; ax += vx; ay += vy; az += vz;
+                AX[j] -= px; AY[j] -= py; AZ[j] -= pz;
+                AX[j] -= vx; AY[j] -= vy; AZ[j] -= vz;
+            }
+            AX[i] = ax; AY[i] = ay; AZ[i] = az;
+        }
     }
 
     function accelerations() {
-        const A = P.map(() => [0, 0, 0]);
-        // THE SUBTLE BIT. The brute-force loop below runs j from i+1 and applies the force to BOTH i and j --
-        // Newton's third law, each pair visited ONCE. A grid hands back every neighbour including the ones with a
-        // lower index, so a naive port VISITS EVERY PAIR TWICE AND DOUBLES EVERY FORCE. The `j > i` guard is what
-        // keeps the grid path honest, and it is the reason the selfcheck compares forces and not just timings.
-        if (gridWanted()) {
-            for (let i = 0; i < P.length; i++) {
-                const a = P[i];
-                grid.forEachNear(a.x, a.y, a.z, (j) => {
-                    if (j <= i) return;
-                    const b = P[j];
-                    pairForce(A, i, j, a, b);
-                });
-            }
-            return A;
-        }
-        for (let i = 0; i < P.length; i++) {
-            const a = P[i];
-            for (let j = i + 1; j < P.length; j++) {
-                const b = P[j];
-                const dx = a.x-b.x, dy = a.y-b.y, dz = a.z-b.z;
-                const r = Math.sqrt(dx*dx + dy*dy + dz*dz);
-                if (r >= o.h || r < 1e-12) continue;
-                // pressure: dv_i/dt = -sum_j m_j (p_i/rho_i^2 + p_j/rho_j^2) grad W_ij. Coefficient symmetric in
-                // i<->j; grad W_ij = -grad W_ji; equal masses -> the accelerations cancel in floating point.
-                const coef = -o.mass * (a.p/(a.rho*a.rho) + b.p/(b.rho*b.rho)) * spikyGrad(r, o.h) / r;
-                const px = coef * dx, py = coef * dy, pz = coef * dz;
-                A[i][0] += px; A[i][1] += py; A[i][2] += pz;
-                A[j][0] -= px; A[j][1] -= py; A[j][2] -= pz;
-                // viscosity: mu * m * (v_j - v_i) / (rho_i rho_j) * laplacian W. rho_i*rho_j is symmetric and
-                // (v_j - v_i) flips sign under the swap, so this cancels for the same reason.
-                const vl = o.viscosity * o.mass * viscLaplacian(r, o.h) / (a.rho * b.rho);
-                const vx = vl * (b.vx-a.vx), vy = vl * (b.vy-a.vy), vz = vl * (b.vz-a.vz);
-                A[i][0] += vx; A[i][1] += vy; A[i][2] += vz;
-                A[j][0] -= vx; A[j][1] -= vy; A[j][2] -= vz;
-            }
-        }
-        return A;
+        findPairs(false);   // the particles may have been moved since the density was taken
+        pushPairs();
+        return P.map((_, i) => [AX[i], AY[i], AZ[i]]);
     }
 
     let _steps = 0;
@@ -303,15 +380,16 @@ function createSphWorld(opts = {}) {
     function step(dt, bounds = null) {
         _steps++;
         computeDensity();
-        const A = accelerations();
+        pushPairs();   // over the pairs the density has just found: nothing has moved in between
         for (let i = 0; i < P.length; i++) {
             const a = P[i];
-            const ax = A[i][0] + o.gravity[0], ay = A[i][1] + o.gravity[1], az = A[i][2] + o.gravity[2];
+            const ax = AX[i] + o.gravity[0], ay = AY[i] + o.gravity[1], az = AZ[i] + o.gravity[2];
             a.vx += ax*dt; a.vy += ay*dt; a.vz += az*dt;
             a.x += a.vx*dt; a.y += a.vy*dt; a.z += a.vz*dt;
-            if (bounds) for (const [k, vk, lo, hi] of [["x","vx",bounds[0],bounds[3]], ["y","vy",bounds[1],bounds[4]], ["z","vz",bounds[2],bounds[5]]]) {
-                if (a[k] < lo) { a[k] = lo; a[vk] *= -0.3; }
-                if (a[k] > hi) { a[k] = hi; a[vk] *= -0.3; }
+            if (bounds) {
+                if (a.x < bounds[0]) { a.x = bounds[0]; a.vx *= -0.3; } if (a.x > bounds[3]) { a.x = bounds[3]; a.vx *= -0.3; }
+                if (a.y < bounds[1]) { a.y = bounds[1]; a.vy *= -0.3; } if (a.y > bounds[4]) { a.y = bounds[4]; a.vy *= -0.3; }
+                if (a.z < bounds[2]) { a.z = bounds[2]; a.vz *= -0.3; } if (a.z > bounds[5]) { a.z = bounds[5]; a.vz *= -0.3; }
             }
         }
     }
@@ -374,8 +452,8 @@ function createSphWorld(opts = {}) {
         addParticle, step, computeDensity, accelerations, fieldAt, shadowAt, shadowAmp,
         particles: P, opts: o,
         backendId: () => "sph",
-        /** Which neighbour path is live RIGHT NOW. Depends on the particle count, so it is a call, not a flag. */
-        usingGrid: () => (o.useGrid === undefined ? P.length >= GRID_CROSSOVER : !!o.useGrid),
+        /** What the last search for pairs went by: "list", "grid" or "every pair", or null before the first. It depends on where the particles are, so it is a call, not a flag. */
+        walk: () => walked,
         totalMomentum() { let m = [0,0,0]; for (const a of P) { m[0] += o.mass*a.vx; m[1] += o.mass*a.vy; m[2] += o.mass*a.vz; } return m; },
     };
 }

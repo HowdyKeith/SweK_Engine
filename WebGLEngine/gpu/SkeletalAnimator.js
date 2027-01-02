@@ -18,6 +18,8 @@
 // Designed to be cheap on the JS side. The flat matrix array is the
 // canonical interface to the renderer (planned in stage 2).
 
+import { LimbCut } from "../rig/limbCut.mjs";
+
 const TMP_QUAT = new Float32Array(4);
 const TMP_VEC3 = new Float32Array(3);
 const TMP_MAT4 = new Float32Array(16);
@@ -447,9 +449,23 @@ export class SkeletalAnimator {
             mulMat4(worldMat, ibm, TMP_MAT4);
             this.jointMatrices.set(TMP_MAT4, j * 16);
         }
+        if (this.cut?.size) { this._real.set(this.jointMatrices); this.cut.write(-1, this._real, this.jointMatrices); }
 
         return this.jointMatrices;
     }
+
+    /** A limb comes off at this bone, with all below it (simulation/Ragdoll.js, sever): jointMatrices are then the body's alone, and limbDraws has the rest. See rig/limbCut.mjs. */
+    markDetached(boneIdx) {
+        if (!this.skin) return;
+        this.cut ??= new LimbCut(this.nodes.map((n) => n.parent), [...this.skin.joints]);
+        if (!this.cut.size) this._real = this.jointMatrices.slice();
+        this.cut.mark(boneIdx);
+    }
+    clearDetached() { this.cut?.clear(); }
+    /** The matrices of each limb that is off. */
+    limbDraws() { return this.cut?.size ? this.cut.limbs(this._real) : []; }
+    /** Where every bone is, on the body or off it; null with nothing cut. */
+    computeLimbJointMatrices() { return this.cut?.size ? this._real : null; }
 
     _composeNode(nodeIdx, parentMat) {
         const node = this.nodes[nodeIdx];

@@ -23,21 +23,8 @@ void main(){
     gl_Position = vec4(p, 1.0, 1.0);   // z=1 (far), w=1
 }`;
 
-const FS = `#version 300 es
-precision highp float;
-in vec2 vNdc;
-out vec4 outColor;
-
-uniform mat4  uInvViewProj;
-uniform vec3  uCamPos;
-uniform vec3  uSunDir;       // direction TO sun (normalized)
-uniform vec3  uSunColor;
-uniform vec3  uSkyTint;
-uniform float uTime;
-uniform vec4  uParams;       // x=coverage(0..1), y=density, z=windSpeed, w=stepCount
-uniform vec2  uSlab;         // cloud layer altitude [low, high]
-
-float hash(vec3 p){ p = fract(p * 0.3183099 + 0.1); p *= 17.0; return fract(p.x * p.y * p.z * (p.x + p.y + p.z)); }
+// what the clouds are made of: the picture and its motion (below) both ask this. Wants uTime, uParams and uSlab
+const DENSITY = `float hash(vec3 p){ p = fract(p * 0.3183099 + 0.1); p *= 17.0; return fract(p.x * p.y * p.z * (p.x + p.y + p.z)); }
 float vnoise(vec3 x){
     vec3 i = floor(x), f = fract(x); f = f*f*(3.0-2.0*f);
     float n000=hash(i), n100=hash(i+vec3(1,0,0)), n010=hash(i+vec3(0,1,0)), n110=hash(i+vec3(1,1,0));
@@ -57,7 +44,23 @@ float cloudDensity(vec3 p){
     float d = base - (1.0 - uParams.x);          // coverage threshold
     return max(0.0, d) * edge * uParams.y;
 }
+`;
 
+const FS = `#version 300 es
+precision highp float;
+in vec2 vNdc;
+out vec4 outColor;
+
+uniform mat4  uInvViewProj;
+uniform vec3  uCamPos;
+uniform vec3  uSunDir;       // direction TO sun (normalized)
+uniform vec3  uSunColor;
+uniform vec3  uSkyTint;
+uniform float uTime;
+uniform vec4  uParams;       // x=coverage(0..1), y=density, z=windSpeed, w=stepCount
+uniform vec2  uSlab;         // cloud layer altitude [low, high]
+
+${DENSITY}
 void main(){
     // reconstruct world ray from inverse view-proj
     vec4 nh = uInvViewProj * vec4(vNdc, -1.0, 1.0);
@@ -102,6 +105,37 @@ void main(){
     outColor = vec4(scattered, alpha);
 }`;
 
+// WHERE THE CLOUD IN A PIXEL WAS A FRAME AGO, for FSR 2 (render/fsr2Pass.js's `also`). It takes the sky for endlessly far; a cloud is not, and slides over the sky as the eye
+// flies. Six looks along the way instead of the march's 24 and their light: whether there is cloud, and how far off the most of it. Nothing is said while
+// the eye stays where it is: a cloud is soft, its drift is a hair, and the sky's own way keeps it better (tools/ship/fsr2Pass-selfcheck.mjs).
+const MOTION_FS = `#version 300 es
+precision highp float;
+precision highp int;
+uniform highp sampler2D uDepth;
+uniform mat4 uPlace, uSeeWas;        // clip space to the way from the eye; from the last eye to its clip space
+uniform vec2 uJit, uToInvW;
+uniform vec3 uEye, uStep;            // uStep: from the eye to where it was, and how far the clouds have come since
+uniform float uTime;
+uniform vec4 uParams;
+uniform vec2 uSlab;
+out vec4 frag;
+${DENSITY}
+void main() {
+    if (texelFetch(uDepth, ivec2(gl_FragCoord.xy), 0).r < 0.999999) discard;      // the clouds are drawn behind everything
+    vec2 size = vec2(textureSize(uDepth, 0)), uv = (gl_FragCoord.xy - uJit) / size;
+    vec3 rd = normalize((uPlace * vec4(uv * 2.0 - 1.0, 1.0, 1.0)).xyz);
+    if (abs(rd.y) < 1e-4) discard;
+    float t0 = (uSlab.x - uEye.y) / rd.y, t1 = (uSlab.y - uEye.y) / rd.y, ta = max(min(t0, t1), 0.0), tb = min(max(t0, t1), ta + 1400.0);
+    if (tb <= ta) discard;
+    float dt = (tb - ta) / 6.0, left = 1.0, far = 0.0;
+    for (int i = 0; i < 6; i++) { float t = ta + dt * (float(i) + 0.5), a = 1.0 - exp(-cloudDensity(uEye + rd * t) * dt * 0.08); far += left * a * t; left *= 1.0 - a; }
+    if (left > 0.98) discard;
+    vec4 q = uSeeWas * vec4(rd * far / (1.0 - left) - uStep, 1.0);
+    if (q.w <= 0.0) discard;
+    // what stood there a frame ago was the sky, by its depth, and a cloud may be farther off than that
+    frag = vec4(q.xy / q.w * 0.5 + 0.5 - uv, min(q.w, 1.0 / (uToInvW.x + uToInvW.y)), 0.5);
+}`;
+
 function mat4Invert(m){
     const o = new Float32Array(16);
     const a00=m[0],a01=m[1],a02=m[2],a03=m[3], a10=m[4],a11=m[5],a12=m[6],a13=m[7],
@@ -137,13 +171,16 @@ export class CloudVolume {
     }
     _compile(type, src){ const gl = this.gl, s = gl.createShader(type); gl.shaderSource(s, src); gl.compileShader(s);
         if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(s)); return s; }
-    _build(gl){
-        const p = gl.createProgram();
+    _link(fs){
+        const gl = this.gl, p = gl.createProgram();
         gl.attachShader(p, this._compile(gl.VERTEX_SHADER, VS));
-        gl.attachShader(p, this._compile(gl.FRAGMENT_SHADER, FS));
+        gl.attachShader(p, this._compile(gl.FRAGMENT_SHADER, fs));
         gl.linkProgram(p);
         if (!gl.getProgramParameter(p, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(p));
-        this.prog = p;
+        return p;
+    }
+    _build(gl){
+        const p = this.prog = this._link(FS);
         this.vao = gl.createVertexArray();   // empty VAO; positions come from gl_VertexID
         this.u = {
             invVP: gl.getUniformLocation(p, "uInvViewProj"), camPos: gl.getUniformLocation(p, "uCamPos"),
@@ -172,12 +209,23 @@ export class CloudVolume {
         gl.uniform3fv(this.u.sunDir, this.sunDir);
         gl.uniform3fv(this.u.sunCol, this.sunColor);
         gl.uniform3fv(this.u.skyTint, this.skyTint);
-        gl.uniform1f(this.u.time, performance.now() * 0.001);
+        const was = this._time; this._time = performance.now() * 0.001; this._since = was === undefined ? null : this._time - was;
+        gl.uniform1f(this.u.time, this._time);
         gl.uniform4f(this.u.params, this.params.coverage, this.params.density, this.params.wind, this.params.steps);
         gl.uniform2f(this.u.slab, this.params.low, this.params.high);
         gl.drawArrays(gl.TRIANGLES, 0, 3);
         gl.depthMask(prevDepthMask); gl.depthFunc(gl.LESS);
         if (!prevBlend) gl.disable(gl.BLEND);
         gl.bindVertexArray(null);
+    }
+    /** The clouds render() last drew, into FSR 2's motion picture. `v`: what render/fsr2Pass.js hands to each of its `also`. */
+    renderMotion(v){
+        const dt = this._since; this._since = null;
+        if (dt === null || dt === undefined || !this._ok || !this.enabled || v.eye.every((x, i) => x === v.eyeWas[i])) return;
+        const gl = this.gl, M = this._motion ??= { p: this._link(MOTION_FS), at: {} }, at = (n) => M.at[n] ??= gl.getUniformLocation(M.p, n), P = this.params;
+        gl.useProgram(M.p); gl.uniformMatrix4fv(at("uPlace"), false, v.place); gl.uniformMatrix4fv(at("uSeeWas"), false, v.seeWas); gl.uniform2fv(at("uJit"), v.jit); gl.uniform2fv(at("uToInvW"), v.toInvW); gl.uniform1i(at("uDepth"), 0);
+        gl.uniform3fv(at("uEye"), v.eye); gl.uniform3f(at("uStep"), v.eyeWas[0] - v.eye[0] - 4 * P.wind * dt, v.eyeWas[1] - v.eye[1], v.eyeWas[2] - v.eye[2] - 2.4 * P.wind * dt);   // cloudDensity's q: 0.01 and 0.006 a second, in 0.0025 a unit
+        gl.uniform1f(at("uTime"), this._time); gl.uniform4f(at("uParams"), P.coverage, P.density, P.wind, P.steps); gl.uniform2f(at("uSlab"), P.low, P.high);
+        gl.bindVertexArray(this.vao); gl.drawArrays(gl.TRIANGLES, 0, 3);
     }
 }

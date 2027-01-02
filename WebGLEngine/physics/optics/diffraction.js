@@ -50,13 +50,15 @@ export function doubleSlitMaxima(d, lambda, mMax = 3) { const out = []; for (let
 // analytic Rayleigh limit sin(theta) = 1.22 lambda / D without needing a Bessel-function library for the analytic side.
 export function circularNumeric(D, lambda, sinThetas, Nr = 300, Na = 128) {
     const k = 2 * Math.PI / lambda, R = D / 2;
+    // where the aperture's points are does not depend on where the light goes, so k x is worked out once (2027-01-01; held to the plain way, to the bit, by tools/ship/sameSolvers-selfcheck.mjs)
+    const kx = new Float64Array(Nr * Na), round = Float64Array.from({ length: Na }, (_, ia) => Math.cos((ia + 0.5) * 2 * Math.PI / Na));
+    for (let ir = 0; ir < Nr; ir++) for (let ia = 0; ia < Na; ia++) kx[ir * Na + ia] = k * ((ir + 0.5) * R / Nr * round[ia]);
     return sinThetas.map((st) => {
         let re = 0, im = 0;
         for (let ir = 0; ir < Nr; ir++) {
             const r = (ir + 0.5) * R / Nr, w = r;                 // area weight r dr
             for (let ia = 0; ia < Na; ia++) {
-                const phi = (ia + 0.5) * 2 * Math.PI / Na, x = r * Math.cos(phi);
-                const ph = k * x * st; re += w * Math.cos(ph); im += w * Math.sin(ph);
+                const ph = kx[ir * Na + ia] * st; re += w * Math.cos(ph); im += w * Math.sin(ph);
             }
         }
         return re * re + im * im;

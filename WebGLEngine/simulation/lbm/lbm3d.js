@@ -15,6 +15,7 @@
 // this file. If the 3D lattice is real, it has to find it the same way the 2D one did.
 "use strict";
 import { CS2 } from "./lbm2d.js";   // one source of truth for the speed of sound, across both lattices
+import { lattice } from "./lbmStep.mjs";   // the step below in WebAssembly, the same numbers to the bit; opts.plain keeps to the JavaScript
 
 // 0 rest | 1-6 faces | 7-18 edges
 const E3 = [
@@ -44,15 +45,18 @@ function makeLBM3D(opts = {}) {
     const tau = opts.tau == null ? 0.8 : opts.tau;
     const F = opts.force || [0, 0, 0];
     const n = nx * ny * nz;
-    const f = new Float64Array(n * Q3), fp = new Float64Array(n * Q3);
-    const solid = new Uint8Array(n);
-    const rho = new Float64Array(n), ux = new Float64Array(n), uy = new Float64Array(n), uz = new Float64Array(n);
+    const fast = opts.plain ? null : lattice(3, Q3, n, 3 * nx * ny * Q3);
+    const f = fast ? fast.f : new Float64Array(n * Q3), fp = fast ? null : new Float64Array(n * Q3);
+    const solid = fast ? fast.solid : new Uint8Array(n);
+    const rho = fast ? fast.rho : new Float64Array(n), ux = fast ? fast.ux : new Float64Array(n), uy = fast ? fast.uy : new Float64Array(n), uz = fast ? fast.uz : new Float64Array(n);
     const idx = (x, y, z) => (z * ny + y) * nx + x;
     if (opts.solidAt) for (let z = 0; z < nz; z++) for (let y = 0; y < ny; y++) for (let x = 0; x < nx; x++)
         if (opts.solidAt(x, y, z)) solid[idx(x, y, z)] = 1;
     for (let k = 0; k < n; k++) { rho[k] = 1; for (let i = 0; i < Q3; i++) f[k * Q3 + i] = W3[i]; }
     const cf = 1 - 1 / (2 * tau);
+    if (fast) { fast.K.set([tau, cf, _K1, _K2, _K3, 0, 0, 0]); fast.K.set(W3, 8); fast.back.set(OPP3); }
     function step() {
+        if (fast) { for (let a = 0; a < 3; a++) fast.K[5 + a] = F[a]; fast.run.step(nx, ny, nz); return { rho, ux, uy, uz }; }
         for (let z = 0; z < nz; z++) for (let y = 0; y < ny; y++) for (let x = 0; x < nx; x++) {
             const k = idx(x, y, z), b = k * Q3;
             if (solid[k]) { for (let i = 0; i < Q3; i++) fp[b + i] = f[b + OPP3[i]]; continue; }   // bounce-back: no-slip

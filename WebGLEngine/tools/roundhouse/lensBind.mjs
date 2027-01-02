@@ -162,11 +162,12 @@ const lensEq = (theta) => theta - 1 / theta;
 /** Solve for the two images of a source at u, numerically. */
 function solveImages(u) {
     // positive image lives in theta > 1; negative image in -1 < theta < 0
+    // Up to 200 halvings; but once a middle is the end it would replace, every later one is the same, and it stops (2027-01-01; held to the plain way, to the bit, by tools/ship/sameSolvers-selfcheck.mjs).
     let lo = 1 + 1e-12, hi = Math.max(4, u + 4);
-    for (let i = 0; i < 200; i++) { const m = 0.5 * (lo + hi); if (lensEq(m) < u) lo = m; else hi = m; }
+    for (let i = 0; i < 200; i++) { const m = 0.5 * (lo + hi); if (lensEq(m) < u) { if (m === lo) break; lo = m; } else { if (m === hi) break; hi = m; } }
     const plus = 0.5 * (lo + hi);
     let a = -1 + 1e-12, b = -1e-12;
-    for (let i = 0; i < 200; i++) { const m = 0.5 * (a + b); if (lensEq(m) < u) a = m; else b = m; }
+    for (let i = 0; i < 200; i++) { const m = 0.5 * (a + b); if (lensEq(m) < u) { if (m === a) break; a = m; } else { if (m === b) break; b = m; } }
     const minus = 0.5 * (a + b);
     return { plus, minus };
 }
@@ -202,11 +203,12 @@ function magnifyAt(theta) {
 // kind of unannounced drift the fingerprint exists to catch.
 function finiteSourceMag(u0, rho, nR = 240, nT = 240) {
     let acc = 0, wsum = 0;
+    const c = new Float64Array(nT), s = new Float64Array(nT);   // the directions are the same at every radius
+    for (let j = 0; j < nT; j++) { const th = 2 * Math.PI * (j + 0.5) / nT; c[j] = strictCos(th); s[j] = strictSin(th); }
     for (let i = 0; i < nR; i++) {
         const rr = rho * (i + 0.5) / nR;
         for (let j = 0; j < nT; j++) {
-            const th = 2 * Math.PI * (j + 0.5) / nT;
-            const ux = u0 + rr * strictCos(th), uy = rr * strictSin(th);
+            const ux = u0 + rr * c[j], uy = rr * s[j];
             const u = Math.sqrt(ux * ux + uy * uy);
             if (u < 1e-12) continue;
             const { plus, minus } = solveImages(u);

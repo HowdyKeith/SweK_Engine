@@ -65,4 +65,4 @@ function viscLaplacian(r, h) {
     const d = h - r;
     return d <= 0 ? 0 : 45 / (Math.PI * _p6(h)) * d;
 }
-export { poly6, spiky, spikyGrad, viscLaplacian, POLY6, SPIKY };
+export { poly6, spiky, spikyGrad, viscLaplacian, POLY6, SPIKY, _p6 };

@@ -48,7 +48,7 @@ const OPTS = { h: 0.35, mass: 1000 * 0.13 ** 3, restDensity: 1000, gravity: [0, 
 // ---- 2. THE ONE THAT MATTERS: the grid computes the SAME PHYSICS -------------------------------------------
 {
     for (const n of [80, 300]) {
-        const brute = createSphWorld({ ...OPTS, useGrid: false });
+        const brute = createSphWorld({ ...OPTS, useGrid: false, plainWalk: true });
         const fast = createSphWorld({ ...OPTS, useGrid: true });
         cloud(brute, n); cloud(fast, n);
         brute.computeDensity(); fast.computeDensity();
@@ -70,7 +70,7 @@ const OPTS = { h: 0.35, mass: 1000 * 0.13 ** 3, restDensity: 1000, gravity: [0, 
 // naive port visits each pair TWICE and doubles every force -- which still looks like a plausible simulation,
 // just stiffer. That is the worst kind of bug: it does not crash, it lies.
 {
-    const brute = createSphWorld({ ...OPTS, useGrid: false });
+    const brute = createSphWorld({ ...OPTS, useGrid: false, plainWalk: true });
     const fast = createSphWorld({ ...OPTS, useGrid: true });
     cloud(brute, 120); cloud(fast, 120);
     brute.computeDensity(); fast.computeDensity();
@@ -87,7 +87,7 @@ const OPTS = { h: 0.35, mass: 1000 * 0.13 ** 3, restDensity: 1000, gravity: [0, 
 // ---- 4. stepping stays identical over time -----------------------------------------------------------------
 // Agreement on one frame is cheap. A tiny bias compounds.
 {
-    const brute = createSphWorld({ ...OPTS, useGrid: false });
+    const brute = createSphWorld({ ...OPTS, useGrid: false, plainWalk: true });
     const fast = createSphWorld({ ...OPTS, useGrid: true });
     cloud(brute, 150); cloud(fast, 150);
     for (let i = 0; i < 60; i++) { brute.step(1 / 120); fast.step(1 / 120); }
@@ -137,7 +137,7 @@ const OPTS = { h: 0.35, mass: 1000 * 0.13 ** 3, restDensity: 1000, gravity: [0, 
 // because 27 Map lookups and a closure per neighbour cost more than the pairs they save. Asserting what I wanted
 // would have turned this gate into a rubber stamp. What is true is narrower and more useful.
 {
-    const mk = (useGrid, n, box) => { const w = createSphWorld({ ...OPTS, useGrid }); cloudBox(w, n, box); return w; };
+    const mk = (useGrid, n, box) => { const w = createSphWorld({ ...OPTS, useGrid, plainWalk: true }); cloudBox(w, n, box); return w; };
     const time = (w) => {
         for (let i = 0; i < 12; i++) w.step(1 / 120);          // warm the JIT. Measured cold, this lies -- and it
         const ts = [];                                          // has lied three times this session already.
@@ -160,14 +160,13 @@ const OPTS = { h: 0.35, mass: 1000 * 0.13 ** 3, restDensity: 1000, gravity: [0, 
     // still has to exist -- an engine that switched the grid on everywhere would be re-committing v2536's
     // measured pessimisation -- so it now brackets whatever the constant IS rather than restating a number
     // that drifts: comfortably below it must be off, comfortably above must be on.
-    const small = createSphWorld({ ...OPTS });          // no useGrid: let it choose
-    cloudBox(small, 64, 1.2);
-    small.step(1 / 120);
-    const big = createSphWorld({ ...OPTS });
-    cloudBox(big, 1500, 3.2);
-    big.step(1 / 120);
-    ok("the engine picks by size: OFF at 64, ON at 1500", small.usingGrid() === false && big.usingGrid() === true,
-       "64 -> grid " + small.usingGrid() + ",  1500 -> grid " + big.usingGrid());
+    //
+    // 2027-01-02 -- the default is the kept list of near pairs at every size (physics/sph/sph.js, by the constant), and the choice by size is left for where there can be no list: a particle flung far off.
+    const by = (n, box, far, opts = {}) => { const w = createSphWorld({ ...OPTS, ...opts }); cloudBox(w, n, box); if (far) w.particles[3].x = 1e6; const before = w.walk(); w.step(1 / 120); return before === null ? w.walk() : "not null before the first step"; };
+    const went = [by(64, 1.2), by(1500, 3.2), by(64, 1.2, true), by(1500, 3.2, true), by(64, 1.2, false, { useGrid: true }), by(1500, 3.2, true, { useGrid: false }), by(1500, 3.2, false, { plainWalk: true })];
+    ok("left to itself it keeps the list, at 64 and at 1500; with one particle far off it picks by size; and what it is told, it does", went.join() === "list,list,every pair,grid,grid,every pair,every pair", went.join(", "));
+    const told = createSphWorld({ ...OPTS, plainWalk: true }), own = createSphWorld({ ...OPTS }); for (const w of [told, own]) { cloudBox(w, 1500, 3.2); for (let i = 0; i < 6; i++) w.step(1 / 120); }
+    ok("!! the default is the walk over every pair to the last bit, at 1500 particles", told.particles.every((a, i) => ["x", "y", "z", "vx", "vy", "vz", "rho", "p"].every((k) => Object.is(a[k], own.particles[i][k]))));
 }
 
 
@@ -267,3 +266,5 @@ console.log("\n*** cellsTouched() -- THE INSTRUMENT, ON BOTH PATHS ***");
 
 console.log(fails ? "\nspatialGrid-selfcheck: " + fails + " FAILED" : "\nspatialGrid-selfcheck: all checks pass");
 process.exit(fails ? 1 : 0);
+
+// SABOTAGE LOG, 2027-01-02, which way is taken: 4 faults in copies, an unchanged control green, ALL RED: the grid still the default, no grid where no list can be kept, the plain walk keeping a list, a grid that was asked for ignored.

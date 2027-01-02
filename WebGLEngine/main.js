@@ -347,7 +347,7 @@ import { PhosphorPass } from "./render/phosphorPass.js";
 import { FxaaPass } from "./render/fxaaPass.js";
 import { Fsr1Pass } from "./render/fsr1Pass.js";
 import { Fsr2Pass } from "./render/fsr2Pass.js";
-import { seeScene } from "./render/fsr2Movers.js";
+import { bonesIn, seeMore, seeScene } from "./render/fsr2Movers.js";
 import { SmaaPass } from "./render/smaaPass.js";   // 2026-11-22: SMAA 1x, the anti-aliasing slot's other occupant
 import { makeSwiftShaderPass, swiftShaderNames, KNOBS as SWIFT_KNOBS, DEFAULT_KNOBS as SWIFT_DEFAULTS } from "./render/swiftShaderPass.js";   // v4169
 import { RunnerPanel } from "./ui/runnerPanel.js";   // v4169
@@ -2098,6 +2098,7 @@ const atmosphereSystem = new AtmosphereSystem(gl, weatherSystem);
 // v1279 — own key "voxelengine.cloudsFx" so it can't collide with the sprite-cloud
 // layer's "voxelengine.clouds" (which stores a type string, not JSON).
 const cloudVolume = new CloudVolume(gl);
+const _tellFsr2 = [vegetation, cloudLayer, cloudVolume].map((x) => (v) => x.renderMotion(v));   // what sways and drifts tells FSR 2 where it was
 const _cloudCfg = (() => { try { return JSON.parse(localStorage.getItem("voxelengine.cloudsFx") || "{}"); } catch { return {}; } })();
 // v2371 -- volumetric clouds ON by default (CloudVolume already self-shadows against the orbiting sun via a per-frame
 // setSun + light-march; it was just gated off). A saved toggle still wins; ?clouds=flat forces the cheap billboard
@@ -9241,7 +9242,7 @@ function loop(t, xrFrame) {
         }
         // Round 24 — render scene into bloom FBO, then apply post-process
         bloomPass.bind();
-        if (_upPass === fsr2Pass) fsr2Pass?.begin(camera);   // the camera moves by part of a pixel, until end(): every draw of the scene goes between the two
+        if (_upPass && _upPass === fsr2Pass) { fsr2Pass.also = _tellFsr2; fsr2Pass.begin(camera); }   // the camera moves by part of a pixel, until end(): every draw of the scene goes between the two
         profStart("render.voxels");
         const _stageClean = _stageHidesBackground();   // v442 — exclusive demo = empty stage
         // v458 — a clean stage skips the terrain pass, which is what normally
@@ -9335,14 +9336,6 @@ function loop(t, xrFrame) {
         }
         if (!_stageClean) highlight.render(camera);   // no box round a block that is not shown
         selectionHighlight.render(camera);   // v613 — persistent cyan box for clicked voxel
-        // v401 — GPU particle system. Update + render alongside debris
-        // so the same blend/depth-write state expectations hold. The
-        // camera passed here needs viewProj/right/up; the engine's
-        // camera class exposes them.
-        if (gpuParticles?.isSupported()) {
-            gpuParticles.update(dt);
-            markStays(true); gpuParticles.render(camera); markStays(false);
-        }
         profEnd("render.debris+markers");
         if (entityRenderer) {
             profStart("render.entities");
@@ -9352,13 +9345,10 @@ function loop(t, xrFrame) {
                 ? allEntities.filter((e) => !consumedByMesh.has(e.id))
                 : allEntities;
             entityRenderer.render(cubeEntities, camera);
-            if (fsr2Pass?.viewProj) seeScene(fsr2Pass.movers, { entities: allEntities, boundsOf: (e) => consumedByMesh.has(e.id) ? entityMeshRenderer.assetVAOs.get(e.assetId)?.mesh.bounds : null, debris: [voxelDebris, floatingDebris], ragdolls: [civilianRagdolls] });   // where each was a frame ago
+            if (fsr2Pass?.viewProj) seeScene(fsr2Pass.movers, { entities: allEntities, boundsOf: (e) => consumedByMesh.has(e.id) ? entityMeshRenderer.assetVAOs.get(e.assetId)?.mesh.bounds : null, bonesOf: bonesIn(entityMeshRenderer), debris: [voxelDebris, floatingDebris], ragdolls: [civilianRagdolls] });   // where each was a frame ago
             profEnd("render.entities");
         }
-        // v785 — splats (after entity meshes so they composite correctly)
         try { window.rigSystem?.update?.(performance.now() * 0.001); } catch (e) {}
-        try { splatScene.draw(camera); } catch (e) { /* render-loop must not throw */ }
-        try { window.rigSystem?.drawOverlays?.(camera.viewProj, gl); } catch (e) {}
         try { window.worldLabels?.updateAll?.(fsr2Pass?.viewProj || camera.viewProj, canvas.width, canvas.height); } catch (e) {}
         // v873 — cape-shield overlay (defensive cloth barriers spawned via capeShield.spawnNear() etc)
         try { window.capeShieldManager?.update?.(); } catch (e) {}
@@ -9368,6 +9358,29 @@ function loop(t, xrFrame) {
         try { window.magicCarpetMain?.drawOverlays?.(camera.viewProj, gl); } catch (e) {}
         try { voxelPlants.draw(); } catch (e) {}   // 2026-12-31 -- alien plants on the land
         try { voxelFly.draw(); } catch (e) {}   // 2026-12-29 -- the fly that lives here
+        // Round 43r - OGRE defender turrets (half-dome + rotating tube)
+        // rendered as a dedicated instanced pass. Empty list when no OGRE
+        // active so cost is zero outside the scenario.
+        if (ogreScenario.active) {
+            turretRenderer.sunDir   = renderer.sunDir;
+            turretRenderer.fogColor = renderer.fogColor;
+            turretRenderer.fogNear  = renderer.fogNear;
+            turretRenderer.fogFar   = renderer.fogFar;
+            turretRenderer.render(ogreScenario.getTurretInstances(), camera);
+        }
+        if (fsr2Pass?.viewProj) try { const C = window.magicCarpetMain; seeMore(fsr2Pass.movers, { turrets: ogreScenario.active ? ogreScenario.getTurretInstances() : [], cloths: [...(window.capeShieldManager?.shields || []).filter((s) => s.alive), ...(C?.mounted ? [C] : [])], flies: voxelFly.it?.seen?.() || [] }); } catch (e) {}
+        // 2027-01-01 -- see-through, and no depth of their own: after all that is solid, which used to paint over the smoke before it. FSR 2 keeps the picture from before them, and so knows where they are.
+        if (fsr2Pass?.viewProj && (gpuParticles.aliveCount || gpuParticles.pendingSpawns || splatScene.layers.size || window.kaijuManager?._activeBeams?.size)) fsr2Pass.under(bloomPass.sceneFBO);
+        // v401 — GPU particle system. Update + render alongside debris
+        // so the same blend/depth-write state expectations hold. The
+        // camera passed here needs viewProj/right/up; the engine's
+        // camera class exposes them.
+        if (gpuParticles?.isSupported()) {
+            gpuParticles.update(dt);
+            markStays(true); gpuParticles.render(camera); markStays(false);
+        }
+        try { splatScene.draw(camera); } catch (e) { /* render-loop must not throw */ }
+        try { window.rigSystem?.drawOverlays?.(camera.viewProj, gl); } catch (e) {}
         // v796 — beam ribbons. Iterate kaijuManager._activeBeams (set by camera
         // while LMB held + beam attack). Skipped when no entries.
         try {
@@ -9389,16 +9402,6 @@ function loop(t, xrFrame) {
                 }
             }
         } catch (e) { /* render-loop must not throw */ }
-        // Round 43r - OGRE defender turrets (half-dome + rotating tube)
-        // rendered as a dedicated instanced pass. Empty list when no OGRE
-        // active so cost is zero outside the scenario.
-        if (ogreScenario.active) {
-            turretRenderer.sunDir   = renderer.sunDir;
-            turretRenderer.fogColor = renderer.fogColor;
-            turretRenderer.fogNear  = renderer.fogNear;
-            turretRenderer.fogFar   = renderer.fogFar;
-            turretRenderer.render(ogreScenario.getTurretInstances(), camera);
-        }
         // Round 50 — copy depth so water + particles can sample it
         // for shoreline foam + soft alpha. Round 51 — also copy color
         // so water can SSR-sample it for reflections.
@@ -9647,11 +9650,12 @@ function loop(t, xrFrame) {
         // The anti-aliasing smooths the clean rendered image, and FSR 1 wants an anti-aliased one; both come before the CRT shader's barrel and
         // scanlines reshape it, and the CRT draws at the canvas's size whatever the scene's is.
         const crtIn = _phOn ? phosphorPass.inputFBO : null, upIn = _upPass ? _upPass.inputFBO : crtIn;
+        bloomPass.outlineLater = !!_upPass;      // an upscaler draws the outlines itself, last; a headset's eyes, which have none, get them from the composite
         bloomPass.outputFBO = _fxOn ? aaPass.inputFBO : upIn;
-        bloomPass.apply();                               // with Bloom switched off too: only the glow is left out. Skipped, as it was until v4952, the screen stayed black.
+        bloomPass.apply(); bloomPass.outlineLater = false;                               // with Bloom switched off too: only the glow is left out. Skipped, as it was until v4952, the screen stayed black.
         bloomPass.outputFBO = null;
         if (_fxOn) { aaPass.outputFBO = upIn; aaPass.render(); aaPass.outputFBO = null; }
-        if (_upPass) { _upPass.outputFBO = crtIn; _upPass.render(bloomPass.sceneDepth, bloomPass.colorCopyTex, bloomPass.sceneTex); _upPass.outputFBO = null; }
+        if (_upPass) { _upPass.outputFBO = crtIn; _upPass.render(bloomPass.sceneDepth, bloomPass.colorCopyTex, bloomPass.sceneTex, bloomPass.outlineLook()); _upPass.outputFBO = null; }
         if (_phOn) phosphorPass.render(performance.now());   // CRT shader -> screen
         profEnd("postProcess.bloom");
         // Clear overlay when wall is off

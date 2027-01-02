@@ -1,0 +1,316 @@
+{
+ "at": "2027-01-02T01:21:54.930Z",
+ "card": "ANGLE (NVIDIA, NVIDIA GeForce GTX 1080 (0x00001B80) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+ "soft": false,
+ "args": [
+  "--enable-unsafe-webgpu",
+  "--use-angle=d3d11",
+  "--enable-webgl",
+  "--ignore-gpu-blocklist"
+ ],
+ "size": [
+  1920,
+  1080
+ ],
+ "views": [
+  {
+   "view": "creatures and capes",
+   "unbuilt": 0,
+   "native": {
+    "scene": [
+     1920,
+     1080
+    ],
+    "half": 15.5,
+    "threeIn4": 16.3,
+    "slowest": 23.4,
+    "frames": 738,
+    "drawn": 744,
+    "rounds": [
+     16.4,
+     15.4,
+     15.3,
+     15.3,
+     15.3,
+     15.6
+    ],
+    "passMs": null,
+    "passRead": 0,
+    "cardMs": 14.89,
+    "cardRead": 714
+   },
+   "bilinear": {
+    "scene": [
+     1280,
+     720
+    ],
+    "half": 11.3,
+    "threeIn4": 12,
+    "slowest": 15.6,
+    "frames": 740,
+    "drawn": 746,
+    "rounds": [
+     11.9,
+     11.5,
+     11.2,
+     11.1,
+     11.4,
+     11.1
+    ],
+    "passMs": null,
+    "passRead": 0,
+    "cardMs": 10.73,
+    "cardRead": 716
+   },
+   "fsr2untold": {
+    "scene": [
+     1280,
+     720
+    ],
+    "boxes": 0,
+    "half": 12.5,
+    "threeIn4": 13.1,
+    "slowest": 18.8,
+    "frames": 746,
+    "drawn": 752,
+    "rounds": [
+     13.2,
+     12.5,
+     12.3,
+     12.5,
+     12.4,
+     12.3
+    ],
+    "passMs": 0.96,
+    "passRead": 722,
+    "cardMs": 11.95,
+    "cardRead": 722
+   },
+   "fsr2": {
+    "scene": [
+     1280,
+     720
+    ],
+    "boxes": 192,
+    "half": 13.1,
+    "threeIn4": 13.9,
+    "slowest": 18.8,
+    "frames": 738,
+    "drawn": 744,
+    "rounds": [
+     14.1,
+     13.2,
+     13,
+     12.9,
+     13,
+     12.9
+    ],
+    "passMs": 1.23,
+    "passRead": 714,
+    "cardMs": 12.55,
+    "cardRead": 714
+   },
+   "boxesCpuMs": 0.339
+  },
+  {
+   "view": "in the grass, under the clouds",
+   "unbuilt": 0,
+   "native": {
+    "scene": [
+     1920,
+     1080
+    ],
+    "half": 18.8,
+    "threeIn4": 20.4,
+    "slowest": 24,
+    "frames": 735,
+    "drawn": 741,
+    "rounds": [
+     14.9,
+     20.5,
+     18.7,
+     20.3,
+     19.9,
+     14.6
+    ],
+    "passMs": null,
+    "passRead": 0,
+    "cardMs": 17.41,
+    "cardRead": 711
+   },
+   "bilinear": {
+    "scene": [
+     1280,
+     720
+    ],
+    "half": 12.7,
+    "threeIn4": 16.3,
+    "slowest": 22.6,
+    "frames": 736,
+    "drawn": 742,
+    "rounds": [
+     10.8,
+     14.8,
+     11.9,
+     17.3,
+     16.3,
+     10.8
+    ],
+    "passMs": null,
+    "passRead": 0,
+    "cardMs": 11.73,
+    "cardRead": 712
+   },
+   "fsr2untold": {
+    "scene": [
+     1280,
+     720
+    ],
+    "boxes": 0,
+    "half": 12.7,
+    "threeIn4": 14.2,
+    "slowest": 19.7,
+    "frames": 746,
+    "drawn": 752,
+    "rounds": [
+     12.3,
+     12.4,
+     12.9,
+     12.6,
+     17.3,
+     12.4
+    ],
+    "passMs": 1,
+    "passRead": 722,
+    "cardMs": 12.17,
+    "cardRead": 722
+   },
+   "fsr2": {
+    "scene": [
+     1280,
+     720
+    ],
+    "boxes": 0,
+    "half": 13,
+    "threeIn4": 14.1,
+    "slowest": 18,
+    "frames": 740,
+    "drawn": 746,
+    "rounds": [
+     12.7,
+     12.8,
+     12.8,
+     12.6,
+     15.3,
+     13
+    ],
+    "passMs": 1.35,
+    "passRead": 716,
+    "cardMs": 12.41,
+    "cardRead": 716
+   }
+  },
+  {
+   "view": "a scan and smoke",
+   "unbuilt": 0,
+   "native": {
+    "scene": [
+     1920,
+     1080
+    ],
+    "half": 26.3,
+    "threeIn4": 27.1,
+    "slowest": 30.9,
+    "frames": 732,
+    "drawn": 738,
+    "rounds": [
+     25.8,
+     26,
+     26,
+     26.2,
+     26.4,
+     27.3
+    ],
+    "passMs": null,
+    "passRead": 0,
+    "cardMs": 25.5,
+    "cardRead": 708
+   },
+   "bilinear": {
+    "scene": [
+     1280,
+     720
+    ],
+    "half": 22.9,
+    "threeIn4": 23.6,
+    "slowest": 25.8,
+    "frames": 733,
+    "drawn": 739,
+    "rounds": [
+     22,
+     22.8,
+     22.6,
+     22.9,
+     23.2,
+     23.7
+    ],
+    "passMs": null,
+    "passRead": 0,
+    "cardMs": 22.18,
+    "cardRead": 709
+   },
+   "fsr2untold": {
+    "scene": [
+     1280,
+     720
+    ],
+    "boxes": 0,
+    "half": 23.9,
+    "threeIn4": 24.8,
+    "slowest": 29.4,
+    "frames": 732,
+    "drawn": 738,
+    "rounds": [
+     23.2,
+     23.5,
+     23.9,
+     23.8,
+     24.4,
+     25.1
+    ],
+    "passMs": 0.99,
+    "passRead": 708,
+    "cardMs": 23.23,
+    "cardRead": 708
+   },
+   "fsr2": {
+    "scene": [
+     1280,
+     720
+    ],
+    "boxes": 0,
+    "half": 24.6,
+    "threeIn4": 25.3,
+    "slowest": 27.6,
+    "frames": 733,
+    "drawn": 739,
+    "rounds": [
+     24.2,
+     24.2,
+     24.4,
+     24.3,
+     25.3,
+     25.2
+    ],
+    "passMs": 1.49,
+    "passRead": 709,
+    "cardMs": 23.93,
+    "cardRead": 709
+   }
+  }
+ ],
+ "timer": "on",
+ "errors": [],
+ "trouble": null,
+ "seconds": 268
+}

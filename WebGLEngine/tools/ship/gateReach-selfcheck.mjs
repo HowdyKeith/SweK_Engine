@@ -264,6 +264,8 @@ for (const l of reachLines(r)) console.log("        " + l);
     //          recorded: physics/labBench.mjs (the physics lab's experiments, moved out of its page so that Avatar Town runs the same ones), graded by physics/labScenes-selfcheck and townLab-selfcheck.
     //          compare() on the joined record: 1 ADDED (labBench), 0 REMOVED. Growth only, live work.
     //   622 -> 2026-12-30 (v4954) -- simulation/botSight.mjs (bots cannot see through a hill), graded by simulation/botSight-selfcheck. 1 ADDED, 0 REMOVED. Growth only, live work.
+    //   623 -> 2027-01-01 (the roundhouse's three dearest solvers) -- compare(), read before writing, GREW: simulation/lbm/lbmStep.mjs (the lattice's step as WebAssembly), graded by
+    //          tools/ship/sameSolvers-selfcheck. 1 ADDED, 0 REMOVED. Growth only, live work.
     //
     // *** AND THE ROW HAD A DEFECT OF ITS OWN, WHICH IS WHY IT NOW ASKS THE MODULE RATHER THAN THE DISK. ***
     // It read the record with fs.readFileSync("tools/ship/population-census.json") -- A RELATIVE PATH -- so

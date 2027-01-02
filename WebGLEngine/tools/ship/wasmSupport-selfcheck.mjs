@@ -171,6 +171,7 @@ console.log("1. *** THE ITEM SAID '82 FILES TOUCH WASM'. THAT WAS THE LOOSEST RE
     // 2026-12-31 (the town's things, the brain's statue and its map, lamps, a New Vegas model, the town on a card; joined with v4955): 175 -> 182; 148 -> 155 in code, 27 -> 27 comment-only: their gates' page servers send a content type for .wasm. Read off this gate.
     // 2026-12-30 (the robot fire brigade): 182 -> 183; 155 -> 156 in code: townBrigade-selfcheck.mjs, for the same reason. Read off this gate.
     // 2026-12-30 (the gate to the owner's own town): 183 -> 184; 156 -> 157 in code: townOwnGate-selfcheck.mjs, for the same reason. Read off this gate.
+    // 2027-01-01 (the roundhouse's three dearest solvers): 175 -> 177; 148 -> 150 in code, calls 22 -> 23: simulation/lbm/lbmStep.mjs, which steps the lattice as WebAssembly, and tools/build-lbmstep.mjs. Read off this gate.
     ok("!! 187 files mention .wasm or the WebAssembly API -- the item's number, and it is the loose one",
         mentions === 187, `${mentions} mention it`);
     // *** AND THIS ROW'S TITLE CARRIED A NUMBER ITS ASSERTION DOES NOT CHECK. *** It said "24 of those are
@@ -186,8 +187,8 @@ console.log("1. *** THE ITEM SAID '82 FILES TOUCH WASM'. THAT WAS THE LOOSEST RE
     // strings, so it counts calls rather than prose, and the honest number at v4229 was ELEVEN; a twelfth real
     // caller (tools/crossarch-box3d.mjs and its gate, among others added since) has since arrived.
     // v4949 -- 13 -> 15: H129's SIMD network and its gate (see the first row's v4949 line).
-    ok("!! ...and TWENTY-TWO actually call the WebAssembly API, most of them Node-side gates and tools",
-        callsApi === 22, `${callsApi} call WebAssembly.instantiate/compile/Module/Instance`);
+    ok("!! ...and TWENTY-THREE actually call the WebAssembly API, most of them Node-side gates and tools",
+        callsApi === 23, `${callsApi} call WebAssembly.instantiate/compile/Module/Instance`);
     // The thirteenth is the one the count could not see TWICE OVER -- wrong extension, then wrong spelling.
     // Asserting the shape directly, so that a future simplification of the alias rule fails here rather
     // than quietly returning the caller count to twelve.

@@ -594,7 +594,10 @@
   "tools/ship/flyEscapeStalk-selfcheck.mjs": 3491,
   "tools/ship/flySing-selfcheck.mjs": 6395,
   "tools/ship/flySingPage-selfcheck.mjs": 8142,
-  "tools/ship/flyEscapeWary-selfcheck.mjs": 12988
+  "tools/ship/flyEscapeWary-selfcheck.mjs": 12988,
+  "tools/ship/sameSolvers-selfcheck.mjs": 5920,
+  "tools/ship/limbCut-selfcheck.mjs": 1993,
+  "tools/ship/outlineLate-selfcheck.mjs": 24298
  },
  "at": {
   "render/denoiseDevice-selfcheck.mjs": "2026-10-09T21:00:45.655Z",
@@ -1188,7 +1191,10 @@
   "tools/ship/flyEscapeStalk-selfcheck.mjs": "2027-01-01T04:33:00.408Z",
   "tools/ship/flySing-selfcheck.mjs": "2026-12-31T19:18:23.529Z",
   "tools/ship/flySingPage-selfcheck.mjs": "2026-12-31T20:03:33.703Z",
-  "tools/ship/flyEscapeWary-selfcheck.mjs": "2027-01-01T06:36:33.787Z"
+  "tools/ship/flyEscapeWary-selfcheck.mjs": "2027-01-01T06:36:33.787Z",
+  "tools/ship/sameSolvers-selfcheck.mjs": "2027-01-01T19:13:45.037Z",
+  "tools/ship/limbCut-selfcheck.mjs": "2027-01-02T04:54:32.518Z",
+  "tools/ship/outlineLate-selfcheck.mjs": "2027-01-02T04:54:04.111Z"
  },
  "kinds": {
   "render/denoiseDevice-selfcheck.mjs": "alone",
@@ -1782,7 +1788,10 @@
   "tools/ship/flyEscapeStalk-selfcheck.mjs": "alone",
   "tools/ship/flySing-selfcheck.mjs": "alone",
   "tools/ship/flySingPage-selfcheck.mjs": "alone",
-  "tools/ship/flyEscapeWary-selfcheck.mjs": "alone"
+  "tools/ship/flyEscapeWary-selfcheck.mjs": "alone",
+  "tools/ship/sameSolvers-selfcheck.mjs": "alone",
+  "tools/ship/limbCut-selfcheck.mjs": "alone",
+  "tools/ship/outlineLate-selfcheck.mjs": "alone"
  },
  "codes": {
   "render/denoiseDevice-selfcheck.mjs": 0,
@@ -2376,7 +2385,10 @@
   "tools/ship/flyEscapeStalk-selfcheck.mjs": 0,
   "tools/ship/flySing-selfcheck.mjs": 0,
   "tools/ship/flySingPage-selfcheck.mjs": 0,
-  "tools/ship/flyEscapeWary-selfcheck.mjs": 0
+  "tools/ship/flyEscapeWary-selfcheck.mjs": 0,
+  "tools/ship/sameSolvers-selfcheck.mjs": 0,
+  "tools/ship/limbCut-selfcheck.mjs": 0,
+  "tools/ship/outlineLate-selfcheck.mjs": 0
  },
  "serialRing": {
   "render/denoiseDevice-selfcheck.mjs": [
@@ -4878,6 +4890,21 @@
    12792,
    13247,
    12988
+  ],
+  "tools/ship/sameSolvers-selfcheck.mjs": [
+   5762,
+   6093,
+   5920
+  ],
+  "tools/ship/limbCut-selfcheck.mjs": [
+   2034,
+   2022,
+   1993
+  ],
+  "tools/ship/outlineLate-selfcheck.mjs": [
+   24669,
+   24564,
+   24298
   ]
  }
 }

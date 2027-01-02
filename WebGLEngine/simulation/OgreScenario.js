@@ -9525,6 +9525,7 @@ export class OgreScenario {
             // Visual scale tuned to read at distance; slot.y from the
             // arena is the surface Y, so the dome sits flush on terrain.
             out.push({
+                key: d,                            // the same from frame to frame (render/fsr2Movers.js)
                 x: d.x, y: d.y + 0.05, z: d.z,
                 scale: 1.4,
                 baseColor: c.base,

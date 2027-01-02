@@ -198,6 +198,12 @@ class Flip3D {
     _splat(field, wsum, wdim, hdim, ddim, gx, gy, gz, val) {
         const i0 = Math.floor(gx), j0 = Math.floor(gy), k0 = Math.floor(gz);
         const fx = gx - i0, fy = gy - j0, fz = gz - k0;
+        if (i0 >= 0 && j0 >= 0 && k0 >= 0 && i0 < wdim - 1 && j0 < hdim - 1 && k0 < ddim - 1) {   // all eight inside: the loop below written out, in its order
+            const ex = 1 - fx, ey = 1 - fy, ez = 1 - fz, A = ex * ey, B = fx * ey, C = ex * fy, D = fx * fy, n = i0 + wdim * (j0 + hdim * k0), m = n + wdim, o = n + wdim * hdim, q = o + wdim; let wt;
+            wt = A * ez; field[n] += wt * val; wsum[n] += wt; wt = B * ez; field[n + 1] += wt * val; wsum[n + 1] += wt; wt = C * ez; field[m] += wt * val; wsum[m] += wt; wt = D * ez; field[m + 1] += wt * val; wsum[m + 1] += wt;
+            wt = A * fz; field[o] += wt * val; wsum[o] += wt; wt = B * fz; field[o + 1] += wt * val; wsum[o + 1] += wt; wt = C * fz; field[q] += wt * val; wsum[q] += wt; wt = D * fz; field[q + 1] += wt * val; wsum[q + 1] += wt;
+            return;
+        }
         for (let dk = 0; dk <= 1; dk++) for (let dj = 0; dj <= 1; dj++) for (let di = 0; di <= 1; di++) {
             const i = i0 + di, j = j0 + dj, k = k0 + dk; if (i < 0 || j < 0 || k < 0 || i >= wdim || j >= hdim || k >= ddim) continue;
             const wt = (di ? fx : 1 - fx) * (dj ? fy : 1 - fy) * (dk ? fz : 1 - fz);
@@ -207,6 +213,10 @@ class Flip3D {
     _sample(field, wdim, hdim, ddim, gx, gy, gz) {
         const i0 = Math.floor(gx), j0 = Math.floor(gy), k0 = Math.floor(gz);
         const fx = gx - i0, fy = gy - j0, fz = gz - k0; let s = 0;
+        if (i0 >= 0 && j0 >= 0 && k0 >= 0 && i0 < wdim - 1 && j0 < hdim - 1 && k0 < ddim - 1) {   // all eight inside: the loop below written out, in its order
+            const ex = 1 - fx, ey = 1 - fy, ez = 1 - fz, A = ex * ey, B = fx * ey, C = ex * fy, D = fx * fy, n = i0 + wdim * (j0 + hdim * k0), m = n + wdim, o = n + wdim * hdim, q = o + wdim;
+            return 0 + A * ez * field[n] + B * ez * field[n + 1] + C * ez * field[m] + D * ez * field[m + 1] + A * fz * field[o] + B * fz * field[o + 1] + C * fz * field[q] + D * fz * field[q + 1];
+        }
         for (let dk = 0; dk <= 1; dk++) for (let dj = 0; dj <= 1; dj++) for (let di = 0; di <= 1; di++) {
             let i = i0 + di, j = j0 + dj, k = k0 + dk;
             i = Math.max(0, Math.min(wdim - 1, i)); j = Math.max(0, Math.min(hdim - 1, j)); k = Math.max(0, Math.min(ddim - 1, k));
@@ -271,11 +281,16 @@ class Flip3D {
                     : (this.u[this.ui(i + 1, j, k)] - this.u[this.ui(i, j, k)] + this.v[this.vi(i, j + 1, k)] - this.v[this.vi(i, j, k)] + this.w[this.wi(i, j, k + 1)] - this.w[this.wi(i, j, k)]);
         }
         const invDt = 1.0 / dt;
-        const nbrSum = (i, j, k) => {   // returns [denom, fluid-neighbor pressure sum]
-            let denom = 0, sum = 0;
-            const t = [[i - 1, j, k], [i + 1, j, k], [i, j - 1, k], [i, j + 1, k], [i, j, k - 1], [i, j, k + 1]];
-            for (const [a, b, c2] of t) { const tt = this.type[this.ci(a, b, c2)]; if (tt !== SOLID) { denom++; if (tt === FLUID) sum += this.p[this.ci(a, b, c2)]; } }
-            return [denom, sum];
+        // The fluid cells inside the shell, in the order the sweeps visit them, with how many of each one's six neighbours are open. The cells' kinds hold still while the pressure is found, so this is asked once
+        // a projection and not once a cell a sweep. A neighbour that is not fluid is read all the same: its pressure is made 0 first, and + 0 changes no sum that began at 0.
+        const sx = nx, sxy = nx * ny, wet = this._wet && this._wet.length === this.nc ? this._wet : (this._wet = new Int32Array(this.nc)), open = this._open && this._open.length === this.nc ? this._open : (this._open = new Uint8Array(this.nc));
+        const wetCells = () => {
+            const T = this.type; let n = 0;
+            for (let k = 1; k < nz - 1; k++) for (let j = 1; j < ny - 1; j++) for (let i = 1, c = this.ci(1, j, k); i < nx - 1; i++, c++) {
+                if (T[c] !== FLUID) continue;
+                wet[n] = c; open[n++] = (T[c - 1] !== SOLID) + (T[c + 1] !== SOLID) + (T[c - sx] !== SOLID) + (T[c + sx] !== SOLID) + (T[c - sxy] !== SOLID) + (T[c + sxy] !== SOLID);
+            }
+            return n;
         };
         if (this.solver === "mgpcg") {
             // 3D Galerkin multigrid-preconditioned CG -- grid-independent, robust on solid walls + free surface.
@@ -283,19 +298,22 @@ class Flip3D {
             this._mg.solveCG(this.type, this.div, dt, this.p, { maxIters: this.mgIters || 30, tol: this.mgTol || 1e-4 });
         } else if (this.solver === "rbgs") {
             this.p.fill(0); const om = this.omega;   // RBGS must run fresh (see flip2d.mjs note)
+            const n = wetCells(), p = this.p, div = this.div, order = new Int32Array(n); let m = 0, turn = 0;
+            for (let color = 0; color < 2; color++) { for (let q = 0; q < n; q++) { const c = wet[q]; if ((((c % sx) + (((c / sx) | 0) % ny) + ((c / sxy) | 0)) & 1) === color && open[q] > 0) order[m++] = q; } if (!color) turn = m; }
             for (let it = 0; it < this.iters; it++) for (let color = 0; color < 2; color++)
-                for (let k = 1; k < nz - 1; k++) for (let j = 1; j < ny - 1; j++) for (let i = 1; i < nx - 1; i++) {
-                    if (((i + j + k) & 1) !== color) continue;
-                    const c = this.ci(i, j, k); if (this.type[c] !== FLUID) continue;
-                    const [denom, sum] = nbrSum(i, j, k);
-                    if (denom > 0) { const gs = (sum - this.div[c] * invDt) / denom; this.p[c] += om * (gs - this.p[c]); }
+                for (let s = color ? turn : 0, end = color ? m : turn; s < end; s++) {
+                    const q = order[s], c = wet[q], sum = 0 + p[c - 1] + p[c + 1] + p[c - sx] + p[c + sx] + p[c - sxy] + p[c + sxy];
+                    const gs = (sum - div[c] * invDt) / open[q]; p[c] += om * (gs - p[c]);
                 }
         } else {
+            const n = wetCells(), div = this.div, T = this.type;
+            // both buffers begin with 0 wherever the sweeps do not write: the first sweep reads last step's pressure, and a cell may have run dry since. The shell is not part of that: no sweep ever wrote it, and none reads it as fluid
+            if (this.iters > 0) for (let k = 1; k < nz - 1; k++) for (let j = 1; j < ny - 1; j++) for (let i = 1, c = this.ci(1, j, k); i < nx - 1; i++, c++) if (T[c] !== FLUID) { this.p[c] = 0; this.pNew[c] = 0; }
             for (let it = 0; it < this.iters; it++) {
-                for (let k = 1; k < nz - 1; k++) for (let j = 1; j < ny - 1; j++) for (let i = 1; i < nx - 1; i++) {
-                    const c = this.ci(i, j, k); if (this.type[c] !== FLUID) { this.pNew[c] = 0; continue; }
-                    const [denom, sum] = nbrSum(i, j, k);
-                    this.pNew[c] = denom > 0 ? (sum - this.div[c] * invDt) / denom : 0;
+                const p = this.p, to = this.pNew;
+                for (let q = 0; q < n; q++) {
+                    const c = wet[q], denom = open[q], sum = 0 + p[c - 1] + p[c + 1] + p[c - sx] + p[c + sx] + p[c - sxy] + p[c + sxy];
+                    to[c] = denom > 0 ? (sum - div[c] * invDt) / denom : 0;
                 }
                 const tmp = this.p; this.p = this.pNew; this.pNew = tmp;
             }

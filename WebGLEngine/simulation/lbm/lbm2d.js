@@ -15,6 +15,7 @@
 // Pure maths, no GPU, no browser -- it runs and verifies in a terminal. The WebGPU compute path is built from these
 // same constants (simulation/lbm/lbmShader.js) so the two can never drift apart.
 "use strict";
+import { lattice } from "./lbmStep.mjs";   // the step below in WebAssembly, the same numbers to the bit; opts.plain keeps to the JavaScript
 
 // D2Q9: the nine directions a population can move on a square lattice, their weights, and their opposites.
 const E = [[0, 0], [1, 0], [0, 1], [-1, 0], [0, -1], [1, 1], [-1, 1], [-1, -1], [1, -1]];
@@ -50,9 +51,10 @@ function makeLBM(opts = {}) {
     const tau = opts.tau == null ? 0.8 : opts.tau;
     const gx = (opts.force && opts.force[0]) || 0, gy = (opts.force && opts.force[1]) || 0;
     const n = nx * ny;
-    const f = new Float64Array(n * Q), fp = new Float64Array(n * Q);
-    const solid = new Uint8Array(n);
-    const rho = new Float64Array(n), ux = new Float64Array(n), uy = new Float64Array(n);
+    const fast = opts.plain ? null : lattice(2, Q, n, 3 * nx * Q);
+    const f = fast ? fast.f : new Float64Array(n * Q), fp = fast ? null : new Float64Array(n * Q);
+    const solid = fast ? fast.solid : new Uint8Array(n);
+    const rho = fast ? fast.rho : new Float64Array(n), ux = fast ? fast.ux : new Float64Array(n), uy = fast ? fast.uy : new Float64Array(n);
     const idx = (x, y) => y * nx + x;
     // walls: the top and bottom rows are solid, so the fluid is a channel. Halfway bounce-back puts the true no-slip
     // surface midway between the last fluid node and the wall node -- which is why the analytic comparison uses y+0.5.
@@ -81,9 +83,10 @@ function makeLBM(opts = {}) {
     }
     function step() {
         const cf = 1 - 1 / (2 * tau);                       // Guo's forcing prefactor
-        for (let k = 0; k < n; k++) {
+        const R = opts.slip ? SPEC : OPP;                   // free-slip walls, or no-slip: the caller decides
+        if (fast) { fast.K.set([tau, cf, _C1, _C2, _C3, gx, gy, 0]); fast.K.set(W, 8); fast.back.set(R); fast.run.step(nx, ny, opts.periodicY ? 1 : 0, opts.inflow ? 1 : 0); }
+        else for (let k = 0; k < n; k++) {
             if (solid[k]) {
-                const R = opts.slip ? SPEC : OPP;                         // free-slip walls, or no-slip: the caller decides
                 for (let i = 0; i < Q; i++) fp[k * Q + i] = f[k * Q + R[i]];
                 continue;
             }
@@ -97,7 +100,7 @@ function makeLBM(opts = {}) {
                 fp[b + i] = fi - (fi - feq) / tau + Fi;
             }
         }
-        for (let y = 0; y < ny; y++) {                                         // stream: every population walks one cell
+        if (!fast) for (let y = 0; y < ny; y++) {                              // stream: every population walks one cell
             for (let i = 0; i < Q; i++) {
                 let ty = y + E[i][1];
                 if (opts.periodicY) ty = (ty + ny) % ny;                       // doubly periodic: needed for shear-layer tests
@@ -154,7 +157,7 @@ function makeLBM(opts = {}) {
             }
         }
 
-        for (let k = 0; k < n; k++) if (!solid[k]) macro(k);
+        if (fast) fast.run.macros(nx, ny); else for (let k = 0; k < n; k++) if (!solid[k]) macro(k);
         return { rho, ux, uy };
     }
     function mass() { let m = 0; for (let k = 0; k < n; k++) if (!solid[k]) m += rho[k]; return m; }

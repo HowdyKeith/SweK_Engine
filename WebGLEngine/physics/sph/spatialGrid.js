@@ -31,6 +31,7 @@ export class SpatialGrid {
         this.map = new Map();   // key -> array of particle indices  (the HASH fallback, see rebuild)
         this._seen = new Int32Array(27);   // scratch for the collision dedupe in forEachNear
         this.built = 0;
+        this.found = new Int32Array(64);   // what gather() found
 
         // v4121 -- *** THE DIRECT-INDEX PATH, WHICH IS WHY THE CROSSOVER MOVED. *** sph.js's own note measured
         // this grid LOSING below ~1000 particles and named the reason exactly: "27 Map lookups and a closure
@@ -163,6 +164,18 @@ export class SpatialGrid {
                 }
             }
         }
+    }
+
+    /** forEachNear without a call for each: the same indices in the same order into `found`; answers how many. */
+    gather(x, y, z) {
+        let found = this.found, n = 0;
+        if (!this._direct) { this.forEachNear(x, y, z, (i) => { if (n === found.length) { found = new Int32Array(2 * n); found.set(this.found); this.found = found; } found[n++] = i; }); return n; }
+        const c = this.cell, nx = this._dim[0], ny = this._dim[1], nz = this._dim[2], head = this._head, next = this._next;
+        const cx = Math.floor((x - this._min[0]) / c), cy = Math.floor((y - this._min[1]) / c), cz = Math.floor((z - this._min[2]) / c);
+        const ax = cx - 1 < 0 ? 0 : cx - 1, bx = cx + 1 >= nx ? nx - 1 : cx + 1, ay = cy - 1 < 0 ? 0 : cy - 1, by = cy + 1 >= ny ? ny - 1 : cy + 1, az = cz - 1 < 0 ? 0 : cz - 1, bz = cz + 1 >= nz ? nz - 1 : cz + 1;
+        for (let iz = az; iz <= bz; iz++) for (let iy = ay; iy <= by; iy++) { const row = (iz * ny + iy) * nx;
+            for (let ix = ax; ix <= bx; ix++) for (let m = head[row + ix]; m >= 0; m = next[m]) { if (n === found.length) { found = new Int32Array(2 * n); found.set(this.found); this.found = found; } found[n++] = m; } }
+        return n;
     }
 
     /** Collect indices near a point. Allocates -- use forEachNear in a hot loop. */

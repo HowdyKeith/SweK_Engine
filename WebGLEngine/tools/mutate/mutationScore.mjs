@@ -65,11 +65,18 @@ export const targetsOf = (mutations) => [...new Set(mutations.map((m) => m.file)
  * the restored mutation was CAUGHT on its first real run, so the net had that hole covered the whole time.
  * What was broken was the MEASUREMENT of it. The suite had been reporting nine experiments and one abstention
  * as though the abstention were a result.
+ *
+ * 2027-01-01 -- TAKEN AGAIN, AND NOT BY run-mutate.mjs. sph.js and kernels.js had changed. run-mutate asks the whole of verify.mjs and refuses a tree whose verify is not green, which a cloud container's never is
+ * (old commits it has not got, a page's week run out). So each fault was put in one at a time, in a checkout of its own at the commit below, and put to the parts of verify.mjs that hold it, each green without it:
+ *   the seven of physics/sph, simulation/em and simulation/tomo    physicsSuite.mjs's runSuite() (38 rows), which verify runs itself
+ *   the two of lockstep                                            physics/box3d-lockstep-loss-selfcheck.mjs, which verify runs by name
+ *   the policy store                                               brain/blob-policy-selfcheck.mjs, in verify's sweep
+ * What turns a part of verify red turns verify red, so CAUGHT means what it meant. A SURVIVED could not have been told this way; there was none.
  */
 export const SCORE = Object.freeze({
-    version: "v4385",
-    commit: "24588e1c1e864388c7910e64aefe599629228f42",
-    tableFingerprint: "02c74cac86aa6bfe",
+    version: "after v4955",
+    commit: "5e2133b3441352db2d3ed3450d859a28833a50d3",
+    tableFingerprint: "0f8b0e0e98dd5371",
     states: Object.freeze({
         "poly6's normalising constant is wrong by one part in 315": "CAUGHT",
         "the spiky kernel's constant is off by 1/15": "CAUGHT",
@@ -82,7 +89,7 @@ export const SCORE = Object.freeze({
         "lockstep accepts inputs for ticks it already stepped": "CAUGHT",
         "the policy store accepts a worse policy": "CAUGHT",
     }),
-    note: "the first run in which all ten mutations actually mutated something since v4162",
+    note: "taken again after the SPH walk was rewritten, against the parts of verify that hold each; v4385's was the first run in which all ten actually mutated something since v4162",
 });
 
 /**
