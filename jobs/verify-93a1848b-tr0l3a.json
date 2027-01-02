@@ -17,5 +17,6 @@
  "afterVerdict": true,
  "freshClone": true,
  "timeoutS": 14400,
- "note": "v4957 before publishing: verify, then afterVerdict, in a fresh clone of main"
+ "note": "v4957 before publishing: verify, then afterVerdict, in a fresh clone of main",
+ "sig": "aa4c23d25a604c68aada104ac741f9044f0647de4fbfcad81582695c58da2944"
 }
