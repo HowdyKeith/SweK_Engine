@@ -60,7 +60,7 @@ import { GLTFLoader } from "/vendor/three/jsm/loaders/GLTFLoader.js";
 import { clone } from "/vendor/three/jsm/utils/SkeletonUtils.js";
 import * as Town from "/world/avatarTown.mjs";
 import * as Places from "/world/townPlaces.mjs";
-import { KINDS } from "/world/townWeather.mjs";
+import { KINDS } from "/world/townWeather.mjs"; import { cloudBox } from "/ui/cloudLabSky.mjs";
 import { HOURS } from "/world/townDay.mjs"; import { createDay, lightWindows, lightHeads } from "/world/townDayScene.mjs"; import { follow } from "/world/townLamps.mjs";   // 2026-12-30 -- day and night
 import { home } from "/render/cityPick.mjs"; import { createReal, wordsOf, STORE as SKY } from "/world/townRealWeather.mjs"; import { snowy } from "/world/townSnow.mjs"; import { createReact } from "/ui/townReact.mjs"; import { createFire, scorched } from "/world/townFireScene.mjs"; import { streetWord } from "/world/townFire.mjs";
 import { createPlaces, createWeather, swayWith, weatherSound } from "/world/townScene.mjs";   // 2026-12-24 -- the sea, the doors and the weather
@@ -285,7 +285,7 @@ for (const [k, v] of Object.entries(HOURS)) $("hour").add(new Option(v.label, k)
 const real = createReal({ home: livesAt, get: (u) => fetch(u), set: (k, like) => { weather.set(k, { like }); data.real = k; }, tell(state, now) { if (state === "home") { $("sky").value = data.sky = weather.kind; keep(SKY, ""); } said(state === "ok" ? wordsOf(now, !/^en-US/.test(navigator.language)) : state === "home" ? "I do not know where you live. Choose your house on the My Town page (my-town.html), and then pick this again." : "The weather where you live did not come. I will ask again in a few minutes."); } });   // 2026-12-30
 let saidOff = 0; function said(t) { say(t); clearTimeout(saidOff); saidOff = setTimeout(() => { hint = ""; }, 7000); }
 $("sky").add(new Option("As where you live", "real")); if (keep(SKY) === "real" && livesAt()) { $("sky").value = data.sky = "real"; real.start(); }
-for (const [k, v] of Object.entries(KINDS)) $("sky").add(new Option(v.label, k)); if (!real.on) $("sky").value = weather.kind; $("sky").onchange = () => { const k = $("sky").value; data.sky = k; keep(SKY, k === "real" ? k : ""); if (k === "real") { livedAt = -1; real.start(); } else { real.stop(); weather.set(k); } if (tv) tv.mySky(); noise.start(); $("c").focus(); }; weather.onThunder = (b) => { data.thunder = String(+(data.thunder || 0) + 1); if (react) react.thunder(); if ($("voice").checked) noise.thunder(b); };
+$("sky").parentElement.after(cloudBox(weather, { tell: say, still: calm })); for (const [k, v] of Object.entries(KINDS)) $("sky").add(new Option(v.label, k)); if (!real.on) $("sky").value = weather.kind; $("sky").onchange = () => { const k = $("sky").value; data.sky = k; keep(SKY, k === "real" ? k : ""); if (k === "real") { livedAt = -1; real.start(); } else { real.stop(); weather.set(k); } if (tv) tv.mySky(); noise.start(); $("c").focus(); }; weather.onThunder = (b) => { data.thunder = String(+(data.thunder || 0) + 1); if (react) react.thunder(); if ($("voice").checked) noise.thunder(b); };
 
 const chase = createTownTag({ scene, button: $("tag"), board: $("chase"), data, say, still: calm, friends: () => friendly(), you: () => (town9 ? town9.you : 0), ground: Town.heightAt, back: () => $("c").focus(), mine: () => ({ x: me.x, z: me.z, y: me.y || 0, head: me.head, car: !!(drive && drive.on), aboard: boat.aboard }) });   // 2026-12-30 -- tag, on foot or in cars
 // friends: nothing is sent until you invite somebody, or come by an invitation
