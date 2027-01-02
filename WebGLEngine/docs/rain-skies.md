@@ -50,8 +50,11 @@ The box is ticked from the start only if C1 and C2 both hold.
 | B2 | 443, 187 and 109 cells at eta 1, 2 and 3 (mean of 20) | yes |
 | B3 | 99 ms (median of 20) | yes |
 | B4 | 200 of 200 in one piece, and the same again | yes |
-| C1, C2 | wait for the GTX 1080: the first job there (gate-cloudlabsky-d6249b33-tqzwod) drew on SwiftShader, because the check started its browser without asking for the card, so it timed nothing; asked again 2027-01-02 | |
+| C1 | on the GTX 1080 a side takes 2.0 ms (storm), 2.1 (cloudy) and 0.6 (fine), median of 100; the slowest 2.7 | yes |
+| C2 | the first side takes 729 ms for the first sky of all (storm), then 34 (cloudy) and 20 (fine); making the renderer ready took 1.9 s before that | **no** |
 | C3 | the step at a seam is 0.97 of the step inside a side at 192 a side (0.81 at 384) | yes |
+
+**So the box stays off at first.** Read on the rig 2027-01-02, job gate-cloudlabsky-555c72e0-tr0x19, card quiet. The storm came first in the list, so its 729 ms hold whatever the card does once for the first picture; the two later kinds were under the 60 ms. That this is the shaders being made ready is likely and was not measured apart. An earlier job, gate-cloudlabsky-d6249b33-tqzwod, had drawn on SwiftShader and timed nothing, because the check did not ask for the card.
 
 `node tools/ship/bolt3d-selfcheck.mjs --all` reads B1 to B4 again; `tools/ship/cloudLabSky-selfcheck.mjs` reads C3, and on a graphics card prints the times for C1 and C2.
 

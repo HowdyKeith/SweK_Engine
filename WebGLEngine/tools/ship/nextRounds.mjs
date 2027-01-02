@@ -476,11 +476,18 @@ export const NEXT_ROUNDS = [
     // (LICENSE read: vendoring carries the licence text); diluuuu10's repos (triggered-discharge, Rainbow3D) have NO licence file, so only their published physics may be re-derived -- never their code.
     {
         id: "rain-scene-cloud-lab-sky",
-        blocker: "HARDWARE -- built on 2027-01-02 (docs/rain-skies.md: vendor/cloud-lab, ui/cloudLabSky.mjs, a box in avatar-town.html and my-town.html, off at first). Left: C1 and C2, the time a side takes on the GTX 1080; tools/ship/cloudLabSky-selfcheck.mjs prints it there. If both hold the box is ticked from the start.",
+        blocker: "DONE -- 2027-01-02 (docs/rain-skies.md section 4). On the GTX 1080 a side takes 2.1 ms at most (C1 held) and the first picture of all 729 ms after 1.9 s of making ready (C2 missed), so the box stays off at first. What is left is rain-scene-cloud-sky-first-picture.",
         what: "Vendor lovisdotio/cloud-lab's engine/ (MIT, ~3.5 MB, WebGL 2, no build step) into vendor/cloud-lab/ with its LICENSE, and give the rain scenes a cloud sky: cumulonimbus / mammatus / supercell with the `storm` light for a thunderstorm, stratocumulus for drizzle.",
         how: "(a) copy engine/ unmodified plus LICENSE and the tests; run its `node --test tests/*.test.mjs` as a gate row; (b) a thin adapter that renders into its OWN canvas and hands it to the scene as a background texture (its README says that is the supported way to sit beside another renderer); "
             + "(c) map a weather code or rain rate to a family, a density and a wind; (d) MEASURE per-frame cost before wiring it in (SwiftShader in the sandbox, the GTX 1080 on the rig) and say so if it is too heavy for a scene that also draws rain; (e) register the vendored folder with whatever census gate needs it. cells.dat (3,538,944 bytes) must be served beside the modules.",
         why: "2026-12-24: avatar-town.html has a cloud sky of its own (world/townScene.mjs, a 2-D noise dome whose cover and darkness follow the weather). It is not cloud-lab's: the vendor and the timing are still to do. It is the cleanest lift in the review: MIT, self-contained, and the one piece that gives a lightning bolt a cloud to come out of. It was READ, not RUN, in the review -- whether it runs under SwiftShader at all is UNCHECKED.",
+    },
+    {
+        id: "rain-scene-cloud-sky-first-picture",
+        blocker: "OPEN -- the change can be built and gated here; its times need the GTX 1080.",
+        what: "The towns' real clouds begin without a stop: now ticking the box costs about 1.9 s of making ready and a first picture of 729 ms on the GTX 1080, and every later side 2 ms.",
+        how: "Time the parts apart first (fetching, the noise and cell textures, compiling, linking, the first draw). Then let the renderer make ready in a worker on an OffscreenCanvas, or wait for KHR_parallel_shader_compile before the first draw. vendor/cloud-lab stays byte for byte, so either goes into ui/cloudLabSky.mjs. Register: the longest frame on the page from ticking the box to the first whole sky at most 60 ms on the GTX 1080. If it holds, the box is ticked from the start.",
+        why: "docs/rain-skies.md section 4: C1 held and C2 did not, and the box is ticked from the start only if both do.",
     },
     {
         id: "rain-scene-rainbow-geometry",
