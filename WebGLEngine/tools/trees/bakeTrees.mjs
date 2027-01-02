@@ -1,6 +1,6 @@
 // WebGLEngine/tools/trees/bakeTrees.mjs -- 2027-01-02 -- GROWS THE TOWNS' REAL TREES and writes one small .glb for each, with ProcThreeTree (SamG-Coder and contributors, MIT), from a clone outside the project.
 //
-//   node tools/trees/bakeTrees.mjs --from <clone of ProcThreeTree>            says what it would write          --write    writes vendor/procthreetree/*.glb and trees.json
+//   node tools/trees/bakeTrees.mjs --from <clone of ProcThreeTree>            says what it would write          --write    writes the .glb files and trees.json of vendor/procthreetree
 //
 // Keith, 2027-01-02: "we have 2 tree repos we can pull real trees and alien trees from." None of the library's code is shipped, only what it grew. Each tree is the library's own thinned model (planTreeLODs, profile mobile,
 // leaves joined into clusters, second level: 4,400 to 6,200 triangles), with the colours of its bark and leaves. Left out: its relief, its ways with light, its wind, its roots' collars. Positions are rounded to 16 bits across

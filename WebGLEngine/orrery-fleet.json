@@ -1,7 +1,7 @@
 {
  "built": "deterministic",
  "source": "importers of WebGLEngine/vendor/<name>/, with each one's last commit",
- "head": "740a8f8aa3c4acb510245f935424da850689f60d",
+ "head": "ca1e92a0e7cb960e67a52d0b8c6f09e04d556758",
  "bodies": {
   "abyssal-garden": [
    {
@@ -179,13 +179,13 @@
   "cloud-lab": [
    {
     "path": "tools/ship/cloudLabSky-selfcheck.mjs",
-    "bytes": 32060,
-    "sha": "9fd0d6cb3123f76551ef21f4fd8330ca17a93c37"
+    "bytes": 33697,
+    "sha": "ca1e92a0e7cb960e67a52d0b8c6f09e04d556758"
    },
    {
     "path": "ui/cloudLabSky.mjs",
-    "bytes": 10229,
-    "sha": "9fd0d6cb3123f76551ef21f4fd8330ca17a93c37"
+    "bytes": 10431,
+    "sha": "ca1e92a0e7cb960e67a52d0b8c6f09e04d556758"
    },
    {
     "path": "ui/cloudLabWorker.mjs",
@@ -231,8 +231,8 @@
    },
    {
     "path": "avatar-town.html",
-    "bytes": 108027,
-    "sha": "740a8f8aa3c4acb510245f935424da850689f60d"
+    "bytes": 108173,
+    "sha": "ca1e92a0e7cb960e67a52d0b8c6f09e04d556758"
    },
    {
     "path": "finger-layer.html",
@@ -1753,7 +1753,23 @@
     "sha": "06d66ee7deb694f3ae79e734e2d102d9f53268e4"
    }
   ],
-  "procthreetree": [],
+  "procthreetree": [
+   {
+    "path": "render/townWood.mjs",
+    "bytes": 22289,
+    "sha": "ca1e92a0e7cb960e67a52d0b8c6f09e04d556758"
+   },
+   {
+    "path": "tools/ship/townWood-selfcheck.mjs",
+    "bytes": 28586,
+    "sha": "ca1e92a0e7cb960e67a52d0b8c6f09e04d556758"
+   },
+   {
+    "path": "tools/trees/bakeTrees.mjs",
+    "bytes": 10178,
+    "sha": "ca1e92a0e7cb960e67a52d0b8c6f09e04d556758"
+   }
+  ],
   "santon2025": [
    {
     "path": "brain/crabCV35Agg.mjs",
@@ -2041,8 +2057,8 @@
    },
    {
     "path": "avatar-town.html",
-    "bytes": 108027,
-    "sha": "740a8f8aa3c4acb510245f935424da850689f60d"
+    "bytes": 108173,
+    "sha": "ca1e92a0e7cb960e67a52d0b8c6f09e04d556758"
    },
    {
     "path": "avatarpreview.html",
@@ -2266,8 +2282,8 @@
    },
    {
     "path": "my-town.html",
-    "bytes": 29056,
-    "sha": "740a8f8aa3c4acb510245f935424da850689f60d"
+    "bytes": 29916,
+    "sha": "ca1e92a0e7cb960e67a52d0b8c6f09e04d556758"
    },
    {
     "path": "paint-model.html",
@@ -2821,8 +2837,8 @@
    },
    {
     "path": "tools/ship/townWood-selfcheck.mjs",
-    "bytes": 27676,
-    "sha": "740a8f8aa3c4acb510245f935424da850689f60d"
+    "bytes": 28586,
+    "sha": "ca1e92a0e7cb960e67a52d0b8c6f09e04d556758"
    },
    {
     "path": "tools/ship/treeRead-selfcheck.mjs",
@@ -2841,8 +2857,8 @@
    },
    {
     "path": "tools/trees/bakeTrees.mjs",
-    "bytes": 10163,
-    "sha": "740a8f8aa3c4acb510245f935424da850689f60d"
+    "bytes": 10178,
+    "sha": "ca1e92a0e7cb960e67a52d0b8c6f09e04d556758"
    },
    {
     "path": "toroidal-wave.html",

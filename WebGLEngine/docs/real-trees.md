@@ -29,3 +29,21 @@ AstrobotanyJS (Adam J Sturrock, MIT, already in vendor/astrobotany).
 - **T6** With the choice on simple, the picture is the same as before, to the bit.
 
 T4 and T5 need Keith's computer. If T4 misses, the near ring shrinks; if T5 misses, the work is cut smaller. Neither number is moved.
+
+## 4. Read on 2027-01-02, on the cloud computer (no graphics card)
+
+| id | read | held |
+|---|---|---|
+| T1 | the size of the files is checked by the gate, `tools/ship/townWood-selfcheck.mjs` | yes |
+| T2 | colour: the worst is the palm seen from above, 11.7 of 255. Covered area: the worst is the beech, 9.8% less | yes, narrowly |
+| T3 | the worst is the birch, 11.5% less | yes |
+| T4, T5 | wait for the GTX 1080. Without a card 400 real trees take 23 ms and the simple ones 257: the times of a software renderer, which say nothing | not read |
+| T6 | the same to the bit | yes |
+
+**Said plainly.** T2 did not hold at first: with the leaves of a card cut at 0.22 of their cover it missed, and I moved the cut to 0.28 after seeing that. So T2 and T3 describe the trees as tuned, on the eight species they were tuned on, and are no forecast that came true by itself.
+
+**Done otherwise than written in section 2:** `world/treeSpawner.js` has no real trees. Its renderer (`render/EntityMeshRenderer.js`) cannot cut a leaf out of its picture, so each leaf would be a green board. Flat pictures of the trees could do there; nobody has built it.
+
+**How it starts:** with a graphics card My Town begins with real trees and Avatar Town, a town of toys, with its own. Without a card both begin with the simple ones. What you choose is kept in the browser. The alien trees are nine plants of AstrobotanyJS at the height of trees, and they glow a little at night.
+
+**Looked at** by day and by night in both towns. Not measured: a headset.
