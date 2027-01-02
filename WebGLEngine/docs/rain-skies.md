@@ -86,3 +86,30 @@ If the town has a gap of more than 60 ms in its 5 s before the box is ticked, D1
 **Read on this box, 2027-01-02.** D3 held: the worker's sheet and the page's are the same to the byte, for all three clouds (96 pixels a side). On an empty page the longest gap between two frames from the start to the first sheet is 18 to 21 ms with the worker and 1,174 to 1,316 ms on the page (software renderer). In the town itself a software renderer is too slow to say anything: it has gaps of 0.2 s before the tick and of more than a second while the clouds are made, either way. **What it costs:** the first sky comes later there, after 13 to 16 s in place of 8 to 10, because every slice lets a frame of the town go first.
 
 **What the time is:** of the 64 slices two are long, the first of the cloud (486 to 566 ms) and the first of its light (215 to 299), every other at most 26. So it is the first use of a program, not the amount of work. Whether a GTX 1080 does that beside the page's frames or in their way is what D1 asks. D1, D2 and D4: job gate-cloudlabsky-a52e71d1-tr10tk.
+
+**Read on the GTX 1080, 2027-01-02** (job gate-cloudlabsky-a52e71d1-tr10tk, card quiet, the town itself, three fresh browsers each way):
+
+| id | read | held |
+|---|---|---|
+| D1 | the longest gap is 518, 589 and 582 ms; before the tick 34, 28 and 27 | **no** |
+| D2 | the first whole sheet after 2.3, 2.4 and 2.4 s | yes |
+| D3 | the same to the byte, all three clouds | yes |
+| D4 | the way of before: 2,252, 2,454 and 2,274 ms | yes |
+
+So the stop is a quarter of what it was and still there, and the box stays off.
+
+## 6. The rest of the stop (registered 2027-01-02, before its code)
+
+**Where it is:** in all three browsers the first of the 64 slices of the cloud takes 546 to 615 ms and the first of its light 83 to 102; the other 62 at most 21. The 1.3 s of compiling go by beside the page, as meant.
+
+**Why, read in the source of ANGLE** (what Chrome draws with on Windows; libANGLE/renderer/d3d/ProgramExecutableD3D.cpp, `GetDefaultOutputLayoutFromShader` and `getPixelExecutableForCachedOutputLayout`): when a program is linked, its pixel shader is compiled ahead for its FIRST output only. cloud-lab's two baking programs write four slices at once, to four outputs, so at their first draw the shader is compiled again for four, in the graphics process, and everybody waits.
+
+**What is built:** between the engine and WebGL each draw of four slices becomes four draws of one, to the first output, with the number of the slice moved on. That is the version made ready ahead. The card is waited for after each four, as before.
+
+| id | forecast | odds |
+|---|---|---|
+| E1 | on the GTX 1080, read as D1: the longest gap is at most 60 ms in each of three browsers | 70 % |
+| E2 | the first whole sheet within 6 s, in each | 92 % |
+| E3 | the picture is still the page's: no colour differs by more than 2 of 255, all three clouds, this box | 85 % |
+
+The box is ticked from the start only if E1 and E2 both hold.
