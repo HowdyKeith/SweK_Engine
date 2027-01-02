@@ -47,7 +47,7 @@ function walk(dir, test, out = []) {
  * it guards and why -- so the file already documents itself and this only has to find the sentence.
  */
 function gatePurpose(src) {
-    const lines = src.split("\n").slice(0, 40);
+    const lines = src.split("\n", 40);
     for (const l of lines) {
         const t = l.replace(/^\s*\/\/ ?/, "").trim();
         if (!t) continue;
