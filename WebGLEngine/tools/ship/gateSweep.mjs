@@ -18590,7 +18590,7 @@ export const SWEEP_SINCE_V4297 = Object.freeze({
         ]),
         redOnArrival: Object.freeze([]),
         widened: Object.freeze([]),
-        verdict: "drawn by the upscaler at the display's size, a line is one display pixel on each side of a step, where a scene of that size has it, in the same color under every tone mapping, tint and corner shading; on slanting edges, creases, a land and a wire FSR 1 and FSR 2 both come nearer to native than with the lines drawn before, and so does a post that goes by an eye that stands; on 27 planted faults it is red.",
+        verdict: "drawn by the upscaler at the display's size, a line is one display pixel on each side of a step, where a scene of that size has it, in the same color under every tone mapping, tint and corner shading; on slanting edges, creases, a land and a wire FSR 1 and FSR 2 both come nearer to native than with the lines drawn before, and so does a post that goes by an eye that stands; on 28 planted faults it is red.",
     }),
     since757: Object.freeze({
         at: "2026-12-30 (the large files taken apart: the version notes, and the bridge)", swept: 5, green: 5, red: 0,

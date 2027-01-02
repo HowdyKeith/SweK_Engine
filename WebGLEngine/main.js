@@ -9643,8 +9643,9 @@ function loop(t, xrFrame) {
         // The anti-aliasing smooths the clean rendered image, and FSR 1 wants an anti-aliased one; both come before the CRT shader's barrel and
         // scanlines reshape it, and the CRT draws at the canvas's size whatever the scene's is.
         const crtIn = _phOn ? phosphorPass.inputFBO : null, upIn = _upPass ? _upPass.inputFBO : crtIn;
-        bloomPass.outputFBO = _fxOn ? aaPass.inputFBO : upIn; bloomPass.outlineLater = !!_upPass;      // an upscaler draws the outlines itself, last
-        bloomPass.apply();                               // with Bloom switched off too: only the glow is left out. Skipped, as it was until v4952, the screen stayed black.
+        bloomPass.outlineLater = !!_upPass;      // an upscaler draws the outlines itself, last; a headset's eyes, which have none, get them from the composite
+        bloomPass.outputFBO = _fxOn ? aaPass.inputFBO : upIn;
+        bloomPass.apply(); bloomPass.outlineLater = false;                               // with Bloom switched off too: only the glow is left out. Skipped, as it was until v4952, the screen stayed black.
         bloomPass.outputFBO = null;
         if (_fxOn) { aaPass.outputFBO = upIn; aaPass.render(); aaPass.outputFBO = null; }
         if (_upPass) { _upPass.outputFBO = crtIn; _upPass.render(bloomPass.sceneDepth, bloomPass.colorCopyTex, bloomPass.sceneTex, bloomPass.outlineLook()); _upPass.outputFBO = null; }

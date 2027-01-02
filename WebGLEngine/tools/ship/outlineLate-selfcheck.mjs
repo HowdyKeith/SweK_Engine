@@ -90,14 +90,14 @@ console.log("\n3. THE SOURCE");
 {
     const bloom = fs.readFileSync(path.join(ENG, "render/bloomPass.js"), "utf8"), late = fs.readFileSync(path.join(ENG, "render/outlineLate.mjs"), "utf8"), main = fs.readFileSync(path.join(ENG, "main.js"), "utf8"), num = (s, re) => s.match(re)?.slice(1).join();
     ok("!! the numbers that say whether there is a line are the composite's own", num(bloom, /float threshold = lC \* ([\d.]+) \+ ([\d.]+);/) === num(late, /threshold = l\[4\] \* ([\d.]+) \+ ([\d.]+),/) && /if \(dC < 0\.999\)/.test(bloom) && /z\[4\] >= 0\.999/.test(late) && /4\.0 \* bend \* lC \* lC \* 10\.0/.test(bloom) && /40\.0 \* l\[4\] \* l\[4\] \* min\(length\(run\)/.test(late) && /float n = 0\.1, f = 500\.0;/.test(bloom));
-    ok("!! main.js has the composite leave them out while an upscaler is on, and hands that the look", /bloomPass\.outlineLater = !!_upPass;/.test(main) && /_upPass\.render\([^;]*bloomPass\.outlineLook\(\)\);/.test(main));
+    ok("!! main.js has the composite leave them out while an upscaler is on, for that one picture and not a headset's after it, and hands the upscaler the look", /bloomPass\.outlineLater = !!_upPass;[^\n]*\n[^\n]*outputFBO = [^\n]*\n\s*bloomPass\.apply\(\); bloomPass\.outlineLater = false;/.test(main) && /_upPass\.render\([^;]*bloomPass\.outlineLook\(\)\);/.test(main));
     let threw = false; try { inked("void main() { gl_Position = vec4(0.0); }", "", "0.0"); } catch { threw = true; } ok("   a shader with no last line to draw on is refused", threw);
 }
 console.log(`\n${fails ? `FAIL -- ${fails} check(s)` : "PASS"} (${Date.now() - t0} ms)`); process.exit(fails ? 1 : 0);
 
-// SABOTAGE LOG, 2027-01-02: 27 faults in copies, an unchanged control green, ALL RED. In render/outlineLate.mjs: a line three wide, a slanting one without its reach, a crease not placed, one as wide as the scene's pixels, grass outlined, the sky's side lined,
+// SABOTAGE LOG, 2027-01-02: 28 faults in copies, an unchanged control green, ALL RED. In render/outlineLate.mjs: a line three wide, a slanting one without its reach, a crease not placed, one as wide as the scene's pixels, grass outlined, the sky's side lined,
 // pixels of the sky skipped, drawn over the finished color, the corner shading, the tint and the gray not undone, half as dark. In render/fsr1Pass.js: none drawn, half a pixel off. In render/fsr2Pass.js: the jitter left out, nothing gathered, lines that
 // stay, a missed wire's line lost, the last frame's lines drawn, a line that goes back with the color and not with its thing, one not told of movers, a gone one that lingers, a new one that fades in. In render/bloomPass.js and main.js: drawn twice, a look with
-// the outlines off, not said, not handed over.
+// the outlines off, not said, said for a headset too, not handed over.
 // FOUR WERE GREEN FIRST, and two of them hid a fault. The check of the color left out every pixel where colors meet, which is where the lines are, and counted them before it did: it compared none. And no thing moved past an eye that stands: a told post lost a
 // third of its outline, for the line beside it was sought where the background had been. Both are asked now.
