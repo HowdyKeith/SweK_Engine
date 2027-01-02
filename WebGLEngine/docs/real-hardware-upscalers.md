@@ -96,11 +96,11 @@ and what the camera does not see is not loaded. Put right the same day; the Inte
 - **The meadow on the 1080 is the least sure row**: native's rounds run from 14.6 to 20.5 ms and bilinear's from 10.8 to 17.3, by turns. The passes' own times do not swing so.
 - **The pictures**, on both cards: not told, the walked-past scan has a dotted edge and torn squares; told, its edge and squares are clean.
 
-## Wanted: the outlines after the upscale (2027-01-02)
+## The outlines after the upscale (2027-01-02)
 
 All the times above are from when the composite drew the outlines into the smaller picture, before the upscaler. Since 2027-01-02 FSR 1 and FSR 2 draw them in their last step, at the display's size
 (`render/outlineLate.mjs`): FSR 1 finds them there, 9 to 22 reads of the depth and the picture at every display pixel near an edge and 9 elsewhere; FSR 2 finds them while it gathers, and keeps them in
-a channel it already had. The composite reads 9 less at every scene pixel. What that comes to is not measured on a card. In the container, on two views of the land, standing still:
+a channel it already had. The composite reads 9 less at every scene pixel. What that comes to on the cards is below. In the container, on two views of the land, standing still:
 
 | dB from native | lines before the upscale | lines after |
 |---|---|---|
@@ -113,3 +113,26 @@ Walking past the first view, FSR 2 comes from 19.5 to 21.2. Where only a thing m
 pixels a frame comes from 34 to 36 dB to 42 to 48. At half a pixel a frame its line is a third too light, and still nearer to native than before, 32 to 28.
 
 The run is `node tools/ship/upscalerCardRun.mjs`, whose passes were 0.26 and 1.0 ms on the GTX 1080 and about 11 and 30 on the Intel.
+
+### On both cards (2027-01-02, commit bdf0e2bd)
+
+`render/upscalers-rig-gtx1080-outlines.json` and `render/upscalers-rig-intel-outlines.json`, as they came; every frame drawn, no trouble. Half the frames this fast or faster, in milliseconds, and in brackets the
+upscaler's own pass, before the arrow in the first run of 2027-01-01:
+
+| | view | native | bilinear | FSR 1 | FSR 2 |
+|---|---|---|---|---|---|
+| GTX 1080 | on the ground | 8.5 | 7.7 | 8.1 (0.25 -> 0.39) | 10.0 (0.98 -> 1.37) |
+| GTX 1080 | from a hill | 14.4 | 10.6 | 11.0 (0.26 -> 0.43) | 12.5 (1.01 -> 1.70) |
+| GTX 1080 | from high up | 10.7 | 8.4 | 9.1 (0.26 -> 0.36) | 10.2 (1.01 -> 1.45) |
+| Intel UHD 620 | on the ground | 72.3 | 42.7 | 57.7 (12.9 -> 17.5) | 89.9 (35.7 -> 50.1) |
+| Intel UHD 620 | from a hill | 196.4 | 101.5 | 114.9 (10.5 -> 14.5) | 158.6 (29.3 -> 50.8) |
+| Intel UHD 620 | from high up | 143.7 | 80.3 | 92.5 (11.2 -> 13.4) | 130.0 (30.6 -> 46.0) |
+
+- **FSR 1's pass** costs 0.10 to 0.17 ms more on the 1080 and 2 to 5 on the Intel. Its pass changed in nothing else, so that is the outlines.
+- **FSR 2's pass** costs 0.4 to 0.7 ms more on the 1080 and 14 to 22 on the Intel, and not all of that is the outlines: since the first run it is also told of the grass and the clouds and asks about what is see-through, for
+  which the third run of the movers found 0.3 to 0.5 ms and 6 to 13. The outlines alone were not taken apart.
+- **Against native** FSR 1 saves 5, 24 and 15 % on the 1080 and 20, 41 and 36 % on the Intel. FSR 2 costs 18 % on the ground on the 1080 and saves 13 and 5; on the Intel it costs 24 % and saves 19 and 10. Bilinear is the quickest
+  everywhere, 9 to 26 % and 41 to 48 %, so FAST stays on it.
+- Native and bilinear were themselves up to 10 % slower than in the first run on the 1080, and up to 16 on the Intel: compare within a run, not across.
+- **The pictures**: FSR 2's outlines stand as native's do, thin and even, with a few missing on faint creases and a stray dark speck here and there on the sand. **FSR 1's slanting lines are jagged**, a row of teeth where native has a
+  clean line: thinner than bilinear's, and rougher. The checks in the container asked how near native's picture they come and how much ink they have, and neither sees that.
