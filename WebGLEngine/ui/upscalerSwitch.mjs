@@ -90,9 +90,9 @@ export const canvasScaleFor = (id) => { const k = renderScaleFor(id); return id 
  * Mount the switch on a page: a button (top right, "Upscaler: <label>") whose pop-up lists EVERY mode -- the page's available ones to
  * choose, the rest greyed with the reason and, where it is WebGPU on a LAN address, the localhost link -- and the console API. `modes` is
  * the page's { id: { needs?, why? } }; `onChange(id, { from })` does what choosing a mode means on this page; `env` may be refreshed later
- * (refresh(env), e.g. once the adapter is known). Returns { get, set(id), list(), refresh(env), el }.
+ * (refresh(env), e.g. once the adapter is known). `into` is an element of the page that takes the button, in the page's own style, and its pop-up then opens beside it. Returns { get, set(id), list(), refresh(env), el }.
  */
-export function mountUpscalerSwitch({ page, modes, onChange, pageDefault = null, env = null, search = null, corner = "top-right", doc = globalThis.document, win = globalThis.window }) {
+export function mountUpscalerSwitch({ page, modes, onChange, pageDefault = null, env = null, search = null, corner = "top-right", into = null, doc = globalThis.document, win = globalThis.window }) {
     if (!page || !modes || typeof onChange !== "function") throw new Error("upscalerSwitch: a page name, its modes and an onChange");
     const bad = Object.keys(modes).filter((id) => !MODE[id]);
     if (bad.length) throw new Error(`upscalerSwitch: ${page} declares modes that are not upscaler modes: ${bad.join(", ")}`);
@@ -106,6 +106,7 @@ export function mountUpscalerSwitch({ page, modes, onChange, pageDefault = null,
     const [vy, hx] = corner.split("-"), pos = (dv, dh) => `${vy}:${dv}px;${hx}:${dh}px;`;
     if (!["top", "bottom"].includes(vy) || !["left", "right"].includes(hx)) throw new Error(`upscalerSwitch: corner is top|bottom-left|right -- got ${corner}`);
     btn.style.cssText = "position:fixed;" + pos(8, 8) + "z-index:9999;font:12px system-ui,sans-serif;padding:5px 10px;border-radius:6px;border:1px solid #556;background:#1d2230;color:#e6e9f0;cursor:pointer";
+    if (into) btn.style.cssText = "";
     pop.id = "swek-upscaler-popup"; pop.hidden = true;
     pop.style.cssText = "position:fixed;" + pos(38, 8) + "z-index:9999;width:340px;max-height:70vh;overflow:auto;font:12px system-ui,sans-serif;background:#161a24;color:#e6e9f0;border:1px solid #556;border-radius:8px;padding:6px;box-shadow:0 6px 24px rgba(0,0,0,.4)";
     const label = () => { btn.textContent = "Upscaler: " + (cur ? MODE[cur].label : "none available") + " ▾"; };
@@ -135,8 +136,10 @@ export function mountUpscalerSwitch({ page, modes, onChange, pageDefault = null,
         refresh(env2) { E = { ...E, ...env2 }; if (cur && !availability(cur, modes, E).ok) { const n = resolveMode(modes, { pageDefault, env: E }).id; cur = n; if (n) onChange(n, { from: "refresh" }); } label(); draw(); return list(); },
         el: btn,
     };
-    btn.onclick = () => { draw(); pop.hidden = !pop.hidden; };
-    label(); draw(); doc.body.appendChild(btn); doc.body.appendChild(pop);
+    /** Under the button, or over it where there is more room, and inside the window. */
+    const beside = () => { const b = btn.getBoundingClientRect(), W = win.innerWidth, H = win.innerHeight, low = H - b.bottom < 260 && b.top > H - b.bottom; Object.assign(pop.style, { right: "auto", left: Math.max(8, Math.min(b.left, W - 362)) + "px", top: low ? "auto" : b.bottom + 6 + "px", bottom: low ? H - b.top + 6 + "px" : "auto", maxHeight: Math.max(120, (low ? b.top : H - b.bottom) - 28) + "px" }); };
+    btn.onclick = () => { draw(); if (into && pop.hidden) beside(); pop.hidden = !pop.hidden; };
+    label(); draw(); (into || doc.body).appendChild(btn); doc.body.appendChild(pop);
     if (win) { win.swek = win.swek || {}; win.swek.upscaler = { get: api.get, set: (id) => api.set(id, { from: "console" }), list: api.list, modes: MODE_IDS }; }
     if (cur) onChange(cur, { from: r.from });
     return api;

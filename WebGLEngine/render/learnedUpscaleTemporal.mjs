@@ -22,7 +22,7 @@ import { emitterCoverage, emitterRadiance, withMask } from "./denoiseMask.mjs";
 import { FRAMES, cameraPath, firstHits } from "./denoiseTemporal.mjs";
 import { JITTER, temporalUpscaleSeeds, accumulateUpscaled, shiftResample, halfShift } from "./denoiseTemporalUpscale.mjs";
 import { sceneAt, moverMask, velocities } from "./movingScenes.mjs";
-import { relighter, MOVER_CAP } from "./relightHistory.mjs";
+import { relighter, withoutMetal, MOVER_CAP } from "./relightHistory.mjs";
 import { denoise } from "./denoiseNet.mjs";
 import { UP_TRAIN } from "./learnedUpscale.mjs";
 
@@ -250,9 +250,11 @@ export function exampleFrames(S, net, { W, sppIn, motion = null }) {
  * n (its mean stored history length), restarted (the share of pixel-frames it restarted) }.
  * Round 102 (section 226): `relight` (with a motion) adds `rl`, the same frames accumulated with the history relit: { s, sv }, Bt_S (no vectors, no cap) and
  * Bt_SV (the movers' exact vectors, their history at most MOVER_CAP frames), each { x (U_T's input on it), bt (its composited light), n (its mean length), share }.
+ * Round 104 (section 231): `metal` with it adds Bt_SM to `rl` as `sm`, Bt_SV with no velocity for a mover that is metal.
  * *** THROWS FOR A DATASET SEED WITHOUT { harvest: true }. ***
  */
-export function temporalExample(family, seed, net, { harvest = false, W = 256, sppIn = 4, sppRef = 32, ref2 = false, motion = null, refs = null, vectors = false, moverGamma = null, lumTaus = null, relight = false, frames: given = null } = {}) {
+export function temporalExample(family, seed, net, { harvest = false, W = 256, sppIn = 4, sppRef = 32, ref2 = false, motion = null, refs = null, vectors = false, moverGamma = null, lumTaus = null, relight = false, metal = false, frames: given = null } = {}) {
+    if (metal && !relight) throw new Error("learnedUpscaleTemporal: the metal movers' arm is a relit history (section 231)");
     if (relight && !motion) throw new Error("learnedUpscaleTemporal: a relit history needs a motion (section 226)");
     if (moverGamma !== null && !vectors) throw new Error("learnedUpscaleTemporal: the mover clip runs on the vectors' history (section 182)");
     if (vectors && !motion) throw new Error("learnedUpscaleTemporal: object motion vectors need a motion (section 180)");
@@ -281,7 +283,8 @@ export function temporalExample(family, seed, net, { harvest = false, W = 256, s
              // round 102 (section 226): the history relit, without and with the vectors and the movers' cap
              ...(relight ? { rl: (() => { const scenes = frames.map((_, f) => sceneAt(S, motion, f)), arm = (o) => { const a = accumulateUpscaled(frames, geo, W, H, o), au = accumulateUpscaled(frames, geo, W, H, { ...o, clamp: false }).A;
                  return { x: temporalInput(a.A, au, C, a.n, g.albedo, g.normal, depth, W, H), bt: compositeEmitters(a.A, full), n: a.n.reduce((q, v) => q + v, 0) / a.n.length, share: a.relitShare }; }, vel = velocities(S, motion);
-                 return { s: arm({ relight: relighter({ scenes, sky: S.sky }) }), sv: arm({ relight: relighter({ scenes, sky: S.sky, vel }), vel, moverCap: MOVER_CAP }) }; })() } : {}),
+                 return { s: arm({ relight: relighter({ scenes, sky: S.sky }) }), sv: arm({ relight: relighter({ scenes, sky: S.sky, vel }), vel, moverCap: MOVER_CAP }),
+                          ...(metal ? (() => { const v = withoutMetal(vel, S.scene); return { sm: arm({ relight: relighter({ scenes, sky: S.sky, vel: v }), vel: v, moverCap: MOVER_CAP }) }; })() : {}) }; })() } : {}),
              // round 93 (section 205): Bt_L at each tau, from the same frames and hits as Bt
              ...(lumTaus ? { lum: lumTaus.map((tau) => { const L = accumulateUpscaled(frames, geo, W, H, { lumTau: tau });
                  return { tau, x: temporalInput(L.A, Au, C, L.n, g.albedo, g.normal, depth, W, H), bt: compositeEmitters(L.A, full), n: L.n.reduce((q, v) => q + v, 0) / L.n.length, restarted: L.restarted }; }) } : {}),

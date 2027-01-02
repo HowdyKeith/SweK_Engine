@@ -38,6 +38,8 @@
 //                                                                      -> render/denoise-results-upscale-motion-r101.json
 //                                       ... --round 102                round 102 (section 226): the history relit for the light's change, and U_TN and U_TQN on it, on 48 scenes, objects moving and lights moving
 //                                                                      -> render/denoise-results-upscale-relight-r102.json
+//                                       ... --round 104 --cache <dir> [--part i/n]   round 104 (section 231): metal movers with and without their vectors, on 48 scenes with metal in view.
+//                                                                      With --part every n-th scene is graded into the cache and nothing is written; without it -> render/denoise-results-upscale-metal-r104.json
 //       node tools/denoiseStudy.mjs --harvest-r47  round 11 with the network 16 channels wide, the 32-channel one beside it (section 116) -> render/denoise-results-r47.json
 //       node tools/denoiseStudy.mjs --harvest-r11  one large network trained on families R and C together (section 32) -> render/denoise-results-r11.json
 //       node tools/denoiseStudy.mjs --secondary-r11  round 11 again, for section 32's secondary the first run skipped (section 33)
@@ -332,6 +334,26 @@ if (import.meta.url === pathToFileURL(process.argv[1] || "").href) {
                           round: RD.round, ...(cache ? { cache: { hits: cache.hits, misses: cache.misses } } : {}) };
             fs.writeFileSync(path.join(ENG, a.net), JSON.stringify(out, (k, v) => (v instanceof Float64Array ? Array.from(v) : v), 1) + "\n");
             console.log(`[denoiseStudy] wrote ${a.net}`); });
+    } else if (args.includes("--harvest-upscale-temporal-test") && roundArg(args) === 104) {
+        // round 104 (section 231): metal movers with their vectors and without; nothing is trained. --part i/n grades every n-th scene into the cache and stops there
+        const LT = await import("../render/learnedUpscaleTemporalStudy.mjs"), RD = LT.temporalRound(104);
+        const file = path.join(ENG, RD.results), at = args.indexOf("--part"), part = at >= 0 ? (/^(\d+)\/(\d+)$/.exec(args[at + 1] || "") || []).slice(1).map(Number) : null;
+        if (fs.existsSync(file)) { console.log(`[denoiseStudy] ${RD.results} exists -- a harvest's results are never overwritten`); process.exit(2); }
+        if (part && !(part.length === 2 && part[0] < part[1])) { console.log("[denoiseStudy] --part is i/n, i from 0"); process.exit(2); }
+        const read = (f) => JSON.parse(fs.readFileSync(path.join(ENG, f), "utf8")), cand = (tr) => decodeNet(tr.runs.find((x) => x.seed === tr.candidate).net), from = RD.nets.map((n) => ({ ...n, tr: read(n.net) }));
+        const bytes = fs.readFileSync(path.join(ENG, SHIPPED_NET)), shipped = JSON.parse(bytes.toString("utf8"));
+        const git = (...a) => execFileSync("git", a, { cwd: ENG, encoding: "utf8", maxBuffer: 1 << 28 });
+        const startCommit = git("rev-parse", "--short=8", "HEAD").trim(), cache = upscaleCache(args, git, RD.results);
+        const out = LT.runMetalTest({ splits: RD.splits, lost: RD.lost, W: RD.image, sppIn: RD.sppIn, sppRef: RD.sppRefTest, net: decodeNet(shipped.net), nets: Object.fromEntries(from.map((x) => [x.name, cand(x.tr)])),
+                                      c2: Object.fromEntries(from.map((x) => [x.name, decodeNet(read(x.c2).c2.net)])), round: RD.round, harvest: true, test: RD.test, c1Min: RD.c1Min, minGain: RD.minGain, part, cache, log: (m) => console.log("[denoiseStudy] " + m) });
+        if (part) { console.log(`[denoiseStudy] part ${part.join("/")} is in the cache`); process.exit(0); }
+        out.trained = from.map((x) => ({ net: x.name, file: x.net, candidate: x.tr.candidate, commit: x.tr.commit }));
+        out.round = RD.round;
+        out.shipped = { file: SHIPPED_NET, sha256: crypto.createHash("sha256").update(bytes).digest("hex") };
+        out.commit = startCommit;
+        if (cache) out.cache = { hits: cache.hits, misses: cache.misses };
+        fs.writeFileSync(file, JSON.stringify(out, (k, v) => (v instanceof Float64Array ? Array.from(v) : v), 1) + "\n");
+        console.log(`[denoiseStudy] wrote ${RD.results}`);
     } else if (args.includes("--harvest-upscale-temporal-test") && roundArg(args) === 102) {
         // round 102 (section 226): the history relit, against Bt, and the two default nets on it; nothing is trained
         const LT = await import("../render/learnedUpscaleTemporalStudy.mjs"), RD = LT.temporalRound(102);

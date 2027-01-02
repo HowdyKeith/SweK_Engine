@@ -3605,16 +3605,16 @@ export const NEXT_ROUNDS = [
     },
     {
         id: "towns-fsr1",
-        blocker: "UPSTREAM",
-        what: "FSR 1 IN AVATAR TOWN AND MY-TOWN. Waits for the release of branch claude/focused-allen-haxlqm, which changes avatar-town.html, my-town.html and many ui/ and world/ files.",
-        how: "After that release, or from that branch: mount ui/upscalerSwitch.mjs on both pages. They are three.js pages, so look at fsr-three.html first and not at render/fsr1Pass.js.",
-        why: "Agreed with the chat that handed the upscaling work over.",
+        blocker: "HARDWARE -- PARTLY DONE 2027-01-02 (render/fsr1Three.mjs, gate tools/ship/fsr1Three-selfcheck.mjs): both towns have the Upscaler button among their own, at full size until somebody chooses",
+        what: "WHAT FSR 1 SAVES IN AVATAR TOWN AND MY-TOWN. It is there and its picture is held to FSR's CPU reference; no graphics card has timed it, so full size stays the default.",
+        how: "Frame time at native, bilinear and fsr1 in each town on both cards, as tools/ship's upscaler readings are taken for the engine. Then a default, if it pays. FSR 2 needs motion vectors, which three.js's WebGLRenderer does not draw.",
+        why: "Agreed with the chat that handed the upscaling work over; the towns' branch is released (v4957).",
     },
     {
         id: "engine-vr-post",
         blocker: "HARDWARE",
-        what: "THE POST CHAIN IN A HEADSET, OFF UNTIL SOMEBODY HAS WORN IT. swekVR.post = true in the console gives a headset the glow, outlines, corner shading and vignette; its cost a frame and its comfort are not measured. Also to confirm on a real headset: the engine draws on after leaving VR.",
-        how: "A real headset, then a default. The dark line at each eye's inner edge is fixed (2027-01-01): nothing of one eye's picture comes from the other's, bit for bit, and a monitor's picture is unchanged. Sun rays and heat haze are off in a headset, where they were drawn at the window camera's places; each needs its place worked out per eye to come back. Eyes of an odd width still share one half-size glow pixel.",
+        what: "THE POST CHAIN IN A HEADSET, OFF UNTIL SOMEBODY HAS WORN IT. swekVR.post = true in the console gives a headset the glow, outlines, corner shading and vignette; its cost a frame and its comfort are not measured. Since 2027-01-02 no console is needed: index.html?vrtrial=1 has a button into VR, a grip turns the effects on and off, and the figures are on the page afterwards. Also to confirm on a real headset: the engine draws on after leaving VR.",
+        how: "docs/LIVE_CHECK_HEADSET.md, ten minutes with a real headset, then a default by the rule written there. The dark line at each eye's inner edge is fixed (2027-01-01): nothing of one eye's picture comes from the other's, bit for bit, and a monitor's picture is unchanged. Sun rays and heat haze are off in a headset, where they were drawn at the window camera's places; each needs its place worked out per eye to come back. Eyes of an odd width still share one half-size glow pixel.",
         why: "Fixed at 2736c313d and after, and tested only with a pretend headset, in tools/ship/fsr1Pass-selfcheck.mjs. Until then no headset had ever run the chain.",
     },
     {

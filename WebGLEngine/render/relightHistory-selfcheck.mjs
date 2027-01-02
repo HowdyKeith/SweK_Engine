@@ -82,6 +82,8 @@ const close = (a, b) => a.length === b.length && Array.from(a).every((v, i) => M
     ok("  a cap without velocities, a cap past the frames and a relit history without a motion are refused by name", /got 3 with no velocities/.test(e1 || "") && /got 9$/.test(e2 || "") && /relit history needs a motion/.test(e3 || ""));
 }
 
+ok("round 104's withoutMetal stops the conductors alone (render/metalMovers-selfcheck.mjs asks the rest)", RL.withoutMetal([[1, 0, 0], [2, 0, 0], null], [{ F0: [1, 1, 1] }, { ior: 1.5 }, { F0: [1, 1, 1] }]).map((v) => (v ? v[0] : 0)).join() === "0,2,0");
+
 console.log("\n3. ROUND 102's TEST");
 {
     const R = LT.ROUND_UPSCALE_RELIGHT_102, R72 = LT.ROUND_UPSCALE_TEMPORAL_72, G = await imp("render/learnedUpscaleTemporalGPU.mjs"), J = JSON.stringify;

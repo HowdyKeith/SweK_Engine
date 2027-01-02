@@ -18873,6 +18873,25 @@ export const SWEEP_SINCE_V4297 = Object.freeze({
         widened: Object.freeze([]),
         verdict: "the day's clock in the male's wiring, five rounds more; the gates are that chat's, run here at the join.",
     }),
+    since816: Object.freeze({
+        at: "2027-01-02 (FSR 1 in Avatar Town and My Town)", swept: 1, green: 1, red: 0,
+        added: Object.freeze([
+            "tools/ship/fsr1Three-selfcheck.mjs",
+        ]),
+        redOnArrival: Object.freeze([]),
+        widened: Object.freeze([]),
+        verdict: "on three.js's WebGLRenderer the canvas under FSR 1 is FSR's CPU reference over the same scene drawn on a small canvas, and full size is renderer.render() to the bit; both towns start at full size, have the switch among their own buttons, and draw the same town in 2/3 of the pixels each way when FSR 1 is chosen; on 23 planted faults it is red.",
+    }),
+    since817: Object.freeze({
+        at: "2027-01-02 (FSR 4's round 104, and a trial of the glow in a headset)", swept: 2, green: 2, red: 0,
+        added: Object.freeze([
+            "render/metalMovers-selfcheck.mjs",
+            "tools/ship/vrTrial-selfcheck.mjs",
+        ]),
+        redOnArrival: Object.freeze([]),
+        widened: Object.freeze([]),
+        verdict: "the metal movers' arm is the relit history with every metal mover standing still to it, and the round's tables and reading are what the same scenes give worked out by hand; index.html?vrtrial=1 goes into a pretend headset with the effects off, a grip turns them on and off, and the page shows figures that are true; on 34 planted faults the two are red.",
+    }),
     since757: Object.freeze({
         at: "2026-12-30 (the large files taken apart: the version notes, and the bridge)", swept: 5, green: 5, red: 0,
         added: Object.freeze([

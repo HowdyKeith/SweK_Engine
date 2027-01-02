@@ -700,6 +700,12 @@ console.log("\n18. ROUND 58: FAMILY P, path-tracer.html'S OWN SIX SCENES (pre-re
         Object.keys(S).join() === "T1" && Object.isFrozen(S) && Object.isFrozen(T1) && Object.isFrozen(T1.seeds) && T1.seeds.length === 48 && T1.seeds[0] === 117000 && T1.seeds[23] === 117023 && T1.seeds[24] === 118000 && T1.seeds[47] === 118023 &&
         T1.families.slice(0, 24).every((f) => f === "R") && T1.families.slice(24).every((f) => f === "C") && others.size > 1000 && others.has(115000) && T1.seeds.every((x) => !others.has(x) && D.isDatasetSeed(x)), `${others.size} other seeds`);
 }
+{   // round 104 (section 231): a test set only, in no earlier set; render/metalMovers-selfcheck.mjs derives its seeds again from the scenes' own first hits
+    const S = D.SPLITS_UPSCALE_METAL_104, T1 = S.T1, others = new Set(Object.entries(D).filter(([k, v]) => /^SPLITS/.test(k) && v !== S).flatMap(([, v]) => Object.values(v).flatMap((s) => s?.seeds ?? [])));
+    ok("  SPLITS_UPSCALE_METAL_104: a test set only, 48 R from 119003 to 119080 in order, frozen, reserved, in no other split this module exports",
+        Object.keys(S).join() === "T1" && Object.isFrozen(S) && Object.isFrozen(T1) && Object.isFrozen(T1.seeds) && T1.seeds.length === 48 && T1.seeds[0] === 119003 && T1.seeds[47] === 119080 && T1.seeds.every((x, i) => i === 0 || x > T1.seeds[i - 1]) &&
+        T1.families.length === 48 && T1.families.every((f) => f === "R") && others.size > 1000 && others.has(117000) && T1.seeds.every((x) => !others.has(x) && D.isDatasetSeed(x)), `${others.size} other seeds`);
+}
 {   // round 94 (section 207): U_TW's and U_TL's splits -- round 72's training and validation, and a new test set
     const S = D.SPLITS_UPSCALE_WIDE_94, T1 = S.T1, seen = new Set([...D.SPLITS_UPSCALE_LUMREJECT_93.T1.seeds, ...D.SPLITS_UPSCALE_TEMPORAL_92.T1.seeds, ...D.SPLITS_COUNT_91.T1.seeds, ...D.SPLITS_UPSCALE_TEMPORAL_89.T1.seeds]);
     ok("  SPLITS_UPSCALE_WIDE_94: round 72's training and validation (the same objects), and 24 R at 105000-105023 then 24 C at 106000-106023, frozen, reserved, none an earlier test seed",

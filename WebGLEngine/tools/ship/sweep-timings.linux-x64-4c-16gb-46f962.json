@@ -1,7 +1,7 @@
 {
  "host": "linux-x64-4c-16gb-46f962",
  "note": "THIS BOX'S OWN gate runtimes, written by tools/ship/boxTimings.mjs. The shared sweep-timings.json is host-claimed and a foreign box cannot write it (v4647, and that refusal is right); this is how a box records what IT measured without overwriting another machine's numbers. `kinds` says which quantity each ms is, as in the shared record: `alone` is an uncontended serial reading, `capped` is a FLOOR and not a runtime. Read for COVERAGE -- has this gate ever been timed -- and NOT for the ship-time budget, which still reads the shared file. See task #87. `serialRing` holds the last three alone readings; recordReach's margin row reads it on a box that does not own the shared record, because that row asks what a gate costs HERE and nothing here can refresh another box's ring.",
- "captured": "2027-01-01T16:55:36.622Z",
+ "captured": "2027-01-02T18:14:38.198Z",
  "timings": {
   "brain/deciderAdvisor-selfcheck.mjs": 1094,
   "brain/pilot6dofMlp-selfcheck.mjs": 829,
@@ -384,7 +384,10 @@
   "tools/ship/fsr2Pass-selfcheck.mjs": 68641,
   "tools/ship/circuitBatch-selfcheck.mjs": 1068,
   "tools/ship/terrainWasm-selfcheck.mjs": 552,
-  "tools/ship/quickLives-selfcheck.mjs": 14301
+  "tools/ship/quickLives-selfcheck.mjs": 14301,
+  "render/metalMovers-selfcheck.mjs": 18792,
+  "tools/ship/fsr1Three-selfcheck.mjs": 22084,
+  "tools/ship/vrTrial-selfcheck.mjs": 12417
  },
  "at": {
   "brain/deciderAdvisor-selfcheck.mjs": "2026-11-05T13:21:59.994Z",
@@ -768,7 +771,10 @@
   "tools/ship/fsr2Pass-selfcheck.mjs": "2027-01-01T08:52:20.927Z",
   "tools/ship/circuitBatch-selfcheck.mjs": "2027-01-01T15:35:29.646Z",
   "tools/ship/terrainWasm-selfcheck.mjs": "2027-01-01T15:35:29.646Z",
-  "tools/ship/quickLives-selfcheck.mjs": "2027-01-01T16:55:36.622Z"
+  "tools/ship/quickLives-selfcheck.mjs": "2027-01-01T16:55:36.622Z",
+  "render/metalMovers-selfcheck.mjs": "2027-01-02T18:14:38.198Z",
+  "tools/ship/fsr1Three-selfcheck.mjs": "2027-01-02T18:14:38.198Z",
+  "tools/ship/vrTrial-selfcheck.mjs": "2027-01-02T18:14:38.198Z"
  },
  "kinds": {
   "brain/deciderAdvisor-selfcheck.mjs": "alone",
@@ -1152,7 +1158,10 @@
   "tools/ship/fsr2Pass-selfcheck.mjs": "alone",
   "tools/ship/circuitBatch-selfcheck.mjs": "alone",
   "tools/ship/terrainWasm-selfcheck.mjs": "alone",
-  "tools/ship/quickLives-selfcheck.mjs": "alone"
+  "tools/ship/quickLives-selfcheck.mjs": "alone",
+  "render/metalMovers-selfcheck.mjs": "alone",
+  "tools/ship/fsr1Three-selfcheck.mjs": "alone",
+  "tools/ship/vrTrial-selfcheck.mjs": "alone"
  },
  "codes": {
   "brain/deciderAdvisor-selfcheck.mjs": 0,
@@ -1536,7 +1545,10 @@
   "tools/ship/fsr2Pass-selfcheck.mjs": 0,
   "tools/ship/circuitBatch-selfcheck.mjs": 0,
   "tools/ship/terrainWasm-selfcheck.mjs": 0,
-  "tools/ship/quickLives-selfcheck.mjs": 0
+  "tools/ship/quickLives-selfcheck.mjs": 0,
+  "render/metalMovers-selfcheck.mjs": 0,
+  "tools/ship/fsr1Three-selfcheck.mjs": 0,
+  "tools/ship/vrTrial-selfcheck.mjs": 0
  },
  "serialRing": {
   "brain/deciderAdvisor-selfcheck.mjs": [
@@ -3057,6 +3069,15 @@
    14503,
    14607,
    14301
+  ],
+  "render/metalMovers-selfcheck.mjs": [
+   18792
+  ],
+  "tools/ship/fsr1Three-selfcheck.mjs": [
+   22084
+  ],
+  "tools/ship/vrTrial-selfcheck.mjs": [
+   12417
   ]
  }
 }

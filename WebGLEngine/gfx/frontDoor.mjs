@@ -448,6 +448,7 @@ export const REACH_ARRIVALS_SINCE_V4407 = Object.freeze([
     Object.freeze({ module: "render/tileList.mjs", why: "2026-12-31, UNNUMBERED until the ship -- reached from main.js through render/voxelrenderer.js: the list of the land's tiles, brought up to date and never emptied." }),
     Object.freeze({ module: "ui/boxDoor.js", why: "2026-12-27, UNNUMBERED until the ship -- reached from main.js: another SweK box is asked through this page's own bridge." }),
     Object.freeze({ module: "ui/askedFile.mjs", why: "2026-12-27, UNNUMBERED until the ship -- reached from main.js, a lazy import where a link names a song: it may name a file, not a door of the bridge." }),
+    Object.freeze({ module: "ui/vrTrial.mjs", why: "2027-01-02, UNNUMBERED until the ship -- reached from main.js, and loaded only with ?vrtrial=1: the button into VR and the grip that compares the headset with the glow and outlines off and on." }),
     Object.freeze({ module: "ui/voxelFlyHere.mjs", why: "2026-12-29, UNNUMBERED until the ship -- reached from main.js: the fly in the voxel world, its panel and its TV button." }),
     Object.freeze({ module: "ui/tvPeerAsk.mjs", why: "2026-12-29, UNNUMBERED until the ship -- reached from main.js: another SweK box asks for this computer's TVs, and a person says yes or no." }),
     Object.freeze({ module: "world/flySwarm.mjs", why: "2026-12-29, UNNUMBERED until the ship -- reached from main.js through ui/voxelFlyHere.mjs: several flies who know of each other." }),

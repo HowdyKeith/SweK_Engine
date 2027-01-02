@@ -906,7 +906,7 @@ const xr = new XRSessionManager({
                 haptics.cancel();   // v4213 -- a scheduled pulse outliving its session is a buzz with no owner
             }
         } catch (e) { console.warn("[VR] post-chain resize:", e && e.message); }
-        if (state === "idle") { try { voxelFly.it?.left(); } catch (e) {} }   // 2026-12-29 -- the ride with the fly is over
+        if (state === "idle") { window.swekVR?.trial?.ended(); try { voxelFly.it?.left(); } catch (e) {} }   // 2026-12-29 -- the ride with the fly is over
         frameDirty.markDirty("xr:" + state);
         console.log("[VR] " + state);
         try { window._toaster?.show?.({ title: state === "active" ? "🥽 In VR" : "🥽 VR " + state, msg: state === "active" ? "headset has the frame clock" : "", type: "system", duration: 3000 }); } catch (e) {}
@@ -927,6 +927,8 @@ window.swekVR = {
     /** The glow and the rest of the post chain, per eye. Off until somebody has worn it: what it costs a headset a frame is not measured. */
     post: false,
 };
+// ?vrtrial=1: a button into VR, a grip that turns swekVR.post on and off, and the results on the page (ui/vrTrial.mjs)
+if (/[?&]vrtrial=1/.test(location.search)) import("./ui/vrTrial.mjs").then((m) => { window.swekVR.trial = m.mountVrTrial({ vr: window.swekVR, gl, layer: () => xr.session?.renderState?.baseLayer, rate: () => xr.session?.frameRate || 0 }); });
 window.swekHaptics = {
     /** Play a named effect on the phone/desktop path. window.swekHaptics.play("success") */
     play: (name) => haptics.play(name),
@@ -990,6 +992,7 @@ function _renderXRFrame(frame) {
     if (!layer) return false;
     const views = xr.viewsFor(frame, layer, camera);
     if (!views.length) return false;                 // no pose: draw NOTHING rather than the last one
+    window.swekVR.trial?.frame();
 
     // v4212 -- controllers. Read BEFORE the draw so a press acts on the frame it happened in rather than the
     // next one, and so the locomotion step below moves the reference space before this frame's views are
@@ -1006,7 +1009,7 @@ function _renderXRFrame(frame) {
             if (e.type === "select")  { try { haptics.play("trigger", e.source); } catch (_) {} }
             if (e.type === "squeeze") { try { haptics.play("grab", e.source); } catch (_) {} }
             if (e.type === "select") { try { window._onXRSelect?.(e); } catch (_) {} }
-            if (e.type === "squeeze") { try { voxelFly.it?.press("squeeze"); } catch (_) {} }   // 2026-12-29 -- riding with the fly: its lenses on or off
+            if (e.type === "squeeze") { try { if (!voxelFly.it?.riding) window.swekVR.trial?.squeeze(); voxelFly.it?.press("squeeze"); } catch (_) {} }   // 2026-12-29 -- riding with the fly: its lenses on or off
         }
     } catch (e) {}
 
@@ -8926,7 +8929,7 @@ function loop(t, xrFrame) {
     // the post chain and the HUD, every one of which assumes a single camera and a full-screen quad; running
     // it with an XR camera would not fail, it would draw one eye's worth of post across both. Two-eye post is
     // its own piece of work and is not pretended at here.
-    if (xr.isActive() && _xrFrame) { _renderXRFrame(_xrFrame); } else {
+    if (xr.isActive() && _xrFrame) { _renderXRFrame(_xrFrame); } else { window.swekVR.trial?.drawn();
     // RENDER — branches on whether the TV wall is active
     profStart("renderPrep");
     visible = world.getVisibleChunks();

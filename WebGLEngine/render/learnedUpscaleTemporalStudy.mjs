@@ -5,11 +5,11 @@
 // sequences. runTemporalTest: the 24 test sequences, U_T's chain against Bt (H1) and against the single-frame chain B1 (H2), graded
 // in display space, with each scene's mean correction (P4).
 "use strict";
-import { SPLITS_UPSCALE_TEMPORAL, SPLITS_UPSCALE_TEMPORAL_72, SPLITS_UPSCALE_TEMPORAL_84, SPLITS_UPSCALE_TEMPORAL_87, SPLITS_UPSCALE_TEMPORAL_89, SPLITS_UPSCALE_TEMPORAL_92, SPLITS_UPSCALE_LUMREJECT_93, SPLITS_UPSCALE_WIDE_94, SPLITS_UPSCALE_BALANCED_95, SPLITS_UPSCALE_QUARTER_98, SPLITS_UPSCALE_MOTION_101, SPLITS_UPSCALE_RELIGHT_102, SPLITS_UPSCALE_MOVING, SPLITS_UPSCALE_MOVING_78, SPLITS_UPSCALE_VECTORS, SPLITS_UPSCALE_CHECK, SPLITS_UPSCALE_SPEED, SPLITS_UPSCALE_SAMPLING, SPLITS_UPSCALE_LIGHTS, familyOf, makeScene } from "./denoiseScenes.mjs";
+import { SPLITS_UPSCALE_TEMPORAL, SPLITS_UPSCALE_TEMPORAL_72, SPLITS_UPSCALE_TEMPORAL_84, SPLITS_UPSCALE_TEMPORAL_87, SPLITS_UPSCALE_TEMPORAL_89, SPLITS_UPSCALE_TEMPORAL_92, SPLITS_UPSCALE_LUMREJECT_93, SPLITS_UPSCALE_WIDE_94, SPLITS_UPSCALE_BALANCED_95, SPLITS_UPSCALE_QUARTER_98, SPLITS_UPSCALE_MOTION_101, SPLITS_UPSCALE_RELIGHT_102, SPLITS_UPSCALE_METAL_104, SPLITS_UPSCALE_MOVING, SPLITS_UPSCALE_MOVING_78, SPLITS_UPSCALE_VECTORS, SPLITS_UPSCALE_CHECK, SPLITS_UPSCALE_SPEED, SPLITS_UPSCALE_SAMPLING, SPLITS_UPSCALE_LIGHTS, familyOf, makeScene } from "./denoiseScenes.mjs";
 import { sceneMotion, scaleMotion, SPEED_LEVELS, lightMotion } from "./movingScenes.mjs";
 import { samplingFrames, rejectedMask, SAMPLING } from "./adaptiveSampling.mjs";
 import { temporalExample, temporalChain, trainTemporal, temporalCorrection, shapeOfT, familyWeights, UT_CHANNELS } from "./learnedUpscaleTemporal.mjs";
-import { FRAMES } from "./denoiseTemporal.mjs";
+import { FRAMES, firstHits } from "./denoiseTemporal.mjs";
 import { UP_TRAIN } from "./learnedUpscale.mjs";
 import { UPSCALE_SEEDS, SHUFFLE_SEED, derangement, gradeDisplay } from "./learnedUpscaleStudy.mjs";
 import { cached } from "./denoiseCache.mjs";
@@ -140,10 +140,19 @@ export const RELIGHT_HYPOTHESES = Object.freeze([
 ]);
 export const ROUND_UPSCALE_RELIGHT_102 = Object.freeze({ ...ROUND_UPSCALE_TEMPORAL_72, splits: SPLITS_UPSCALE_RELIGHT_102, round: 102, moving: true, testOnly: true, nets: RELIGHT_NETS, net: null, c1Min: 44,
     results: "render/denoise-results-upscale-relight-r102.json" });
+/**
+ * Section 231, ROUND 104: metal movers with their vectors (Bt_SV) and without (Bt_SM) -- a test only, on 48 new scenes of family R with metal in view, objects moving. Each hypothesis is
+ * an arm against another as round 102's are. `lost`: section 227's five losing scenes, whose loss the round looks into and grades nothing by. C1 at 44 of 48.
+ */
+export const METAL_HYPOTHESES = Object.freeze([
+    Object.freeze({ id: "H104a", arm: "sv", ref: "sm" }), Object.freeze({ id: "H104b", arm: "U_TN@sv", ref: "U_TN@sm" }), Object.freeze({ id: "H104c", arm: "U_TQN@sv", ref: "U_TQN@sm" }),
+]);
+export const METAL_LOST = Object.freeze([117004, 117006, 117009, 117014, 117016]);
+export const ROUND_UPSCALE_METAL_104 = Object.freeze({ ...ROUND_UPSCALE_RELIGHT_102, splits: SPLITS_UPSCALE_METAL_104, round: 104, lost: METAL_LOST, results: "render/denoise-results-upscale-metal-r104.json" });
 /** Every temporal round, in order. The refusal below names them from here: a list typed into the message went stale in rounds 92, 95 and 98. */
 export const TEMPORAL_ROUNDS = Object.freeze([ROUND_UPSCALE_TEMPORAL, ROUND_UPSCALE_TEMPORAL_72, ROUND_UPSCALE_MOVING, ROUND_UPSCALE_MOVING_78, ROUND_UPSCALE_VECTORS, ROUND_UPSCALE_CHECK, ROUND_UPSCALE_SPEED, ROUND_UPSCALE_SAMPLING,
     ROUND_UPSCALE_LIGHTS, ROUND_UPSCALE_TEMPORAL_84, ROUND_UPSCALE_TEMPORAL_87, ROUND_UPSCALE_TEMPORAL_89, ROUND_UPSCALE_TEMPORAL_92, ROUND_UPSCALE_LUMREJECT_93, ROUND_UPSCALE_WIDE_94, ROUND_UPSCALE_BALANCED_95,
-    ROUND_UPSCALE_QUARTER_98, ROUND_UPSCALE_MOTION_101, ROUND_UPSCALE_RELIGHT_102]);
+    ROUND_UPSCALE_QUARTER_98, ROUND_UPSCALE_MOTION_101, ROUND_UPSCALE_RELIGHT_102, ROUND_UPSCALE_METAL_104]);
 /** The temporal round a harvest runs: 70 (section 161) unless --round names another of TEMPORAL_ROUNDS. */
 export function temporalRound(n) {
     const r = TEMPORAL_ROUNDS.find((x) => x.round === (n ?? 70)), names = TEMPORAL_ROUNDS.map((x) => x.round);
@@ -506,6 +515,48 @@ export function runRelightTest({ splits = SPLITS_UPSCALE_RELIGHT_102, net, nets 
     const parts = Object.fromEntries(["s", "sv"].flatMap((h) => [[h, "bt"], ...names.map((k) => [`${k}@${h}`, `${k}@bt`])]).map(([a, r]) => [a, { mover: cmp(mover[r], mover[a]), rest: cmp(rest[r], rest[a]) }]));
     return { verdict: V, tables: T, determinism, secondary: { families: fams, holds, byNet, over, parts, c2: c2T, c2MeanD, history, relitShare, speeds, mover, rest }, ms: Date.now() - t0 };
 }
+
+/** One scene of round 104, graded: the whole frame, the metal's pixels and the rest, by every arm. The metal's roughness is the mean over its pixels of their sphere's. */
+export function gradeMetal(fam, seed, { net, nets, c2, harvest = false, W = 256, sppIn = 4, sppRef = 2048 }) {
+    const S = makeScene(fam, seed), e = temporalExample(fam, seed, net, { harvest, W, sppIn, sppRef, ref2: true, relight: true, metal: true, motion: sceneMotion(S) }), names = RELIGHT_NETS.map((n) => n.name), obj = firstHits(S, S.eye, W, W).obj;
+    const metal = Uint8Array.from(obj, (o) => (o >= 0 && S.scene[o].F0 ? 1 : 0)), inv = metal.map((v) => 1 - v), r = { all: {}, metal: {}, rest: {}, c2: {}, share: mean([...metal]), rough: null, same: true, floor: relMSE(toD(e.ref2), toD(e.ref)) };
+    if (r.share) { let s = 0; obj.forEach((o, p) => { if (metal[p]) s += S.scene[o].roughness; }); r.rough = s / (r.share * obj.length); }
+    const put = (k, y) => { r.all[k] = gradeDisplay(y, e); r.metal[k] = maskedDisplay(y, e.ref, metal); r.rest[k] = maskedDisplay(y, e.ref, inv); };
+    put("noisy", e.noisy); put("b1", e.b1);
+    for (const h of METAL_HIST) { const eh = h === "bt" ? e : { ...e, x: e.rl[h].x, bt: e.rl[h].bt }; put(h, eh.bt);
+        for (const k of names) { const y = temporalChain(nets[k], eh); put(`${k}@${h}`, y); if (h === "sv") { r.c2[k] = gradeDisplay(temporalChain(c2[k], eh), e); const z = temporalChain(nets[k], eh); if (!z.every((v, i) => Object.is(v, y[i]))) r.same = false; } } }
+    return r;
+}
+export const METAL_HIST = Object.freeze(["bt", "s", "sm", "sv"]);
+/**
+ * Round 104 (section 231): each scene graded by gradeMetal() and kept as one record of the cache, so that several processes can share the scenes -- with `part` [i, n] every n-th from the
+ * i-th is graded and nothing is concluded (null). METAL_HYPOTHESES go through verdict() together; `reverse` is the same test the other way, which section 231 acts on. `lost` is graded beside
+ * and enters nothing else.
+ */
+export function runMetalTest({ splits = SPLITS_UPSCALE_METAL_104, lost = METAL_LOST, net, nets = {}, c2 = {}, round = 104, harvest = false, W = 256, sppIn = 4, sppRef = 2048, test = "signflip", c1Min = 44, minGain = 0.01, part = null, cache = null, log = () => {} } = {}) {
+    const names = RELIGHT_NETS.map((n) => n.name), missing = [...(net ? [] : ["the shipped denoiser"]), ...names.filter((k) => !nets[k]), ...names.filter((k) => !c2[k]).map((k) => `C2's ${k}`), ...(part && !cache ? ["a cache for its part"] : [])];
+    if (missing.length) throw new Error(`learnedUpscaleTemporalStudy: round ${round}'s test is missing ${missing.join(", ")}`);
+    const t0 = Date.now(), seeds = splits.T1.seeds, jobs = [...seeds.map((sd, i) => [familyOf(splits.T1, i), sd]), ...lost.map((sd) => ["R", sd])];
+    const graded = jobs.map(([fam, sd], i) => { if (part && i % part[1] !== part[0]) return null; const g = cached(cache, movingKey(fam, sd, { W, sppIn, sppRef, ref2: true, harvest }) + "-metal", () => gradeMetal(fam, sd, { net, nets, c2, harvest, W, sppIn, sppRef })); log(`scene ${i + 1} of ${jobs.length} at ${((Date.now() - t0) / 1000).toFixed(1)} s`); return g; });
+    if (part) return null;
+    const G = graded.slice(0, seeds.length), arms = Object.keys(G[0].all), table = (L, where) => Object.fromEntries(arms.map((k) => [k, L.map((g) => g[where][k])])), T = table(G, "all"), M = table(G, "metal"), R = table(G, "rest"), floor = G.map((g) => g.floor), every = seeds.map((_, i) => i);
+    const c2T = Object.fromEntries(names.map((k) => [k, G.map((g) => g.c2[k])])), c2MeanD = Object.fromEntries(names.map((k) => [k, mean(effects(T.sv, c2T[k]))])), worst = Math.max(...Object.values(c2MeanD)), determinism = graded.every((g) => g.same);
+    const V = verdict({ sets: Object.fromEntries(METAL_HYPOTHESES.map((h) => [h.id, { noisy: T.noisy, filter: T[h.ref], net: [T[h.arm]], floor }])), shuffled: null, c2Prior: { round, meanD: worst, ok: worst <= 0 }, determinism, seedsDistinct: new Set(seeds).size === seeds.length, test, c1Of: "candidate", c1Min });
+    const cmp = (ref, a, k = every) => { const q = k.filter((i) => ref[i] !== null && a[i] !== null); if (!q.length) return null; const r = q.map((i) => ref[i]), x = q.map((i) => a[i]), d = effects(r, x);
+        return { meanD: mean(d), lower: x.filter((v, i) => v < r[i]).length, n: q.length, pLower: signFlipUpper(d), pRefLower: signFlipUpper(d.map((v) => -v)), ratio: 1 - mean(x) / mean(r) }; };
+    const holds = Object.fromEntries(METAL_HYPOTHESES.map((h) => [h.id, metalHolds(V.hypotheses[h.id], minGain)])), reverse = Object.fromEntries(METAL_HYPOTHESES.map((h) => { const c = cmp(T[h.arm], T[h.ref]); return [h.id, { meanD: c.meanD, p: c.pLower, ahead: metalAhead(c.meanD, c.pLower, minGain) }]; }));
+    const share = G.map((g) => g.share), rough = G.map((g) => g.rough), order = every.slice().sort((a, b) => rough[a] - rough[b] || a - b), third = Math.ceil(order.length / 3), groups = [0, 1, 2].map((k) => order.slice(k * third, (k + 1) * third)).filter((g) => g.length);
+    const pairs = [["sv", "sm"], ...names.map((k) => [`${k}@sv`, `${k}@sm`])], key = ([a, b]) => `${a} over ${b}`, by = (f) => Object.fromEntries(pairs.map((p) => [key(p), f(p)]));
+    return { verdict: V, tables: { ...T, floor }, determinism, secondary: { holds, reverse, outcome: V.run === "reported" ? metalOutcome(holds, reverse) : null, c2: c2T, c2MeanD, share, rough, metal: M, rest: R, parts: by(([a, b]) => ({ metal: cmp(M[b], M[a]), rest: cmp(R[b], R[a]) })),
+        overBt: Object.fromEntries(arms.filter((k) => k !== "noisy" && k !== "b1" && !/(^|@)bt$/.test(k)).map((k) => [k, cmp(T[k.includes("@") ? k.split("@")[0] + "@bt" : "bt"], T[k])])), byRoughness: groups.map((g) => ({ scenes: g.map((i) => seeds[i]), rough: mean(g.map((i) => rough[i])), ...by(([a, b]) => cmp(T[b], T[a], g)) })),
+        lost: { seeds: [...lost], all: table(graded.slice(seeds.length), "all"), share: graded.slice(seeds.length).map((g) => g.share), rough: graded.slice(seeds.length).map((g) => g.rough) } }, ms: Date.now() - t0 };
+}
+/** ...and a hypothesis holds where verdict() supports it AND it gains the 1 %. */
+export const metalHolds = (h, minGain = 0.01) => h.status === "supported" && h.meanD >= minGain;
+/** Section 231: the metal's exception is ahead where it gains the round's 1 % AND its p is under 0.05. */
+export const metalAhead = (meanD, p, minGain = 0.01) => meanD >= minGain && p < 0.05;
+/** Section 231's reading: "VECTORS" where a net's hypothesis holds, "EXCEPTION" where the metal's exception is ahead on either net, "NO DIFFERENCE" otherwise. */
+export const metalOutcome = (holds, reverse) => (reverse.H104b.ahead || reverse.H104c.ahead ? "EXCEPTION" : holds.H104b || holds.H104c ? "VECTORS" : "NO DIFFERENCE");
 
 /** Round 79: a vectors sequence's cache key -- the still one's, marked moving with vectors (it holds both accumulations). */
 export const vectorsKey = (family, seed, o) => temporalKey(family, seed, o) + "-moving-vectors";

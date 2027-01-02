@@ -50,6 +50,9 @@ export const relightRatio = (now, then) => Math.min(RATIO_MAX, Math.max(1 / RATI
 /** Is a sphere's history relit? A diffuse surface only: not a light, not a conductor (F0), not a dielectric (ior). */
 export const relit = (s) => !s.emit && !s.F0 && !s.ior;
 
+/** Section 231: the movers' velocities with the metal ones' taken out (a conductor has an F0). Bt_SM's rule: such a mover is reprojected, relit and capped as a thing that stands. */
+export const withoutMetal = (vel, spheres) => vel.map((v, i) => (v && spheres[i].F0 ? null : v));
+
 /**
  * What accumulateUpscaled takes as `relight`: for frame f's pixel p, the three ratios for its history, or null where the surface is not relit.
  * `scenes` is each frame's spheres; with `vel` (by scene object) the surface point was at P - v in the previous frame.
