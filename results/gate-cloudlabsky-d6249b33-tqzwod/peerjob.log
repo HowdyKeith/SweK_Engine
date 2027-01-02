@@ -1,0 +1,27 @@
+1. what was taken
+  PASS  !! vendor/cloud-lab is the folder that was taken, byte for byte, with its licence   []
+2. which clouds
+  PASS  !! a thunderstorm hangs over you, rain and cloud are a broken deck, a fine day has one cloud far off; raining fire keeps the painted sky
+  PASS  by night it is the moon's light, in bad weather the storm's, at dusk on a good day gold
+  PASS  !! the light comes from where the town's sun is, in steps, and never from under the edge
+3. five pictures, one sky
+  PASS  !! *** EVERY DIRECTION IS READ WHERE IT WAS DRAWN ***, on all five, and nothing below the horizon is asked for   1200 directions, 2.2e-16
+  PASS  !! *** NO FRAME DRAWS MORE THAN ONE SIDE ***, and after the first sky there is a pause between two   [6,34]
+  PASS  !! the five sides of a sheet are of one moment and one light, though the sun moved on between
+  PASS  each goes to its own place on the sheet, the four round it only with their upper halves
+  PASS  and it gives back what it took
+  PASS  nothing is shown before the first sheet is whole
+  PASS  !! *** ONE SKY FADES INTO THE NEXT ***: a new one comes only when the last is all there, and begins from nothing beside the one that was shown   [0,8]
+  PASS  another kind of cloud begins a sheet of its own
+  PASS  and raining fire stops it
+  PASS  !! for whoever asked for less movement there is one sheet for each weather, and then nothing moves   [5,10]
+  PASS  !! when it cannot, it says so and stops
+4. the real one, in a browser
+  PASS  !! *** C3: THE FIVE PICTURES MEET WITHOUT A SEAM ***: the step between two is no more than three times the step inside one; and there are clouds on them   ["","0.97",51.666666666666664]
+  PASS  !! the towns' shader reads a sheet where onSheet says, to the pixel, in 4,096 directions   [0.5138014489402849,0]
+5. a graphics card's time (only printed)
+  ----  {"card":"ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)","made":232.19999998807907,"soft":true}
+  ----  no graphics card here: nothing to time
+
+all checks pass
+[peerjobs] CARD QUIET; before 0% in use, 1885 of 8192 MiB, 1607 MHz P0; after 0% in use, 1883 of 8192 MiB, 1607 MHz P0
