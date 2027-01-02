@@ -447,8 +447,22 @@ physics/blobarium 5615 5566 5558 2555 2561 2551
         Object.freeze({ gate: "brain/rl/hunt-transfer-selfcheck.mjs", runs: Object.freeze([1377, 1406, 1362]) }),
         Object.freeze({ gate: "tools/ship/cameraControls-selfcheck.mjs", runs: Object.freeze([3012, 2943, 2964]) }),
     ]);
+    // 2027-01-02, after v4957's second release check: twelve read unexplained, against 9. Each was run three times alone, one after another, on the box that takes the readings; the 10 that hold to the
+    // test above are named. The mark stays at 9. SABOTAGED the same day: this list left out -> 1 red (the ratchet row).
+    const STALE_AT_V4957 = Object.freeze([
+        Object.freeze({ gate: "tools/ship/gpuTimerGL-selfcheck.mjs", runs: Object.freeze([1108, 1082, 1159]) }),
+        Object.freeze({ gate: "tools/ship/plannerEasy-selfcheck.mjs", runs: Object.freeze([2881, 2848, 2693]) }),
+        Object.freeze({ gate: "tools/ship/littlePlanet-selfcheck.mjs", runs: Object.freeze([2160, 2428, 2111]) }),
+        Object.freeze({ gate: "tools/ship/cameraControls-selfcheck.mjs", runs: Object.freeze([2311, 2335, 2337]) }),
+        Object.freeze({ gate: "ai-bridge/tools/roundhouseRoutes-selfcheck.mjs", runs: Object.freeze([3372, 3381, 3263]) }),
+        Object.freeze({ gate: "tools/fingerprint/attest-selfcheck.mjs", runs: Object.freeze([1188, 1172, 1157]) }),
+        Object.freeze({ gate: "tools/roundhouse/cartPoleBind-selfcheck.mjs", runs: Object.freeze([3389, 3640, 3405]) }),
+        Object.freeze({ gate: "tools/ship/gpuOrbits-selfcheck.mjs", runs: Object.freeze([2487, 2557, 2481]) }),
+        Object.freeze({ gate: "tools/ship/clothSoak-selfcheck.mjs", runs: Object.freeze([1513, 1503, 1463]) }),
+        Object.freeze({ gate: "render/temporalLock-selfcheck.mjs", runs: Object.freeze([1809, 1791, 1808]) }),
+    ]);
     const med = (a) => [...a].sort((x, y) => x - y)[Math.floor(a.length / 2)];
-    const named = [...STALE_AT_V3851.map((e) => ({ gate: e.gate, runs: e.v3851CodeRuns })), ...STALE_AT_V4860, ...STALE_AT_V4871, ...STALE_AT_V4950, ...STALE_AT_V4954, ...STALE_AT_V4953, ...STALE_AT_20261226];
+    const named = [...STALE_AT_V3851.map((e) => ({ gate: e.gate, runs: e.v3851CodeRuns })), ...STALE_AT_V4860, ...STALE_AT_V4871, ...STALE_AT_V4950, ...STALE_AT_V4954, ...STALE_AT_V4953, ...STALE_AT_20261226, ...STALE_AT_V4957];
     const byRuns = (x) => named.find((e) => e.gate === x.k && e.runs.length >= 3 &&
         Math.abs(med(e.runs) - x.s) / x.s <= 0.10 && x.g >= 1.5 * med(e.runs));
     // how much faster the code itself made a gate: 1 unless it was run three times each way and the two sets do not overlap

@@ -816,6 +816,17 @@ export const DEPENDANTS_AT_V4410 = Object.freeze({
     // looked for. A dependant by the substring rule's own test, the same kind as the three citations above, and listed because the fleet counts it.
     // UNNUMBERED (the fish round) -- 10 -> 11: tools/fishCircuit-selfcheck.mjs READS vendor/male-cns/giant-fiber-circuit.json, to hold that the vendored fish circuit has the fly circuit file's shape (the keys the baker reads); a real reader, and the only new one.
     "male-cns": Object.freeze([
+        // 2027-01-02 (v4957) -- 120 -> 130, the fly clock's stages 20g and on: five runs and their gates read the clock circuit. Named by orreryEjecta-selfcheck.
+        "tools/flyClockDepthRun.mjs",
+        "tools/ship/flyClockDepth-selfcheck.mjs",
+        "tools/flyClockOneRun.mjs",
+        "tools/ship/flyClockOne-selfcheck.mjs",
+        "tools/flyClockRepeatRun.mjs",
+        "tools/ship/flyClockRepeat-selfcheck.mjs",
+        "tools/flyClockSpreadRun.mjs",
+        "tools/ship/flyClockSpread-selfcheck.mjs",
+        "tools/flyClockTypesRun.mjs",
+        "tools/ship/flyClockTypes-selfcheck.mjs",
         // 2027-01-01 (the chats' work joined for v4956): by name, off the gate; recorded by me, not on Keith's direction.
         "brain/flyClock.mjs",
         "brain/flySing.mjs",
