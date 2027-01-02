@@ -424,18 +424,23 @@ export const KEY_DRIFT_V4460 = Object.freeze({
             field: "files", bodiesTouched: 1,
             cause: "male-cns gained song-circuit.json, song-cut.json, clock-circuit.json and readout-cells.json (45 files, 41 before); no other body differs in any field",
             control: "on today's bake, those four out of male-cns give fb34ecd9, the key before it; male-cns whole as v4955 had it gives 56563a27, the key with astrobotany alone; and without astrobotany as well, ff5cab07, v4955's -- so the files move it and nothing else does" }),
+        // 2027-01-02 -- ONE BODY, NEW: vendor/cloud-lab (the towns' real clouds). MEASURED as above, against the bake before it (46 bodies, f94bc49c).
+        Object.freeze({ version: "2027-01-02, cloud-lab", commit: "7304fd5b5", hash: "6e8ce34e", file: "orrery.json",
+            field: "arrived", bodiesTouched: 1,
+            cause: "cloud-lab arrived as a new body (47 now, 46 before) with its files and arrival date; no body present on both sides differs in any field",
+            control: "taking ONLY cloud-lab out of today's bake gives f94bc49c, the key before it, ONLY cloud-lab added to the bake before gives 6e8ce34e, and the other 46 bodies are identical on both sides -- so the arrival moves it and nothing else does" }),
     ]),
-    current: "f94bc49c",
+    current: "6e8ce34e",
     // *** MEASURED AND NEGATIVE, AND IT CORRECTS MY OWN FIRST WRITING OF THE ENTRY ABOVE. *** The re-bake's
     // diff moved TWO fields on 16 bodies each, `arrived` and `sha`, and I wrote "arrived + sha" into this
     // record straight off that diff -- the exact mistake bytesDoNotReachTheEconomy exists to record, made
     // again in the same file four moves later. `sha` reaches NOTHING: each of the 18 bodies' sha set to
     // forty zeros in turn, one at a time, and the hash never moved. A DIFF NAMES WHAT CHANGED, NOT WHAT
     // COUNTED, and the only way to tell them apart is to run it.
-    shaDoesNotReachTheEconomy: Object.freeze({ bodiesTried: 46, movedTheHash: 0,
+    shaDoesNotReachTheEconomy: Object.freeze({ bodiesTried: 47, movedTheHash: 0,
         note: "against `arrived`, the same probe on the same 22 bodies: 22 of 22 moved the hash. 18 at " +
               "v4534; xatlas made it 19 at v4560; draco-encoder made it 20 at v4535; male-cns and mikktspace " +
-              "made it 22 at v4778; three-webgpu-r185 made it 23 at v4819; web-ocean made it 24 at v4880; snowflow made it 25 at v4895 and hemibrain, zebrafish and zebrafish-vestibular made it 28 at v4898 and smaa made it 29 at v4933 and santon2025 made it 30 at v4936 and atlantis and abyssal-garden made it 32 at v4939 and drerup2025 made it 33 at v4947 and hyparquet and hyparquet-compressors made it 35 at v4950 and nightglass-afterstrike and openultron made it 37 at v4951 and handcraft and emotes made it 39 on 2026-12-22 and visi made it 40 on 2026-12-23 and flybody made it 41 on 2026-12-24 and plume and papers-stage17 made it 43 on 2026-12-26 and opencities made it 44 on 2026-12-29 and firing-order made it 45 the same day and astrobotany made it 46 on 2026-12-31, and the probe is re-run rather than the count adjusted" }),
+              "made it 22 at v4778; three-webgpu-r185 made it 23 at v4819; web-ocean made it 24 at v4880; snowflow made it 25 at v4895 and hemibrain, zebrafish and zebrafish-vestibular made it 28 at v4898 and smaa made it 29 at v4933 and santon2025 made it 30 at v4936 and atlantis and abyssal-garden made it 32 at v4939 and drerup2025 made it 33 at v4947 and hyparquet and hyparquet-compressors made it 35 at v4950 and nightglass-afterstrike and openultron made it 37 at v4951 and handcraft and emotes made it 39 on 2026-12-22 and visi made it 40 on 2026-12-23 and flybody made it 41 on 2026-12-24 and plume and papers-stage17 made it 43 on 2026-12-26 and opencities made it 44 on 2026-12-29 and firing-order made it 45 the same day and astrobotany made it 46 on 2026-12-31 and cloud-lab made it 47 on 2027-01-02, and the probe is re-run rather than the count adjusted" }),
     // WHY THE 2026-09-07 DRIFT SHIPPED ANYWAY, read from tools/ship/sweep-timings.json rather than argued:
     // the gate is over the ship-time budget, so quickSweep does not run it, so its recorded verdict is a
     // snapshot of a tree that no longer exists. The RELATION (gate slower than budget) is asserted live in

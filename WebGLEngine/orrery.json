@@ -919,6 +919,62 @@
    ]
   },
   {
+   "name": "cloud-lab",
+   "arrived": "2027-01-02",
+   "sha": "7304fd5b54817403417ba442ce0af14b07e8aff7",
+   "bytes": 3596602,
+   "files": [
+    {
+     "path": "engine/bake.glsl",
+     "bytes": 1853
+    },
+    {
+     "path": "engine/cells.dat",
+     "bytes": 3538944
+    },
+    {
+     "path": "engine/forms.mjs",
+     "bytes": 6990
+    },
+    {
+     "path": "engine/index.mjs",
+     "bytes": 11109
+    },
+    {
+     "path": "engine/library.mjs",
+     "bytes": 4113
+    },
+    {
+     "path": "engine/noise.mjs",
+     "bytes": 1539
+    },
+    {
+     "path": "engine/README.md",
+     "bytes": 7371
+    },
+    {
+     "path": "engine/samples.mjs",
+     "bytes": 5636
+    },
+    {
+     "path": "engine/trace.glsl",
+     "bytes": 13979
+    },
+    {
+     "path": "engine/volume.glsl",
+     "bytes": 3563
+    },
+    {
+     "path": "LICENSE",
+     "bytes": 1067
+    },
+    {
+     "path": "PROVENANCE.txt",
+     "bytes": 438
+    }
+   ]
+  },
+  {
    "name": "draco",
    "arrived": "2026-08-30",
    "sha": "7985f885e6a11a92c2e43c70cba25b76779262fd",

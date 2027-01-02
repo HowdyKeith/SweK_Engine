@@ -11,7 +11,7 @@ export const BOLT = Object.freeze({ n: 21, h: 34, eta: 2, sweeps: 3, stands: 150
 /** Metres of height in which the light falls by 1/e. later: Jordan and Uman 1983, 600 to 800 m for the first light peak of later strokes. first: a choice, the 2 km of the MTLE model's current; no measurement of the first stroke's light was found. */
 export const FADE = Object.freeze({ first: 2000, later: 700, cloud: 0.1 });
 
-/** A cell at a time: each yield is one cell more, and what it returns is the bolt: { cells: [[x, y, z, parent]], main: from the ground back to the cloud, n, h }; y = 0 is the cloud and h - 1 the ground. Same seed, same bolt. */
+/** A cell at a time: each yield is one cell more and gives the potential round it (n x n x h, by y, z, x), and what it returns is the bolt: { cells: [[x, y, z, parent]], main: from the ground back to the cloud, n, h }; y = 0 is the cloud and h - 1 the ground. Same seed, same bolt. */
 export function* growing(seed = 1, { n = BOLT.n, h = BOLT.h, eta = BOLT.eta, sweeps = BOLT.sweeps } = {}) {
     if (!(Number.isInteger(n) && n >= 5 && n % 2 === 1 && Number.isInteger(h) && h >= 5)) throw new Error(`growBolt3: a grid ${n} x ${n} x ${h} -- whole numbers from 5, n odd`);
     const rand = rng(seed), L = n * n, P = new Float64Array(L * h), held = new Uint8Array(L * h), at = new Int32Array(L * h).fill(-1), cells = [], rim = new Map(), id = (x, y, z) => y * L + z * n + x, W = 1.75;
@@ -22,7 +22,7 @@ export function* growing(seed = 1, { n = BOLT.n, h = BOLT.h, eta = BOLT.eta, swe
     add(n >> 1, 0, n >> 1, -1);
     for (;;) {
         relax(sweeps); let sum = 0, got = null; const list = []; for (const [j, r] of rim) { const p = Math.max(0, P[j] / r.d) ** eta; if (p > 0) list.push([(sum += p), r]); } const u = rand() * sum; got = (list.find((l) => l[0] >= u) || list[list.length - 1])[1];
-        add(got.X, got.Y, got.Z, got.c); if (got.Y === h - 1) break; yield cells.length;
+        add(got.X, got.Y, got.Z, got.c); if (got.Y === h - 1) break; yield P;
     }
     const main = []; for (let i = cells.length - 1; i >= 0; i = cells[i][3]) main.push(i); return { cells, main, n, h };
 }

@@ -1,7 +1,7 @@
 {
  "built": "deterministic",
  "source": "importers of WebGLEngine/vendor/<name>/, with each one's last commit",
- "head": "d0a5c81d2333acb610ae354ca37a85cb3853fc44",
+ "head": "7304fd5b54817403417ba442ce0af14b07e8aff7",
  "bodies": {
   "abyssal-garden": [
    {
@@ -162,8 +162,8 @@
    },
    {
     "path": "tools/ship/copiedOutsideVendor-selfcheck.mjs",
-    "bytes": 29047,
-    "sha": "6a7e67082fa67283e393d247acac3af1997cc28c"
+    "bytes": 29206,
+    "sha": "7304fd5b54817403417ba442ce0af14b07e8aff7"
    },
    {
     "path": "tools/ship/jointDrive-selfcheck.mjs",
@@ -174,6 +174,18 @@
     "path": "tools/ship/ragdollSelfCollide-selfcheck.mjs",
     "bytes": 18114,
     "sha": "5638cbe47b9844b08c29dab76eba4337cd917427"
+   }
+  ],
+  "cloud-lab": [
+   {
+    "path": "tools/ship/cloudLabSky-selfcheck.mjs",
+    "bytes": 16383,
+    "sha": "7304fd5b54817403417ba442ce0af14b07e8aff7"
+   },
+   {
+    "path": "ui/cloudLabSky.mjs",
+    "bytes": 7815,
+    "sha": "7304fd5b54817403417ba442ce0af14b07e8aff7"
    }
   ],
   "draco": [
@@ -214,8 +226,8 @@
    },
    {
     "path": "avatar-town.html",
-    "bytes": 106536,
-    "sha": "7ff7430e0d7fc073b77c42d8f437dbee92ef21a2"
+    "bytes": 106661,
+    "sha": "7304fd5b54817403417ba442ce0af14b07e8aff7"
    },
    {
     "path": "finger-layer.html",
@@ -413,8 +425,8 @@
    },
    {
     "path": "tools/ship/flyRide-selfcheck.mjs",
-    "bytes": 23742,
-    "sha": "fd1fbe20785498cb36740f9c22404d92a184930d"
+    "bytes": 26202,
+    "sha": "1c9d06a4c35f019c6b14e1d67a9aa58d2a8ce992"
    },
    {
     "path": "tools/ship/roomFly-selfcheck.mjs",
@@ -1973,8 +1985,8 @@
    },
    {
     "path": "avatar-town.html",
-    "bytes": 106536,
-    "sha": "7ff7430e0d7fc073b77c42d8f437dbee92ef21a2"
+    "bytes": 106661,
+    "sha": "7304fd5b54817403417ba442ce0af14b07e8aff7"
    },
    {
     "path": "avatarpreview.html",
@@ -2198,8 +2210,8 @@
    },
    {
     "path": "my-town.html",
-    "bytes": 28244,
-    "sha": "04fa996d1f6ce1b10f0713341515696dc4a2ccdd"
+    "bytes": 28487,
+    "sha": "7304fd5b54817403417ba442ce0af14b07e8aff7"
    },
    {
     "path": "paint-model.html",

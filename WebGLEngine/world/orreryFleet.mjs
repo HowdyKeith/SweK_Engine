@@ -1066,3 +1066,14 @@ export const COMMIT_BELT_DRIFT_20270101B = Object.freeze({
         "male-cns": Object.freeze({ ...COMMIT_BELT_DRIFT_20270101.arrivedSince4475["male-cns"], now: Object.freeze(["f31ef30a", "5d16167c", "b9493ab7", "7f5d3791", "f3f43b3d", "9b445ee8", "bc2114a3", ...COMMIT_BELT_DRIFT_20261231.arrivedSince4475["male-cns"].now]) }),
     }),
 });
+// 2027-01-02 -- one arrival on top of the record above: vendor/cloud-lab, the engine of lovisdotio/cloud-lab (MIT), the real clouds over Avatar Town and my-town.html.
+export const COMMIT_BELT_DRIFT_20270102 = Object.freeze({
+    ...COMMIT_BELT_DRIFT_20270101B,
+    at: "2027-01-02",
+    bodiesNow: 47,   // 46 -> 47, cloud-lab
+    arrivedSince4475: Object.freeze({
+        ...COMMIT_BELT_DRIFT_20270101B.arrivedSince4475,
+        "cloud-lab": Object.freeze({ now: Object.freeze(["7304fd5b"]),
+            why: "arrived with the towns' real clouds (7304fd5b: its folder engine/, its LICENSE, and PROVENANCE)" }),
+    }),
+});

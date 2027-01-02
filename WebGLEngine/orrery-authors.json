@@ -1,6 +1,6 @@
 {
  "note": "WHO the bytes say wrote each vendored body, read from the copyright line in its licence and from a PROVENANCE.md where one records an upstream. Baked by tools/ship/orreryAuthorScan.mjs. A body whose author cannot be read is in `unattributed` -- never dropped, never given a placeholder.",
- "built": "2027-01-01",
+ "built": "2027-01-02",
  "bodies": [
   {
    "name": "abyssal-garden",
@@ -65,6 +65,22 @@
     "repo": "box3d"
    },
    "bytes": 1084575
+  },
+  {
+   "name": "cloud-lab",
+   "kind": "person",
+   "who": "Lovis Odin",
+   "line": "Copyright (c) 2026 Lovis Odin",
+   "licenceFile": "LICENSE",
+   "licences": 1,
+   "upstreamFile": "PROVENANCE.txt",
+   "alsoHolders": [],
+   "upstream": {
+    "url": "https://github.com/lovisdotio/cloud-lab",
+    "owner": "lovisdotio",
+    "repo": "cloud-lab"
+   },
+   "bytes": 3596602
   },
   {
    "name": "draco",
@@ -774,6 +790,14 @@
    "bytes": 3638669
   },
   {
+   "author": "Lovis Odin",
+   "kind": "person",
+   "bodies": [
+    "cloud-lab"
+   ],
+   "bytes": 3596602
+  },
+  {
    "author": "Adam Sturrock",
    "kind": "person",
    "bodies": [
@@ -1022,13 +1046,13 @@
   }
  ],
  "counts": {
-  "bodies": 46,
-  "attributed": 33,
-  "authors": 25,
-  "covered": 33,
+  "bodies": 47,
+  "attributed": 34,
+  "authors": 26,
+  "covered": 34,
   "missing": 13,
-  "withUpstream": 35,
-  "person": 25,
+  "withUpstream": 36,
+  "person": 26,
   "collective": 8,
   "disclaimed": 12,
   "prose": 1,

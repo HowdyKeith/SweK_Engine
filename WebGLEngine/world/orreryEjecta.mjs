@@ -1167,6 +1167,11 @@ export const DEPENDANTS_AT_V4410 = Object.freeze({
         // 2026-12-23: the gate of the avatars' mouths.
         "tools/ship/avatarVoice-selfcheck.mjs",
     ]),
+    // 2027-01-02 -- vendor/cloud-lab (lovisdotio/cloud-lab, clouds marched in a shader, MIT) arrived for the sky over the two towns, with its gate.
+    "cloud-lab": Object.freeze([
+        "tools/ship/cloudLabSky-selfcheck.mjs",
+        "ui/cloudLabSky.mjs",
+    ]),
     // 2026-12-31 -- vendor/astrobotany (AdamJSturrock/AstrobotanyJS, plants from a seed, MIT) arrived for the garden in Avatar Town and the plant page.
     "astrobotany": Object.freeze([
         "alien-plants.html",
